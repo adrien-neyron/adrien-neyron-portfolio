@@ -1379,3 +1379,14 @@ body:not(.static) footer.perma .copy{visibility:hidden}
 #stopCard.rev .sc-imgs li:nth-child(3){animation-delay:.46s}
 #stopCard.rev :is(.sc-read,.sc-acts){animation:scRise .45s cubic-bezier(.2,.8,.2,1) .42s both}
 @media (prefers-reduced-motion:reduce){#stopCard.rev :is(.sc-m,.sc-t,.sc-fig,.sc-imgs li,.sc-read,.sc-acts){animation:none}}
+
+/* Cartes du randonneur (18/11/2026, revue d'Adri) : même famille que la scène (papier chaud le jour, verre sombre la nuit : rôles --exp-*),
+   texte court en Inter (plus de mono à grand interligne), bouton en tête, rapprochées de la flaque au lieu d'être collées au bord. */
+@media (min-width:900px){#s3 .pcard{top:34%;width:300px}#s3 .pcard.about{left:max(4vw,calc(50% - 600px))}#s3 .pcard.blog{right:max(4vw,calc(50% - 600px))}}
+#s3 .pcard{padding:16px 18px;border:1px solid var(--exp-edge);background:var(--exp-glass);color:var(--exp-ink);box-shadow:0 14px 34px rgba(60,40,20,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#s3 .pcard h3{margin:0 0 8px;font:italic 500 24px/1.1 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--exp-ink)}
+#s3 .pcard p{margin:10px 0 0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--exp-muted)}
+#s3 .pcard .route{margin-top:0;color:var(--exp-cta-ink);background:var(--exp-cta);border-color:var(--exp-cta)}
+#s3 .pcard .route:hover,#s3 .pcard .route:focus-visible{background:var(--exp-cta-hover);border-color:var(--exp-cta-hover)}
+#s3 .pcard.lit{border-color:var(--exp-cta)}
+body.static #s3 .pcard{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
