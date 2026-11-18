@@ -1159,6 +1159,7 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
 const SHOE=(()=>{
   if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},dispose(){}};
   const cv=$('#shoeCanvas');
+  const PAIR_Y=-.03,MIR_A=.36;let mirG=null,contactG=null,contacts=[];
   let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),RIP=[],PARTS=[],NP=320,RX=4.6,RZ=2.6;
   const ripBuf=new Float32Array(32),prevU=[0,0],ptrV=new THREE.Vector3(0,0,0),ptrT=new THREE.Vector3(0,0,0);   // uPtr : x, z du pointeur sur l'eau et force (0..1)
@@ -1520,13 +1521,19 @@ const SHOE=(()=>{
       vertexShader:GVS,fragmentShader:GFS});
     const SEG=[200,128,64][QC.tier]||128;   // plan subdivisé : le vertex shader le déplace (relief), moins de segments sur les petits appareils
     const gm=new THREE.Mesh(new THREE.PlaneGeometry(90,90,SEG,SEG),gmat);gm.rotation.x=-Math.PI/2;gm.renderOrder=1;scene.add(gm);
-    pair=new THREE.Group();pair.position.y=.1;scene.add(pair);
+    pair=new THREE.Group();pair.position.y=PAIR_Y;scene.add(pair);
+    /* contact avec l'eau (18/11/2026) : la semelle s'enfonce un peu (PAIR_Y < 0), une ombre de contact douce sous chaque pied (dense au sol,
+       plus large et plus pâle pied levé), et le reflet inversé, atténué, dans un groupe qui reproduit la paire en miroir (il suit sa rotation) */
+    mirG=new THREE.Group();scene.add(mirG);
+    {const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(64,32,0,64,32,64);g.addColorStop(0,'rgba(0,0,0,.9)');g.addColorStop(.45,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.setTransform(1,0,0,.5,0,16);x.fillRect(0,0,128,128);
+     const tx=new THREE.CanvasTexture(c);contactG=new THREE.Group();scene.add(contactG);
+     [0,1].forEach(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.5),new THREE.MeshBasicMaterial({map:tx,color:0x1A120C,transparent:true,opacity:.5,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;contactG.add(m);contacts.push(m)})}
     // (18/11/2026) les courbes de niveau concentriques qui flottaient dans le ciel derrière la paire (topoSpr) sont retirées : vues d'en face, elles
     // ressemblaient à un défaut de perspective, pas à des ondes ; la flaque porte déjà ses propres ondes
     const base=buildShoe(env);base.scale.setScalar(.72);   // la nouvelle chaussure est plus haute (semelle épaisse) : réduite pour garder le cadrage
     [0,1].forEach(f=>{
       const s=f?base:base.clone();s.position.z=f?1.25:-1.25;pair.add(s);shoes.push(s);
-      const mir=s.clone();mir.scale.y=-1;scene.add(mir);mirrors.push(mir);
+      const mir=s.clone();mir.scale.y=-1;mirG.add(mir);mirrors.push(mir);dimMirror(mir);
     });
     loadModel(env);
     // particules : gouttelettes qui accrochent la lumière des étoiles
@@ -1590,6 +1597,14 @@ const SHOE=(()=>{
       if(m.isMeshStandardMaterial){m.envMap=env;m.envMapIntensity=.9;m.roughness=Math.min(.78,m.roughness*.85);m.metalness=Math.max(m.metalness||0,.1)}m.needsUpdate=true})});
     return wrap;
   }
+  function dimMirror(m){   // reflet : matériaux propres (ceux de la chaussure ne changent pas), assombris, transparents, dessinés par-dessus l'eau
+    m.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];
+      const nm=mats.map(x=>{if(x.userData.mir)return x;const c=x.clone();c.userData.mir=true;c.transparent=true;c.opacity=MIR_A;c.depthWrite=false;if(c.color)c.color.multiplyScalar(.7);
+        c.onBeforeCompile=sh=>{   // le reflet s'efface avec la profondeur : net au ras de l'eau, disparu 1,3 unité plus bas (une fine lame d'eau, pas un miroir)
+          sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vMirY;').replace('#include <project_vertex>','#include <project_vertex>\nvMirY=(modelMatrix*vec4(transformed,1.)).y;');
+          sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMirY;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(-1.3,0.,vMirY);')};
+        return c});
+      o.material=Array.isArray(o.material)?nm:nm[0];o.renderOrder=2})}
   function loadModel(env){
     const GL=LOADERS.GLTFLoader;if(!GL)return;
     new GL().load(SHOE_GLB.url,gltf=>{
@@ -1599,6 +1614,7 @@ const SHOE=(()=>{
         [shoes,mirrors].forEach(list=>list.forEach((s,f)=>{
           while(s.children.length)s.remove(s.children[0]);
           const c=model.clone();if((f===0)===SHOE_GLB.right)c.scale.z*=-1;s.add(c)}));   // f=0 : pied gauche (côté -z)
+        mirrors.forEach(dimMirror);
       }catch(e){}
     },undefined,()=>{});
   }
@@ -1663,7 +1679,8 @@ const SHOE=(()=>{
       if(u<.5){const t=u/.5;lift=Math.sin(Math.PI*t)*1.45;xo=-.45+.9*(1-Math.cos(Math.PI*t))/2;pitch=-.42*Math.sin(Math.PI*t)}
       else{const t=(u-.5)/.5;xo=.45-.9*t}
       s.position.x=xo+(f?.35:-.35);s.position.y=lift;s.rotation.z=pitch;
-      const m=mirrors[f];m.position.set(s.position.x,-lift-.2,s.position.z);m.rotation.z=-pitch;
+      const m=mirrors[f];m.position.set(s.position.x,-lift,s.position.z);m.rotation.z=-pitch;   // dans mirG (paire en miroir par rapport à l'eau)
+      {const c=contacts[f],k=1-Math.min(1,lift/1.45);c.position.set(s.position.x+.15,0,s.position.z);c.scale.setScalar(1+lift*.45);c.material.opacity=(dayK>.5?.55:.65)*k*k}
       if(!still&&dt>0){
         const pu=prevU[f];
         if(pu<.5&&u>=.5&&u-pu<.3){impact(pair.position.x+s.position.x+.6,s.position.z,1)}
@@ -1672,6 +1689,8 @@ const SHOE=(()=>{
     });
     pair.rotation.y+=(((reduce?0:mx)*.35+.12)-pair.rotation.y)*(dt>0?1-Math.exp(-dt*5):1);
     pair.rotation.x=(reduce?0:my)*.06;
+    mirG.position.set(pair.position.x,-pair.position.y,pair.position.z);mirG.rotation.set(-pair.rotation.x,pair.rotation.y,0);   // reflet : symétrique de la paire par rapport à l'eau (y = 0)
+    contactG.position.set(pair.position.x,.012,pair.position.z);contactG.rotation.y=pair.rotation.y;
   }
   /* --- gouttelettes en suspension (InstancedMesh) : près du centre d'une zone cible, le temps de la goutte ralentit de façon exponentielle (easeOutExpo sur la distance) ; le curseur proche la soulève très lentement et la fait onduler. Coupé sous prefers-reduced-motion. --- */
   const ND=[130,90,50][QC.tier],ZR=2.6,dummy=new THREE.Object3D(),DROPS=[],NSP=[44,32,20][QC.tier],SPL=[];let dropMesh=null,splMesh=null,splMat=null,splI=0;
