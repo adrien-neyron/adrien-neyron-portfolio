@@ -47,13 +47,13 @@ useHead({
     {
       name: 'description',
       content:
-        "Portfolio d'Adrien Neyron, développeur front-end (Vue 3, TypeScript, accessibilité RGAA/WCAG) : 12 ans de formation et de management, puis 5 ans de code. Une expédition à parcourir : projets, outils, carnet, contact.",
+        "Portfolio d'Adrien Neyron, développeur front-end (Vue 3, TypeScript, accessibilité RGAA/WCAG) : 11 ans de formation et de management, puis 5 ans de code. Une expédition à parcourir : projets, outils, carnet, contact.",
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:locale', content: 'fr_FR' },
     { property: 'og:site_name', content: 'Adrien Neyron' },
     { property: 'og:title', content: SITE_TITLE },
-    { property: 'og:description', content: "12 ans de formation et de management, puis 5 ans de code. Une expédition à parcourir : projets, outils, carnet, contact." },
+    { property: 'og:description', content: "11 ans de formation et de management, puis 5 ans de code. Une expédition à parcourir : projets, outils, carnet, contact." },
     { property: 'og:url', content: `${SITE_URL}/` },
     { property: 'og:image', content: `${SITE_URL}/profile.png` },
     { property: 'og:image:alt', content: 'Adrien Neyron, développeur front-end' },

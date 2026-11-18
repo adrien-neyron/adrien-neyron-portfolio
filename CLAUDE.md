@@ -153,7 +153,7 @@ Redesign in progress, decided in the claude.ai « Portfolio » project (docs `de
 Le massif et la nappe de vagues en fil de fer (`mtnMesh`, `nearMesh` dans `buildScenery`, `assets/loop/loop.js`) ne sont plus ajoutés à la scène : le fond de gorge (`#hphoto`) reste seul derrière la montre. La carte des étapes garde ses courbes de niveau. Détails : `docs/ecran-accueil-corde.md`.
 
 ### Coherence loop ↔ pages
-Audit and step plan: `docs/audit-coherence.md` (decisions: the loop's charter is the reference, loop navigation order everywhere, `/camp-de-base` → 301, experience = 12 years training/management + 5 years dev — never « 17 ans »). Tick the step there when it is done. CV links in the loop carry `data-cv`: default `/CV_Adrien_Neyron.pdf`, replaced server-side and in `loop.js` by the admin `cvUrl`.
+Audit and step plan: `docs/audit-coherence.md` (decisions: the loop's charter is the reference, loop navigation order everywhere, `/camp-de-base` → 301, experience = **11 years training/management + 5 years dev** (Adri's decision of 18/11/2026; was « 12 + 5 ») — never « 17 ans »). Tick the step there when it is done. CV links in the loop carry `data-cv`: default `/CV_Adrien_Neyron.pdf`, replaced server-side and in `loop.js` by the admin `cvUrl`.
 
 ### Known gaps (not fixed as part of the backoffice work)
 
@@ -364,7 +364,7 @@ Sources : `context/audit-portfolio-awwwards-2026-11-13.md` (site en ligne, grill
 
 ### Décisions en attente (Adri)
 1. Domaine de production unique (et 301 de l'autre).
-2. Durées : 10, 11 ou 12 ans de formation/management ; début du développement 2021 ou 2023 ; mise à jour de la règle « 12 ans + 5 ans » si besoin.
+2. ~~Durées~~ : **tranché le 18/11/2026 : 11 ans de formation/management + 5 ans de code** (règle mise à jour dans « Coherence loop ↔ pages »). Reste à vérifier : « 10 ans dans les secteurs du sport, du tourisme et du social » (chronologie de `/about`) et le début du développement (2021 ou 2023).
 3. Sources et droit de citer pour les chiffres et les noms de clients.
 4. Hero mobile : reproductible sur un vrai téléphone ?
 5. Cible de `/outils` (redirection vers `/outils/allure-denivele` ?) et nettoyage du sitemap.
