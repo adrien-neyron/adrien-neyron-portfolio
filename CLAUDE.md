@@ -270,6 +270,9 @@ The footer copyright is hidden in the animated home (kept in static view). Arriv
 ### Shorter dive into the dial (18/11/2026)
 The scroll warp table has an extra point at the zoom start (`WK_DIVE` .20): the dive (p .20 → .30) now takes ≈ 3.7 % of the scroll instead of ≈ 5.7 % (−35 %); the map gets the freed space. `warp`/`unwarp` loop over the whole table (`WK_N`). Details: `docs/ecran-accueil-corde.md`.
 
+### Step 4 (Persévérer) finishing pass (18/11/2026)
+Floating concentric sky rings (`topoSpr`) removed; the shoes touch the water (`PAIR_Y` −.03, contact shadows `contacts`, depth-faded inverted reflection in a mirrored group `mirG` with own materials `dimMirror`); « Le Randonneur » / « Le Carnet » cards in the scene family (`--exp-*`, button first, short Inter text); visible « Profil » / « Carnet » water markers inside the zone buttons (`.zmk`, placed in `layoutZones`); day title veil in `--hero-top` without text-shadow, eyebrow `--exp-meta`. Details: `docs/admin-boucle.md`.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 
