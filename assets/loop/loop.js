@@ -1159,7 +1159,7 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
 const SHOE=(()=>{
   if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},dispose(){}};
   const cv=$('#shoeCanvas');
-  let topoSpr=null,dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
+  let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),RIP=[],PARTS=[],NP=320,RX=4.6,RZ=2.6;
   const ripBuf=new Float32Array(32),prevU=[0,0],ptrV=new THREE.Vector3(0,0,0),ptrT=new THREE.Vector3(0,0,0);   // uPtr : x, z du pointeur sur l'eau et force (0..1)
   const tmpV=new THREE.Vector3(),tmpQ=new THREE.Quaternion(),lampP=[new THREE.Vector3(0,1.2,0),new THREE.Vector3(0,1.2,0)],lampD=[new THREE.Vector3(1,-.3,0),new THREE.Vector3(1,-.3,0)];let lampL=[];
@@ -1521,12 +1521,8 @@ const SHOE=(()=>{
     const SEG=[200,128,64][QC.tier]||128;   // plan subdivisé : le vertex shader le déplace (relief), moins de segments sur les petits appareils
     const gm=new THREE.Mesh(new THREE.PlaneGeometry(90,90,SEG,SEG),gmat);gm.rotation.x=-Math.PI/2;gm.renderOrder=1;scene.add(gm);
     pair=new THREE.Group();pair.position.y=.1;scene.add(pair);
-    {   // lignes topographiques fines qui flottent derrière et au-dessus de la paire, comme sur la photo : réseau de courbes de niveau qui s'efface vers le bas
-      const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');let sd=11;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const ph=[rn()*6,rn()*6,rn()*6];
-      isoLines(x,640,360,[[320,240,1,170,95]],17,6,(k,n)=>Math.max(.14,.14+.41*k/(n-1)).toFixed(3),'255,255,255',1.1);
-      x.globalCompositeOperation='destination-in';const gr=x.createLinearGradient(0,0,0,360);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,640,360);
-      const topo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));topo.scale.set(9,5,1);topo.position.set(0,3.6,-2.2);scene.add(topo);topoSpr=topo;
-    }
+    // (18/11/2026) les courbes de niveau concentriques qui flottaient dans le ciel derrière la paire (topoSpr) sont retirées : vues d'en face, elles
+    // ressemblaient à un défaut de perspective, pas à des ondes ; la flaque porte déjà ses propres ondes
     const base=buildShoe(env);base.scale.setScalar(.72);   // la nouvelle chaussure est plus haute (semelle épaisse) : réduite pour garder le cadrage
     [0,1].forEach(f=>{
       const s=f?base:base.clone();s.position.z=f?1.25:-1.25;pair.add(s);shoes.push(s);
@@ -1745,7 +1741,6 @@ const SHOE=(()=>{
     gmat.uniforms.uT.value=tNow;
     {const tg=theme==='light'?1:0;dayK+=(tg-dayK)*Math.min(1,dt*5+(still?1:0));if(Math.abs(tg-dayK)<.005)dayK=tg;gmat.uniforms.uDay.value=dayK;hemiL.intensity=.6+.5*dayK;keyL.intensity=1.1+.4*dayK;rimL.intensity=1.5+.8*dayK;   // de jour le fond sable est très clair : la chaussure reçoit plus de lumière pour ne pas paraître sombre et plate
          // flaque de jour : eau claire, lignes de niveau et anneaux en encre
-      if(topoSpr){const m=topoSpr.material,L=dayK>.5;if(m.userData.L!==L){m.userData.L=L;m.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;m.color.set(L?0x12222B:0xffffff);m.opacity=L?.4:.5;m.needsUpdate=true}}
       inv.forEach(r=>{const L=dayK>.5;if(r.material.userData.L!==L){r.material.userData.L=L;r.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;r.material.color.set(L?0xB23F27:0xE26D3B);r.material.needsUpdate=true;const fx=r.userData.fx;if(fx)[fx.halo].forEach(m=>{m.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;m.material.color.set(L?0x2A6F8C:0xCFEFFF);m.material.needsUpdate=true})}})}
     inv.forEach((r,i)=>{const fx=r.userData.fx;if(!fx)return;const k=busy?0:1,L=dayK>.5,se=$(i?'#sideR':'#sideL'),hv=se&&se.matches(':hover,:focus-visible')?1:0;   // survol ou focus de la zone : le halo se renforce (retour visuel)
       fx.hv=(fx.hv||0)+(hv-(fx.hv||0))*Math.min(1,dt*8);

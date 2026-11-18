@@ -474,3 +474,9 @@ Signalé par Adri. Le lien du bas de la carte (`#plMore`, « Voir la fiche : …
 - Corrigé en passant : l'opacité de l'ombre du cairn était réécrite à .6 à chaque image ; l'« ombre plus dense » (.85) du même jour n'avait donc pas d'effet. C'est maintenant cette ligne qui la fixe.
 
 Vérifié (Chrome 1440, images toutes les 110 ms) : pierre en l'air à l'arrivée, posée en ≈ 0,8 s, fiche composée en ≈ 1 s. Non vérifié : vrai téléphone, GPU modeste.
+
+## Étape 4 (Persévérer) : passe de finition du 18/11/2026
+
+Revue de la scène de la basket et de la flaque, faite point par point (un commit chacun).
+
+1. **Anneaux du ciel retirés** : le sprite de courbes de niveau concentriques (`topoSpr`, `isoLines` sur un canvas 640 × 360) flottait au-dessus de la paire, derrière le titre. Vu d'en face, il ressemblait à un défaut de perspective, pas à des ondes ; la flaque a déjà ses propres ondes (shader du sol, anneaux d'impact). Retiré avec son réglage jour / nuit.
