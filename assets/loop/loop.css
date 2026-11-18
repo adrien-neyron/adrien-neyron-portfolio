@@ -1390,3 +1390,16 @@ html.loop-on #s3 .pcard .route{margin-top:0;color:var(--exp-cta-ink);background:
 html.loop-on #s3 .pcard .route:hover,html.loop-on #s3 .pcard .route:focus-visible{background:var(--exp-cta-hover);border-color:var(--exp-cta-hover)}
 html.loop-on #s3 .pcard.lit{border-color:var(--exp-cta)}
 html.loop-on body.static #s3 .pcard{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Marqueurs des deux zones de la flaque (18/11/2026) : un petit anneau d'eau et son étiquette, posés sur l'onde de la zone (loop.js layoutZones).
+   Au repos l'anneau respire ; au survol ou au focus de la zone, il s'élargit et l'étiquette s'affirme. Décoratifs (aria-hidden) : le nom du bouton porte l'information. */
+html.loop-on .pside .zmk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+html.loop-on .pside .zmk i{position:relative;width:30px;height:12px;border:1.5px solid color-mix(in srgb,var(--wf-c) 85%,transparent);border-radius:50%}
+html.loop-on .pside .zmk i::after{content:"";position:absolute;inset:-1.5px;border:1.5px solid var(--wf-c);border-radius:50%;opacity:0;animation:zmkRip 2.4s ease-out infinite}
+html.loop-on .pside .zmk b{padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--wf-bg) 88%,transparent);color:var(--wf-fg);font:600 11px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform var(--wf-t,.18s) ease,background-color var(--wf-t,.18s) ease}
+html.loop-on #sideR .zmk i::after{animation-delay:1.2s}
+@keyframes zmkRip{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+html.loop-on .pside:hover .zmk i,html.loop-on .pside:focus-visible .zmk i{border-color:var(--wf-c);transform:scale(1.35);transition:transform var(--wf-t,.18s) ease}
+html.loop-on .pside:hover .zmk b,html.loop-on .pside:focus-visible .zmk b{transform:translateY(-2px);background:var(--wf-bg)}
+@media (prefers-reduced-motion:reduce){html.loop-on .pside .zmk i::after{animation:none}html.loop-on .pside .zmk i,html.loop-on .pside .zmk b{transition:none}}
+html.loop-on body.static .pside .zmk{display:none}

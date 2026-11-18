@@ -200,6 +200,17 @@ describe('finitions de la carte des étapes', () => {
   })
 })
 
+describe('étape 4 : deux portes visibles sur la flaque', () => {
+  it('marqueurs « Profil » / « Carnet » dans les boutons des zones, décoratifs, le nom du bouton contient l’étiquette', () => {
+    expect(markup).toMatch(/id="sideL" aria-label="[^"]*profil[^"]*"><span class="zmk" aria-hidden="true"><i><\/i><b>Profil<\/b><\/span><\/button>/)
+    expect(markup).toMatch(/id="sideR" aria-label="[^"]*Carnet[^"]*"><span class="zmk" aria-hidden="true"><i><\/i><b>Carnet<\/b><\/span><\/button>/)
+  })
+  it('cartes : bouton en tête, texte court, 11 ans + 5 ans', () => {
+    expect(markup).toContain('<h3>Le Randonneur</h3><button type="button" class="route" data-side="left">')
+    expect(markup).toContain('<p>11 ans de formation et de management, puis 5 ans de code.</p>')
+  })
+})
+
 describe('swap / escHtml', () => {
   it('swap ignore une balise absente', () => {
     expect(swap('<b>a</b>', '<i>', '</i>', 'x')).toBe('<b>a</b>')

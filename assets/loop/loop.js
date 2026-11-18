@@ -1644,6 +1644,8 @@ const SHOE=(()=>{
     const l0=Math.max(0,L[0]),r1=Math.min(W,R[0]);   // les zones restent dans l'écran, même quand la flaque le dépasse
     $('#sideL').style.cssText=`left:${l0}px;top:${top}px;width:${Math.max(0,C[0]-l0)}px;height:${h}px`;
     $('#sideR').style.cssText=`left:${C[0]}px;top:${top}px;width:${Math.max(0,r1-C[0])}px;height:${h}px`;
+    // marqueurs « Profil » / « Carnet » (18/11/2026) : posés sur l'onde de chaque zone (x = ±2,6 dans l'eau), dans le bouton de la zone
+    [[-1,'#sideL',l0,C[0]-l0],[1,'#sideR',C[0],r1-C[0]]].forEach(([sd,id,x0,bw])=>{const m=$(id+' .zmk');if(!m)return;const P=toScreen(sd*Math.min(3.3,RX*.8),0,.4),x=clamp(P[0]-x0,48,Math.max(48,bw-48));m.style.left=x.toFixed(1)+'px';m.style.top=(P[1]-top).toFixed(1)+'px'});   // un peu à l'écart de la paire (hors des semelles), jamais collé au bord de l'écran
   }
   function screenToWorld(cx,cy){
     cam.updateMatrixWorld();const w=cv.clientWidth,h=cv.clientHeight;
