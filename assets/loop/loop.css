@@ -1403,3 +1403,10 @@ html.loop-on .pside:hover .zmk i,html.loop-on .pside:focus-visible .zmk i{border
 html.loop-on .pside:hover .zmk b,html.loop-on .pside:focus-visible .zmk b{transform:translateY(-2px);background:var(--wf-bg)}
 @media (prefers-reduced-motion:reduce){html.loop-on .pside .zmk i::after{animation:none}html.loop-on .pside .zmk i,html.loop-on .pside .zmk b{transition:none}}
 html.loop-on body.static .pside .zmk{display:none}
+
+/* Titre de l'étape 4, jour (18/11/2026, revue d'Adri) : le halo en --bg (blanc froid, ombre de texte triple + voile) dessinait un contour grisâtre
+   sur le ciel pêche. Plus d'ombre de texte ; un voile local très doux dans la couleur chaude du ciel (--hero-top), plus large et sans bord.
+   Surtitre en cuivre foncé (--exp-meta) : ≥ 4,5:1 même sur ce voile (6,5:1 mesuré ; --acc-text y tombait à 4,4:1). Nuit inchangée. */
+html.loop-on[data-theme="light"] #s3 .pwrap .head{text-shadow:none}
+html.loop-on[data-theme="light"] #s3 .pwrap .head::before{inset:-48px -120px -40px;background:radial-gradient(closest-side,color-mix(in srgb,var(--hero-top) 92%,transparent) 0%,color-mix(in srgb,var(--hero-top) 70%,transparent) 55%,transparent 100%)}
+html.loop-on[data-theme="light"] #s3 .pwrap .head .eyebrow{color:var(--exp-meta)}

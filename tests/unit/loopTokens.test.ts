@@ -91,6 +91,14 @@ describe('jetons jour / nuit', () => {
     expect(ratio(t['--exp-cta-ink'], t['--exp-cta'])).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('titre de l’étape 4, jour : voile chaud (--hero-top) sans ombre de texte, surtitre --exp-meta ≥ 4,5:1 sur ce voile', () => {
+    expect(css).toContain(':root[data-theme="light"] #s3 .pwrap .head{text-shadow:none}')
+    expect(css).toContain(':root[data-theme="light"] #s3 .pwrap .head .eyebrow{color:var(--exp-meta)}')
+    const meta = /:root\[data-theme="light"\]\{--exp-glass[^}]*--exp-meta:(#[0-9A-Fa-f]{6})/.exec(css)?.[1] ?? ''
+    expect(ratio(meta, light['--hero-top'])).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(light['--fg'], light['--hero-top'])).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('anneau de focus visible (≥ 3:1) sur le fond, jour et nuit', () => {
     for (const theme of [light, dark]) expect(ratio(theme['--focus'], theme['--bg'])).toBeGreaterThanOrEqual(3)
   })
