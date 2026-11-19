@@ -673,3 +673,17 @@ Demande d'Adri : « la pluie de la dernière stèle doit être plus importante q
 Désormais (`rainStep`, paramètre `hv` = `stopW` quand le cairn affiché est le dernier) : averse dès que la caméra s'y pose, 240 gouttes / s (≈ 17 × la bruine), plan lointain plein, quelques grosses gouttes devant, pierre mouillée à 80 % ; même débit au début de la séquence (240 → 300), sans creux. Le ralenti commence un peu plus tard (`heroTS` : rainR .07 → .18 au lieu de .02 → .16 ; la bruine du voile suit) pour qu'on voie l'averse à pleine vitesse en arrivant. Rien sous mouvement réduit ni en vue statique.
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit, étape 04 à l'arrêt et cairn final (rainR .03 et .06) ; Vitest 269/269. **Non vérifié :** performances (débit plus élevé plus longtemps), mobile, Safari.
+
+
+## La goutte tombe loin devant la stèle : proportions cohérentes (19/11/2026)
+
+Revue d'Adri : « incohérence de proportion entre la goutte qui tombe au pied du cairn et le cairn flouté qui suit. La goutte doit tomber beaucoup plus loin. » La goutte perlait sur l'arête et tombait au pied du cairn ; la stèle floue de la fin était prise d'un point de vue reculé 26 fois (truquage d'échelle), d'où une stèle petite et lointaine juste après une chute à son pied.
+
+Désormais :
+- **Point d'impact loin devant la stèle** (`heroPlace`) : parmi 4 distances (110 à 200 unités) et 13 angles autour de l'axe de la face, celui où la caméra finale de l'étape 4 est au-dessus du relief, où la ligne de vue vers la stèle passe au-dessus du relief, et où la stèle tombe dans le haut du cadre, un peu de côté. La stèle floue est rendue depuis la **vraie** caméra finale, à sa vraie taille (plus de `HERO_BK`).
+- **Goutte de pluie** (plus de goutte qui perle sur l'arête : `heroDrip` retiré, plus utile) : elle apparaît quand la caméra arrive (ralenti, presque immobile, 8 unités au-dessus du sol), tombe en t² en s'étirant un peu.
+- **Caméra** : depuis l'arrêt sur la stèle, elle recule en arc par le côté en zoomant, le regard gardé sur la stèle qui s'éloigne, puis descend sur la goutte qui apparaît au premier plan (la stèle reste au loin, sur le côté), suit la chute, freine au ras du sol, voit l'impact de côté, recule jusqu'au cadrage de l'étape 4.
+- La trace GPS s'efface pendant la séquence (`heroTrace`) : en reculant au ras de la carte, la caméra la survolait.
+- **Bug corrigé** : un commentaire `//` en ligne avalait `sc.layers.set(5)` dans `heroShot` ; l'« image floue de la stèle » était un rendu de toute la scène (aspect de fumée).
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit sur toute la séquence et l'étape 4 ; Vitest. **Non vérifié :** mobile (le point d'impact est choisi pour le format d'écran au premier passage), Safari, performances.
