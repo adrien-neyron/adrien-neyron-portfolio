@@ -288,6 +288,9 @@ The hero drop is a raindrop that falls **far in front of the last stele** (`hero
 ### Downpour on the last cairn (19/11/2026)
 The last cairn gets a real downpour as soon as the camera rests on it (`rainStep` param `hv` = `stopW`: 240 drops/s vs 14 for the drizzle on the previous cairns, full far layer, a few near drops, stone 80 % wet), continuous into the hero sequence (no reset); slow motion starts later (`heroTS` .07 → .18). Details: `docs/admin-boucle.md`.
 
+### Rain, cairn stones, living slow motion (19/11/2026)
+Cairn stones are smooth pebbles (fine icosphere + 3D noise, flattened top/bottom, merged smooth normals, per-vertex granite colours, slight tilt) instead of flat-shaded facets. During the hero drop: denser slow-motion rain with a real-time refill (`RAIN.vacc`), far rain layer anchored on the drop, ink rim by day; the drop keeps falling slowly on its own once the camera is on it (`HERO_FALL_S`, max of time and scroll, scrolling back brings it back) and its surface wobbles. Details: `docs/admin-boucle.md`.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 

@@ -687,3 +687,14 @@ Désormais :
 - **Bug corrigé** : un commentaire `//` en ligne avalait `sc.layers.set(5)` dans `heroShot` ; l'« image floue de la stèle » était un rendu de toute la scène (aspect de fumée).
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit sur toute la séquence et l'étape 4 ; Vitest. **Non vérifié :** mobile (le point d'impact est choisi pour le format d'écran au premier passage), Safari, performances.
+
+
+## Pluie plus visible, cairn retravaillé, goutte au ralenti vivant (19/11/2026)
+
+Revue d'Adri (capture de jour) : la pluie n'est pas assez visible, le cairn doit être retravaillé, la goutte doit être en mouvement ralenti dès que la caméra arrive sur elle.
+
+- **Pluie** : à l'arrivée sur la goutte, 190 gouttes ralenties remplissent l'air (110 avant), puis un apport continu en temps réel (≈ 30 / s, `RAIN.vacc`) les renouvelle : avant, l'air se vidait en quelques secondes pendant que la caméra descendait. Le plan lointain se cale sur la goutte pendant la séquence (il était calé sur la stèle, à 150 unités et plus : invisible). De jour, l'eau a un liseré encre plein (`uRimK` 1, `uA` .92) et la goutte héroïne perd son liseré blanc de contre-jour (elle disparaissait sur le ciel clair).
+- **Cairn** (tous les cairns) : les pierres étaient des icosaèdres à facettes plates, presque noires à contre-jour. Ce sont maintenant des galets lisses : sphère fine (`IcosahedronGeometry(1,4)`) déformée par un bruit 3D à deux octaves, dessus et dessous aplatis pour l'empilement, normales lissées (sommets regroupés, la géométrie r128 n'étant pas indexée), couleurs par sommet (teinte de granit par galet, moucheture, faces d'appui plus claires), matière sans facettes ; empilement légèrement incliné. De jour, le contre-jour de la séquence est réduit (×.45) : les pierres ne virent plus au noir.
+- **Goutte au ralenti vivant** : dès que la caméra est sur elle, elle descend d'elle-même lentement (90 % de la chute en `HERO_FALL_S` = 16 s), même sans défiler ; le défilement peut aller plus vite (le plus avancé des deux), remonter la ramène. Sa surface oscille (±5,5 %, ≈ 0,8 Hz) et son reflet tourne : elle n'est jamais figée.
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit : cairn à l'arrêt, goutte à 0, 4 et 8 s sans défilement, chute, impact, flaque, étape 4. **Non vérifié :** performances (galets à 2 560 triangles × 4 par cairn, pluie ralentie plus dense), mobile, Safari.
