@@ -543,3 +543,25 @@ La séquence se termine sur l'image exacte de l'étape 4 (raccord « match cut �
 - Caméra : elle suit la goutte du côté de la stèle (`fol.x` = +1,6) et regarde vers l'extérieur, donc la stèle reste hors champ.
 - Vérifié (captures 1440 × 810, jour et nuit) : seule la toute première image de l'approche montre encore la stèle, puisque la caméra part de l'arrêt ; ensuite, plus de stèle à l'image ; le raccord avec l'étape 4 est inchangé.
 - Non vérifié : mobile.
+
+### Goutte héroïne : plan macro photo (19/11/2026)
+Inspiré d'un brief d'Adri (« l'instant d'avant ») : entre la chute 3D et l'impact, un plan macro photographique de la goutte, à quelques millimètres du sol.
+- **Image** : `numero2.jpeg`, **générée par IA** et fournie par Adri. Le script `scripts/hero-macro.py` (numpy, `sips`, `cwebp`, déterministe) en tire `public/loop/macro-drop-{dark,light}{,-m}.webp` (1408 et 800 px, 5 à 18 Ko). Version nuit : la photo, à peine tirée vers le marine. Version jour : luminance inversée et teintée entre ciel pâle et encre ardoise (symétrie jour/nuit). Les éventuels marqueurs de provenance invisibles ne sont pas retirés.
+- **Calque** : `#macro` dans `#s2`, au-dessus du canvas de la carte (`z-index` 3), décoratif (`aria-hidden`). Jetons `--macro-photo`, `--macro-photo-m` et `--macro-flash` dans les deux palettes. L'image n'est chargée qu'à l'approche du dernier cairn (classe `.ld`), et elle est masquée en vue statique.
+- **Chronologie** (`macroSet`, appelée par `heroStep`, en valeurs de `rainR`) :
+
+  | Phase | `rainR` |
+  |---|---|
+  | Chute 3D | .26 → .50 |
+  | Fondu vers la photo | .46 → .50 |
+  | Zoom lent sur la pointe (×1,35, origine au bout de la goutte) | .50 → .58 |
+  | Arrêt sur image | .58 → .583 |
+  | Flash (pic à .59, `--macro-flash`) | .583 → .61 |
+  | Impact 3D | .60 → .68 |
+  | Expansion et raccord avec l'étape 4 | .68 → .90 |
+
+- **Voile du pied de page** (`.stage::after`) : il s'atténue sur la photo (`--ftk`), sinon il teintait de cuivre le bas de la photo de jour. Les pastilles du bas gardent leur propre fond.
+- **Plan final** : le brief prévoit l'avant des chaussures et le bas du jean. Le site n'a pas de modèle de jean, donc on garde les chaussures seules : elles se posent dans la flaque à l'étape 4.
+- **Mouvement réduit et vue statique** : rien, coupe franche (pas de séquence).
+- **Vérifié** : captures 1440 × 810, jour et nuit (fondu, zoom, flash, impact) ; aucune erreur dans la console ; Vitest 269/269.
+- **Non vérifié** : mobile, Lighthouse, poids total de la visite.

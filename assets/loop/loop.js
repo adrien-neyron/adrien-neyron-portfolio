@@ -3493,13 +3493,13 @@ let rainR=0;const RAIN={on:false,drops:null,splash:[],n:110,acc:0,wet:-1};
 /* ---------- Goutte héroïne : transition 3 → 4 en cinématique (19/11/2026) ----------
    Sur le dernier cairn, piloté par rainR (donc par le défilement, rejoué à l'envers) :
    (a) .12 → .26 la caméra rejoint la goutte (un reflet la rend repérable de loin) ;
-   (b) .26 → .56 elle la suit pendant sa chute, juste devant la stèle (léger ralenti) ;
-   (c) .56 → .64 impact : trois anneaux fins, couronne irrégulière (toujours la même), petit jet, sable mouillé ;
-   (d) .64 → .90 l'anneau s'élargit jusqu'à l'ovale de la flaque et se remplit d'eau, la caméra recule jusqu'au cadrage de l'étape 4 ;
+   (b) .26 → .50 elle la suit pendant sa chute, à côté de la stèle (léger ralenti) ; plan macro photo .46 → .60 (zoom lent, flash au contact) ;
+   (c) .60 → .68 impact : trois anneaux fins, couronne irrégulière (toujours la même), petit jet, sable mouillé ;
+   (d) .68 → .90 l'anneau s'élargit jusqu'à l'ovale de la flaque et se remplit d'eau, la caméra recule jusqu'au cadrage de l'étape 4 ;
    (e) .90 → 1 raccord : même image que l'étape 4 (même position relative, même focale, même ovale, à l'échelle HERO_MS) ; fondu très fin.
    Tout est dans un groupe orienté comme la scène de la flaque (x : droite de l'écran, z : vers la caméra), d'où le raccord direct.
    Mouvement réduit et vue statique : rien (rig ne l'appelle pas). */
-const HERO_SIDE=20,HERO_A=[.12,.26],HERO_B=[.26,.56],HERO_C=[.56,.64],HERO_D=[.64,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=4.4;
+const HERO_SIDE=20,HERO_A=[.12,.26],HERO_B=[.26,.50],HERO_C=[.60,.68],HERO_D=[.68,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=4.4;
 const PUD={rx:4.6,rz:2.6,cam:[[2.6,2.1,10.6],36],camN:[[2.0,2.4,16.5],44],ty:1.2};   // scène de la flaque (SHOE) : ovale et caméra de repos (écran large / étroit)
 let HERO=null,heroFov=0,heroD=0;
 const hh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};   // hasard fixe : la couronne est irrégulière mais identique à chaque visite
@@ -3532,13 +3532,22 @@ function heroInit(end){
     m.userData={a:i/14*6.2832+(hh(i)-.5)*.5,s:.018+.03*hh(i+7),v:.7+.6*hh(i+13),hgt:.25+.3*hh(i+21)};return m});
   const jet=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),wMat);jet.renderOrder=13;G.add(jet);
   HERO={G,drop,glint,crown,rings,jet,ground,gMat,wMat,gx,gy,gz,fx,fz,rx,rz,top:Math.max(gy+8,end.base+7)-gy}}
-function heroHide(){if(HERO)HERO.G.visible=false;heroFov=0;heroD=0}
+function heroHide(){if(HERO)HERO.G.visible=false;heroFov=0;heroD=0;macroSet(-1)}
+/* plan macro (photo, 19/11/2026) : la goutte 3D tombe (b), la photo prend le relais (.46 → .50), zoom lent sur la pointe (.50 → .58),
+   arrêt sur image (.58 → .585), flash au contact (pic à .59), puis l'impact 3D (c). Décoratif ; jamais en mouvement réduit ni en vue statique. */
+const macroEl=document.getElementById('macro'),stageEl=document.getElementById('stage');let macroK='';
+function macroSet(r){if(!macroEl)return;
+  if(r>0&&!macroEl.classList.contains('ld'))macroEl.classList.add('ld');   // charge l'image dès l'approche du dernier cairn
+  const mk=r<0?0:sm(.46,.50,r)*(1-sm(.59,.60,r)),mz=1+.35*ease(sm(.50,.58,r)),mf=r<0?0:sm(.583,.59,r)*(1-sm(.59,.61,r));
+  const key=mk.toFixed(3)+mz.toFixed(3)+mf.toFixed(3);if(key===macroK)return;macroK=key;
+  macroEl.style.setProperty('--mk',mk.toFixed(3));macroEl.style.setProperty('--mz',mz.toFixed(3));macroEl.style.setProperty('--mf',mf.toFixed(3));
+  stageEl.style.setProperty('--ftk',(1-.85*mk).toFixed(3))}   // le voile chaud du pied de page s'efface sur la photo (les pastilles du bas gardent leur propre fond)
 /* place la goutte, l'impact, l'eau ; modifie le cadrage de la caméra (camP, camT) ; renvoie le poids de la séquence (0 hors séquence) */
 function heroStep(r,end,camP,camT){
   if(!HERO)heroInit(end);
   const H=HERO,L=theme==='light',G=H.G;
   if(r<=HERO_A[0]){heroHide();return 0}
-  G.visible=true;G.updateMatrixWorld(true);
+  G.visible=true;G.updateMatrixWorld(true);macroSet(r);
   const ub=sm(HERO_B[0],HERO_B[1],r),fall=ub<.5?.6*ub:.3+1.4*(ub-.5),y=lerp(H.top,HERO_R*1.4,clamp(fall));   // chute : lente au milieu, elle reprend sa vitesse avant l'impact
   H.drop.visible=r<HERO_C[0];H.drop.position.set(0,y,0);
   H.wMat.uniforms.uTint.value.setHex(L?0x6FB6D2:0x8FC8DE);H.wMat.uniforms.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);
