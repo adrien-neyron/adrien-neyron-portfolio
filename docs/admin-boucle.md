@@ -664,3 +664,12 @@ Mouvement réduit et vue statique : inchangés (pas de séquence, pas de stèle 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit (rainR .17 à .95 et étape 4 posée) et 390 × 844 nuit ; Vitest 269/269.
 
 **Non vérifié :** Safari et Firefox, vrai téléphone, performances (rendu ponctuel de la stèle dans une cible de 240 à 480 px et flou en JavaScript, une fois par thème et format), Lighthouse ; arrivée directe sur l'étape 4 sans être passé par la carte (la stèle floue n'apparaît alors pas, la carte n'étant pas construite).
+
+
+## Averse sur le dernier cairn, plus forte que la bruine des précédents (19/11/2026)
+
+Demande d'Adri : « la pluie de la dernière stèle doit être plus importante que la stèle précédente ». Avant, le dernier cairn recevait à l'arrêt la même bruine que le précédent (14 gouttes / s, plan lointain à 45 %) ; en entrant dans la séquence de la goutte, le plan lointain repartait de zéro et le ralenti figeait la pluie presque aussitôt.
+
+Désormais (`rainStep`, paramètre `hv` = `stopW` quand le cairn affiché est le dernier) : averse dès que la caméra s'y pose, 240 gouttes / s (≈ 17 × la bruine), plan lointain plein, quelques grosses gouttes devant, pierre mouillée à 80 % ; même débit au début de la séquence (240 → 300), sans creux. Le ralenti commence un peu plus tard (`heroTS` : rainR .07 → .18 au lieu de .02 → .16 ; la bruine du voile suit) pour qu'on voie l'averse à pleine vitesse en arrivant. Rien sous mouvement réduit ni en vue statique.
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit, étape 04 à l'arrêt et cairn final (rainR .03 et .06) ; Vitest 269/269. **Non vérifié :** performances (débit plus élevé plus longtemps), mobile, Safari.

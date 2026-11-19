@@ -722,7 +722,7 @@ function veilInit(){
 function veilSet(p){
   if(veilK<0)veilInit();
   const k=staticMode?0:Math.max(.4*sm(.43,.478,p),sm(.478,.486,p))*(1-sm(.555,.59,p)),t=sm(.51,.545,p);   // bruine avant le dernier cairn, pleine sous l'averse et pendant la goutte, puis s'efface quand l'étape 4 est posée ; teinte : carte → flaque entre l'impact et le raccord
-  {const r=(p-.478)/.062,dz=r<.6?1-sm(.03,.14,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
+  {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
 const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;   // fond photographique du premier écran (opacité 1 → 0 pendant les premiers pixels de défilement)
 let gtxDay=null,gtxNight=null,sceneLt=null,stand,scenery,sceneryNear,mtnGeo,mtnMat,mtnMesh,nearGeo,nearMat,nearMesh,gndMat,rockMat,shadowMat;const farRocks=[],nearRocks=[];
@@ -3599,7 +3599,7 @@ function heroInit(end){
   HERO={G,drop,dMat,glint,crown,rings,ground,gMat,wMat,blur,end,gx,gy,gz,fx,fz,rx,rz,sd:[sl.x/sn,sl.z/sn],fr,aM,top:Math.max(drip.y-gy,1.5),shot:null}}
 function heroHide(){if(HERO)HERO.G.visible=false;heroFov=0;heroD=0;if(rake)rake.color.setHex(0xfff0dc)}
 /* vitesse du temps de la pluie pendant la séquence : ralenti (presque figé) pendant l'approche et la chute, puis averse rapide dès l'impact */
-function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.02,.16,r))):lerp(.035,1.6,sm(HERO_C[0],HERO_C[0]+.04,r))}
+function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.07,.18,r))):lerp(.035,1.6,sm(HERO_C[0],HERO_C[0]+.04,r))}
 /* lumière rasante de l'arrêt sur un cairn (rig et heroShot) */
 function rakeFor(blk){const fx=Math.sin(blk.faceYaw),fz=Math.cos(blk.faceYaw);   // de la gauche de la stèle, basse (≈ 14°), un peu vers l'avant
   rake.position.set(blk.pos.x-fz*60+fx*16,blk.base+16,blk.pos.z+fx*60+fz*16);rake.target.position.copy(blk.pos);rake.intensity=theme==='light'?1.2:.85;rake.color.setHex(0xfff0dc)}
@@ -3705,14 +3705,14 @@ function rainSplash(x,y,z,n,small){
   const r=RAIN.splash.find(s=>s.userData.t<0);if(!r)return;r.userData.k=small?.32:1;r.geometry=RAIN.rgs[small?1:0];
   r.position.set(x+n.x*.15,y+n.y*.15,z+n.z*.15);r.lookAt(x+n.x,y+n.y,z+n.z);r.userData.t=0;r.visible=true;
   if(n.y>.55){const c=RL.crowns.find(q=>q.userData.t<0);if(c){c.position.set(x,y,z);c.scale.setScalar((small?.28:1)*(.75+.5*Math.random()));c.userData.t=0;c.userData.f=-1;c.visible=true}}}   // sur une face à peu près horizontale (dessus de la pierre, sol, eau) : une couronne d'éclaboussure
-function rainStep(r,dt,bk,dz=0){
+function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès que la caméra s'y pose (0 → 1 avec stopW)
   const L=theme==='light',col=L?0x27465C:0xCFE8F2;   // jour : gouttes et anneaux à l'encre de la carte ; nuit : eau claire
   // la pierre se mouille : plus sombre et plus brillante (sans gouttes en mouvement réduit)
-  {const w=Math.max(sm(0,.14,r),.35*dz);if(Math.abs(w-RAIN.wet)>.002){RAIN.wet=w;const[top,side,rock]=bk.mats;   // mouillée dès les premières gouttes (avant : à mi-séquence, on ne la voyait pas foncer)
+  {const w=Math.max(sm(0,.14,r),.35*dz,.8*hv);if(Math.abs(w-RAIN.wet)>.002){RAIN.wet=w;const[top,side,rock]=bk.mats;   // mouillée dès les premières gouttes (avant : à mi-séquence, on ne la voyait pas foncer)
     top.roughness=side.roughness=rock.roughness=lerp(.95,.38,w);top.color.setScalar(lerp(1,.66,w));side.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w));rock.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w))}}
   if(reduce)return;
-  if(!RAIN.on){if(r<=0&&dz<=0)return;rainInit()}
-  const D=RAIN.drops,rate=r>0?lerp(120,300,sm(0,.3,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.9,1,r)):dz*14;   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
+  if(!RAIN.on){if(r<=0&&dz<=0&&hv<=0)return;rainInit()}
+  const D=RAIN.drops,rate=r>0?lerp(240,300,sm(0,.3,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.9,1,r)):Math.max(dz*14,hv*240);   // dernier cairn : averse (≈ 17 × la bruine des cairns précédents), sans creux au début de la séquence   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
   const W3=RAIN.water;{const W=W3;W.uTint.value.setHex(L?0xA9D0E0:0x8FC8DE);W.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);W.uRimK.value=L?.8:0;W.uA.value=L?.85:.8}
   const ts=heroTS(r),hk=HERO&&r>HERO_A[0]?(r>=HERO_C[0]?.92:.4):0,tdt=dt*ts;   // ts : ralenti (goutte héroïne) ; hk : part des gouttes autour d'elle
   if(hk>0&&!RAIN.filled){RAIN.filled=true;RAIN.vol=true;let n=0;for(const d of D.p){if(!d.on&&n<110){rainSpawn(d,bk,1);n++}}RAIN.vol=false}   // au début du ralenti, l'air autour de la goutte est déjà plein de pluie (la caméra est encore loin : rien n'apparaît sous ses yeux)
@@ -3731,7 +3731,7 @@ function rainStep(r,dt,bk,dz=0){
   {const rs=renderer.getSize(new THREE.Vector2());[RL.far,RL.mid,RL.near].forEach(q=>q.m.uniforms.uRes.value.copy(rs));
    RL.far.m.uniforms.uC.value.setHex(L?0x6E8899:0xA9C3D2);M.m.uniforms.uC.value.setHex(L?0x27465C:0xCFE8F2);RL.near.m.uniforms.uC.value.setHex(L?0x46657A:0xDDEEF6);
    const D0=Math.hypot(cam.position.x-bk.pos.x,cam.position.z-bk.pos.z),end=1-sm(.9,1,r);
-   const kF=r>0?sm(0,.12,r)*end:.45*dz,kN=r>0?(sm(0,.08,r)*(1-sm(.1,.16,r))+sm(.62,.7,r)*(1-sm(.84,.95,r))):0;   // loin : dès la bruine ; devant : à l'arrivée sur la stèle et après l'impact (pas pendant le zoom sur la goutte)
+   const kF=r>0?end:Math.max(.45*dz,hv),kN=r>0?(.6*(1-sm(.1,.16,r))+sm(.62,.7,r)*(1-sm(.84,.95,r))):.6*hv;   // bruine : plan lointain à 45 % ; dernier cairn : plan lointain plein et quelques grosses gouttes devant, dès l'arrivée (plus de remise à zéro en entrant dans la séquence)   // loin : dès la bruine ; devant : à l'arrivée sur la stèle et après l'impact (pas pendant le zoom sur la goutte)
    rlCam(RL.far,{w0:D0*1.15+8,w1:D0*3.2+30,v0:46,v1:60,px0:.9,px1:1.25,a0:L?.16:.18,a1:L?.3:.34},kF,tdt,ts,.045);
    rlCam(RL.near,{w0:2.6,w1:8,v0:30,v1:42,px0:7,px1:15,a0:L?.07:.09,a1:L?.13:.17},kN,tdt,ts,.03)}
   RL.crowns.forEach(c=>{if(c.userData.t<0)return;c.userData.t+=tdt/.34;if(c.userData.t>=1){c.userData.t=-1;c.visible=false;return}crownFrame(c,c.userData.t*12);c.quaternion.copy(cam.quaternion)});
@@ -4157,7 +4157,7 @@ function update(l,dt,intro,rain=0,drizzle=0){
   updateSky(l);rig(l,dt,first||iL>0,iL);first=false;
   {const tt=param(l),k=Math.round(kmAt(tt)),g=Math.round(gainAtT(tt)/10);if(k!==totK||g!==totG){totK=k;totG=g;odoSet(kmAt(tt),Math.round(gainAtT(tt)/10)*10)}}   /* sous le titre : kilomètre et dénivelé cumulés évoluent avec l'avancée sur la trace */
   pick();updateUi(l);
-  {const end=blocks.find(x=>x.t>=1),act=blocks.find(x=>x.stopIdx===activeStop),dz=staticMode?0:drizzle,bk=rainR>0?end:(act||end);if(bk)rainStep(rainR,dt,bk,dz);if(rainR<=0&&dz<=0)rainHide()}   // bruine : quelques gouttes autour du cairn affiché, avant l'averse du dernier
+  {const end=blocks.find(x=>x.t>=1),act=blocks.find(x=>x.stopIdx===activeStop),dz=staticMode?0:drizzle,hv=staticMode||!end||act!==end?0:stopW,bk=rainR>0?end:(act||end);if(bk)rainStep(rainR,dt,bk,dz,hv);if(rainR<=0&&dz<=0&&hv<=0)rainHide()}   // bruine : quelques gouttes autour du cairn affiché, avant l'averse du dernier
   warmAhead();renderer.render(scene,cam);placeHolos();
 }
 /* Préchauffage des cairns à venir. Un cairn (pierre gravée 768×576, galets, ombre, perle) n'est envoyé au GPU et ses shaders compilés qu'au premier rendu où il est visible ET dans le champ de la caméra :

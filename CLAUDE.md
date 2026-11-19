@@ -285,6 +285,9 @@ On the last cairn, `heroStep` (driven by `rainR`, reversible) replaces the stele
 ### Hero drop redone: drip from the stele edge (19/11/2026)
 The 3 → 4 cinematic now starts at the stele: the drop beads under the lowest vertex of one end of the engraved stone (`heroDrip`, clear drop line raycast-checked; stone frozen in its rest pose `heroPose` during the sequence), camera orbits there (engraving only seen far and oblique), backlit close-up with a free background behind the drop (`aM`, raycasts), follows the t² fall with the cairn rocks behind it, eases out at ground level, impact seen from the side, pull-back to the step-4 framing. The stele stays as a blurred background (`heroShot`: layer-5 render from a far viewpoint on the same axis `HERO_BK`, JS box blur, full-frame plane) in the map and in the puddle scene (`SHOE.backdrop`). Not done (Adri's choice): slate ground, trouser hem, ground-level camera. Details: `docs/admin-boucle.md`.
 
+### Downpour on the last cairn (19/11/2026)
+The last cairn gets a real downpour as soon as the camera rests on it (`rainStep` param `hv` = `stopW`: 240 drops/s vs 14 for the drizzle on the previous cairns, full far layer, a few near drops, stone 80 % wet), continuous into the hero sequence (no reset); slow motion starts later (`heroTS` .07 → .18). Details: `docs/admin-boucle.md`.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 
