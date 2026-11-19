@@ -3489,32 +3489,40 @@ function placeBlocks(){
    la caméra plonge sur la stèle (zoom avant) puis remonte très haut (zoom arrière) pendant que la flaque apparaît en fondu.
    Chaque goutte connaît son point d'impact dès sa naissance (lancer de rayon sur la stèle et les pierres, sinon le sol) : elle éclate en anneau là où elle tombe.
    prefers-reduced-motion : ni gouttes ni zoom, la pierre se mouille et le fondu fait la transition. */
-let rainR=0;const RAIN={on:false,drops:null,splash:[],n:110,acc:0,wet:-1};
+let rainR=0;const RAIN={on:false,drops:null,splash:[],n:240,acc:0,wet:-1,filled:false,
+  water:{uTint:{value:new THREE.Color(0x8FC8DE)},uSky:{value:new THREE.Color(0xDDEBF2)},uRim:{value:new THREE.Color(0x27465C)},uRimK:{value:0},uA:{value:.8}}};   // eau commune à la pluie et à la goutte héroïne
 /* ---------- Goutte héroïne : transition 3 → 4 en cinématique (19/11/2026) ----------
    Sur le dernier cairn, piloté par rainR (donc par le défilement, rejoué à l'envers) :
-   (a) .12 → .26 la caméra rejoint la goutte (un reflet la rend repérable de loin) ;
-   (b) .26 → .50 elle la suit pendant sa chute, à côté de la stèle (léger ralenti) ; plan macro photo .46 → .60 (zoom lent, flash au contact) ;
-   (c) .60 → .68 impact : trois anneaux fins, couronne irrégulière (toujours la même), petit jet, sable mouillé ;
+   (a) .12 → .28 la pluie passe au ralenti (heroTS), la caméra zoome sur la goutte la plus lointaine (derrière la stèle, à gauche) :
+       d'abord un trait de pluie comme les autres, elle se matérialise en goutte d'eau 3D quand la caméra arrive ;
+   (b) .28 → .60 la caméra la suit dans sa chute ; elle accélère et s'étire en larme avant de toucher le sol ;
+   (c) .60 → .68 impact, la pluie reprend vite et tombe autour (la flaque se forme) : trois anneaux fins, couronne irrégulière (toujours la même), petit jet, sable mouillé ;
    (d) .68 → .90 l'anneau s'élargit jusqu'à l'ovale de la flaque et se remplit d'eau, la caméra recule jusqu'au cadrage de l'étape 4 ;
    (e) .90 → 1 raccord : même image que l'étape 4 (même position relative, même focale, même ovale, à l'échelle HERO_MS) ; fondu très fin.
    Tout est dans un groupe orienté comme la scène de la flaque (x : droite de l'écran, z : vers la caméra), d'où le raccord direct.
    Mouvement réduit et vue statique : rien (rig ne l'appelle pas). */
-const HERO_SIDE=20,HERO_A=[.12,.26],HERO_B=[.26,.50],HERO_C=[.60,.68],HERO_D=[.68,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=4.4;
+const HERO_SIDE=20,HERO_BACK=10,HERO_A=[.12,.28],HERO_B=[.28,.60],HERO_C=[.60,.68],HERO_D=[.68,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=4.4;
 const PUD={rx:4.6,rz:2.6,cam:[[2.6,2.1,10.6],36],camN:[[2.0,2.4,16.5],44],ty:1.2};   // scène de la flaque (SHOE) : ovale et caméra de repos (écran large / étroit)
 let HERO=null,heroFov=0,heroD=0;
 const hh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};   // hasard fixe : la couronne est irrégulière mais identique à chaque visite
 function heroInit(end){
   const fx=Math.sin(end.faceYaw),fz=Math.cos(end.faceYaw),rx=fz,rz=-fx;   // f : de la stèle vers la caméra de l'arrêt ; r : droite à l'écran
   const ray=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),o=new THREE.Vector3();let gx=0,gz=0;
-  for(let k=0;k<6;k++){   // à côté de la stèle, à gauche, à sa hauteur (19/11/2026, demande d'Adri : la caméra qui suit la goutte ne montre pas la gravure), sur le sol dégagé (ni stèle ni rocher, vérifié par lancer de rayon)
-    const L=HERO_SIDE+k*1.5;gx=end.pos.x+fx*1.5-rx*L;gz=end.pos.z+fz*1.5-rz*L;o.set(gx,end.base+80,gz);ray.set(o,dn);
+  for(let k=0;k<6;k++){   // la goutte la plus lointaine : derrière la stèle et à gauche (jamais devant : la gravure reste hors champ), sur le sol dégagé (ni stèle ni rocher, vérifié par lancer de rayon)
+    const L=HERO_SIDE+k*1.5;gx=end.pos.x-fx*HERO_BACK-rx*L;gz=end.pos.z-fz*HERO_BACK-rz*L;o.set(gx,end.base+80,gz);ray.set(o,dn);
     if(!ray.intersectObjects([end.mesh,...end.cairn.children],false).length)break}
   const gy=terrainAt(gx,gz),G=new THREE.Group();G.position.set(gx,gy,gz);G.rotation.y=Math.atan2(-rz,rx);scene.add(G);G.visible=false;
   // goutte en matière d'eau : centre presque transparent, bord Fresnel, un reflet
-  const wMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:{value:new THREE.Color(0xBFE6F5)},uSky:{value:new THREE.Color(0xFFFFFF)}},
+  const wMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:RAIN.water.uTint,uSky:RAIN.water.uSky,uRim:RAIN.water.uRim,uRimK:RAIN.water.uRimK},
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform vec3 uTint,uSky;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),60.);vec3 c=mix(uTint,uSky,f)+sp;gl_FragColor=vec4(c,clamp(.3+.65*f+sp,0.,1.));}'});
-  const drop=new THREE.Mesh(new THREE.SphereGeometry(HERO_R,32,24),wMat);drop.scale.set(1,1.3,1);drop.renderOrder=13;G.add(drop);
+    fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),60.);vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;gl_FragColor=vec4(c,clamp(.3+.65*f+sp,0.,1.));}'});
+  // la goutte : même eau, déformée en larme qui s'étire en tombant (uS : bas rond, haut effilé) ; uFlat : encore un trait de pluie, avant de se matérialiser
+  const dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:wMat.uniforms.uTint,uSky:wMat.uniforms.uSky,uRim:wMat.uniforms.uRim,uRimK:wMat.uniforms.uRimK,uS:{value:0},uFlat:{value:1},uRain:{value:new THREE.Color(0xCFE8F2)},uA:{value:.75},uR:{value:HERO_R}},
+    vertexShader:'uniform float uS,uR;varying vec3 vN;varying vec3 vV;void main(){vec3 p=position/uR;float t=max(p.y,0.);float pin=1.-uS*.82*pow(t,1.35);p.xz*=pin;p.y+=uS*2.3*t*t*t+uS*.35*t;p.y*=1.-uS*.08*step(p.y,0.);'+
+      'vec3 n=normalize(vec3(normal.x,normal.y+uS*1.1*t*(1.-pin)*2.,normal.z));vec4 mv=modelViewMatrix*vec4(p*uR,1.);vN=normalize(normalMatrix*n);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 uTint,uSky,uRain,uRim;uniform float uFlat,uA,uRimK;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),70.);'+
+      'vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;float a=clamp(.28+.67*f+sp,0.,1.);c=mix(c,uRain,uFlat);a=mix(a,uA,uFlat);gl_FragColor=vec4(c,a);}'});
+  const drop=new THREE.Mesh(new THREE.SphereGeometry(HERO_R,40,30),dMat);drop.renderOrder=13;G.add(drop);
   // reflet : un point lumineux de taille constante à l'écran, pour repérer la goutte de loin pendant l'approche
   const gc=document.createElement('canvas');gc.width=gc.height=64;{const x=gc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
   const glint=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false}));glint.scale.setScalar(.035);glint.renderOrder=14;G.add(glint);
@@ -3531,26 +3539,20 @@ function heroInit(end){
   const crown=Array.from({length:14},(_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),wMat);m.renderOrder=13;G.add(m);
     m.userData={a:i/14*6.2832+(hh(i)-.5)*.5,s:.018+.03*hh(i+7),v:.7+.6*hh(i+13),hgt:.25+.3*hh(i+21)};return m});
   const jet=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),wMat);jet.renderOrder=13;G.add(jet);
-  HERO={G,drop,glint,crown,rings,jet,ground,gMat,wMat,gx,gy,gz,fx,fz,rx,rz,top:Math.max(gy+8,end.base+7)-gy}}
-function heroHide(){if(HERO)HERO.G.visible=false;heroFov=0;heroD=0;macroSet(-1)}
-/* plan macro (photo, 19/11/2026) : la goutte 3D tombe (b), la photo prend le relais (.46 → .50), zoom lent sur la pointe (.50 → .58),
-   arrêt sur image (.58 → .585), flash au contact (pic à .59), puis l'impact 3D (c). Décoratif ; jamais en mouvement réduit ni en vue statique. */
-const macroEl=document.getElementById('macro'),stageEl=document.getElementById('stage');let macroK='';
-function macroSet(r){if(!macroEl)return;
-  if(r>0&&!macroEl.classList.contains('ld'))macroEl.classList.add('ld');   // charge l'image dès l'approche du dernier cairn
-  const mk=r<0?0:sm(.46,.50,r)*(1-sm(.59,.60,r)),mz=1+.35*ease(sm(.50,.58,r)),mf=r<0?0:sm(.583,.59,r)*(1-sm(.59,.61,r));
-  const key=mk.toFixed(3)+mz.toFixed(3)+mf.toFixed(3);if(key===macroK)return;macroK=key;
-  macroEl.style.setProperty('--mk',mk.toFixed(3));macroEl.style.setProperty('--mz',mz.toFixed(3));macroEl.style.setProperty('--mf',mf.toFixed(3));
-  stageEl.style.setProperty('--ftk',(1-.85*mk).toFixed(3))}   // le voile chaud du pied de page s'efface sur la photo (les pastilles du bas gardent leur propre fond)
+  HERO={G,drop,dMat,glint,crown,rings,jet,ground,gMat,wMat,gx,gy,gz,fx,fz,rx,rz,top:Math.max(gy+8,end.base+7)-gy}}
+function heroHide(){if(HERO)HERO.G.visible=false;heroFov=0;heroD=0}
+/* vitesse du temps de la pluie pendant la séquence : ralenti (presque figé) pendant l'approche et la chute, puis averse rapide dès l'impact */
+function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.02,.16,r))):lerp(.035,1.6,sm(HERO_C[0],HERO_C[0]+.04,r))}
 /* place la goutte, l'impact, l'eau ; modifie le cadrage de la caméra (camP, camT) ; renvoie le poids de la séquence (0 hors séquence) */
 function heroStep(r,end,camP,camT){
   if(!HERO)heroInit(end);
   const H=HERO,L=theme==='light',G=H.G;
   if(r<=HERO_A[0]){heroHide();return 0}
-  G.visible=true;G.updateMatrixWorld(true);macroSet(r);
-  const ub=sm(HERO_B[0],HERO_B[1],r),fall=ub<.5?.6*ub:.3+1.4*(ub-.5),y=lerp(H.top,HERO_R*1.4,clamp(fall));   // chute : lente au milieu, elle reprend sa vitesse avant l'impact
+  G.visible=true;G.updateMatrixWorld(true);
+  const ua0=sm(HERO_A[0],HERO_A[1],r),ub=sm(HERO_B[0],HERO_B[1],r),fall=.04*ua0+.96*Math.pow(ub,1.7),y=lerp(H.top,HERO_R*1.15,clamp(fall));   // ralenti pendant l'approche (elle descend à peine), puis elle accélère jusqu'au sol
   H.drop.visible=r<HERO_C[0];H.drop.position.set(0,y,0);
-  H.wMat.uniforms.uTint.value.setHex(L?0x6FB6D2:0x8FC8DE);H.wMat.uniforms.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);
+  {const du=H.dMat.uniforms,fl=1-sm(.55,.92,ua0);du.uFlat.value=0;du.uS.value=sm(.15,1,ub);   // trait de pluie (même eau que les autres gouttes) → goutte ronde → larme qui s'étire
+   H.drop.scale.set(lerp(1,.8,fl),lerp(1.05,5.6,fl),lerp(1,.8,fl))}
   H.glint.visible=r<HERO_B[0]+.08;H.glint.position.set(.03,y+.06,0);H.glint.material.opacity=1-sm(HERO_B[0],HERO_B[0]+.08,r);H.glint.material.color.setHex(L?0x2F8FB8:0xFFFFFF);
   // impact
   const uc=clamp((r-HERO_C[0])/(HERO_C[1]-HERO_C[0])),ud=ease(sm(HERO_D[0],HERO_D[1],r)),inC=r>=HERO_C[0];
@@ -3562,8 +3564,8 @@ function heroStep(r,end,camP,camT){
     if(i===0){const k=lerp(.12,.9,t);m.scale.set(lerp(k,ax,ud),lerp(k,az,ud),1);m.material.opacity=(L?.85:.8)*lerp(1,.35,ud)}   // l'anneau de l'impact devient le bord de la flaque
     else{const k=lerp(.1,.7+.25*i,t);m.scale.set(k,k,1);m.material.opacity=(L?.7:.65)*(1-t)*(1-ud)}
     m.material.color.setHex(L?0xFFFFFF:0xCFE8F2)});
-  {const gu=H.gMat.uniforms,w0=.12*sm(HERO_C[0],HERO_C[1],r);gu.uK.value=sm(HERO_A[0]+.04,HERO_B[0]+.06,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1],r);
-   gu.uWa.value.set(lerp(w0,ax,ud),lerp(w0,az,ud));
+  {const gu=H.gMat.uniforms,w0=.9*ease(sm(HERO_C[0]+.01,HERO_C[1],r));gu.uK.value=sm(HERO_A[0]+.04,HERO_B[0]+.06,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1],r);
+   gu.uWa.value.set(lerp(w0,ax,ud)*.985,lerp(w0,az,ud)*.985);
    gu.uSand.value.setHex(L?0xD9CDBA:0x1C222C);gu.uDamp.value.setHex(L?0xA89880:0x10141B);gu.uWater.value.setHex(L?0xB7D2DE:0x151E2A);gu.uSky.value.setHex(L?0xE4EEF5:0x3A4C60)}   // nuit : eau sombre et sable bleu nuit, comme la flaque de l'étape 4
   // caméra : approche (a), suivi (b), au ras de l'impact (c), puis recul jusqu'au cadrage exact de l'étape 4 (d, e)
   const ua=ease(sm(HERO_A[0],HERO_A[1],r)),ut=ease(sm(HERO_A[0],lerp(HERO_A[0],HERO_A[1],.45),r)),arc=Math.sin(Math.PI*ua);
@@ -3573,24 +3575,31 @@ function heroStep(r,end,camP,camT){
   G.localToWorld(fol);G.localToWorld(tgt);
   camP.lerp(fol,ua);camP.x-=H.rx*arc*8;camP.z-=H.rz*arc*8;camP.y+=arc*4;   // approche en arc vers l'extérieur et un peu en hauteur
   camT.lerp(tgt,ut);
-  heroFov=ud>0?lerp(baseFov(),pc[1],ud):0;heroD=ud;   // focale de l'étape 4 au moment du raccord ; heroD : le dernier cairn s'estompe pendant l'expansion
+  {const z=baseFov()*.72;heroFov=ud>0?lerp(z,pc[1],ud):lerp(baseFov(),z,ua)}heroD=ud;   // zoom pendant l'approche, puis focale de l'étape 4 au raccord ; heroD : le dernier cairn s'estompe pendant l'expansion
   return ua}
 function rainInit(){
-  const DN=RAIN.n,g=new THREE.SphereGeometry(.1,6,4);g.scale(1,7,1);   // goutte étirée par la vitesse : un trait vu de partout
-  const m=new THREE.MeshBasicMaterial({color:0xCFE8F2,transparent:true,opacity:.75,depthWrite:false});
+  const DN=RAIN.n,g=new THREE.SphereGeometry(.1,12,10);g.scale(1,7,1);   // goutte étirée par la vitesse (un trait) ; au ralenti l'instance est écrasée : elle redevient ronde
+  const W=RAIN.water,m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:W,   // même eau que la goutte héroïne : Fresnel, reflet, liseré sombre de jour
+    vertexShader:'varying vec3 vN;varying vec3 vV;void main(){mat4 mm=modelMatrix*instanceMatrix;vec4 mv=viewMatrix*mm*vec4(position,1.);vN=normalize(mat3(viewMatrix)*mat3(mm)*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK,uA;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),40.);vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp*.8;gl_FragColor=vec4(c,uA*clamp(.42+.58*f+sp,0.,1.));}'});
   const im=new THREE.InstancedMesh(g,m,DN);im.frustumCulled=false;im.renderOrder=12;im.count=0;scene.add(im);
   RAIN.drops={im,p:Array.from({length:DN},()=>({on:false,x:0,y:0,z:0,v:0,hy:0,hn:new THREE.Vector3(0,1,0)})),o:new THREE.Object3D(),ray:new THREE.Raycaster(),dn:new THREE.Vector3(0,-1,0),o3:new THREE.Vector3()};
   const rg=new THREE.RingGeometry(.55,.8,28);
   for(let i=0;i<34;i++){const r=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xCFE8F2,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));r.visible=false;r.renderOrder=12;r.userData.t=-1;scene.add(r);RAIN.splash.push(r)}
   RAIN.on=true}
-function rainSpawn(d,bk){
-  const D=RAIN.drops,a=Math.random()*6.283,rr=Math.sqrt(Math.random())*18;   // disque de 18 unités autour du cairn (la stèle fait ≈ 10 de demi-largeur)
+function rainSpawn(d,bk,hk=0){
+  const D=RAIN.drops;
+  if(HERO&&RAIN.vol){const H=HERO,bz=1.5+Math.random()*12,bx=(Math.random()-.5)*(2+.7*bz);   // ralenti : l'air derrière la goutte (dans le champ de la caméra qui la suit), sur toute la hauteur de sa chute
+    d.x=H.gx+H.rx*bx-H.fx*bz;d.z=H.gz+H.rz*bx-H.fz*bz;d.y=H.gy+.4+Math.random()*(H.top+3);d.v=62+Math.random()*16;d.on=true;d.sm=true;d.hy=H.gy+.04;d.hn.set(0,1,0);return}
+  if(HERO&&Math.random()<hk){const a=Math.random()*6.283,rr=1.2+Math.sqrt(Math.random())*6.5;   // autour de la goutte héroïne, puis de la flaque : la pluie tombe dans l'eau
+    d.x=HERO.gx+Math.cos(a)*rr;d.z=HERO.gz+Math.sin(a)*rr;d.y=HERO.gy+4+Math.random()*16;d.v=62+Math.random()*16;d.on=true;d.sm=true;d.hy=HERO.gy+.04;d.hn.set(0,1,0);return}
+  d.sm=false;const a=Math.random()*6.283,rr=Math.sqrt(Math.random())*18;   // disque de 18 unités autour du cairn (la stèle fait ≈ 10 de demi-largeur)
   d.x=bk.pos.x+Math.cos(a)*rr;d.z=bk.pos.z+Math.sin(a)*rr;d.y=bk.base+26+Math.random()*34;d.v=62+Math.random()*16;d.on=true;
   D.o3.set(d.x,bk.base+80,d.z);D.ray.set(D.o3,D.dn);
   const hit=D.ray.intersectObjects([bk.mesh,...bk.cairn.children],false)[0];
   if(hit){d.hy=hit.point.y;d.hn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld)}else{d.hy=terrainAt(d.x,d.z)+.3;d.hn.set(0,1,0)}}
-function rainSplash(x,y,z,n){
-  const r=RAIN.splash.find(s=>s.userData.t<0);if(!r)return;
+function rainSplash(x,y,z,n,small){
+  const r=RAIN.splash.find(s=>s.userData.t<0);if(!r)return;r.userData.k=small?.32:1;
   r.position.set(x+n.x*.15,y+n.y*.15,z+n.z*.15);r.lookAt(x+n.x,y+n.y,z+n.z);r.userData.t=0;r.visible=true}
 function rainStep(r,dt,bk,dz=0){
   const L=theme==='light',col=L?0x27465C:0xCFE8F2;   // jour : gouttes et anneaux à l'encre de la carte ; nuit : eau claire
@@ -3599,21 +3608,24 @@ function rainStep(r,dt,bk,dz=0){
     top.roughness=side.roughness=rock.roughness=lerp(.95,.42,w);top.color.setScalar(lerp(1,.72,w));side.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w));rock.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w))}}
   if(reduce)return;
   if(!RAIN.on){if(r<=0&&dz<=0)return;rainInit()}
-  const D=RAIN.drops,rate=r>0?lerp(40,220,sm(0,.35,r))*(1-sm(.9,1,r)):dz*14;   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
-  D.im.material.color.setHex(col);D.im.material.opacity=L?.6:.75;
-  RAIN.acc+=rate*dt;
+  const D=RAIN.drops,rate=r>0?lerp(40,220,sm(0,.35,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.9,1,r)):dz*14;   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
+  {const W=RAIN.water;W.uTint.value.setHex(L?0xA9D0E0:0x8FC8DE);W.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);W.uRimK.value=L?.8:0;W.uA.value=L?.85:.8}
+  const ts=heroTS(r),hk=HERO&&r>HERO_A[0]?(r>=HERO_C[0]?.92:.4):0,tdt=dt*ts;   // ts : ralenti (goutte héroïne) ; hk : part des gouttes autour d'elle
+  if(hk>0&&!RAIN.filled){RAIN.filled=true;RAIN.vol=true;let n=0;for(const d of D.p){if(!d.on&&n<110){rainSpawn(d,bk,1);n++}}RAIN.vol=false}   // au début du ralenti, l'air autour de la goutte est déjà plein de pluie (la caméra est encore loin : rien n'apparaît sous ses yeux)
+  else if(hk===0)RAIN.filled=false;
+  RAIN.acc+=rate*tdt;
   let k=0;
   for(const d of D.p){
-    if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk)}
+    if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk,hk)}
     if(!d.on)continue;
-    d.y-=d.v*dt;
-    if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn);continue}
-    if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<9)continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
-    D.o.position.set(d.x,d.y,d.z);D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}
+    d.y-=d.v*tdt;
+    if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm);continue}
+    if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<(ts>.5?42:20))continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
+    D.o.position.set(d.x,d.y,d.z);{const q=Math.min(ts,1);D.o.scale.set(lerp(1,.3,q),lerp(.2,1,q),lerp(1,.3,q))}D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}   // au ralenti, plus de traînée : la goutte redevient ronde
   RAIN.acc=Math.min(RAIN.acc,4);D.im.count=k;D.im.instanceMatrix.needsUpdate=true;
-  RAIN.splash.forEach(s=>{if(s.userData.t<0)return;s.userData.t+=dt/.45;const u=s.userData.t;
+  RAIN.splash.forEach(s=>{if(s.userData.t<0)return;s.userData.t+=tdt/.45;const u=s.userData.t;
     if(u>=1){s.userData.t=-1;s.visible=false;return}
-    s.material.color.setHex(col);s.scale.setScalar(.6+2.4*u);s.material.opacity=(L?.55:.7)*(1-u)*(1-u)})}
+    s.material.color.setHex(col);s.scale.setScalar((.6+2.4*u)*(s.userData.k||1));s.material.opacity=(L?.55:.7)*(1-u)*(1-u)})}
 function rainHide(){if(!RAIN.on)return;RAIN.drops.im.count=0;RAIN.drops.p.forEach(d=>d.on=false);RAIN.splash.forEach(s=>{s.userData.t=-1;s.visible=false});RAIN.acc=0}
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!OK)return;renderer.setSize(w,h,false);{const bs=renderer.getDrawingBufferSize(new THREE.Vector2()),k=bs.x/w;FATS.forEach(m=>{m.uniforms.uRes.value.copy(bs);m.uniforms.uW.value=m.userData.cw*k})}cam.aspect=w/h;if(!staticMode)cam.fov=baseFov();cam.updateProjectionMatrix();placeBlocks()}
 

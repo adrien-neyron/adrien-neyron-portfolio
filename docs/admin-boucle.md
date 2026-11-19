@@ -565,3 +565,24 @@ Inspiré d'un brief d'Adri (« l'instant d'avant ») : entre la chute 3D et l'im
 - **Mouvement réduit et vue statique** : rien, coupe franche (pas de séquence).
 - **Vérifié** : captures 1440 × 810, jour et nuit (fondu, zoom, flash, impact) ; aucune erreur dans la console ; Vitest 269/269.
 - **Non vérifié** : mobile, Lighthouse, poids total de la visite.
+
+### Goutte héroïne : ralenti de la pluie et larme 3D (19/11/2026, remplace le plan macro photo)
+À la demande d'Adri, le plan photo (`#macro`, `macro-drop-*.webp`, `scripts/hero-macro.py`) est **supprimé** : tout se joue en 3D, dans la pluie. Fichiers mis à la corbeille ; ils restent récupérables dans le commit 49f719d.
+
+Séquence sur le dernier cairn, pilotée par `rainR` :
+
+| Phase | `rainR` | Ce qu'on voit |
+|---|---|---|
+| Ralenti | .02 → .16 | La pluie passe au ralenti (`heroTS` : temps de la pluie × 0,035). Au ralenti, les gouttes perdent leur traînée et redeviennent rondes ; elles sont aussi plus fines à pleine vitesse. |
+| Approche | .12 → .28 | La caméra zoome (focale × 0,72) sur la goutte la plus lointaine, derrière la stèle et à gauche (`HERO_BACK` 10, `HERO_SIDE` 20). La gravure reste hors champ. |
+| Chute | .28 → .60 | La goutte, d'abord un trait de pluie comme les autres, se matérialise en goutte 3D. Elle accélère et s'étire en larme (`dMat`, `uS` : bas rond, haut effilé). |
+| Impact | .60 → .68 | Anneaux, couronne et jet. L'eau se forme dans le premier anneau. La pluie reprend vite (× 1,6, débit × 2,5) et tombe autour, dans l'eau (petites ondes). |
+| Expansion | .68 → .90 | La flaque grandit avec l'anneau jusqu'à l'ovale de l'étape 4. |
+| Raccord | .90 → 1 | Raccord avec l'étape 4, inchangé. |
+
+Détails :
+- **Une seule eau** : la pluie (désormais une matière d'eau instanciée, `RAIN.water`) et la goutte héroïne partagent les mêmes réglages (Fresnel, reflet). De jour, un liseré ardoise rend la goutte lisible sur le ciel clair.
+- **Air plein au ralenti** : au début du ralenti, 110 gouttes sont placées derrière la goutte, dans le champ de la caméra qui la suit (`RAIN.vol`). Réservoir porté à 240 gouttes. Aucune goutte ordinaire à moins de 4,5 à 6,5 unités de la caméra.
+- **Mouvement réduit et vue statique** : rien (pas de séquence, pas de ralenti).
+- **Vérifié** : captures 1440 × 810, jour et nuit, à chaque phase ; aucune erreur dans la console ; Vitest.
+- **Non vérifié** : mobile, performances (240 gouttes instanciées), Lighthouse.
