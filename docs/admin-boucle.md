@@ -743,3 +743,16 @@ Demande d'Adri : affiner les gouttes, avec un cahier des charges « Awwwards » 
 - Focus clavier du menu et du pied de page : inchangés (viseur WAYFINDER, contours `--focus`), déjà conformes.
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit (cairn, goutte, souris à gauche / à droite) ; Vitest. **Non vérifié :** coût du second rendu (demi-résolution, seulement pendant la séquence) sur mobile, Safari, Lighthouse.
+
+
+## Une seule goutte (19/11/2026)
+
+Revue d'Adri : « toutes les gouttes ne se ressemblent pas ». Pendant le ralenti cohabitaient trois rendus : la goutte héroïne (larme 3D en réfraction), les gouttes ralenties autour d'elle (sphères 3D étirées en ovale, liseré marqué) et le volume de pluie (points plats colorés, taches floues près de la caméra).
+
+Désormais une seule forme et une seule matière :
+- **Forme** : `tearGeo` précalcule la larme de la goutte héroïne (même déformation que son vertex shader, `uS` = .35) ; les gouttes ralenties (`RAIN.drops`) et celles du volume de pluie l'utilisent.
+- **Matière** : le shader des gouttes de pluie reprend exactement celui de la goutte héroïne (Fresnel, reflet, réfraction et dispersion).
+- **Volume de pluie au ralenti** : jusqu'à 70 unités, ses gouttes sont dessinées en larmes 3D (`RV.im`, même matière) ; leurs traits et taches s'effacent (au-delà, de simples points, trop petits pour qu'on y voie une forme). À pleine vitesse, toutes redeviennent des traits du même style.
+- Seule la taille varie (distance, ± 25 % par goutte).
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit pendant l'approche, le ralenti et la chute ; Vitest. **Non vérifié :** performances (jusqu'à environ 1 000 larmes instanciées pendant le ralenti), mobile, Safari.
