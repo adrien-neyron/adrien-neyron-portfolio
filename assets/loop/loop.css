@@ -1413,3 +1413,8 @@ html.loop-on[data-theme="light"] #s3 .pwrap .head .eyebrow{color:var(--exp-meta)
 
 /* Transition 3 → 4 (19/11/2026) : le titre de l'étape 4 arrive en dernier, un temps après la basket posée (--h3k posé par loop.js) */
 html.loop-on #s3 .pwrap .head{opacity:var(--h3k,1)}
+
+/* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
+   La garde « fantôme » le rend inert sous 35 % d'opacité. */
+html.loop-on #s2.hero .pl-dock{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
+@media (prefers-reduced-motion:reduce){html.loop-on #s2.hero .pl-dock{transition:none}}
