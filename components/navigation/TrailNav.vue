@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onUnmounted } from "vue";
-import { NAV_STEPS, sceneHref } from "~/data/navigation";
+import { NAV_STEPS, NAV_SECONDARY, sceneHref } from "~/data/navigation";
 
 /**
  * En-tête unique des pages, calqué sur celui de l'accueil : marque à gauche, puis « Étapes | Projets | Outils »
@@ -92,6 +92,15 @@ onUnmounted(() => { panel.value = null; });
             </ul>
           </li>
         </ol>
+        <!-- 06 · Le carnet : entrée secondaire, hors du parcours en cinq étapes (découpage du 19/11/2026) -->
+        <p class="sec-h" aria-hidden="true">Hors parcours</p>
+        <ul class="sec-list">
+          <li :class="['step', 'step-sec', { 'is-active': stepActive(NAV_SECONDARY.links) }]">
+            <NuxtLink :to="NAV_SECONDARY.links[0].path" :aria-current="stepActive(NAV_SECONDARY.links) ? 'page' : undefined" :class="['lnk', 'lnk-sec', { 'is-active': stepActive(NAV_SECONDARY.links) }]">
+              <span class="step-n" aria-hidden="true">06</span><span class="sec-m">{{ NAV_SECONDARY.metaphor }}</span><span class="sec-l">{{ NAV_SECONDARY.label }}</span>
+            </NuxtLink>
+          </li>
+        </ul>
       </nav>
     </Transition>
 
@@ -175,6 +184,13 @@ onUnmounted(() => { panel.value = null; });
   font-family: var(--font-mono); font-size: 15px; color: var(--color-text);
 }
 .lnk:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+/* 06 · Le carnet : entrée secondaire, séparée du parcours par un filet et un intitulé discret */
+.sec-h { margin: 10px 16px 2px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+.sec-list { list-style: none; margin: 0; padding: 0 8px 4px; }
+.lnk-sec { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; row-gap: 2px; }
+.lnk-sec .step-n { grid-row: 1 / 3; font-family: var(--font-mono); font-size: 11px; }
+.sec-m { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text); }
+.sec-l { grid-column: 2; font-size: 12px; color: var(--color-muted); }
 .lnk.is-active { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
 @media (prefers-reduced-motion: reduce) {

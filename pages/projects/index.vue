@@ -68,7 +68,7 @@ const countLabel = computed(() => {
             <li aria-current="page">Projets</li>
           </ol>
         </nav>
-        <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-4">L'ascension · Les projets</p>
+        <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-4">Les réalisations · Projets et études de cas</p>
         <h1 class="text-4xl sm:text-6xl leading-[1.02] text-(--color-text) max-w-3xl">
           Chaque projet est une trace, <em class="text-(--color-accent)">avec ses passages délicats.</em>
         </h1>

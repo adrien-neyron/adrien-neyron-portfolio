@@ -144,7 +144,7 @@ function onSubmit() {
           <p class="text-xs text-[var(--color-muted)]">Depuis le 17/11/2026, le cadran n'affiche plus de nom : en haut, l'azimut en direct (ex. « 342° NNO ») ; en bas, en arc, la signature « CALIBRE AN-01 · RGAA 4.1 · WCAG 2.1 AA ». Ces textes sont fixes (pas de champ ici). Le nom saisi auparavant reste en base, il n'est plus affiché. Le métier, les valeurs et l'expérience sont dans le texte de la page et au survol du cadran.</p>
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
-          <legend class="admin-label px-1">Étape « S'équiper »</legend>
+          <legend class="admin-label px-1">Étape 02 « L'atelier »</legend>
           <div>
             <label for="pr-tools-eyebrow" class="admin-label">Surtitre</label>
             <input id="pr-tools-eyebrow" v-model="form.loopToolsEyebrow" type="text" maxlength="60" class="admin-input" />
@@ -159,7 +159,7 @@ function onSubmit() {
           </div>
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
-          <legend class="admin-label px-1">Étape « L'ascension » (carte des étapes)</legend>
+          <legend class="admin-label px-1">Étape 03 « Les réalisations » (carte des étapes)</legend>
           <div>
             <label for="pr-map-eyebrow" class="admin-label">Surtitre</label>
             <input id="pr-map-eyebrow" v-model="form.loopMapEyebrow" type="text" maxlength="60" class="admin-input" />

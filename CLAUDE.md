@@ -306,6 +306,9 @@ All slow-motion drops share the hero teardrop shape (`tearGeo`) and the hero wat
 ### 3D splash at the hero impact (19/11/2026)
 The hero impact is a real 3D splash in the refractive water (`heroSplash`): thin flared crown sheet with 14 spikes and a light-catching crest, teardrop droplets on ballistic paths, Worthington jet with a detaching drop, shader ripples in the water (`uRp`, `uRa`) instead of drawn rings; scroll-driven. The sprite atlas (`splashAtlas`) remains only for rain splashes outside the sequence. Details: `docs/admin-boucle.md`.
 
+### Step names (19/11/2026)
+Steps are now 01 Le cap · 02 L'atelier · 03 Les réalisations · 04 Le parcours · 05 La prochaine cordée, plus a secondary 06 Le carnet (`NAV_SECONDARY`, shown after the steps under « Hors parcours » in both menus, links to `/carnet`). Scene anchors unchanged (`equiper`, `ascension`, `randonneur`, `bivouac`). Mirrored in `loop.html` menu, `DIAL_STEPS`, `NAMES`, guided tour, default eyebrows; admin-saved eyebrows in Mongo still override the defaults. Details: `docs/audit-coherence.md`. This supersedes the step names listed in « Navigation (one menu) » and « Menu → scènes de l'accueil » above.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 

@@ -345,7 +345,7 @@ const NEEDLE_PIV=.06,DIAL_R=1.98,NDL={ok:false,w:0,tip:[0,0],piv:[0,0]};   // pi
 const DIAL_NIGHT={bg:'#050607',pat:'rgba(255,255,255,.05)',tickBig:'#E6F4F1',tick:'rgba(200,210,216,.6)',ring:'rgba(255,255,255,.35)',N:'#E26D3B',card:'#E6F4F1',inter:'#9AA4AB',deg:'#B8C0C6',lab:'#AEB8BF',val:'#E6F4F1',qual:'#C9D1D6',rTitle:'#E6F4F1',rDesc:'#B9C2CA'};
 const DIAL_DAY={bg:'#F2EEE6',pat:'rgba(60,40,20,.045)',tickBig:'#1B1712',tick:'rgba(27,23,18,.62)',ring:'rgba(27,23,18,.45)',N:'#A8401B',card:'#1B1712',inter:'#5F584D',deg:'#554E43',lab:'#554E43',val:'#1B1712',qual:'#3F392F',rTitle:'#1B1712',rDesc:'#3F392F'};
 let dialAimK=null;   // point cardinal actif dessiné sur le cadran (redessiné seulement quand il change)
-const DIAL_STEPS=[['01','LA TRACE'],['02',"S'ÉQUIPER"],['03',"L'ASCENSION"],['04','LE RANDONNEUR'],['05','LE BIVOUAC']];let dialStep=0;   // étape affichée en bas du cadran (mêmes noms que le menu « Étapes », data/navigation.ts)
+const DIAL_STEPS=[['01','LE CAP'],['02',"L'ATELIER"],['03','LES RÉALISATIONS'],['04','LE PARCOURS'],['05','LA PROCHAINE CORDÉE']];let dialStep=0;   // étape affichée en bas du cadran (mêmes noms que le menu « Étapes », data/navigation.ts)
 const AZ16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];   // rose des vents en français (O = ouest)
 const dialPal=()=>theme==='light'?DIAL_DAY:DIAL_NIGHT;   // cadran clair en mode jour (contrastes ≥ 4,5:1 sur le papier #F2EEE6)
 function makeDial(){   // écran MIP : boussole numérique ; nuit : fond noir, traits blancs ; jour : fond papier, traits encre
@@ -2459,7 +2459,7 @@ function restartAdventure(){
 restartBtn.addEventListener('click',restartAdventure);
 
 /* ---------- Boucle : rendu ---------- */
-const NAMES=['Se repérer','S\'équiper','Monter','Persévérer','Se poser'];
+const NAMES=['Le cap','L\'atelier','Les réalisations','Le parcours','La prochaine cordée'];   // annonces « Scène n sur 5 » : mêmes noms que le menu (découpage du 19/11/2026)
 let curName=-1,sceneSay='';   // sceneSay : annonce de scène à joindre à celle de l'étape (en entrant sur la carte, l'une n'écrase pas l'autre)
 function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.95?4:0}
 /* Deux palettes pour la barre de progression : la boucle (cuivre, la teinte de la marque) et la trace de la carte (blanc givre et émeraude, comme la trace) ; elle passe de l'une à l'autre en fondu quand la carte apparaît et disparaît */
@@ -3132,9 +3132,9 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
 const tourEl=$('#tour'),tourLbl=$('#tourLbl'),tPause=$('#tPause'),tSkip=$('#tSkip'),tStop=$('#tStop'),tPauseIc=$('#tPauseIc');
 const TOUR={on:false,paused:false,hold:0,i:0,pts:[],phase:'dwell',t:0,dw:0,y0:0,y1:0,dur:1,raf:0,last:0,hide:0};
 function tourPlan(){
-  const pts=[{p:0,move:0,dwell:.9,name:'Se repérer'},{p:.225,move:3.6,dwell:3.2,name:'S\'équiper'}];
+  const pts=[{p:0,move:0,dwell:.9,name:'Le cap'},{p:.225,move:3.6,dwell:3.2,name:'L\'atelier'}];
   PARC.stopPs().forEach((s,i)=>pts.push({p:s.p,move:i===0?3.4:2.4,dwell:i===0?2.2:3.6,name:s.name}));
-  pts.push({p:.64,move:4,dwell:4.5,name:'Persévérer'},{p:.875,move:4.6,dwell:5.5,name:'Se poser'},{p:.918,move:2.4,dwell:3,name:'Recommencer'});
+  pts.push({p:.64,move:4,dwell:4.5,name:'Le parcours'},{p:.875,move:4.6,dwell:5.5,name:'La prochaine cordée'},{p:.918,move:2.4,dwell:3,name:'Recommencer'});
   return pts;
 }
 function tourGoto(i){

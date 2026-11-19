@@ -150,3 +150,25 @@ Hex ou `rgba()` dans le code des pages et composants (hors boucle) : `TrailNav.v
 ## Durée d'expérience tranchée (18/11/2026)
 
 Décision d'Adri : **11 ans de formation et de management, puis 5 ans de code** (au lieu de 12 + 5). Cohérent avec l'étape Départ (sept. 2010 – oct. 2021, 11 ans) signalée plus haut. Appliqué : description de l'accueil et `og:description` (`components/loop/LoopHome.vue`) ; la boucle (`loop.html` : preuve « 11 ans », carte « Le Randonneur », fiche profil) et `/about` disaient déjà 11 ans. À vérifier par Adri dans /admin : les textes saisis en base (accroche « Le Randonneur », faits) ne sont pas modifiés par le code. Reste ouvert : « 10 ans dans les secteurs du sport, du tourisme et du social » dans la chronologie de `/about`.
+
+
+## Découpage des étapes du 19/11/2026
+
+Demande d'Adri : redécouper les parties du site.
+
+| N° | Étape (métaphore) | Libellé | Page | Scène (ancre, inchangée) |
+|---|---|---|---|---|
+| 01 | Le cap | Identité et introduction | `/` | `/` |
+| 02 | L'atelier | Expertise, services et outils | `/ai-tools` | `/#equiper` |
+| 03 | Les réalisations | Projets et études de cas | `/projects` | `/#ascension` |
+| 04 | Le parcours | Expérience et profil | `/about` | `/#randonneur` |
+| 05 | La prochaine cordée | Contact et collaboration | `/contact` | `/#bivouac` |
+| 06 | Le carnet (secondaire, hors parcours) | Blog, notes de terrain et veille | `/carnet` | — |
+
+- Source unique : `data/navigation.ts` (`NAV_STEPS`, nouvelle entrée `NAV_SECONDARY`, `NAV_LINKS` = étapes puis carnet). Le carnet n'est plus rangé sous l'étape 04 : il est affiché après les cinq étapes, sous l'intitulé « Hors parcours », dans le menu des pages (`TrailNav.vue`) et dans celui de l'accueil (`loop.html`, `.sec-nav`, un lien et non un bouton de scène).
+- Repris partout : menu de l'accueil, cadran (`DIAL_STEPS`, « 05 LA PROCHAINE CORDÉE » réduit automatiquement pour tenir), barre d'altitude (lue dans le menu), annonces « Scène n sur 5 » (`NAMES`), visite guidée, surtitres par défaut des scènes 02, 03 et 04 (`loop.html`, `data/loopTexts.ts`), surtitre de `/projects`, intitulés de l'admin › Profil, lien « Retour à la scène » des pages (lu dans `NAV_STEPS`).
+- Ancres des scènes inchangées (`equiper`, `ascension`, `randonneur`, `bivouac`) : identifiants internes, pour ne casser aucun lien déjà partagé.
+- Libellés en français (le site n'emploie pas l'anglais) : « Projects / Case studies » → « Projets et études de cas », « Experience / Developer profile » → « Expérience et profil ».
+- **À faire dans /admin › Profil** : si les surtitres des étapes 02 et 03 (`loopToolsEyebrow`, `loopMapEyebrow`) ont été enregistrés en base, ils priment sur ces textes par défaut et gardent les anciens noms : les vider ou les retaper.
+- Inchangé : « Le Randonneur » reste le nom de la page de profil `/about` et de sa carte (ce n'est pas un nom d'étape) ; aucun contenu nouveau n'a été écrit (domaines d'intervention, services, méthode).
+- Tests : `tests/unit/navigation.test.ts` (nouveau test du découpage et de l'entrée secondaire), `tests/unit/loopMarkup.test.ts`.

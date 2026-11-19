@@ -63,7 +63,7 @@ describe('applyLoopContent', () => {
   it('un champ vide garde le texte par défaut du champ voisin', () => {
     const out = applyLoopContent(markup, { toolsHead: { title: 'Seul le titre' } })
     expect(out).toContain('<h2>Seul le titre</h2>')
-    expect(out).toContain("S'équiper · Outils développés")
+    expect(out).toContain("L'atelier · Expertise, services et outils")
   })
 
   it('échappe le HTML saisi (pas d’injection)', () => {
@@ -105,7 +105,7 @@ describe('WAYFINDER : rail d’altitude', () => {
   it('repère actif dans le curseur de la barre (décorative), 5 repères = 5 étapes du menu', () => {
     const i = markup.indexOf('class="altrail"'), rail = markup.slice(i, markup.indexOf('</div>', i))
     expect(rail).toContain('aria-hidden="true"')
-    expect(rail).toMatch(/<span class="wcur" id="railCur"><b id="railNum">01 \/ 05<\/b> <span id="railName">La trace<\/span><\/span>/)
+    expect(rail).toMatch(/<span class="wcur" id="railCur"><b id="railNum">01 \/ 05<\/b> <span id="railName">Le cap<\/span><\/span>/)
     expect(rail.match(/class="tk"/g)).toHaveLength(5)
     expect(markup.match(/<li><button type="button" data-h=/g)).toHaveLength(5)
   })
