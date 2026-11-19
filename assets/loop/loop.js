@@ -3401,17 +3401,17 @@ function initScene(){
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i;pos.setY(k,H[k]);pos.setX(k,bx0+i*cell);pos.setZ(k,bz0+j*cell)}
   mat=new THREE.ShaderMaterial({
     extensions:{derivatives:true},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{uLineK:{value:1},uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
+    uniforms:{uLineK:{value:1},uT:{value:0},uBr:{value:0},uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
     vertexShader:'varying float vH;varying vec3 vW;varying vec3 vView;void main(){vH=position.y;vW=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;gl_Position=projectionMatrix*mv;}',
     fragmentShader:`precision highp float;
-      uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe,uLineK;uniform vec2 uC,uF;uniform vec4 uMask;
+      uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe,uLineK,uT,uBr;uniform vec2 uC,uF;uniform vec4 uMask;
       varying float vH;varying vec3 vW;varying vec3 vView;
       void main(){
         float t=smoothstep(uMin,uMax,vH);
         /* courbes de niveau (revue du 18/11/2026) : ton sur ton, fines (≈ 0,75 px), une courbe maîtresse plus épaisse (≈ 1,8 px) toutes les cinq ;
            opacité 30 % (maîtresse 40 %), au lieu de 55 / 85 % : le cairn reste le seul point focal */
-        float f=vH/cstep;float g=abs(fract(f-.5)-.5)/fwidth(f);float line=1.-min(g/.75,1.);
-        float m=vH/(cstep*5.);float gm=abs(fract(m-.5)-.5)/fwidth(m);float master=1.-min(gm/1.8,1.);
+        float hb=vH+uBr*sin(uT*.35+vW.x*.004+vW.z*.003)*cstep;float f=hb/cstep;float g=abs(fract(f-.5)-.5)/fwidth(f);float line=1.-min(g/.75,1.);
+        float m=hb/(cstep*5.);float gm=abs(fract(m-.5)-.5)/fwidth(m);float master=1.-min(gm/1.8,1.);
         vec2 gp=vW.xz/14.;vec2 gg=abs(fract(gp-.5)-.5)/fwidth(gp);float grid=1.-min(min(gg.x,gg.y),1.);
         float edge=1.-smoothstep(uR0,uR1,length(vW.xz-uC));
         float depthFade=1.-smoothstep(240.,640.,length(vView));
@@ -3458,6 +3458,11 @@ const DEP_SIDE=17,DEP_BACK=20;   // cairn du Départ, en unités de sol : à gau
 function depOff(bk){   // cairns des deux bouts de la trace : Départ (axe hd, recul derrière l'aiguille sur écran étroit) et dernière étape (axe de la fin de trace, au-delà du bout sur écran étroit)
   const end=bk.stopIdx>0,d=end?(()=>{const g=curve.getTangentAt(1);const l=Math.hypot(g.x,g.z)||1;return {x:g.x/l,z:g.z/l}})():hd,k=end?1:-1;
   return cam.aspect<.9?[k*d.x*DEP_BACK,k*d.z*DEP_BACK]:[d.z*DEP_SIDE,-d.x*DEP_SIDE]}
+/* Liseré cuivré des pierres (19/11/2026) : un reflet de bord (Fresnel) fin, couleur bronze, ajouté aux galets et à la tranche de la stèle ;
+   il détache les volumes sombres du fond, de jour comme de nuit, sans toucher à la gravure (le dessus de la stèle garde sa matière) */
+const STONE_RIM={c:{value:new THREE.Color(0xC8844E)},k:{value:.3}};
+function stoneRim(m){m.onBeforeCompile=sh=>{sh.uniforms.uRimC=STONE_RIM.c;sh.uniforms.uRimK=STONE_RIM.k;
+  sh.fragmentShader='uniform vec3 uRimC;uniform float uRimK;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),3.);gl_FragColor.rgb+=uRimC*fr*uRimK;}\n#include <tonemapping_fragment>')};return m}
 function buildBlocks(){
   const env=makeEnvP();
   /* Cairn sobre, une seule matière (pierre mate) : 2 pierres sous le wire, un jeu où il passe, 2 pierres au-dessus, puis la pierre gravée (contour irrégulier, bords arrondis) */
@@ -3492,7 +3497,7 @@ function buildBlocks(){
     const tex=new THREE.CanvasTexture(cnv);tex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());tex.repeat.set(1/(2*(w+.7)),1/(2*(h+.7)));tex.offset.set(.5,.5);
     const geo=new THREE.ExtrudeGeometry(stoneShape(si*1.9),{depth:1.4,bevelEnabled:true,bevelThickness:1.1,bevelSize:1,bevelSegments:4,curveSegments:6});
     const top=new THREE.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.22,roughness:.95,metalness:0,envMap:env,envMapIntensity:.15,transparent:true});   // la gravure sert aussi de relief : l'encre sombre est en creux, la lumière rasante la fait ressortir
-    const side=new THREE.MeshStandardMaterial({color:STONE,roughness:.95,metalness:0,envMap:env,envMapIntensity:.15,transparent:true});
+    const side=stoneRim(new THREE.MeshStandardMaterial({color:STONE,roughness:.95,metalness:0,envMap:env,envMapIntensity:.15,transparent:true}));
     const mesh=new THREE.Mesh(geo,[top,side]);mesh.rotation.x=-Math.PI/2+.42;mesh.position.y=0;
     const holder=new THREE.Group();holder.add(mesh);holder.scale.setScalar(1.3*(pr.small?SMALL_K:1));scene.add(holder);   // bivouac : petit marqueur, pas une étape
     const t=st.t,pt=curve.getPointAt(t),a=curve.getPointAt(clamp(t-.03)),b=curve.getPointAt(clamp(t+.03));
@@ -3506,7 +3511,7 @@ function buildBlocks(){
     const shadow=new THREE.Mesh(new THREE.PlaneGeometry(42,34),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,opacity:.85}));   // ombre portée plus dense et plus large (18/11/2026), décalée à l'opposé de la lumière rasante (placeBlocks)
     shadow.rotation.x=-Math.PI/2;shadow.position.set(bx,terrainAt(bx,bz)+.4,bz);scene.add(shadow);
     // pierres du cairn (placées par placeBlocks)
-    const rockM=new THREE.MeshStandardMaterial({color:STONE,vertexColors:true,roughness:.9,metalness:0,envMap:env,envMapIntensity:.18,transparent:true});   // galets lisses (couleurs par sommet), plus de facettes
+    const rockM=stoneRim(new THREE.MeshStandardMaterial({color:STONE,vertexColors:true,roughness:.9,metalness:0,envMap:env,envMapIntensity:.18,transparent:true}));   // galets lisses (couleurs par sommet), plus de facettes
     const cairn=new THREE.Group();for(let k=0;k<4;k++){const m=new THREE.Mesh(ROCKS[(k+si)%4],rockM);m.rotation.y=(k*2.1+si)%6.283;cairn.add(m)}scene.add(cairn);
     // perle enfilée sur le wire, dans le jeu : pleine sur le cairn actif, simple point sur les cairns passés, absente sur ceux à venir
     const bead=new THREE.Mesh(new THREE.SphereGeometry(.42,18,12),new THREE.MeshBasicMaterial({color:0xF2FBF8,transparent:true}));{const bp=curve.getPointAt(clamp(t+(si===0?11:-11)/curve.getLength()));bead.position.copy(bp)}scene.add(bead);   // à la sortie du cairn, côté caméra : visible, et enfilée sur le wire
@@ -3536,8 +3541,14 @@ function placeBlocks(){
    la caméra plonge sur la stèle (zoom avant) puis remonte très haut (zoom arrière) pendant que la flaque apparaît en fondu.
    Chaque goutte connaît son point d'impact dès sa naissance (lancer de rayon sur la stèle et les pierres, sinon le sol) : elle éclate en anneau là où elle tombe.
    prefers-reduced-motion : ni gouttes ni zoom, la pierre se mouille et le fondu fait la transition. */
+/* Réfraction des gouttes (19/11/2026, revue d'Adri : « les gouttes sont encore à affiner ») : pendant la séquence, la scène est rendue une seconde fois sans les
+   gouttes, en demi-résolution (refractPass) ; chaque goutte y lit ce qui est derrière elle, déformé comme par une lentille d'eau (image retournée et
+   resserrée vers les bords) avec une dispersion chromatique légère (rouge, vert, bleu décalés de 2 à 4 %). Le fond transparent du rendu prend la couleur
+   de la page (uBgC). Sans ce rendu (uRefK = 0), l'ancien aspect translucide reste. */
+const REFR_GLSL='uniform sampler2D uBg;uniform vec2 uRes;uniform vec3 uBgC;uniform float uRefK;vec3 bgAt(vec2 uv){vec4 t=texture2D(uBg,clamp(uv,.002,.998));return t.rgb+uBgC*(1.-t.a);}'+
+  'vec3 refr(vec3 n,float f,float k){vec2 uv=gl_FragCoord.xy/uRes;vec2 o=-n.xy*(.05+.09*f)*k;return vec3(bgAt(uv+o).r,bgAt(uv+o*1.02).g,bgAt(uv+o*1.04).b);}';
 let rainR=0;const RAIN={on:false,drops:null,splash:[],n:240,acc:0,wet:-1,filled:false,
-  water:{uTint:{value:new THREE.Color(0x8FC8DE)},uSky:{value:new THREE.Color(0xDDEBF2)},uRim:{value:new THREE.Color(0x27465C)},uRimK:{value:0},uA:{value:.8},uK:{value:1}}};   // eau commune à la pluie et à la goutte héroïne
+  water:{uBg:{value:null},uRes:{value:new THREE.Vector2(1,1)},uBgC:{value:new THREE.Color()},uRefK:{value:0},uTint:{value:new THREE.Color(0x8FC8DE)},uSky:{value:new THREE.Color(0xDDEBF2)},uRim:{value:new THREE.Color(0x27465C)},uRimK:{value:0},uA:{value:.8},uK:{value:1}}};   // eau commune à la pluie et à la goutte héroïne
 /* ---------- Goutte héroïne : transition 3 → 4 en cinématique (19/11/2026, refaite le même jour à la demande d'Adri) ----------
    Sur le dernier cairn, piloté par rainR (donc par le défilement, rejoué à l'envers ; aucun minuteur) :
    (a) .12 → .30 la pluie passe au ralenti (heroTS) ; la caméra quitte la face gravée et vient au ras de l'arête la plus basse d'une extrémité
@@ -3587,11 +3598,11 @@ function heroInit(end){
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),60.);vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;gl_FragColor=vec4(c,clamp(.3+.65*f+sp,0.,1.));}'});
   // la goutte : même eau, déformée en larme (uS : bas rond, haut effilé ; accrochée à la pierre, le col s'allonge) ; uBk : contre-jour (liseré clair sur le bord)
-  const dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:wMat.uniforms.uTint,uSky:wMat.uniforms.uSky,uRim:wMat.uniforms.uRim,uRimK:wMat.uniforms.uRimK,uS:{value:0},uFlat:{value:0},uVis:{value:0},uRain:{value:new THREE.Color(0xCFE8F2)},uA:{value:.75},uR:{value:HERO_R},uBk:{value:0},uBc:{value:new THREE.Color(0xDCEBF5)}},
+  const dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:wMat.uniforms.uTint,uSky:wMat.uniforms.uSky,uRim:wMat.uniforms.uRim,uRimK:wMat.uniforms.uRimK,uS:{value:0},uFlat:{value:0},uVis:{value:0},uRain:{value:new THREE.Color(0xCFE8F2)},uA:{value:.75},uR:{value:HERO_R},uBk:{value:0},uBc:{value:new THREE.Color(0xDCEBF5)},uBg:RAIN.water.uBg,uRes:RAIN.water.uRes,uBgC:RAIN.water.uBgC,uRefK:RAIN.water.uRefK},
     vertexShader:'uniform float uS,uR;varying vec3 vN;varying vec3 vV;void main(){vec3 p=position/uR;float t=max(p.y,0.);float pin=1.-uS*.82*pow(t,1.35);p.xz*=pin;p.y+=uS*2.3*t*t*t+uS*.35*t;p.y*=1.-uS*.08*step(p.y,0.);'+
       'vec3 n=normalize(vec3(normal.x,normal.y+uS*1.1*t*(1.-pin)*2.,normal.z));vec4 mv=modelViewMatrix*vec4(p*uR,1.);vN=normalize(normalMatrix*n);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform vec3 uTint,uSky,uRain,uRim,uBc;uniform float uFlat,uA,uRimK,uVis,uBk;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),70.);'+
-      'vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;float a=clamp(.28+.67*f+sp,0.,1.);float bk=uBk*pow(f,1.6)*(.6+.4*max(normalize(vN).y,0.));c=mix(c,uBc,bk);a=max(a,bk);c=mix(c,uRain,uFlat);a=mix(a,uA,uFlat);gl_FragColor=vec4(c,a*uVis);}'});
+    fragmentShader:'uniform vec3 uTint,uSky,uRain,uRim,uBc;uniform float uFlat,uA,uRimK,uVis,uBk;varying vec3 vN;varying vec3 vV;'+REFR_GLSL+'void main(){vec3 n=normalize(vN);float f=pow(1.-max(dot(n,normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(n,h),0.),70.);'+
+      'vec3 c0=mix(mix(uTint,uSky,f),uRim,f*uRimK);vec3 cr=mix(refr(n,f,1.)*mix(vec3(1.),uTint,.15),uSky,f*.5);cr=mix(cr,uRim,f*f*uRimK*.7);vec3 c=mix(c0,cr,uRefK)+sp;float a=mix(clamp(.28+.67*f+sp,0.,1.),1.,uRefK);float bk=uBk*pow(f,1.6)*(.6+.4*max(normalize(vN).y,0.));c=mix(c,uBc,bk);a=max(a,bk);c=mix(c,uRain,uFlat);a=mix(a,uA,uFlat);gl_FragColor=vec4(c,a*uVis);}'});
   const drop=new THREE.Mesh(new THREE.SphereGeometry(HERO_R,40,30),dMat);drop.renderOrder=13;G.add(drop);
   // reflet ponctuel (inutilisé depuis le 19/11 : la goutte n'apparaît qu'en gros plan ; gardé pour un repère lointain éventuel)
   const gc=document.createElement('canvas');gc.width=gc.height=64;{const x=gc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
@@ -3688,6 +3699,8 @@ function heroStep(r,end,camP,camT){
   G.localToWorld(fol);G.localToWorld(tgt);
   camP.lerp(fol,ua);{const arc=Math.sin(Math.PI*ua);camP.x+=H.rx*arc*14;camP.z+=H.rz*arc*14;camP.y+=arc*5}   // recul en arc, par le côté : la caméra ne traverse jamais l'endroit où la goutte va apparaître
   if(ua<1){const gh=terrainAt(camP.x,camP.z)+3*(1-ua);if(camP.y<gh)camP.y=gh}   // pendant le recul, jamais sous le relief
+  {const pw=reduce?0:ua*(1-ud);H.mx=(H.mx||0)+(mx-(H.mx||0))*Math.min(1,dtt*3);H.my=(H.my||0)+(my-(H.my||0))*Math.min(1,dtt*3);   // micro-parallaxe à la souris : la caméra pivote autour de la goutte (elle reste fixe, l'arrière-plan et les autres gouttes glissent)
+   if(pw>0){camP.x+=H.rx*H.mx*.14*pw;camP.z+=H.rz*H.mx*.14*pw;camP.y-=H.my*.08*pw}}
   camT.lerp(tgt,ut);
   {const zf=baseFov()*HERO_Z;heroFov=ud>0?lerp(zf,F.fov,ud):lerp(baseFov(),zf,ua)}   // le recul s'accompagne d'un zoom : la goutte grossit pendant que la stèle s'éloigne
   // contre-jour bleu-gris : la lumière rasante passe derrière la goutte (côté stèle) pendant la chute, puis revient
@@ -3697,7 +3710,7 @@ function rainInit(){
   const DN=RAIN.n,g=new THREE.SphereGeometry(.1,12,10);g.scale(1,7,1);   // goutte étirée par la vitesse (un trait) ; au ralenti l'instance est écrasée : elle redevient ronde
   const W=RAIN.water,m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:W,   // même eau que la goutte héroïne : Fresnel, reflet, liseré sombre de jour
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){mat4 mm=modelMatrix*instanceMatrix;vec4 mv=viewMatrix*mm*vec4(position,1.);vN=normalize(mat3(viewMatrix)*mat3(mm)*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK,uA,uK;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),2.);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),40.);vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp*.8;gl_FragColor=vec4(c,uK*uA*clamp(.42+.58*f+sp,0.,1.));}'});
+    fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK,uA,uK;varying vec3 vN;varying vec3 vV;'+REFR_GLSL+'void main(){vec3 n=normalize(vN);float f=pow(1.-abs(dot(n,normalize(vV))),2.);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(n,h),0.),40.);vec3 c0=mix(mix(uTint,uSky,f),uRim,f*uRimK);vec3 cr=mix(refr(n,f,.7)*mix(vec3(1.),uTint,.12),uSky,f*.45);cr=mix(cr,uRim,f*f*uRimK*.7);vec3 c=mix(c0,cr,uRefK)+sp*.8;gl_FragColor=vec4(c,uK*mix(uA*clamp(.42+.58*f+sp,0.,1.),.96,uRefK));}'});   // gouttes ralenties : même réfraction que la goutte héroïne
   const im=new THREE.InstancedMesh(g,m,DN);im.frustumCulled=false;im.renderOrder=12;im.count=0;scene.add(im);
   RAIN.drops={im,p:Array.from({length:DN},()=>({on:false,x:0,y:0,z:0,v:0,hy:0,hn:new THREE.Vector3(0,1,0)})),o:new THREE.Object3D(),ray:new THREE.Raycaster(),dn:new THREE.Vector3(0,-1,0),o3:new THREE.Vector3()};
   const rg=new THREE.RingGeometry(.55,.8,28);RAIN.rgs=[rg,new THREE.RingGeometry(.92,1,48)];   // anneau fin pour les gouttes de la flaque : vues de près, les anneaux épais faisaient des « beignets » gris
@@ -3992,7 +4005,7 @@ function parcTheme(L){   // carte de jour : relief en teintes cuivre foncé en m
   FATS.forEach(m=>{const o=m.userData.o;if(!o)return;
     m.blending=(o.add&&!L)?THREE.AdditiveBlending:THREE.NormalBlending;m.needsUpdate=true;   // l'additif s'efface sur fond clair
     m.uniforms.uColor.value.set(L?o.cl:o.c);m.uniforms.uC2.value.set(L?(o.c2l||o.cl):(o.c2||o.c));m.uniforms.uAlpha.value=L?o.al:o.a;m.uniforms.uBoost.value=L?(o.boostl||1):(o.boost||1)});
-  blocks.forEach(b=>{b.bead.material.color.set(L?0x0B2E3A:0xF2FBF8)});
+  blocks.forEach(b=>{b.bead.material.color.set(L?0x0B2E3A:0xF2FBF8)});STONE_RIM.c.value.setHex(L?0xB0683A:0xD08A55);STONE_RIM.k.value=L?.22:.32;
   if(ball){(L?[0xD2672B,0xA8401B]:[0xF59A5C,0xD4581F]).forEach((h,i)=>ball.children[i].material.color.setHex(h))}   // mêmes teintes que le nord de l'aiguille du cadran
 }
 function updateSky(p){
@@ -4189,6 +4202,7 @@ function stormK(l){const nS=STOPS.length;if(nS<2)return 0;let i2=nS-2;while(i2>0
   const c2=(STOPS[i2].a+STOPS[i2].b)/2,c1=(STOPS[nS-1].a+STOPS[nS-1].b)/2;return sm(c2-.05,c2,l)*lerp(.45,1,sm(c2,c1,l))}
 function update(l,dt,intro,rain=0,drizzle=0){
   if(!inited)return;
+  mat.uniforms.uT.value=tNow;mat.uniforms.uBr.value=reduce||staticMode||paused?0:.08*sm(.05,.15,l);   // respiration des courbes : jamais pendant la plongée (raccord exact avec le verre du cadran), ni en mouvement réduit
   mat.uniforms.uLineK.value=1-sm(.35,.95,rain);   // sous la pluie du dernier cairn, les courbes de niveau pâlissent au lieu de disparaître d'un coup
   textMask();
   rainR=staticMode?0:rain;
@@ -4197,12 +4211,22 @@ function update(l,dt,intro,rain=0,drizzle=0){
   {const tt=param(l),k=Math.round(kmAt(tt)),g=Math.round(gainAtT(tt)/10);if(k!==totK||g!==totG){totK=k;totG=g;odoSet(kmAt(tt),Math.round(gainAtT(tt)/10)*10)}}   /* sous le titre : kilomètre et dénivelé cumulés évoluent avec l'avancée sur la trace */
   pick();updateUi(l);
   {const end=blocks.find(x=>x.t>=1),act=blocks.find(x=>x.stopIdx===activeStop),dz=staticMode?0:stormK(l),hv=staticMode||!end||act!==end?0:stopW,bk=rainR>0?end:(act||end);if(bk)rainStep(rainR,dt,bk,dz,hv);if(rainR<=0&&dz<=0&&hv<=0)rainHide()}   // bruine : quelques gouttes autour du cairn affiché, avant l'averse du dernier
-  warmAhead();renderer.render(scene,cam);placeHolos();
+  warmAhead();refractPass();renderer.render(scene,cam);placeHolos();
 }
 /* Préchauffage des cairns à venir. Un cairn (pierre gravée 768×576, galets, ombre, perle) n'est envoyé au GPU et ses shaders compilés qu'au premier rendu où il est visible ET dans le champ de la caméra :
    sans ça, tout se paie en un saut d'image au moment où le cairn apparaît (sensation de « chargement » en arrivant sur un projet). Ici, à l'arrêt sur l'étape n, on fait dessiner les cairns n+1 et n+2
    (WARM_AHEAD), un seul par image, dans un coin de 1 px (scissor) que le rendu normal recouvre aussitôt après. Les cairns restent masqués : visibilité et culling sont rétablis juste après. */
 const WARM_AHEAD=2;
+const REF={rt:null,sz:new THREE.Vector2()};
+function refractPass(){
+  const W=RAIN.water,hd=HERO&&HERO.G.visible?HERO.drop:null,im=RAIN.drops&&RAIN.drops.im,need=!reduce&&!staticMode&&heroW>.02&&((hd&&hd.visible)||(im&&im.count>0&&W.uK.value>.01));
+  W.uRefK.value=need?1:0;if(!need)return;
+  renderer.getDrawingBufferSize(REF.sz);const w=Math.max(2,REF.sz.x>>1),h=Math.max(2,REF.sz.y>>1);
+  if(!REF.rt){REF.rt=new THREE.WebGLRenderTarget(w,h);W.uBg.value=REF.rt.texture}else if(REF.rt.width!==w||REF.rt.height!==h)REF.rt.setSize(w,h);
+  W.uRes.value.copy(REF.sz);try{W.uBgC.value.setStyle(pal['--bg'])}catch(e){}
+  const hv=hd?hd.visible:false,iv=im?im.visible:false;if(hd)hd.visible=false;if(im)im.visible=false;
+  try{renderer.setRenderTarget(REF.rt);renderer.clear();renderer.render(scene,cam)}finally{renderer.setRenderTarget(null)}
+  if(hd)hd.visible=hv;if(im)im.visible=iv}
 function warmAhead(){
   if(staticMode||!OK||!inited||stopW<.9)return;   // seulement caméra posée sur une étape, jamais en plein mouvement
   let bk=null;blocks.forEach(b=>{if(!b.warm&&b.stopIdx>activeStop&&b.stopIdx<=activeStop+WARM_AHEAD&&(!bk||b.stopIdx<bk.stopIdx))bk=b});

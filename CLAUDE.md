@@ -297,6 +297,9 @@ Rain is a world-space volume recycled around the camera (`RV`, `rvStep`: 2100/14
 ### Invisible 3 → 4 hand-off (19/11/2026)
 Step 4 (on top) fades in linearly over the map (p .5338 → .5372) while the map stays fully opaque, then the map fades out behind it (.5372 → .5395): no more dip. The hero sand disc is as wide as the step-4 ground (`HERO_SR` 40, no depth test, soft far edge), sand/shore/water colours measured on the step-4 image, a sky reflection in the water (`uSpk`); the shoe pair starts out of frame (`ENTRY_H` 9); the « Profil / Carnet » markers arrive with the title (`--h3k`). Details: `docs/admin-boucle.md`.
 
+### Refractive drops, copper rim, parallax, breathing contours (19/11/2026)
+During the hero sequence the scene is rendered a second time without drops at half resolution (`refractPass`); the hero drop and slow-motion drops refract it (inverted lens, slight chromatic dispersion, `REFR_GLSL`). Stones get a thin copper Fresnel rim (`stoneRim`, not the engraved face). Mouse micro-parallax orbits the camera around the hero drop. Contour lines breathe slightly (`uBr`, never during the dial dive). Rail ticks thinner. All off under reduced motion. Details: `docs/admin-boucle.md`.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 

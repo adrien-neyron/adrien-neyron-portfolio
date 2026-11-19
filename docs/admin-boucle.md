@@ -729,3 +729,17 @@ Revue d'Adri : « le fondu entre l'étape 3 et 4 ne doit pas être visible ». L
 Bug corrigé en chemin : un commentaire `//` inséré au milieu de la ligne de `ENTRY_H` avait désactivé la déclaration de `mirG` ; la flaque 3D ne démarrait plus (repli 2D). Toujours placer un commentaire en fin de ligne.
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit de rainR .86 à 1,6, couleurs mesurées avant / après ; Vitest 269/269. **Non vérifié :** mobile (même logique de cadrage, non capturé), Safari, défilement très rapide.
+
+
+## Gouttes en réfraction, liseré cuivré, parallaxe, courbes qui respirent (19/11/2026)
+
+Demande d'Adri : affiner les gouttes, avec un cahier des charges « Awwwards » pour l'étape 03. Choix d'architecture : comme pour la transition, tout reste dans `loop.js` (pas de composable Vue `useCairnScene.ts` ni de second canvas : ce serait une refonte, à valider à part).
+
+- **Réfraction et dispersion** (`refractPass`, `REFR_GLSL`) : pendant la séquence, la scène est rendue une seconde fois sans les gouttes, en demi-résolution ; la goutte héroïne et les gouttes ralenties y lisent ce qui est derrière elles, déformé comme par une lentille d'eau (image retournée, resserrée vers les bords), avec une dispersion chromatique légère (rouge, vert, bleu décalés de 2 et 4 %) ; bord Fresnel vers le ciel, liseré encre de jour, reflet spéculaire. Le fond transparent du rendu prend la couleur de la page. Rien hors de la séquence, rien en mouvement réduit ni en vue statique.
+- **Liseré cuivré** (`stoneRim`) : reflet de bord (Fresnel) bronze, fin, sur les galets et la tranche de la stèle (pas sur la face gravée) ; plus discret de jour. L'ombre portée douce sous le cairn existait déjà.
+- **Micro-parallaxe à la souris** pendant la séquence : la caméra pivote autour de la grande goutte (elle reste fixe à l'écran) ; l'arrière-plan et les gouttes lointaines glissent davantage. Lissée, coupée en mouvement réduit.
+- **Courbes de niveau qui respirent** (`uBr`, `uT`) : elles ondulent à peine (8 % d'un intervalle), lentement ; jamais pendant la plongée depuis le cadran (raccord exact avec le verre), ni en mouvement réduit ou en pause.
+- **Échelle d'altitude** : repères plus fins (7 × 1 px).
+- Focus clavier du menu et du pied de page : inchangés (viseur WAYFINDER, contours `--focus`), déjà conformes.
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit (cairn, goutte, souris à gauche / à droite) ; Vitest. **Non vérifié :** coût du second rendu (demi-résolution, seulement pendant la séquence) sur mobile, Safari, Lighthouse.

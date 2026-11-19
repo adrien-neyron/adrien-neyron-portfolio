@@ -173,7 +173,7 @@ body.paused .grain{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}}
 .altrail{position:fixed;right:10px;top:22vh;height:56vh;width:16px;z-index:13;pointer-events:none}
 .altrail .ln{position:absolute;left:50%;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:var(--fg);opacity:.35}
-.altrail .tk{position:absolute;left:3px;width:10px;height:1.5px;background:var(--fg);opacity:.6}
+.altrail .tk{position:absolute;left:4.5px;width:7px;height:1px;background:var(--fg);opacity:.6}   /* repères plus fins (19/11/2026) */
 .altrail .dot{position:absolute;left:50%;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,255,255,.25)}
 body.static .altrail,body.static .grain{display:none}
 .head,.chip,.mcard,.pwrap,.bivtext,#toolLines{z-index:2}
