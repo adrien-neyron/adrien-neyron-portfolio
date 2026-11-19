@@ -1410,3 +1410,6 @@ body.static .pside .zmk{display:none}
 :root[data-theme="light"] #s3 .pwrap .head{text-shadow:none}
 :root[data-theme="light"] #s3 .pwrap .head::before{inset:-48px -120px -40px;background:radial-gradient(closest-side,color-mix(in srgb,var(--hero-top) 92%,transparent) 0%,color-mix(in srgb,var(--hero-top) 70%,transparent) 55%,transparent 100%)}
 :root[data-theme="light"] #s3 .pwrap .head .eyebrow{color:var(--exp-meta)}
+
+/* Transition 3 → 4 (19/11/2026) : le titre de l'étape 4 arrive en dernier, un temps après la basket posée (--h3k posé par loop.js) */
+#s3 .pwrap .head{opacity:var(--h3k,1)}

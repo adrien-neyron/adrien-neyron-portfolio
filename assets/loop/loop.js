@@ -1159,7 +1159,7 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
 const SHOE=(()=>{
   if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},dispose(){}};
   const cv=$('#shoeCanvas');
-  const PAIR_Y=-.03,MIR_A=.36;let mirG=null,contactG=null,contacts=[];
+  const PAIR_Y=-.03,MIR_A=.36,ENTRY_H=3.2;let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];
   let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),RIP=[],PARTS=[],NP=320,RX=4.6,RZ=2.6;
   const ripBuf=new Float32Array(32),prevU=[0,0],ptrV=new THREE.Vector3(0,0,0),ptrT=new THREE.Vector3(0,0,0);   // uPtr : x, z du pointeur sur l'eau et force (0..1)
@@ -1654,6 +1654,12 @@ const SHOE=(()=>{
     const q=Math.hypot(pt.x/RX,pt.z/RZ);if(q>.92){pt.x*=.92/q;pt.z*=.92/q}return pt;
   }
   function ripple(x,z,a){RIP.push({x,z,t:0,a});if(RIP.length>24)RIP.shift()}
+  /* arrivée de la basket (19/11/2026) : k de 0 (scène qui apparaît) à 1 (posée). À l'apparition, l'onde de la dernière goutte part du centre et
+     s'élargit jusqu'au bord de la flaque ; la paire descend lentement dans le cadre et se pose avec une onde d'impact. Rien en mouvement réduit. */
+  function entry(k){
+    if(!ok)return;
+    if(!reduce){if(entryPrev<=0&&k>0)ripple(0,0,1.25);if(entryPrev<.97&&k>=.97)impact(.3,0,1.1)}
+    entryPrev=k;entryK=k;pair.position.y=PAIR_Y+(1-ease(k))*ENTRY_H}
   function rippleScreen(cx,cy,a){const p=screenToWorld(cx,cy);if(p)ripple(p.x,p.z,a)}
   function pointer(cx,cy,on){if(!ok)return;if(!on){ptrT.z=0;return}const p=screenToWorld(cx,cy);if(!p){ptrT.z=0;return}ptrT.set(p.x,p.z,1)}   // curseur sur la flaque : l'eau se déforme autour
   const curT=new THREE.Vector3(),curV=new THREE.Vector3();   // curseur libre sur le sol (x, z, force), sans limite à la flaque : pilote le temps des gouttes
@@ -1682,7 +1688,7 @@ const SHOE=(()=>{
       else{const t=(u-.5)/.5;xo=.45-.9*t}
       s.position.x=xo+(f?.35:-.35);s.position.y=lift;s.rotation.z=pitch;
       const m=mirrors[f];m.position.set(s.position.x,-lift,s.position.z);m.rotation.z=-pitch;   // dans mirG (paire en miroir par rapport à l'eau)
-      {const c=contacts[f],k=1-Math.min(1,lift/1.45);c.position.set(s.position.x+.15,0,s.position.z);c.scale.setScalar(1+lift*.45);c.material.opacity=(dayK>.5?.55:.65)*k*k}
+      {const c=contacts[f],k=1-Math.min(1,lift/1.45);c.position.set(s.position.x+.15,0,s.position.z);c.scale.setScalar(1+lift*.45);c.material.opacity=(dayK>.5?.55:.65)*k*k*entryK*entryK}
       if(!still&&dt>0){
         const pu=prevU[f];
         if(pu<.5&&u>=.5&&u-pu<.3){impact(pair.position.x+s.position.x+.6,s.position.z,1)}
@@ -1778,7 +1784,7 @@ const SHOE=(()=>{
     [pair,...mirrors].forEach(r=>r.traverse(o=>{if(o.userData&&o.userData.bead)o.visible=t===0}));
     resize();
   }
-  return {ready:()=>ok,ensure,update,resize,impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,ensure,update,resize,impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Bivouac 3D : feu de camp, montre GPS, carnet, tasse ---------- */
@@ -2466,7 +2472,8 @@ function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
   setVisible(S[0],crisp(Math.max(trap(p,-1,0,.24,.30),trap(p,.95,1,2,3))));
   {const mo=trap(p,.245,.29,.525,.555);setVisible(S[1],crisp(mo));document.documentElement.style.setProperty('--hudk',(1-mo).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
-  setVisible(S[2],crisp(trap(p,.53,.56,.77,.81)));   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie
+  setVisible(S[2],crisp(trap(p,.515,.56,.77,.81)));   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
+  S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));   // le titre de l'étape 4 arrive en dernier, un temps après la basket posée
   {const o4=crisp(trap(p,.78,.82,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
@@ -2487,9 +2494,9 @@ function draw(p,dt){
   if(THREE_OK&&group)placePush(S[0].style.visibility==='visible'?p:-1);
   // s2
   S[1].style.setProperty('--hd',(p<.5?sm(.262,.292,p):1).toFixed(3));
-  if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062))}
+  if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062),p<.478?sm(.42,.47,p):0)}   // dernier argument : bruine qui commence bien avant le dernier cairn (19/11/2026)
   // s3
-  if(S[2].style.visibility==='visible')drawPuddle(clamp((p-.55)/.24),dt);
+  if(S[2].style.visibility==='visible'){SHOE.entry(staticMode||reduce?1:sm(.535,.575,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
   // s4
   if(S[3].style.visibility==='visible'){updateBivouac(p);CAMP.ensure();CAMP.update(clamp((p-.78)/.14),dt)}
   drawWarp(p);
@@ -3361,10 +3368,10 @@ function initScene(){
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i;pos.setY(k,H[k]);pos.setX(k,bx0+i*cell);pos.setZ(k,bz0+j*cell)}
   mat=new THREE.ShaderMaterial({
     extensions:{derivatives:true},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
+    uniforms:{uLineK:{value:1},uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
     vertexShader:'varying float vH;varying vec3 vW;varying vec3 vView;void main(){vH=position.y;vW=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;gl_Position=projectionMatrix*mv;}',
     fragmentShader:`precision highp float;
-      uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe;uniform vec2 uC,uF;uniform vec4 uMask;
+      uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe,uLineK;uniform vec2 uC,uF;uniform vec4 uMask;
       varying float vH;varying vec3 vW;varying vec3 vView;
       void main(){
         float t=smoothstep(uMin,uMax,vH);
@@ -3384,6 +3391,7 @@ function initScene(){
         if(uMask.z>uMask.x){float dx=max(max(uMask.x-gl_FragCoord.x,gl_FragCoord.x-uMask.z),0.),dy=max(max(uMask.y-gl_FragCoord.y,gl_FragCoord.y-uMask.w),0.);
           a*=mix(.1,1.,smoothstep(0.,uFe,length(vec2(dx,dy))));}
         if(uHdr>0.)a*=mix(.1,1.,smoothstep(uHdr,uHdr+uFe,uFbH-gl_FragCoord.y));
+        a*=uLineK;
         gl_FragColor=vec4(col,a);}`
   });
   const tm=new THREE.Mesh(g,mat);tm.renderOrder=2;scene.add(tm);
@@ -3498,14 +3506,14 @@ function rainSpawn(d,bk){
 function rainSplash(x,y,z,n){
   const r=RAIN.splash.find(s=>s.userData.t<0);if(!r)return;
   r.position.set(x+n.x*.15,y+n.y*.15,z+n.z*.15);r.lookAt(x+n.x,y+n.y,z+n.z);r.userData.t=0;r.visible=true}
-function rainStep(r,dt,bk){
+function rainStep(r,dt,bk,dz=0){
   const L=theme==='light',col=L?0x27465C:0xCFE8F2;   // jour : gouttes et anneaux à l'encre de la carte ; nuit : eau claire
   // la pierre se mouille : plus sombre et plus brillante (sans gouttes en mouvement réduit)
   {const w=sm(.05,.5,r);if(Math.abs(w-RAIN.wet)>.002){RAIN.wet=w;const[top,side,rock]=bk.mats;
     top.roughness=side.roughness=rock.roughness=lerp(.95,.42,w);top.color.setScalar(lerp(1,.72,w));side.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w));rock.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w))}}
   if(reduce)return;
-  if(!RAIN.on){if(r<=0)return;rainInit()}
-  const D=RAIN.drops,rate=r>0?lerp(40,220,sm(0,.35,r))*(1-sm(.9,1,r)):0;   // bruine à l'arrêt, averse pendant le zoom
+  if(!RAIN.on){if(r<=0&&dz<=0)return;rainInit()}
+  const D=RAIN.drops,rate=r>0?lerp(40,220,sm(0,.35,r))*(1-sm(.9,1,r)):dz*14;   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
   D.im.material.color.setHex(col);D.im.material.opacity=L?.6:.75;
   RAIN.acc+=rate*dt;
   let k=0;
@@ -3834,15 +3842,16 @@ function textMask(){   // courbes estompées sous le texte (le surtitre, le titr
   if(s2Head){textMask.r=textMask.r||document.createRange();textMask.r.selectNodeContents(s2Head);const r=textMask.r.getBoundingClientRect(),pad=10;u.uMask.value.set((r.left-cr.left-pad)*d,H-(r.bottom-cr.top+pad)*d,(r.right-cr.left+pad)*d,H-(r.top-cr.top-pad)*d)}   // étendue réelle des lignes de texte (les blocs, eux, prennent toute la largeur)
   u.uHdr.value=topHdr?Math.max(0,(topHdr.getBoundingClientRect().bottom-cr.top)*d):0;
 }
-function update(l,dt,intro,rain=0){
+function update(l,dt,intro,rain=0,drizzle=0){
   if(!inited)return;
+  mat.uniforms.uLineK.value=1-sm(.35,.95,rain);   // sous la pluie du dernier cairn, les courbes de niveau pâlissent au lieu de disparaître d'un coup
   textMask();
   rainR=staticMode?0:rain;
   const iL=1-sm(STOPS[0].a,(STOPS[0].a+STOPS[0].b)/2,l);   // la vue de dessus (alignée sur le verre) ne dure que l'instant de la plongée : en arrivant au Départ, la caméra s'incline et cadre son cairn comme aux autres étapes (18/11/2026 : avant, elle restait de dessus tout le Départ et le cairn passait sous la fiche)
   updateSky(l);rig(l,dt,first||iL>0,iL);first=false;
   {const tt=param(l),k=Math.round(kmAt(tt)),g=Math.round(gainAtT(tt)/10);if(k!==totK||g!==totG){totK=k;totG=g;odoSet(kmAt(tt),Math.round(gainAtT(tt)/10)*10)}}   /* sous le titre : kilomètre et dénivelé cumulés évoluent avec l'avancée sur la trace */
   pick();updateUi(l);
-  {const end=blocks.find(x=>x.t>=1);if(end)rainStep(rainR,dt,end);if(rainR<=0)rainHide()}
+  {const end=blocks.find(x=>x.t>=1),act=blocks.find(x=>x.stopIdx===activeStop),dz=staticMode?0:drizzle,bk=rainR>0?end:(act||end);if(bk)rainStep(rainR,dt,bk,dz);if(rainR<=0&&dz<=0)rainHide()}   // bruine : quelques gouttes autour du cairn affiché, avant l'averse du dernier
   warmAhead();renderer.render(scene,cam);placeHolos();
 }
 /* Préchauffage des cairns à venir. Un cairn (pierre gravée 768×576, galets, ombre, perle) n'est envoyé au GPU et ses shaders compilés qu'au premier rendu où il est visible ET dans le champ de la caméra :
