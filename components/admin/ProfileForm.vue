@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import type { Profile } from "~/stores/profile";
 import { LOOP_TEXT_DEFAULTS } from "~/data/loopTexts";
+import { SERVICES_DEFAULT, SERVICES_TITLE_DEFAULT, SERVICES_NOTE_DEFAULT, cleanServices } from "~/data/loopServices";
 
 const props = defineProps<{ initial: Profile; loading?: boolean; readonly?: boolean }>();
 const emit  = defineEmits<{ submit: [payload: Profile] }>();
@@ -17,7 +18,14 @@ const form = ref<Profile>({
   location: { ...props.initial.location },
   profiles: [...props.initial.profiles],
   trailStats: (props.initial.trailStats ?? []).map((s) => ({ ...s })),
+  loopServicesTitle: props.initial.loopServicesTitle?.trim() || SERVICES_TITLE_DEFAULT,
+  loopServicesNote: props.initial.loopServicesNote?.trim() || SERVICES_NOTE_DEFAULT,
 });
+
+// Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
+const savedServices = cleanServices(props.initial.loopServices);
+const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, text: s.text, tags: s.tags.join(" · ") })));
+while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", text: "", tags: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -42,6 +50,7 @@ function onSubmit() {
   form.value.trailStats = (form.value.trailStats ?? [])
     .map((s) => ({ value: s.value.trim(), label: s.label.trim() }))
     .filter((s) => s.value);
+  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, text: s.text, tags: s.tags.split(/[·,]/) })));
   form.value.about = aboutInput.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -144,7 +153,7 @@ function onSubmit() {
           <p class="text-xs text-[var(--color-muted)]">Depuis le 17/11/2026, le cadran n'affiche plus de nom : en haut, l'azimut en direct (ex. « 342° NNO ») ; en bas, en arc, la signature « CALIBRE AN-01 · RGAA 4.1 · WCAG 2.1 AA ». Ces textes sont fixes (pas de champ ici). Le nom saisi auparavant reste en base, il n'est plus affiché. Le métier, les valeurs et l'expérience sont dans le texte de la page et au survol du cadran.</p>
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
-          <legend class="admin-label px-1">Étape 02 « L'atelier »</legend>
+          <legend class="admin-label px-1">Étape 02 « L'atelier » : Mes instruments (second temps de l'étape)</legend>
           <div>
             <label for="pr-tools-eyebrow" class="admin-label">Surtitre</label>
             <input id="pr-tools-eyebrow" v-model="form.loopToolsEyebrow" type="text" maxlength="60" class="admin-input" />
@@ -156,6 +165,33 @@ function onSubmit() {
           <div>
             <label for="pr-tools-lede" class="admin-label">Paragraphe</label>
             <textarea id="pr-tools-lede" v-model="form.loopToolsLede" rows="4" maxlength="320" class="admin-input resize-none" />
+          </div>
+        </fieldset>
+        <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
+          <legend class="admin-label px-1">Étape 02 « L'atelier » : domaines d'intervention (premier temps de l'étape)</legend>
+          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Un domaine sans titre n'est pas affiché ; quatre au plus. Ensuite vient « Mes instruments » (titre et paragraphe ci-dessus, outils de /admin › Outils IA).</p>
+          <div>
+            <label for="pr-svc-title" class="admin-label">Titre</label>
+            <input id="pr-svc-title" v-model="form.loopServicesTitle" type="text" maxlength="70" class="admin-input" />
+          </div>
+          <div>
+            <label for="pr-svc-note" class="admin-label">Phrase sous le titre</label>
+            <input id="pr-svc-note" v-model="form.loopServicesNote" type="text" maxlength="140" class="admin-input" />
+          </div>
+          <div v-for="(svc, i) in servicesInput" :key="i" class="space-y-2 border-t border-[var(--line,#ccc)] pt-3">
+            <p class="admin-label">Domaine {{ String(i + 1).padStart(2, "0") }}</p>
+            <div>
+              <label :for="`pr-svc-${i}-t`" class="admin-label">Titre</label>
+              <input :id="`pr-svc-${i}-t`" v-model="svc.title" type="text" maxlength="50" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-d`" class="admin-label">Description</label>
+              <textarea :id="`pr-svc-${i}-d`" v-model="svc.text" rows="2" maxlength="140" class="admin-input resize-none" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus)</label>
+              <input :id="`pr-svc-${i}-k`" v-model="svc.tags" type="text" maxlength="90" class="admin-input" />
+            </div>
           </div>
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">

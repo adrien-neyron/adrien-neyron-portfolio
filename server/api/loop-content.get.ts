@@ -6,6 +6,7 @@ import AiTool from "~/server/models/aiTool";
 import Stage from "~/server/models/stage";
 import { stages as staticStages } from "~/data/stages";
 import { buildStageView, withStageDefaults, type Stage as StageT } from "~/utils/stages";
+import { cleanServices } from "~/data/loopServices";
 
 /**
  * Contenu éditable de l'accueil « L'ascension », agrégé depuis l'admin (/admin).
@@ -61,6 +62,11 @@ export default defineEventHandler(async (event) => {
       toolsHead: profile
         ? { eyebrow: str(profile.loopToolsEyebrow), title: str(profile.loopToolsTitle), lede: str(profile.loopToolsLede) }
         : null,
+      // étape 02 « L'atelier », domaines d'intervention (20/11/2026) : vide = textes par défaut de loop.html
+      servicesHead: profile
+        ? { title: str(profile.loopServicesTitle), note: str(profile.loopServicesNote) }
+        : null,
+      services: profile ? cleanServices(profile.loopServices) : [],
       mapHead: profile
         ? { eyebrow: str(profile.loopMapEyebrow), title: str(profile.loopMapTitle) }
         : null,

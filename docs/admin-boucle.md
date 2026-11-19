@@ -771,3 +771,19 @@ Désormais (`heroSplash`, dans `loop.js`), dans la même eau en réfraction que 
 - Tout est piloté par le défilement (temps d'éclaboussure = rainR .60 → .80), donc rejouable à l'envers. La planche d'images (`splashAtlas`, `crownMake`) reste pour les éclaboussures de pluie sur la stèle, en dehors de la séquence.
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit (rainR .605 à .75) ; Vitest. **Non vérifié :** performances (maillage de la couronne et tour du jet recalculés à chaque image pendant l'impact), mobile, Safari. Les gouttelettes, petites et transparentes, se voient peu à cette distance.
+
+
+## L'atelier en deux temps : domaines d'intervention, puis « Mes instruments » (20/11/2026)
+
+Demande d'Adri : l'étape 02 présentait les outils développés, pas assez les prestations. Elle répond maintenant d'abord à « pourquoi travailler avec moi ? ».
+
+- **Premier temps (`#eqA`)** : titre « Ce que je peux construire pour vous », une phrase, puis quatre domaines d'intervention en grille 2 × 2 (numéro, titre, phrase, technologies) : Applications web · Accessibilité numérique · Automatisation & IA · Design systems & front-end. Présentés comme des **capacités** (« des capacités que je mets au service de votre projet ») : rien n'affirme qu'une offre a déjà été réalisée pour un client.
+- **Second temps (`#eqB`)** : le titre et le paragraphe existants de l'étape, puis « Mes instruments » (« un petit laboratoire : des outils que j'ai réellement construits »), le lien vers l'inventaire et la carte des outils reliée aux boutons de la montre. La carte, le fil et les boutons n'apparaissent qu'à ce second temps (`eqVis` × `eqAB`) ; la carte se place sous `#eqB`.
+- Les deux blocs sont superposés et passent de l'un à l'autre au défilement (grand écran : p .148 → .158 ; écran étroit : .165 → .18). L'atelier dispose d'un peu plus de défilement (`WK_A` : .113 → .155 de la course, pris sur la carte). Menu « Étapes » : arrivée sur les domaines (`data-p` .135). Visite guidée : deux arrêts (domaines, puis instruments). Garde « fantôme » : `#eqA`, `#eqB` ajoutés.
+- **Modifiable dans /admin › Profil** (fieldset « Étape 02 « L'atelier » : domaines d'intervention ») : titre, phrase, et pour chaque domaine titre, description, technologies (« · » ou virgules). Champs `loopServicesTitle`, `loopServicesNote`, `loopServices` (modèle, `/api/loop-content` → `servicesHead`, `services`, injection serveur `applyLoopContent`). Vide = textes par défaut (`data/loopServices.ts`, même balisage que `loop.html` grâce à `servicesHtml`, testé dans `tests/unit/loopServices.test.ts`).
+- Écran étroit : grille compacte ; la description de chaque domaine et la phrase de « Mes instruments » restent lues par les lecteurs d'écran (place). Vue statique : les deux temps l'un sous l'autre, tout affiché.
+- Couleurs par les rôles (`--fg`, `--muted`, `--acc-text`, `--bg`) ; cartes en verre léger sur la photo.
+
+**À faire dans /admin › Profil** : le surtitre de l'étape 02 enregistré en base (« S'équiper · Les outils de développement ») prime sur le texte par défaut ; le mettre à jour.
+
+**Vérifié :** captures Chrome 1440 × 810 et 390 × 844, jour et nuit, aux deux temps ; vue statique ; Vitest 274/274. **Non vérifié :** formulaire de l'admin dans le navigateur (enregistrement réel), parcours clavier complet, lecteur d'écran, Lighthouse.

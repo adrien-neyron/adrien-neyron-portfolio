@@ -15,7 +15,7 @@ describe('loop.html : contrat avec les champs « Accueil » de l’admin', () =>
 
   it('a le bloc « S’équiper » (#head2) avec surtitre, titre et paragraphe', () => {
     const i = markup.indexOf('id="head2"')
-    const block = markup.slice(i, markup.indexOf('</div>', i))
+    const block = markup.slice(i, markup.indexOf('<svg class="eq-wire"', i))   // bloc imbriqué depuis le 20/11/2026 (domaines, puis instruments)
     expect(block).toMatch(/<p class="eyebrow">[^<]+<\/p>/)
     expect(block).toMatch(/<h2>[^<]+<\/h2>/)
     expect(block).toMatch(/<p class="sub">[^<]+<\/p>/)
@@ -75,7 +75,7 @@ describe('applyLoopContent', () => {
 
 describe('« Explorer l’inventaire complet » (S’équiper)', () => {
   it('lien dans le bloc #head2, après le paragraphe, vers /ai-tools', () => {
-    const i = markup.indexOf('id="head2"'), block = markup.slice(i, markup.indexOf('</div>', i))
+    const i = markup.indexOf('id="head2"'), block = markup.slice(i, markup.indexOf('<svg class="eq-wire"', i))
     expect(block.indexOf('id="eqMore"')).toBeGreaterThan(block.indexOf('<p class="sub">'))
     expect(block).toMatch(/<a class="eq-cta" href="\/ai-tools">/)
     expect(markup).not.toContain('Voir tout l\'équipement')

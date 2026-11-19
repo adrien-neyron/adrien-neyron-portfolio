@@ -21,7 +21,8 @@ const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
 /* Plongée dans le cadran (progression 0,20 → 0,30, de « S'équiper » à la carte) raccourcie de 35 % le 18/11/2026 (revue d'Adri) : elle prenait
    ≈ 5,7 % du défilement (≈ une hauteur d'écran), elle en prend ≈ 3,7 % ; le zoom garde ses étapes, il passe plus vite, et la carte commence plus tôt
    (la place gagnée revient à la carte). Avant : WK_R=[0,.17,.68,1], WK_V=[0,.30,.555,1]. */
-const WK_DIVE=.20,WK_R=[0,.17*WK_DIVE/.30,.17*WK_DIVE/.30+(.17-.17*WK_DIVE/.30)*.65,.68,1],WK_V=[0,WK_DIVE,.30,.555,1],WK_N=WK_R.length-1;
+const WK_DIVE=.20,WK_A=.155,WK_R=[0,WK_A,WK_A+(.17-.17*WK_DIVE/.30)*.65,.68,1],   /* WK_A : défilement donné au premier écran et à L'atelier (20/11/2026 : .113 → .155, L'atelier se déroule en deux temps ; pris sur la carte) */
+ WK_V=[0,WK_DIVE,.30,.555,1],WK_N=WK_R.length-1;
 function warp(r){for(let i=0;i<WK_N;i++)if(r<=WK_R[i+1])return lerp(WK_V[i],WK_V[i+1],(r-WK_R[i])/(WK_R[i+1]-WK_R[i]));return 1}
 function unwarp(v){for(let i=0;i<WK_N;i++)if(v<=WK_V[i+1])return lerp(WK_R[i],WK_R[i+1],(v-WK_V[i])/(WK_V[i+1]-WK_V[i]));return 1}
 const TAU=Math.PI*2;
@@ -92,6 +93,7 @@ let pal=palette(0);
 /* ---------- Références ---------- */
 const S=[$('#s1'),$('#s2'),$('#s3'),$('#s4')];
 const head1=$('#head1'),head2=$('#head2');
+let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -2484,7 +2486,7 @@ function announce(i){
    cliquables et lus par le lecteur d'écran alors qu'on ne les voyait pas. Environ 10 fois par seconde, on mesure l'opacité réelle
    de chaque bloc (produit des opacités de ses ancêtres) ; sous GHOST_MIN (35 % : illisible), le bloc devient inert, il revient dès
    qu'il réapparaît. Pas en vue statique (tout y est visible). Un nouveau bloc interactif qui s'efface par l'opacité : l'ajouter à GHOST_SEL. */
-const GHOST_MIN=.35,GHOST_SEL='#head1,#head2,#eqHud,.pl-stages,.pl-dock,#plMore,#stopCard,#s3,#bivtext,#restart,.hot';   // #s3 entier, pas ses cartes : une carte du randonneur est transparente tant que sa zone n'a pas le focus, et Tab depuis la zone doit atterrir sur son bouton
+const GHOST_MIN=.35,GHOST_SEL='#head1,#head2,#eqA,#eqB,#eqHud,.pl-stages,.pl-dock,#plMore,#stopCard,#s3,#bivtext,#restart,.hot';   // #s3 entier, pas ses cartes : une carte du randonneur est transparente tant que sa zone n'a pas le focus, et Tab depuis la zone doit atterrir sur son bouton
 let ghostT=0,ghostEls=null;
 function effOpacity(el){let o=1;for(let e=el;e&&e!==document.body;e=e.parentElement){o*=+getComputedStyle(e).opacity;if(o<.01)return 0}return o}
 function ghostGuard(){
@@ -2508,7 +2510,10 @@ function draw(p,dt){
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
   document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.075,.10,p):0):Math.max(1-sm(.04,.08,p),sm(.96,1,p));
-  head2.style.opacity=split?trap(p,.11,.14,.17,.20):trap(p,.08,.11,.24,.28);   // le titre « S'équiper » attend que l'accroche ait disparu
+  head2.style.opacity=split?trap(p,.105,.125,.19,.20):trap(p,.08,.11,.24,.28);
+  /* L'atelier en deux temps (20/11/2026, demande d'Adri) : les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB) avec
+     les outils reliés aux boutons de la montre ; la carte des outils, le fil et les boutons n'arrivent qu'au second temps (eqVis) */
+  {const ab=split?sm(.148,.158,p):sm(.165,.18,p);eqAB=ab;setVisible(eqAEl,1-ab);setVisible(eqBEl,ab)}   // le titre « S'équiper » attend que l'accroche ait disparu
   $('#eqMore').classList.toggle('on',+head2.style.opacity>=.05);   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
   placeHud(S[0].style.visibility==='visible'?p:-1);   // lien « Explorer l'inventaire complet » : dans le bloc du titre, visible (et focalisable) avec lui
   ghostGuard();
@@ -2544,7 +2549,7 @@ function drawStatic(){
   S.forEach((s,i)=>{setVars(s,palette(STATIC_P[i]));s.style.opacity=1;s.style.visibility='visible'});
   pal=palette(.66);
   layoutTools();sizeThree();sizePuddle();
-  head1.style.opacity=1;head2.style.opacity=1;
+  head1.style.opacity=1;head2.style.opacity=1;if(eqAEl){eqAEl.style.opacity=1;eqAEl.style.visibility='visible';eqBEl.style.opacity=1;eqBEl.style.visibility='visible'}
   chips.forEach(c=>{c.li.style.opacity=1;c.li.style.visibility='visible';c.li.style.transform=isMobile()?'none':'scale(1)';c.ln.style.strokeDashoffset=0;c.ln.style.opacity=1});
   if(THREE_OK){nRot=0;pal=palette(0);updateCompass(.2,0)}
   drawAurora(14);
@@ -2977,7 +2982,7 @@ function eqAnim(dt){
 }
 // visibilité de la carte HUD, du fil et des poussoirs : arrivée avec les boutons du boîtier (CSP), départ EN MÊME TEMPS que le bloc
 // « S'équiper » (#head2) quand on défile vers la suite (18/11/2026, demande d'Adri) : avant, la carte restait jusqu'à CEND, après le titre
-const eqVis=p=>p<0||p>=.5?0:Math.min(trap(p,CSP,CSP+.03,CEND[0],CEND[1]),p>CSP+.03?+head2.style.opacity||0:1);
+const eqVis=p=>p<0||p>=.5?0:Math.min(trap(p,CSP,CSP+.03,CEND[0],CEND[1]),p>CSP+.03?+head2.style.opacity||0:1,eqAB);   // second temps de L'atelier seulement (eqAB)
 function placeHud(p){   // visibilité et place de la carte (sans la 3D aussi) ; le fil et les repères sont posés par placePush
   const vis=staticMode?0:eqVis(p),on=vis>=.05;
   eqHud.style.opacity=vis.toFixed(2);eqHud.style.visibility=on?'visible':'hidden';
@@ -2987,7 +2992,7 @@ function placeHud(p){   // visibilité et place de la carte (sans la 3D aussi) ;
   if(!on)return;
   const sr=S[0].getBoundingClientRect(),hh=eqHud.offsetHeight||180;
   if(LAY.sx>0){   // grand écran : dans la colonne du texte, sous le lien « Explorer l'inventaire complet »
-    const r=head2.getBoundingClientRect();
+    const r=eqBEl.getBoundingClientRect();   // sous le bloc « Mes instruments » (les domaines, superposés, sont plus hauts)
     eqHud.style.left=(r.left-sr.left)+'px';eqHud.style.top=Math.max(80,Math.min(r.bottom-sr.top+28,sr.height-hh-110))+'px';
   }else{   // écran étroit : en bas, au-dessus du pied de page
     const w=Math.min(420,sr.width-32);eqHud.style.width=w+'px';eqHud.style.left=((sr.width-w)/2)+'px';eqHud.style.top=Math.max(80,sr.height-hh-(isMobile()?92:118))+'px';
@@ -3132,7 +3137,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
 const tourEl=$('#tour'),tourLbl=$('#tourLbl'),tPause=$('#tPause'),tSkip=$('#tSkip'),tStop=$('#tStop'),tPauseIc=$('#tPauseIc');
 const TOUR={on:false,paused:false,hold:0,i:0,pts:[],phase:'dwell',t:0,dw:0,y0:0,y1:0,dur:1,raf:0,last:0,hide:0};
 function tourPlan(){
-  const pts=[{p:0,move:0,dwell:.9,name:'Le cap'},{p:.225,move:3.6,dwell:3.2,name:'L\'atelier'}];
+  const sp=LAY.sx>0&&!staticMode,pts=[{p:0,move:0,dwell:.9,name:'Le cap'},{p:.135,move:3.2,dwell:4.2,name:'L\'atelier · domaines d\'intervention'},{p:sp?.175:.205,move:1.6,dwell:3.6,name:'L\'atelier · mes instruments'}];   // L'atelier en deux temps (20/11/2026)
   PARC.stopPs().forEach((s,i)=>pts.push({p:s.p,move:i===0?3.4:2.4,dwell:i===0?2.2:3.6,name:s.name}));
   pts.push({p:.64,move:4,dwell:4.5,name:'Le parcours'},{p:.875,move:4.6,dwell:5.5,name:'La prochaine cordée'},{p:.918,move:2.4,dwell:3,name:'Recommencer'});
   return pts;

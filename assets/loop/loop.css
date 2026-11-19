@@ -1470,3 +1470,28 @@ html.loop-on .menu .sec-nav .m{grid-column:2;font:500 13px/1.25 'JetBrains Mono'
 html.loop-on .menu .sec-nav .l{grid-column:2;color:var(--muted);font:400 12px/1.2 'JetBrains Mono',ui-monospace,monospace}
 html.loop-on .menu .sec-nav a:hover{background:color-mix(in srgb,var(--fg) 7%,transparent)}
 html.loop-on .menu .sec-nav a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+
+/* ===== L'atelier en deux temps (20/11/2026) : domaines d'intervention (#eqA), puis « Mes instruments » (#eqB) =====
+   Les deux blocs sont superposés dans la même case de grille ; loop.js fait le fondu (opacité, visibility). La carte des outils (#eqHud) se place sous #eqB.
+   Cartes des domaines : verre léger sur la photo (--bg à 58 %), filet --fg, numéro --acc-text, technologies --muted ; texte --fg (contraste ≥ 4,5:1 avec le halo du bloc). */
+html.loop-on .eq-stack{display:grid}
+html.loop-on .eq-stack>.eq-a,html.loop-on .eq-stack>.eq-b{grid-area:1/1;align-self:start}
+html.loop-on #head2 .eq-a h2{font-size:clamp(24px,2.5vw,36px);line-height:1.12;margin-bottom:6px}
+html.loop-on .svc-note{margin:0 0 14px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--fg);opacity:.86}
+html.loop-on .svc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-shadow:none}
+html.loop-on .svc-i{position:relative;display:flex;flex-direction:column;padding:12px 14px 12px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:12px;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.loop-on .svc-n{font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--acc-text)}
+html.loop-on .svc-t{margin:6px 0 6px;font:italic 500 19px/1.15 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
+html.loop-on .svc-d{margin:0 0 10px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:var(--fg)}
+html.loop-on .svc-k{margin:auto 0 0;font:500 10.5px/1.45 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.03em;color:var(--muted)}
+html.loop-on .lab-h{margin:20px 0 4px;font:600 12px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .lab-l{margin:0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--fg);opacity:.86}
+html.loop-on #head2 .eq-b .eq-more{margin-top:10px}
+@media (max-height:760px){html.loop-on .svc-d{font-size:12px;line-height:1.4;margin-bottom:6px}html.loop-on .svc-i{padding:10px 12px}html.loop-on .svc-t{font-size:17px}html.loop-on .svc-note{margin-bottom:10px}}
+/* écran étroit : grille compacte, la phrase de chaque domaine reste lue par les lecteurs d'écran (place) */
+@media (max-width:999px){html.loop-on .lab-h{margin:12px 0 0}html.loop-on .lab-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}html.loop-on #head2 .eq-b .eq-more{margin-top:4px}html.loop-on .svc{gap:8px}html.loop-on .svc-i{padding:9px 11px}html.loop-on .svc-t{font-size:16px;margin:4px 0}html.loop-on .svc-d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}html.loop-on .svc-note{font-size:13px;margin-bottom:8px}}
+/* vue statique : les deux temps l'un sous l'autre, dans le flux */
+html.loop-on body.static .eq-stack{display:block}
+html.loop-on body.static .eq-stack>.eq-b{margin-top:clamp(24px,4vw,40px)}
+html.loop-on body.static .lab-l{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+html.loop-on body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}

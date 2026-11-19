@@ -7,9 +7,11 @@ import { buildStageView, summaryHtml, type StageView } from './stages'
 import { stages as staticStages } from '../data/stages'
 import { projects as staticProjects } from '../data/projects'
 import { aiTools as staticAiTools } from '../data/ai-tools'
+import { cleanServices, type LoopService } from '../data/loopServices'
 
 export interface LoopTexts { eyebrow?: string; title?: string; lede?: string }
-export interface LoopContentTexts { hero?: LoopTexts | null; toolsHead?: LoopTexts | null; mapHead?: LoopTexts | null; stages?: StageView[] | null; profile?: { cvUrl?: string } | null; aiToolCount?: number | null }
+export interface LoopServicesHead { title?: string; note?: string }
+export interface LoopContentTexts { hero?: LoopTexts | null; toolsHead?: LoopTexts | null; mapHead?: LoopTexts | null; servicesHead?: LoopServicesHead | null; services?: LoopService[] | null; stages?: StageView[] | null; profile?: { cvUrl?: string } | null; aiToolCount?: number | null }
 
 /** Lien CV par défaut de loop.html (fichier présent dans public/) ; remplacé par celui de l'admin s'il est valide. */
 export const DEFAULT_CV = '/CV_Adrien_Neyron.pdf'
@@ -76,6 +78,15 @@ export function renderStageList(view: StageView[]): string {
 const PLIST_OPEN = '<ol class="pl-list" id="pList" aria-label="Étapes du parcours">'
 
 /** Nombre d'outils affichés par /ai-tools : ceux de la base, ou la liste de secours si la base est vide ou indisponible (comme stores/aiTools.ts). */
+/** Domaines d'intervention de l'étape 02 (« L'atelier ») : une carte par domaine, numéro, titre, phrase, technologies. Textes échappés.
+ *  Sert au HTML par défaut de loop.html (test tests/unit/loopServices.test.ts) et aux textes saisis dans /admin. */
+export function servicesHtml(list: LoopService[]): string {
+  return list.map((s, i) => `<li class="svc-i"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><h3 class="svc-t">${escHtml(s.title)}</h3>`
+    + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
+    + (s.tags.length ? `<p class="svc-k"><span class="sr-only">Technologies : </span>${s.tags.map(escHtml).join(' · ')}</p>` : '')
+    + '</li>').join('')
+}
+
 export const toolCount = (content?: LoopContentTexts | null) => {
   const n = Number(content?.aiToolCount)
   return Number.isInteger(n) && n > 0 ? n : staticAiTools.length
@@ -85,6 +96,8 @@ export function applyLoopContent(markup: string, content?: LoopContentTexts | nu
   const h = content?.hero
   const t = content?.toolsHead
   const mh = content?.mapHead
+  const sh = content?.servicesHead
+  const sv = cleanServices(content?.services)
   // liste des étapes : HTML déjà échappé par renderStageList (remplacement par fonction : pas d'interprétation de « $ »)
   let html = markup.replace(PLIST_OPEN + '</ol>', () => PLIST_OPEN + renderStageList(loopStages(content)) + '</ol>')
   // lien CV de l'admin (chemin du site ou https) : posé dans le HTML serveur, valable sans JavaScript
@@ -112,6 +125,15 @@ export function applyLoopContent(markup: string, content?: LoopContentTexts | nu
       tail = swap(tail, '<p class="sub">', '</p>', t.lede)
       html = html.slice(0, i) + tail
     }
+  }
+  // Étape 02, premier temps : domaines d'intervention (titre, phrase, liste) saisis dans /admin › Profil ; vide = textes par défaut de loop.html
+  if (sh) {
+    html = swap(html, '<h2 id="h-svc">', '</h2>', sh.title)
+    html = swap(html, '<p class="svc-note">', '</p>', sh.note)
+  }
+  if (sv.length) {
+    const open = '<ol class="svc" id="svcList">', i = html.indexOf(open), j = i < 0 ? -1 : html.indexOf('</ol>', i)
+    if (j >= 0) html = html.slice(0, i + open.length) + servicesHtml(sv) + html.slice(j)
   }
   if (mh) {
     // Étape « L'ascension » (carte des étapes) : surtitre et titre, balises repérées par leur id (18/11/2026)
