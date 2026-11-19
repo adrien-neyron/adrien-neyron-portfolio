@@ -592,3 +592,44 @@ Détails :
 - Elle apparaît en fondu à la fin de l'approche, de 70 à 100 % du zoom (`uVis` dans `dMat`, rainR ≈ .23 → .28), puis tombe.
 - Avant, on ne voit ni la goutte, ni le reflet qui la signalait de loin (`glint` désactivé), ni le trait de pluie qui la représentait.
 - Vérifié : captures jour et nuit à rainR .14, .20, .24, .27 et .32.
+
+### Pluie en trois couches, planche d'éclaboussure, voile d'atmosphère (19/11/2026)
+Constat d'Adri : « La pluie n'est pas clairement visible sur la stèle. » Cause : un seul plan de gouttes, des traits de 0,03 unité de large, soit moins d'un pixel à la distance de la stèle, et une pierre qui ne se mouillait visiblement qu'à mi-séquence.
+
+**Pluie en profondeur** (`RL` dans `assets/loop/loop.js`). Les traits sont des quads construits en pixels écran (`RL_V` / `RL_F`, largeur constante, bouts ronds) : visibles à toute distance, sans scintillement. Ils sont en `DoubleSide`, car leur sens à l'écran dépend du trait (en face avant seule, presque tous étaient éliminés).
+- **Loin** (`RL.far`, 640 au plus) : traits de 0,9 à 1,25 px, pâles (alpha .16 à .34), de 1,15 à 3,2 fois la distance de la stèle. Ils sont présents dès la bruine (45 %).
+- **Milieu** (`RL.mid`) : les gouttes de `RAIN.drops`, celles qui touchent la stèle, en traits nets de 1,7 à 1,9 px.
+  - Au ralenti, les gouttes 3D rondes prennent le relais (`kS` / `uK` selon `heroTS`).
+  - Le débit passe de 120 à 300 gouttes par seconde, dont 45 % au-dessus de la pierre.
+- **Devant** (`RL.near`, 12 au plus) : grands traits flous (7 à 15 px, profil gaussien), rares.
+  - Ils apparaissent à l'arrivée sur la stèle, puis après l'impact.
+  - Jamais pendant le zoom sur la goutte héroïne.
+- Couches lointaine et proche : elles sont dans un repère qui suit la caméra (lacet seulement), si bien qu'elles tombent toujours à la verticale.
+- Comme les courbes de niveau, les traits s'estompent sous le titre de la scène et sous le menu (mêmes uniformes `uMask`, `uHdr` que `textMask`).
+- La pierre se mouille dès les premières gouttes (`sm(0,.14,rainR)`, et déjà 35 % sous la bruine), plus sombre et plus brillante qu'avant.
+
+**Planche d'éclaboussure** (`splashAtlas`). Il s'agit de 12 images de 256 px (4 × 3) dessinées au canvas par le code lui-même : aucune image externe, libre de droits.
+- Contenu des images : une lame d'eau évasée, presque transparente, un bord brillant, des pointes effilées, des gouttelettes qui se détachent, puis le jet central.
+- Une ombre douce remplace le liseré, si bien que la couronne reste lisible sur le sable de jour et disparaît sur l'eau de nuit.
+- Chaque éclaboussure est un plan face caméra (`crownMake`, `crownFrame` réécrit ses UV).
+- **Gouttes ordinaires** : 40 couronnes de taille 1,6 sur les faces à peu près horizontales (dessus de la pierre, sol, eau), en plus de l'anneau. Leur durée est de 0,34 s, au temps de la pluie.
+- **Goutte héroïne** : une couronne de 1,5 dont l'image est choisie par le défilement (`uc × 12`), donc rejouable à l'envers. Elle remplace les 14 sphères 3D et le jet, qui faisaient « plastique » de près.
+- Les gouttes de la flaque ont un anneau fin (`RAIN.rgs[1]`) : de près, l'anneau épais faisait un « beignet » gris.
+
+**Voile d'atmosphère** (`.veil`, un calque dans `#s2` et un dans `#s3`, au-dessus du canvas, sous les textes) :
+- une brume plus dense en bas ;
+- une bruine fine qui défile (masquée sous le menu et le titre) ;
+- un grain.
+
+Sa couleur et son comportement :
+- La teinte passe du ciel de la carte (`--veil-map`) à celui de la flaque (`--veil-pud`) selon `--veil-t`, entre l'impact et le raccord (p .51 → .545).
+- Opacité `--veil-k` : 40 % sous la bruine, pleine sous l'averse, effacée quand l'étape 4 est posée (p .555 → .59).
+- La bruine du voile s'arrête pendant le ralenti (`--veil-dz`), comme la pluie 3D.
+- Les motifs sont dessinés au canvas (`veilInit`) et servent de masques, si bien que la couleur vient des jetons (`--veil-ink`, `--veil-grainc`, jour et nuit).
+- Mouvement réduit : brume et grain fixes, sans bruine. Vue statique : pas de voile.
+
+**Vérifié :**
+- Captures 1440 × 810, jour et nuit, à rainR .05 (stèle), .45 (ralenti), .615 / .63 / .645 (impact), .8 (flaque) et .97 (raccord avec l'étape 4).
+- Vitest 269/269.
+
+**Non vérifié :** mobile, performances (640 + 240 + 12 traits, 40 couronnes), Lighthouse, Safari (`color-mix`, masques CSS).
