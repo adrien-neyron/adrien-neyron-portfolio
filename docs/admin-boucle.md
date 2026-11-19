@@ -523,3 +523,16 @@ Idée d'Adri : sur le dernier cairn, la caméra quitte la stèle, suit une goutt
 - **Fondu très fin vers l'étape 4 à l'impact** : la carte s'efface et la flaque apparaît dans la même fenêtre courte, p .522 → .530 (avant : carte .525 → .555, flaque .515 → .56), juste après l'impact (p .5164 → .5226) ; le recul de la caméra ne commence qu'après le fondu (`rainR` .86 → 1), la caméra reste posée sur l'impact pendant le passage.
 
 Vérifié (Chrome 1440 × 810, jour et nuit) : approche, goutte devant la stèle, sortie sous la stèle, impact, fondu, flaque. Non vérifié : vrai téléphone (le cadrage de la goutte n'a pas été réglé pour l'écran étroit), fluidité, e2e.
+
+### Goutte héroïne, étape B : le raccord avec l'étape 4 (19/11/2026)
+La séquence se termine sur l'image exacte de l'étape 4 (raccord « match cut ») :
+- Tout l'effet vit dans un groupe `HERO.G` posé au point d'impact et orienté comme la scène de la flaque (x = droite de l'écran, z = vers la caméra). Le cadrage final est donc la caméra de repos de `SHOE` (`PUD.cam` sur écran large, `PUD.camN` sur écran étroit), à l'échelle `HERO_MS` = 0,6, avec la même focale (`heroFov`, appliquée par `rig`).
+- Fenêtres de `rainR` : approche .12 → .26, chute .26 → .56, impact .56 → .64, expansion .64 → .90, raccord .90 → 1. Les fondus carte ↔ flaque passent à p .5338 → .540, et la basket entre à `sm(.541,.575,p)`.
+- Impact : 3 anneaux fins et lumineux, une couronne de 14 gouttelettes irrégulière mais déterministe (`hh`, sans `Math.random`), un petit jet central et du sable mouillé qui s'étend.
+- Expansion : le premier anneau devient le bord de l'ovale de la flaque (`PUD.rx`/`PUD.rz` × `HERO_MS`), et le disque de sable se remplit d'eau (`uWa`). Le dernier cairn s'estompe (`heroD`), puisqu'il n'existe pas à l'étape 4.
+- Approche : un reflet `Sprite` de taille fixe à l'écran rend la goutte repérable de loin.
+- L'ancien recul vers le haut (`zo`) est neutralisé.
+- Molette : le pas à pas de la carte s'arrête au dernier cairn (`inMap` jusqu'à `+.004`). Au-delà, le défilement est natif dans les deux sens et la cinématique se rembobine cran par cran.
+- Mouvement réduit et vue statique : inchangés (pas de séquence, coupe franche).
+- Vérifié : captures 1440 × 810, jour et nuit (approche, impact, expansion, dernière image de la carte, première image de l'étape 4). Les deux images du raccord se superposent (même ovale, même position). Vitest : 269/269.
+- Non vérifié : cadrage mobile, performances, Lighthouse, e2e. Les gouttes de pluie ordinaires paraissent grosses quand elles passent près de la caméra pendant le recul.
