@@ -698,3 +698,20 @@ Revue d'Adri (capture de jour) : la pluie n'est pas assez visible, le cairn doit
 - **Goutte au ralenti vivant** : dès que la caméra est sur elle, elle descend d'elle-même lentement (90 % de la chute en `HERO_FALL_S` = 16 s), même sans défiler ; le défilement peut aller plus vite (le plus avancé des deux), remonter la ramène. Sa surface oscille (±5,5 %, ≈ 0,8 Hz) et son reflet tourne : elle n'est jamais figée.
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit : cairn à l'arrêt, goutte à 0, 4 et 8 s sans défilement, chute, impact, flaque, étape 4. **Non vérifié :** performances (galets à 2 560 triangles × 4 par cairn, pluie ralentie plus dense), mobile, Safari.
+
+
+## Volume de pluie dans le monde, depuis l'avant-dernier cairn (19/11/2026)
+
+Revue d'Adri : « la pluie doit être retravaillée depuis l'avant-dernier cairn pour avoir un effet cohérent lors du recul de la caméra ; l'effet doit être digne d'un Awwwards ».
+
+Cause : les couches lointaine et proche (`RL.far`, `RL.near`, fonction `rlCam`) étaient accrochées à la caméra, à profondeur fixe devant elle. Quand la caméra reculait de 100 unités et plus vers la goutte, la pluie reculait avec elle : aucune parallaxe, aucune goutte qui défile. `rlCam` est retirée (remplacée, plus aucun appel).
+
+Désormais (`RV`, `rvStep` dans `loop.js`) :
+- **Volume dans le monde**, recyclé autour de la caméra : boîte de 84 × 84 unités (plutôt devant elle), de 58 unités sous la caméra à 30 au-dessus ; 2 100 / 1 400 / 800 gouttes selon la qualité, seules celles devant la caméra sont dessinées. En reculant ou en descendant, la caméra traverse la pluie (parallaxe réelle).
+- **Vent** commun : les traits penchent (`uWd` dans le shader des traits) et les gouttes dérivent, avec des rafales lentes.
+- **Profondeur** : à moins de 6 unités, quelques grosses gouttes floues (`RV.near`) ; plus loin, des traits nets dont la largeur et l'opacité baissent avec la distance (brume).
+- **Sol** : autour de la caméra (2,5 à 22 unités), une partie des gouttes éclabousse (anneau fin et petite couronne).
+- **Ralenti** : tout le volume ralentit avec la goutte héroïne (`heroTS`) ; les traits deviennent des gouttes suspendues, plus larges (× 4) et plus présentes, au lieu de points d'un pixel.
+- **Intensité continue** (`stormK`) : nulle avant l'avant-dernier vrai cairn (le bivouac, simple marqueur, est sauté), bruine (45 %) à son arrivée, de plus en plus forte jusqu'à l'averse du dernier cairn ; même courbe pour les gouttes qui touchent la stèle et pour la pierre mouillée. Elle s'éteint au raccord avec l'étape 4.
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit : avant-dernier cairn, entre les deux, dernier cairn, recul au ralenti, goutte héroïne ; Vitest. **Non vérifié :** performances (jusqu'à 2 100 gouttes + lecture du relief par goutte à chaque image), mobile, Safari, Lighthouse.
