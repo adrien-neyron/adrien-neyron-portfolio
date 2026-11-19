@@ -294,6 +294,9 @@ Cairn stones are smooth pebbles (fine icosphere + 3D noise, flattened top/bottom
 ### World-space rain volume (19/11/2026)
 Rain is a world-space volume recycled around the camera (`RV`, `rvStep`: 2100/1400/800 drops, 84×84 box, wind slant `uWd`, depth-scaled width/opacity, near soft drops, ground splashes, slow motion turns streaks into suspended drops), intensity `stormK(l)`: from the penultimate real cairn (drizzle 45 %) to the last (downpour). Replaces the camera-locked layers (`rlCam` removed): no more rain moving with the camera during the pull-back. Details: `docs/admin-boucle.md`.
 
+### Invisible 3 → 4 hand-off (19/11/2026)
+Step 4 (on top) fades in linearly over the map (p .5338 → .5372) while the map stays fully opaque, then the map fades out behind it (.5372 → .5395): no more dip. The hero sand disc is as wide as the step-4 ground (`HERO_SR` 40, no depth test, soft far edge), sand/shore/water colours measured on the step-4 image, a sky reflection in the water (`uSpk`); the shoe pair starts out of frame (`ENTRY_H` 9); the « Profil / Carnet » markers arrive with the title (`--h3k`). Details: `docs/admin-boucle.md`.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 

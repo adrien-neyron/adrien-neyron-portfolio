@@ -715,3 +715,17 @@ Désormais (`RV`, `rvStep` dans `loop.js`) :
 - **Intensité continue** (`stormK`) : nulle avant l'avant-dernier vrai cairn (le bivouac, simple marqueur, est sauté), bruine (45 %) à son arrivée, de plus en plus forte jusqu'à l'averse du dernier cairn ; même courbe pour les gouttes qui touchent la stèle et pour la pierre mouillée. Elle s'éteint au raccord avec l'étape 4.
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit : avant-dernier cairn, entre les deux, dernier cairn, recul au ralenti, goutte héroïne ; Vitest. **Non vérifié :** performances (jusqu'à 2 100 gouttes + lecture du relief par goutte à chaque image), mobile, Safari, Lighthouse.
+
+
+## Passage 3 → 4 sans fondu visible (19/11/2026)
+
+Revue d'Adri : « le fondu entre l'étape 3 et 4 ne doit pas être visible ». Le cadrage concordait déjà (stèle floue, horizon, flaque au même endroit avant et après) ; ce qui se voyait :
+1. **Un creux** : la carte s'effaçait pendant que la flaque apparaissait, chacune avec une courbe raide (`crisp`) ; à mi-chemin, l'image se vidait (sombre la nuit, voile clair le jour). Désormais l'étape 4, qui est au-dessus, apparaît par-dessus en fondu **linéaire** (p .5338 → .5372) pendant que la carte reste pleine, puis la carte s'efface derrière (.5372 → .5395) : aucun creux.
+2. **Une chaussure fantôme** en haut de l'image : la paire partait de 3,2 unités au-dessus de sa place, encore dans le cadre. `ENTRY_H` = 9 : elle part hors cadre (téléphone compris).
+3. **Le sol** : le disque de sable de la séquence était petit (rayon 4,4) et le relief de la carte le cachait près de la caméra. Rayon 40 (aussi étendu que le sol de l'étape 4), sans test de profondeur, bord fondu dans la brume (plus de ligne d'horizon nette) ; la stèle floue et la pluie lointaine passent après lui.
+4. **Les teintes** : sable, rive mouillée et eau réglés sur les couleurs mesurées dans l'image de l'étape 4 (moyennes de pixels, jour et nuit) ; rive mouillée plus étroite ; reflet clair au milieu de l'eau (`uSpk`), comme la flaque de l'étape 4.
+5. **Les repères « Profil » / « Carnet »** apparaissaient d'un coup pendant le passage : ils arrivent maintenant avec le titre de l'étape 4 (`--h3k`).
+
+Bug corrigé en chemin : un commentaire `//` inséré au milieu de la ligne de `ENTRY_H` avait désactivé la déclaration de `mirG` ; la flaque 3D ne démarrait plus (repli 2D). Toujours placer un commentaire en fin de ligne.
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit de rainR .86 à 1,6, couleurs mesurées avant / après ; Vitest 269/269. **Non vérifié :** mobile (même logique de cadrage, non capturé), Safari, défilement très rapide.

@@ -1426,6 +1426,7 @@ body.static .pside .zmk{display:none}
 
 /* Transition 3 → 4 (19/11/2026) : le titre de l'étape 4 arrive en dernier, un temps après la basket posée (--h3k posé par loop.js) */
 #s3 .pwrap .head{opacity:var(--h3k,1)}
+#s3 .pside .zmk{opacity:var(--h3k,1)}   /* passage 3 → 4 sans fondu visible : les repères « Profil » / « Carnet » arrivent avec le titre, pas pendant le raccord (19/11/2026) */
 
 /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
    La garde « fantôme » le rend inert sous 35 % d'opacité. */
