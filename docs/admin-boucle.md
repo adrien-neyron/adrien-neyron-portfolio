@@ -642,3 +642,25 @@ Sur « L'ascension », la barre globale se fige sur le repère 03 et une ligne s
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit (avant la carte, 120 / 300 / 550 / 1 200 ms après l'entrée, au milieu de la carte, après la sortie) et 390 × 844 nuit ; ligne masquée (`visibility: hidden`) après la sortie ; écart panneau / points ; Vitest 269/269.
 
 **Non vérifié :** Safari et Firefox, vrai téléphone, lecteur d'écran, Lighthouse, ordre de tabulation complet au clavier sur la carte.
+
+
+## Transition 3 → 4 refaite : la goutte perle sur l'arête de la stèle (19/11/2026)
+
+Demande d'Adri (« toujours pas satisfait de la transition entre l'étape 3 et 4 ») avec un cahier des charges détaillé. Choix validés : refaire dans `loop.js` (pas de second rendu 3D ni de composant Vue séparé), arrivée sur l'étape 4 « Le randonneur », goutte qui part de l'arête de la stèle, stèle floue en fond de l'étape 4. Non retenus : sol en ardoise, bas de pantalon, caméra au ras du sol.
+
+Avant : la goutte tombait dans le noir, sans pierre ni sol pour la situer ; la stèle disparaissait ; la couronne faisait gobelet ; la flaque avait un contour blanc dessiné.
+
+Séquence (`heroStep`, pilotée par `rainR`, réversible, aucun minuteur) :
+- **.12 → .30** : la caméra tourne autour du point de goutte (orbite : elle pivote d'abord à distance, puis s'approche ; la face gravée n'est vue que de biais et de loin) et se pose au ras de l'arête, juste sous son niveau (la face gravée, inclinée vers l'avant, reste au-dessus du regard). La goutte perle sous le sommet le plus bas d'une extrémité de la pierre (`heroDrip`, aplomb dégagé vérifié par lancer de rayon), grossit et son col s'allonge. Contre-jour bleu-gris : la lumière rasante passe derrière la goutte (liseré `uBk` dans le shader de la goutte). L'angle du gros plan est choisi par lancer de rayons (`aM`) pour qu'aucune pierre ne soit derrière la goutte : de l'eau transparente sur de la pierre grise ne se voyait pas.
+- **.30 → .60** : elle se détache et tombe en t² ; la caméra la suit, tourne pour placer les rochers du cairn derrière elle (parallaxe de la chute), s'élargit, puis freine au ras du sol (maximum doux `smax`).
+- **.60 → .68** : impact vu de côté : couronne (planche allégée : lame d'eau plus fine, sans flancs dessinés), anneaux plus discrets.
+- **.68 → .90** : recul jusqu'au cadrage de l'étape 4 ; l'anneau devient le bord de la flaque puis s'efface ; mise au point sur la flaque : la stèle nette s'efface sous son image floue.
+- **Stèle floue** (`heroShot`) : à l'échelle de la flaque, la vraie stèle (≈ 45 unités de haut, chute de ≈ 38) serait hors champ, très au-dessus. Elle est donc rendue seule (calque 5) depuis un point de vue reculé dans le même axe (`HERO_BK` 26 ×, comme un téléobjectif), floutée (3 flous boîte), assombrie (×.68 la nuit, ×.82 le jour), puis posée sur un plan plein cadre à 28 unités, à 60 % d'opacité (`HERO_BO`), dans la carte et dans la scène de la flaque (`SHOE.backdrop`, même plan divisé par `HERO_MS`) : elle reste en fond de l'étape 4. Recalculée seulement si le thème ou le format d'écran change.
+- La pierre du dernier cairn est figée dans sa pose de repos pendant la séquence (`heroPose`, `HERO_LIFT`) : elle se posait encore (rebond) quand le point de goutte était calculé, et la caméra filmait alors la pierre au lieu de la goutte.
+- Le lien du bas et la fiche disparaissent dès le début de la séquence (`#s2.hero` posé sur `rainR`).
+
+Mouvement réduit et vue statique : inchangés (pas de séquence, pas de stèle floue, la vue statique n'a pas de 3D sur la flaque).
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit (rainR .17 à .95 et étape 4 posée) et 390 × 844 nuit ; Vitest 269/269.
+
+**Non vérifié :** Safari et Firefox, vrai téléphone, performances (rendu ponctuel de la stèle dans une cible de 240 à 480 px et flou en JavaScript, une fois par thème et format), Lighthouse ; arrivée directe sur l'étape 4 sans être passé par la carte (la stèle floue n'apparaît alors pas, la carte n'étant pas construite).
