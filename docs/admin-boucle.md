@@ -586,3 +586,9 @@ Détails :
 - **Mouvement réduit et vue statique** : rien (pas de séquence, pas de ralenti).
 - **Vérifié** : captures 1440 × 810, jour et nuit, à chaque phase ; aucune erreur dans la console ; Vitest.
 - **Non vérifié** : mobile, performances (240 gouttes instanciées), Lighthouse.
+
+### Goutte héroïne visible seulement au zoom (19/11/2026)
+À la demande d'Adri, la goutte n'est visible qu'une fois que le zoom l'atteint, au moment où elle commence à tomber.
+- Elle apparaît en fondu à la fin de l'approche, de 70 à 100 % du zoom (`uVis` dans `dMat`, rainR ≈ .23 → .28), puis tombe.
+- Avant, on ne voit ni la goutte, ni le reflet qui la signalait de loin (`glint` désactivé), ni le trait de pluie qui la représentait.
+- Vérifié : captures jour et nuit à rainR .14, .20, .24, .27 et .32.

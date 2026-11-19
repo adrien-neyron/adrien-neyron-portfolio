@@ -3517,11 +3517,11 @@ function heroInit(end){
     vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),60.);vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;gl_FragColor=vec4(c,clamp(.3+.65*f+sp,0.,1.));}'});
   // la goutte : même eau, déformée en larme qui s'étire en tombant (uS : bas rond, haut effilé) ; uFlat : encore un trait de pluie, avant de se matérialiser
-  const dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:wMat.uniforms.uTint,uSky:wMat.uniforms.uSky,uRim:wMat.uniforms.uRim,uRimK:wMat.uniforms.uRimK,uS:{value:0},uFlat:{value:1},uRain:{value:new THREE.Color(0xCFE8F2)},uA:{value:.75},uR:{value:HERO_R}},
+  const dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uTint:wMat.uniforms.uTint,uSky:wMat.uniforms.uSky,uRim:wMat.uniforms.uRim,uRimK:wMat.uniforms.uRimK,uS:{value:0},uFlat:{value:1},uVis:{value:0},uRain:{value:new THREE.Color(0xCFE8F2)},uA:{value:.75},uR:{value:HERO_R}},
     vertexShader:'uniform float uS,uR;varying vec3 vN;varying vec3 vV;void main(){vec3 p=position/uR;float t=max(p.y,0.);float pin=1.-uS*.82*pow(t,1.35);p.xz*=pin;p.y+=uS*2.3*t*t*t+uS*.35*t;p.y*=1.-uS*.08*step(p.y,0.);'+
       'vec3 n=normalize(vec3(normal.x,normal.y+uS*1.1*t*(1.-pin)*2.,normal.z));vec4 mv=modelViewMatrix*vec4(p*uR,1.);vN=normalize(normalMatrix*n);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
-    fragmentShader:'uniform vec3 uTint,uSky,uRain,uRim;uniform float uFlat,uA,uRimK;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),70.);'+
-      'vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;float a=clamp(.28+.67*f+sp,0.,1.);c=mix(c,uRain,uFlat);a=mix(a,uA,uFlat);gl_FragColor=vec4(c,a);}'});
+    fragmentShader:'uniform vec3 uTint,uSky,uRain,uRim;uniform float uFlat,uA,uRimK,uVis;varying vec3 vN;varying vec3 vV;void main(){float f=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(normalize(vN),h),0.),70.);'+
+      'vec3 c=mix(mix(uTint,uSky,f),uRim,f*uRimK)+sp;float a=clamp(.28+.67*f+sp,0.,1.);c=mix(c,uRain,uFlat);a=mix(a,uA,uFlat);gl_FragColor=vec4(c,a*uVis);}'});
   const drop=new THREE.Mesh(new THREE.SphereGeometry(HERO_R,40,30),dMat);drop.renderOrder=13;G.add(drop);
   // reflet : un point lumineux de taille constante à l'écran, pour repérer la goutte de loin pendant l'approche
   const gc=document.createElement('canvas');gc.width=gc.height=64;{const x=gc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
@@ -3551,9 +3551,10 @@ function heroStep(r,end,camP,camT){
   G.visible=true;G.updateMatrixWorld(true);
   const ua0=sm(HERO_A[0],HERO_A[1],r),ub=sm(HERO_B[0],HERO_B[1],r),fall=.04*ua0+.96*Math.pow(ub,1.7),y=lerp(H.top,HERO_R*1.15,clamp(fall));   // ralenti pendant l'approche (elle descend à peine), puis elle accélère jusqu'au sol
   H.drop.visible=r<HERO_C[0];H.drop.position.set(0,y,0);
-  {const du=H.dMat.uniforms,fl=1-sm(.55,.92,ua0);du.uFlat.value=0;du.uS.value=sm(.15,1,ub);   // trait de pluie (même eau que les autres gouttes) → goutte ronde → larme qui s'étire
+  {const du=H.dMat.uniforms,fl=0,vis=sm(.7,1,ua0);du.uVis.value=vis;H.drop.visible=H.drop.visible&&vis>.001;du.uFlat.value=0;du.uS.value=sm(.15,1,ub);   // visible seulement quand le zoom l'atteint, au début de sa chute (19/11/2026, demande d'Adri)
+     // trait de pluie (même eau que les autres gouttes) → goutte ronde → larme qui s'étire
    H.drop.scale.set(lerp(1,.8,fl),lerp(1.05,5.6,fl),lerp(1,.8,fl))}
-  H.glint.visible=r<HERO_B[0]+.08;H.glint.position.set(.03,y+.06,0);H.glint.material.opacity=1-sm(HERO_B[0],HERO_B[0]+.08,r);H.glint.material.color.setHex(L?0x2F8FB8:0xFFFFFF);
+  H.glint.visible=false;H.glint.position.set(.03,y+.06,0);H.glint.material.opacity=1-sm(HERO_B[0],HERO_B[0]+.08,r);H.glint.material.color.setHex(L?0x2F8FB8:0xFFFFFF);
   // impact
   const uc=clamp((r-HERO_C[0])/(HERO_C[1]-HERO_C[0])),ud=ease(sm(HERO_D[0],HERO_D[1],r)),inC=r>=HERO_C[0];
   H.crown.forEach(m=>{const u=m.userData,on=inC&&uc<1;m.visible=on;if(!on)return;const t=clamp(uc*u.v),rad=.04+.8*t;
