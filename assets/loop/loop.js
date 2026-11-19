@@ -3499,15 +3499,15 @@ let rainR=0;const RAIN={on:false,drops:null,splash:[],n:110,acc:0,wet:-1};
    (e) .90 → 1 raccord : même image que l'étape 4 (même position relative, même focale, même ovale, à l'échelle HERO_MS) ; fondu très fin.
    Tout est dans un groupe orienté comme la scène de la flaque (x : droite de l'écran, z : vers la caméra), d'où le raccord direct.
    Mouvement réduit et vue statique : rien (rig ne l'appelle pas). */
-const HERO_A=[.12,.26],HERO_B=[.26,.56],HERO_C=[.56,.64],HERO_D=[.64,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=4.4;
+const HERO_SIDE=20,HERO_A=[.12,.26],HERO_B=[.26,.56],HERO_C=[.56,.64],HERO_D=[.64,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=4.4;
 const PUD={rx:4.6,rz:2.6,cam:[[2.6,2.1,10.6],36],camN:[[2.0,2.4,16.5],44],ty:1.2};   // scène de la flaque (SHOE) : ovale et caméra de repos (écran large / étroit)
 let HERO=null,heroFov=0,heroD=0;
 const hh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};   // hasard fixe : la couronne est irrégulière mais identique à chaque visite
 function heroInit(end){
   const fx=Math.sin(end.faceYaw),fz=Math.cos(end.faceYaw),rx=fz,rz=-fx;   // f : de la stèle vers la caméra de l'arrêt ; r : droite à l'écran
   const ray=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),o=new THREE.Vector3();let gx=0,gz=0;
-  for(let k=0;k<6;k++){   // juste devant la stèle, un peu à gauche, sur le sol dégagé (ni stèle ni rocher, vérifié par lancer de rayon)
-    const d=9+k*1.5;gx=end.pos.x+fx*d-rx*1.5;gz=end.pos.z+fz*d-rz*1.5;o.set(gx,end.base+80,gz);ray.set(o,dn);
+  for(let k=0;k<6;k++){   // à côté de la stèle, à gauche, à sa hauteur (19/11/2026, demande d'Adri : la caméra qui suit la goutte ne montre pas la gravure), sur le sol dégagé (ni stèle ni rocher, vérifié par lancer de rayon)
+    const L=HERO_SIDE+k*1.5;gx=end.pos.x+fx*1.5-rx*L;gz=end.pos.z+fz*1.5-rz*L;o.set(gx,end.base+80,gz);ray.set(o,dn);
     if(!ray.intersectObjects([end.mesh,...end.cairn.children],false).length)break}
   const gy=terrainAt(gx,gz),G=new THREE.Group();G.position.set(gx,gy,gz);G.rotation.y=Math.atan2(-rz,rx);scene.add(G);G.visible=false;
   // goutte en matière d'eau : centre presque transparent, bord Fresnel, un reflet
@@ -3559,7 +3559,7 @@ function heroStep(r,end,camP,camT){
   // caméra : approche (a), suivi (b), au ras de l'impact (c), puis recul jusqu'au cadrage exact de l'étape 4 (d, e)
   const ua=ease(sm(HERO_A[0],HERO_A[1],r)),ut=ease(sm(HERO_A[0],lerp(HERO_A[0],HERO_A[1],.45),r)),arc=Math.sin(Math.PI*ua);
   const pc=cam.aspect<.9?PUD.camN:PUD.cam,M=HERO_MS;
-  const fol=new THREE.Vector3(-1.2,Math.max(1.2,(r<HERO_C[0]?y:0)+.35),4.2),tgt=new THREE.Vector3(0,r<HERO_C[0]?y:.1,0);
+  const fol=new THREE.Vector3(1.6,Math.max(1.2,(r<HERO_C[0]?y:0)+.35),4.2),tgt=new THREE.Vector3(0,r<HERO_C[0]?y:.1,0);
   if(ud>0){fol.lerp(v3.set(pc[0][0]*M,pc[0][1]*M,pc[0][2]*M),ud);tgt.lerp(v3.set(0,PUD.ty*M,0),ud)}
   G.localToWorld(fol);G.localToWorld(tgt);
   camP.lerp(fol,ua);camP.x-=H.rx*arc*8;camP.z-=H.rz*arc*8;camP.y+=arc*4;   // approche en arc vers l'extérieur et un peu en hauteur

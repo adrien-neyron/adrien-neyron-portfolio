@@ -536,3 +536,10 @@ La séquence se termine sur l'image exacte de l'étape 4 (raccord « match cut �
 - Mouvement réduit et vue statique : inchangés (pas de séquence, coupe franche).
 - Vérifié : captures 1440 × 810, jour et nuit (approche, impact, expansion, dernière image de la carte, première image de l'étape 4). Les deux images du raccord se superposent (même ovale, même position). Vitest : 269/269.
 - Non vérifié : cadrage mobile, performances, Lighthouse, e2e. Les gouttes de pluie ordinaires paraissent grosses quand elles passent près de la caméra pendant le recul.
+
+### Goutte héroïne à côté de la stèle (19/11/2026)
+À la demande d'Adri, la goutte ne passe plus devant la stèle mais à côté, pour qu'on ne voie pas la gravure de près pendant la chute :
+- Point de chute : 20 unités à gauche de la stèle, à sa hauteur (`HERO_SIDE`). Il est encore décalé de 1,5 en 1,5 si un rayon touche la stèle ou un rocher.
+- Caméra : elle suit la goutte du côté de la stèle (`fol.x` = +1,6) et regarde vers l'extérieur, donc la stèle reste hors champ.
+- Vérifié (captures 1440 × 810, jour et nuit) : seule la toute première image de l'approche montre encore la stèle, puisque la caméra part de l'arrêt ; ensuite, plus de stèle à l'image ; le raccord avec l'étape 4 est inchangé.
+- Non vérifié : mobile.
