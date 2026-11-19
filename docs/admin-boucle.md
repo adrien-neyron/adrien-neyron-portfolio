@@ -496,3 +496,16 @@ Revue : le fondu croisé de la carte vers le sol se lisait comme un changement d
 5. **Le titre arrive en dernier** (`--h3k`, p .578 → .6), un temps après la basket posée.
 
 Mouvement réduit et vue statique : basket déjà posée, titre affiché, pas d'onde ni de bruine (la bruine utilise la pluie de la carte, déjà coupée en mouvement réduit). Vérifié (Chrome 1440 jour, images à p .45 / .50 / .53 / .545 / .556 / .57 / .59). Non vérifié : nuit, téléphone, image par image du raccord.
+
+## Transition 3 → 4 en cinématique : goutte héroïne, étape A (prototype, 19/11/2026)
+
+Idée d'Adri : sur le dernier cairn, la caméra quitte la stèle, suit une goutte jusqu'au sol, assiste à l'impact ; l'onde deviendra la flaque de l'étape 4 (étape B, pas encore faite).
+
+**Fait (prototype)** : `heroInit` / `heroStep` / `heroHide` dans `loop.js`, appelés par `rig` sous la pluie du dernier cairn, à la place de l'ancien zoom avant sur la stèle (le recul vers le haut reste). Tout est piloté par `rainR` (donc par le défilement, rejoué à l'envers) : (a) `rainR` .12 → .32 la caméra rejoint la goutte, (b) .32 → .62 elle la suit pendant la chute (lente au milieu), (c) .62 → .72 impact : couronne de 10 gouttelettes et premier anneau. Goutte déterministe : devant la stèle et à gauche (la fiche est à droite), point de chute vérifié par lancer de rayon (ni stèle ni rocher). Taille : rayon 0,12, caméra à ≈ 4,3 unités, soit ≈ 1/10 de la hauteur de l'écran. Caméra collée au cadrage pendant la séquence (le défilement est déjà lissé). Mouvement réduit et vue statique : rien.
+
+**Test de faisabilité (captures 1440 × 810, jour et nuit) : le rendu ne tient pas en l'état.**
+- La carte n'a **pas de sol** : c'est un shader de courbes de niveau sur le ciel ; le sable (`sandMaps`, `GFS`) appartient à la scène de la flaque (autre renderer, autre caméra). De près, la goutte tombe sur du vide (quelques traits épars) ; l'impact flotte.
+- La goutte se lit comme une **bille** (sphère opaque brillante), pas comme de l'eau ; la couronne aussi.
+- En (a), la caméra frôle les **rochers du cairn**, qui remplissent l'écran ; la **fiche « Cairn final »** reste affichée par-dessus la séquence ; les gouttes de pluie ordinaires proches de la caméra deviennent de grands éclats.
+
+**Proposition (à valider par Adri avant l'étape B)** : un détail de shader limité autour du point d'impact plutôt qu'une texture : dans le shader du sol de la carte, un disque de « sable mouillé » (uniformes centre + rayon : grain procédural, assombrissement humide, reflet du ciel en bord d'eau) qui s'efface en fondu vers les courbes ; ce même rayon grandira à l'étape B jusqu'à l'ovale de la flaque. Avec : goutte en matériau d'eau (bord Fresnel, centre presque transparent), fiche masquée pendant la séquence, trajet de caméra en arc qui contourne le cairn, gouttes ordinaires retirées à moins de 3 unités de la caméra.

@@ -276,6 +276,9 @@ Floating concentric sky rings (`topoSpr`) removed; the shoes touch the water (`P
 ### Transition 3 → 4: rain links map and puddle (19/11/2026)
 Drizzle from p .42 around the shown cairn (`rainStep` `dz`), contour lines fade under the last cairn's rain (`uLineK`), longer puddle fade-in (.515 → .56), a centre ripple founds the puddle, the shoe descends and lands with an impact (`SHOE.entry`), the step-4 title arrives last (`--h3k`). None under reduced motion. Details: `docs/admin-boucle.md`.
 
+### Hero drop (step 3 → 4 cinematic), step A prototype (19/11/2026)
+On the last cairn, `heroStep` (driven by `rainR`, reversible) replaces the stele zoom-in: camera joins a deterministic hero drop, follows its fall, impact crown + first ring; the pull-back remains. Feasibility verdict: not good enough yet (the map has no ground surface, drop reads as a marble, card stays on top, camera grazes the rocks). Step B awaits Adri's decision. Details: `docs/admin-boucle.md`.
+
 ### Footer slide (18/11/2026)
 On the first screen (`html.at-hero`, set by `initHeroClean` while `scrollY < 0.6 × innerHeight`) the footer links (CV, Contact, icons) are centred; leaving the top slides them smoothly to the right (0.8 s). The layout stays `space-between` and `translateX(calc(50% - 50cqw))` (footer = `container-type: inline-size`) centres them, because `justify-content` can't be animated. ≥ 900 px only, no transition under reduced motion, none in static view. Details: `docs/ecran-accueil-corde.md`.
 
