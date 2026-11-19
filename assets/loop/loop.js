@@ -2471,8 +2471,9 @@ function ghostGuard(){
 function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
   setVisible(S[0],crisp(Math.max(trap(p,-1,0,.24,.30),trap(p,.95,1,2,3))));
-  {const mo=trap(p,.245,.29,.525,.555);setVisible(S[1],crisp(mo));document.documentElement.style.setProperty('--hudk',(1-mo).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
-  setVisible(S[2],crisp(trap(p,.515,.56,.77,.81)));   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
+  {const mo=trap(p,.245,.29,.522,.530);   // fondu très fin vers l'étape 4, juste après l'impact de la goutte héroïne (19/11/2026 ; avant .525 → .555)
+   setVisible(S[1],crisp(mo));document.documentElement.style.setProperty('--hudk',(1-mo).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
+  setVisible(S[2],crisp(trap(p,.522,.530,.77,.81)));   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
   S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));   // le titre de l'étape 4 arrive en dernier, un temps après la basket posée
   {const o4=crisp(trap(p,.78,.82,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   // s1
@@ -3500,7 +3501,7 @@ function heroInit(end){
   const fx=Math.sin(end.faceYaw),fz=Math.cos(end.faceYaw),rx=fz,rz=-fx;   // f : de la stèle vers la caméra de l'arrêt ; r : droite à l'écran
   const ray=new THREE.Raycaster(),dn=new THREE.Vector3(0,-1,0),o=new THREE.Vector3();let gx=0,gz=0;
   for(let k=0;k<6;k++){   // point de chute : devant la stèle, à gauche (la fiche est à droite), sur le sol dégagé (ni stèle ni rocher, vérifié par lancer de rayon)
-    const side=15+k*2;gx=end.pos.x+fx*12-rx*side;   // à 15 unités au moins sur la gauche : en suivant la goutte, la caméra laisse le cairn hors du cadregz=end.pos.z+fz*12-rz*side;o.set(gx,end.base+80,gz);ray.set(o,dn);
+    const d=9+k*1.5;gx=end.pos.x+fx*d-rx*1.5;gz=end.pos.z+fz*d-rz*1.5;   // juste devant la stèle (19/11/2026, demande d'Adri), un peu à gauche, sur le sol dégagé (ni stèle ni rocher) : en suivant la goutte, la caméra a la stèle en toile de fond
     if(!ray.intersectObjects([end.mesh,...end.cairn.children],false).length)break}
   const gy=terrainAt(gx,gz);
   /* goutte en matière d'eau : centre presque transparent, bord Fresnel brillant, un reflet ; plus de bille opaque */
@@ -3520,7 +3521,7 @@ function heroInit(end){
   const crown=[];for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),drop.material);m.visible=false;m.renderOrder=13;scene.add(m);crown.push(m)}
   const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1,64),new THREE.MeshBasicMaterial({color:0xCFE8F2,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
   ring.rotation.x=-Math.PI/2;ring.position.set(gx,gy+.03,gz);ring.renderOrder=13;ring.visible=false;scene.add(ring);
-  HERO={drop,crown,ring,ground,gMat,wMat,gx,gy,gz,fx,fz,rx,rz}}
+  HERO={drop,crown,ring,ground,gMat,wMat,gx,gy,gz,fx,fz,rx,rz,top:Math.max(gy+8,end.base+7)}}   // départ juste au-dessus de la pierre gravée : la goutte passe devant la stèle, puis les pierres du cairn
 function heroHide(){if(!HERO)return;HERO.drop.visible=HERO.ring.visible=HERO.ground.visible=false;HERO.crown.forEach(m=>m.visible=false)}
 /* place la goutte, la couronne, l'anneau ; renvoie le cadrage de la caméra (pos, visée) et son poids dans la séquence, ou null hors séquence */
 function heroStep(r,end,camP,camT){
@@ -3528,7 +3529,7 @@ function heroStep(r,end,camP,camT){
   const H=HERO,L=theme==='light';
   if(r<=HERO_A[0]||r>=HERO_C[1]+.1){heroHide();return 0}
   const ub=sm(HERO_B[0],HERO_B[1],r),fall=ub<.5?.6*ub:.3+1.4*(ub-.5);   // chute : lente au milieu (léger ralenti), elle reprend sa vitesse avant l'impact
-  const yTop=H.gy+HERO_TOP,y=lerp(yTop,H.gy+HERO_R*1.4,clamp(fall));
+  const yTop=H.top,y=lerp(yTop,H.gy+HERO_R*1.4,clamp(fall));
   H.drop.visible=r<HERO_C[0];H.drop.position.set(H.gx,y,H.gz);
   H.wMat.uniforms.uTint.value.setHex(L?0x6FB6D2:0x8FC8DE);H.wMat.uniforms.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);
   {const gu=H.gMat.uniforms;H.ground.visible=true;gu.uK.value=sm(HERO_A[0]+.05,HERO_B[0]+.05,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1]+.08,r);   // le sol apparaît pendant l'approche, se mouille à l'impact
@@ -3624,7 +3625,7 @@ function rig(p,dt,snap,intro=0){
    const gh=terrainAt(v1.x,v1.z)+14;if(v1.y<gh)v1.y=gh}
   if(rainR>0&&!reduce&&!staticMode){   // pluie sur le dernier cairn : zoom avant sur la stèle mouillée, puis zoom arrière très haut, la flaque apparaît en fondu (draw)
     const end=blocks.find(x=>x.t>=1);
-    if(end){const zo=ease(sm(HERO_C[1],1,rainR));   // 19/11/2026 : le zoom avant sur la stèle est remplacé par la goutte héroïne (heroStep) ; le recul vers le haut reste
+    if(end){const zo=ease(sm(.86,1,rainR));   // recul seulement après le fondu vers l'étape 4 (p .530) : la caméra reste posée sur l'impact pendant le passage   // 19/11/2026 : le zoom avant sur la stèle est remplacé par la goutte héroïne (heroStep) ; le recul vers le haut reste
       heroW=heroStep(rainR,end,v1,v2);document.getElementById('s2').classList.toggle('hero',heroW>.02);   // pendant la séquence : fiche et lien du bas masqués (cinématique sans interface)
       let ex=v1.x-end.pos.x,ez=v1.z-end.pos.z;const el=Math.hypot(ex,ez)||1;ex/=el;ez/=el;   // on garde l'axe de vue
       if(zo>0){v3.set(end.pos.x+ex*34,end.base+175,end.pos.z+ez*34);v1.lerp(v3,zo);v3.set(end.pos.x,end.base+2.5,end.pos.z);v2.lerp(v3,zo)}}}
