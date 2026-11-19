@@ -264,6 +264,9 @@ Travelled path = solid 4 px core under the glow; remaining path = dashed cable (
 ### Stage map side navigation (18/11/2026)
 During the map, the cairn dots (`.pl-stages`) are the navigation: 14 px dots in WAYFINDER roles, 44 px targets everywhere, a readable plate on hover/focus with number, **bold years** (from the stage period) and name (read as « Départ · Le camp de base, 2010–2021 »); the rail's « 03 / 05 » marker and hover list hide on the map (`.altrail.map`). Details: `docs/admin-boucle.md`.
 
+### Two-level progress bar on the map (19/11/2026)
+On the stages map the global rail (`.altrail`, the 5 steps) locks on waypoint 03 (`RAIL_J`, read from the 3rd `.tk`) and keeps its « 03 / 05 » label; the cairn dots (`.pl-stages`) become a secondary line `--trk-gap` to its left, joined by an orange elbow. Entering (`.on`, set by `trkSet`): elbow → line unfolds from the junction → dots cascade (`--d`) → active cairn name `#trkH`; travelled part solid orange (`--trk-q`), rest dashed; leaving folds back then `visibility:hidden`. Day: global rail in dark slate on the map (`RT_BL`). `.stop-card` moved to 88 px (70 px mobile). Decorative parts `aria-hidden` (tested). Details: `docs/wayfinder.md`.
+
 ### Stage map finishing touches (18/11/2026)
 The footer copyright is hidden in the animated home (kept in static view). Arrival choreography: the next cairn's stele waits lifted, then lands on its stones with a small bounce once the camera has settled (`bk.air`/`bk.landT`); the stop card composes in cascade (`#stopCard.rev`, title reveal, proof figure, images opening one by one, then links). None under reduced motion. Details: `docs/admin-boucle.md`.
 

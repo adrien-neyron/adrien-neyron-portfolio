@@ -51,6 +51,19 @@ Revue du 18/11/2026 (demande d'Adri) : « harmonieuse, ne coupe pas d'informatio
 - Au survol de la barre (le repère vertical s'efface alors : pas de doublon) : le nom de chaque repère (« 01 La trace » … « 05 Le bivouac »), l'actif encadré, les passés atténués, le **suivant** signalé « · suivant ». Échap masque ces noms jusqu'à ce que la souris quitte la barre (WCAG 1.4.13) ; ils restent affichés tant que la souris est dessus.
 - Décoratif (`aria-hidden`) : la même information est dans le menu « Étapes » (`aria-current`) et annoncée dans `#live`. Masquée en vue statique et sans survol (`hover: none`).
 
+### Deux niveaux sur la carte « L'ascension » (19/11/2026)
+
+Proposition d'Adri, reprise en web design : **la barre globale = l'expédition (5 étapes), la ligne secondaire = les cairns de l'étape 03, WAYFINDER = le système qui guide.**
+
+- **Entrée sur la carte** : la pastille globale glisse puis se fige sur le repère **03** (`RAIL_J` dans `loop.js`, lu sur le 3ᵉ `.tk`, donc une seule source) ; le « 03 / 05 L'ascension » reste affiché (avant, il disparaissait sur la carte). La proposition parlait du waypoint 04 : les projets sont l'étape 03 du menu, la barre suit le menu.
+- **Déploiement** (classe `.on` sur `.pl-stages`, posée par `trkSet` dès que la carte est à moitié entrée ; transitions CSS courtes, indépendantes de la vitesse du défilement) : 1. un coude orange part du repère 03 vers la gauche (0,2 s) ; 2. la ligne des cairns, parallèle à la barre et décalée de `--trk-gap` (32 px, 28 px sur téléphone), se déploie vers le haut **et** vers le bas depuis la jonction (0,45 s) ; 3. les points apparaissent du plus proche de la jonction au plus lointain (`--d`, petit rebond) ; 4. le nom du cairn actif (« Départ », « Étape 03 »…) se pose au-dessus de la ligne (`#trkH`, même plaque verticale que le repère global).
+- **Tracé GPS** : le chemin parcouru sur la ligne des cairns est un trait orange plein (`--wf-c`, la couleur du niveau actif), le reste en pointillé, comme la trace de la carte (parcouru plein, à venir pointillé). Sa longueur suit `--trk-q` (même calcul que l'ancienne pastille des cairns).
+- **Sortie** : tout se replie vers la jonction (0,2 s), puis `visibility: hidden` : aucun bouton invisible dans l'ordre de tabulation.
+- **Couleurs de la barre globale sur la carte** : givre et émeraude de nuit (inchangé) ; de jour, ardoise foncée (`RT_BL`), le givre étant illisible sur la carte claire.
+- Le panneau d'étape s'écarte de la ligne (`.stop-card` à 88 px du bord, 70 px sur téléphone) : 16 px d'écart mesurés à 1440 px, 8 px à 390 px.
+- Mouvement réduit : aucune transition (l'accueil passe de toute façon en vue statique, où la carte n'a pas de rail). Les libellés sont masqués sous 700 px de hauteur et sur téléphone (place).
+- Accessibilité : les traits et la plaque sont `aria-hidden` (testé) ; la navigation reste la liste de boutons « Cairns du sentier » (`aria-current`).
+
 ## Comportement clavier
 
 - Rien n'est intercepté : pas de `preventDefault`, pas de `stopPropagation`, aucun `tabindex` (testé). Tab, Maj+Tab, Entrée, Espace, Échap et les flèches gardent leur rôle natif ou celui des composants (onglets de « S'équiper », menus).

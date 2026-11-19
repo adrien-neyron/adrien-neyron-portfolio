@@ -633,3 +633,12 @@ Sa couleur et son comportement :
 - Vitest 269/269.
 
 **Non vérifié :** mobile, performances (640 + 240 + 12 traits, 40 couronnes), Lighthouse, Safari (`color-mix`, masques CSS).
+
+
+## Barre de progression à deux niveaux sur la carte (19/11/2026)
+
+Sur « L'ascension », la barre globale se fige sur le repère 03 et une ligne secondaire des cairns s'en détache par un coude orange, se déploie depuis la jonction, puis ses points apparaissent en cascade ; elle se replie en quittant la carte. Détail, timings et accessibilité : `docs/wayfinder.md` (« Deux niveaux sur la carte »).
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit (avant la carte, 120 / 300 / 550 / 1 200 ms après l'entrée, au milieu de la carte, après la sortie) et 390 × 844 nuit ; ligne masquée (`visibility: hidden`) après la sortie ; écart panneau / points ; Vitest 269/269.
+
+**Non vérifié :** Safari et Firefox, vrai téléphone, lecteur d'écran, Lighthouse, ordre de tabulation complet au clavier sur la carte.

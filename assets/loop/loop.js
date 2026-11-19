@@ -2455,9 +2455,10 @@ let curName=-1,sceneSay='';   // sceneSay : annonce de scène à joindre à cell
 function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.95?4:0}
 /* Deux palettes pour la barre de progression : la boucle (cuivre, la teinte de la marque) et la trace de la carte (blanc givre et émeraude, comme la trace) ; elle passe de l'une à l'autre en fondu quand la carte apparaît et disparaît */
 const RT_A={d:[240,162,122],l:[183,154,138],g:[226,109,59],a:[247,176,138],h:[255,226,204]},RT_B={d:[242,251,248],l:[169,189,196],g:[0,245,160],a:[242,251,248],h:[0,245,160]};
-function railTone(k){const el=railTone.el||(railTone.el=document.querySelector('.altrail'));if(!el)return;const q=Math.round(k*50);if(q===railTone.q)return;railTone.q=q;
-  const m=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(','),st=el.style;
-  st.setProperty('--rd','rgb('+m(RT_A.d,RT_B.d)+')');st.setProperty('--rl','rgb('+m(RT_A.l,RT_B.l)+')');st.setProperty('--rg','rgba('+m(RT_A.g,RT_B.g)+',.6)');st.setProperty('--ra','rgb('+m(RT_A.a,RT_B.a)+')');st.setProperty('--rh','rgb('+m(RT_A.h,RT_B.h)+')')}
+const RT_BL={d:[47,72,86],l:[112,126,132],g:[47,72,86],a:[47,72,86],h:[255,255,255]};   // de jour, la carte est claire : le givre et l'émeraude y disparaissaient (repère 03 illisible, 19/11/2026) ; ardoise foncée à la place
+function railTone(k){const el=railTone.el||(railTone.el=document.querySelector('.altrail'));if(!el)return;const lt=document.documentElement.getAttribute('data-theme')==='light',q=Math.round(k*50)+(lt?'l':'d');if(q===railTone.q)return;railTone.q=q;
+  const B=lt?RT_BL:RT_B,m=(a,b)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(','),st=el.style;
+  st.setProperty('--rd','rgb('+m(RT_A.d,B.d)+')');st.setProperty('--rl','rgb('+m(RT_A.l,B.l)+')');st.setProperty('--rg','rgba('+m(RT_A.g,B.g)+',.6)');st.setProperty('--ra','rgb('+m(RT_A.a,B.a)+')');st.setProperty('--rh','rgb('+m(RT_A.h,B.h)+')')}
 /* fondu « net » entre scènes : sous 15 % rien n'est affiché et la montée est plus raide, pour qu'un texte de la scène voisine ne reste jamais à l'état de fantôme (contraste ≈ 1,1:1, bruit visuel, RGAA 3.2) quand le défilement s'arrête entre deux scènes */
 const crisp=k=>{const o=k<.15?0:Math.pow((k-.15)/.85,2);return o<.05?0:o};   // montée raide, et sous 5 % la scène voisine est retirée (le dernier 5 % d'un fondu reste invisible à l'œil mais pas aux tests de contraste)
 let hdrK=-1;
@@ -2749,12 +2750,14 @@ function railMark(i){
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
   rail.classList.toggle('map',i===2);   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
-const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null;
+const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null;
+const RAIL_J=parseFloat(($$('.altrail .tk')[2]||{style:{top:'41%'}}).style.top)||41;   // repère 03 « L'ascension » sur la barre globale : point de jonction de la ligne des cairns
 const HW=[$('#h1'),$('#head2 h2'),$('#h-map'),$('#h-flaque'),$('#h-biv')];
 function updateExtras(p,pr){
   const skew=(reduce||paused)?0:clamp((pr-p)*500,-8,8);
-  {const r=mapRail?mapRail(p):null;   // zone de la carte : la barre devient la frise des étapes (calculée avec les étapes, plus bas)
-   {const tv=r?r.top:p*100,tp=tv.toFixed(2)+'%';railDot.style.top=tp;railDone.style.height=tp;railDot.classList.toggle('up',tv>55)}railDot.parentNode.style.setProperty('--tk',(r?1-r.zk:1).toFixed(3));}
+  {const r=mapRail?mapRail(p):null;   // zone de la carte : la barre globale se fige sur le repère 03 et la ligne secondaire des cairns se déploie (trkSet, plus bas)
+   {const tv=r?lerp(p*100,RAIL_J,r.zk):p*100,tp=tv.toFixed(2)+'%';railDot.style.top=tp;railDone.style.height=tp;railDot.classList.toggle('up',tv>55)}
+   if(trkSet)trkSet(r);}
   if(!reduce){
     const W=[[HW[0],p<.5?lerp(800,350,sm(0,.05,p)):lerp(350,800,sm(.95,1,p))],[HW[1],lerp(800,350,sm(.06,.14,p))],[HW[2],lerp(800,350,sm(.27,.36,p))],[HW[3],lerp(800,350,sm(.51,.6,p))],[HW[4],lerp(800,350,sm(.79,.86,p))]];
     W.forEach(([el,w])=>{el.style.fontVariationSettings=`'wght' ${Math.round(w)}`});
@@ -3905,8 +3908,19 @@ mapRail=p=>{
   const zk=p<.5?sm(.27,.31,p)*(1-sm(.5,.545,p)):0;if(zk<=0)return null;
   const l=clamp((p-PC0)/PCW),n=STOPS.length,c=STOPS.map(s=>(s.a+s.b)/2);let q=0;
   if(l>=c[n-1])q=1;else if(l>c[0]){let i=0;while(i<n-2&&l>c[i+1])i++;q=(i+(l-c[i])/(c[i+1]-c[i]))/(n-1)}
-  return {top:lerp(p*100,q*100,zk),zk};
+  return {q,zk};
 };
+/* Deux niveaux de navigation (19/11/2026, proposition d'Adri) : la barre globale = l'expédition (5 étapes), la ligne secondaire = les cairns
+   de « L'ascension ». En entrant sur la carte, la pastille globale se fige sur le repère 03, un coude orange part de ce repère, la ligne des
+   cairns se déploie vers le haut et le bas depuis la jonction, puis les points apparaissent du plus proche au plus lointain ; le chemin
+   parcouru est un trait orange plein, le reste en pointillé (comme la trace de la carte). En sortant, tout se replie vers la jonction.
+   Transitions CSS courtes déclenchées par la classe .on (pas liées à la vitesse du défilement) ; aucune sous prefers-reduced-motion. */
+{const nav=stageList.parentElement,lbl=$('#trkH'),n=STOPS.length;let on=null,q=-1;
+ nav.style.setProperty('--trk-j',RAIL_J+'%');
+ [...stageList.children].forEach((li,i)=>li.style.setProperty('--d',Math.abs(i/(n-1)-RAIL_J/100).toFixed(3)));
+ trkSet=r=>{const o=!!r&&r.zk>.5;if(o!==on){on=o;nav.classList.toggle('on',o)}
+   if(r){const v=Math.round(r.q*1000)/1000;if(v!==q){q=v;nav.style.setProperty('--trk-q',v)}}};
+ trkSet.label=i=>{const sg=STOPS[Math.max(i,0)].sg;if(lbl.textContent!==sg.label)lbl.textContent=sg.label};}
 function gotoStop(i){const s=STOPS[i];cinematicTo(PC0+PCW*(s.a+s.b)/2)}
 const mapTot=$('#mapTot');let totK=-1,totG=-1;
 /* Compteur « Km · D+ » à rouleaux (18/11/2026, demande d'Adri) : chaque chiffre est un rouleau 0-9 qui tourne jusqu'à sa nouvelle valeur,
@@ -3989,6 +4003,7 @@ function updateUi(p){
   const sel=pinnedIdx>=0?pinnedIdx:(ptrIdx>=0?ptrIdx:(focusIdx>=0?focusIdx:-1));
   const cur=sel>=0?sel:activeStop;
   stageBtns.forEach((b,i)=>{b.setAttribute('aria-current',String(i===activeStop));b.classList.toggle('past',i<activeStop)});
+  trkSet.label(activeStop);   // repère de la ligne des cairns : nom du cairn actif (« Départ », « Étape 02 »…)
   const st=STOPS[Math.max(cur,0)],t=st.proj?st.t:(cur===0?0:1);
   const alt=altAt(t),brg=bearingAt(t);
   {const sg=st.sg,nx=sg.kind==='final',href=sg.href;   // « Voir la fiche » : lien vers la première fiche liée ; au cairn final, vers Contact

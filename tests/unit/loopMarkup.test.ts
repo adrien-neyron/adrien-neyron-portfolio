@@ -171,7 +171,10 @@ describe('navigation latérale de la carte (points des cairns)', () => {
   const js = readFileSync(new URL('../../assets/loop/loop.js', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../../assets/loop/loop.source.css', import.meta.url), 'utf8')
   it('vraie liste de boutons, années au survol / focus, nom lu « étape · titre, années »', () => {
-    expect(markup).toContain('<nav class="pl-stages plate" aria-label="Cairns du sentier"><ol id="pStageList"></ol></nav>')
+    // la nav garde sa liste de boutons ; les traits de la ligne secondaire (19/11/2026) sont décoratifs et masqués aux lecteurs d'écran
+    const nav = markup.match(/<nav class="pl-stages plate" aria-label="Cairns du sentier">(.*?)<\/nav>/)?.[1] ?? ''
+    expect(nav).toContain('<ol id="pStageList"></ol>')
+    for (const el of nav.replace('<ol id="pStageList"></ol>', '').match(/<(i|span)\b[^>]*>/g) ?? []) expect(el).toContain('aria-hidden="true"')
     expect(js).toContain("const yrs=[...new Set((sg.period||'').match(/\\d{4}/g)||[])].join('–')")
     expect(js).toContain('<span class="sr-only">, </span><b class="yr">')
   })

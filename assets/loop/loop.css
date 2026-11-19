@@ -1432,3 +1432,29 @@ html.loop-on #s3 .pwrap .head{opacity:var(--h3k,1)}
 html.loop-on #s2.hero .pl-dock,html.loop-on #s2.hero .head{opacity:0!important;visibility:hidden;transition:opacity .3s ease,visibility .3s}   /* titre de scène et compteur aussi : la cinématique se joue sans texte */
 @media (prefers-reduced-motion:reduce){html.loop-on #s2.hero .pl-dock,html.loop-on #s2.hero .head{transition:none}}
 
+
+/* ===== Deux niveaux de navigation (19/11/2026, proposition d'Adri) =====
+   Barre globale (.altrail) = l'expédition, 5 étapes ; ligne secondaire (.pl-stages) = les cairns de « L'ascension ». Sur la carte, la pastille
+   globale se fige sur le repère 03 (loop.js, RAIL_J) ; la ligne des cairns, parallèle et décalée de --trk-gap vers la gauche, y est reliée par
+   un coude orange. Entrée (.on) : coude → ligne déployée depuis la jonction → points du plus proche au plus lointain (--d) → repère du cairn.
+   Sortie : repli rapide dans l'ordre inverse, puis visibility:hidden (rien d'invisible dans l'ordre de tabulation). Parcouru = orange plein
+   (--wf-c, le niveau actif), reste = pointillé, comme la trace de la carte. La barre globale garde son « 03 / 05 » : deux niveaux, deux libellés. */
+html.loop-on .pl-stages{--trk-gap:32px;right:calc(10px + var(--trk-gap));visibility:hidden;transition:visibility 0s .4s}
+html.loop-on .pl-stages.on{visibility:visible;transition:none}
+html.loop-on .pl-stages .trk-ln,html.loop-on .pl-stages .trk-done{position:absolute;left:50%;top:0;pointer-events:none;transform:scaleY(0);transform-origin:50% var(--trk-j,41%);transition:transform .2s ease-in}
+html.loop-on .pl-stages .trk-ln{bottom:0;width:0;margin-left:-1px;border-left:2px dashed color-mix(in srgb,var(--wf-fg) 38%,transparent)}
+html.loop-on .pl-stages .trk-done{width:2.5px;margin-left:-1.25px;height:calc(var(--trk-q,0)*100%);background:var(--wf-c);box-shadow:0 0 8px color-mix(in srgb,var(--wf-c) 55%,transparent)}
+html.loop-on .pl-stages .trk-el{position:absolute;left:50%;top:var(--trk-j,41%);width:var(--trk-gap);height:2px;margin-top:-1px;background:var(--wf-c);box-shadow:0 0 6px color-mix(in srgb,var(--wf-c) 50%,transparent);pointer-events:none;transform:scaleX(0);transform-origin:100% 50%;transition:transform .14s ease-in .2s}
+html.loop-on .pl-stages .trk-el::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--wf-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--wf-halo) 80%,transparent)}   /* nœud de jonction sur la ligne des cairns */
+html.loop-on .pl-stages.on .trk-el{transform:none;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+html.loop-on .pl-stages.on .trk-ln,html.loop-on .pl-stages.on .trk-done{transform:none;transition:transform .45s cubic-bezier(.2,.7,.2,1) .16s}
+html.loop-on .pl-stages li{opacity:0;transform:scale(.4);transition:opacity .15s ease-in,transform .15s ease-in}
+html.loop-on .pl-stages.on li{opacity:1;transform:none;transition:opacity .25s ease-out calc(.32s + var(--d,0)*.5s),transform .3s cubic-bezier(.3,1.4,.5,1) calc(.32s + var(--d,0)*.5s)}
+html.loop-on .pl-stages .trk-h{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translate(-50%,4px);writing-mode:vertical-rl;padding:7px 2px;border:1px solid var(--wf-c);border-radius:4px;background:color-mix(in srgb,var(--wf-bg) 92%,transparent);color:var(--wf-fg);font:600 11px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s,transform .12s}
+html.loop-on .pl-stages.on .trk-h{opacity:1;transform:translate(-50%,0);transition:opacity .25s ease-out .7s,transform .25s ease-out .7s}
+html.loop-on .pl-stages .trk-h:empty{display:none}
+html.loop-on .altrail.map .wcur{display:block}   /* le « 03 / 05 L'ascension » reste : niveau global, la ligne des cairns porte le niveau local */
+html.loop-on .stop-card{right:calc(64px + 24px)}   /* le panneau d'étape s'écarte de la ligne des cairns */
+@media (max-width:899px){html.loop-on .pl-stages{--trk-gap:28px;right:calc(4px + var(--trk-gap))}html.loop-on .pl-stages .trk-h{display:none}html.loop-on .stop-card{right:70px}}
+@media (max-height:700px){html.loop-on .pl-stages .trk-h{display:none}}
+@media (prefers-reduced-motion:reduce){html.loop-on .pl-stages,html.loop-on .pl-stages *,html.loop-on .pl-stages.on *{transition:none!important}}
