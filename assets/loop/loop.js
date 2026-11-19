@@ -3608,20 +3608,60 @@ function heroInit(end){
   const gc=document.createElement('canvas');gc.width=gc.height=64;{const x=gc.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.6)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
   const glint=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false}));glint.scale.setScalar(.035);glint.renderOrder=14;glint.visible=false;G.add(glint);
   // sol local : sable mouillé autour de l'impact, qui se remplit d'eau dans un ovale qui grandit (uWa) ; mélange normal, jour et nuit
-  const gMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{uK:{value:0},uWet:{value:0},uSpk:{value:0},uWa:{value:new THREE.Vector2(0,0)},uSand:{value:new THREE.Color(0xD9CDBA)},uDamp:{value:new THREE.Color(0x9C8C78)},uWater:{value:new THREE.Color(0xB7D2DE)},uSky:{value:new THREE.Color(0xE4EEF5)},uR:{value:HERO_SR}},
+  const gMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{uK:{value:0},uWet:{value:0},uSpk:{value:0},uRp:{value:0},uRa:{value:0},uWa:{value:new THREE.Vector2(0,0)},uSand:{value:new THREE.Color(0xD9CDBA)},uDamp:{value:new THREE.Color(0x9C8C78)},uWater:{value:new THREE.Color(0xB7D2DE)},uSky:{value:new THREE.Color(0xE4EEF5)},uR:{value:HERO_SR}},
     vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform float uK,uWet,uR,uSpk;uniform vec2 uWa;uniform vec3 uSand,uDamp,uWater,uSky;varying vec2 vP;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+    fragmentShader:'uniform float uK,uWet,uR,uSpk,uRp,uRa;uniform vec2 uWa;uniform vec3 uSand,uDamp,uWater,uSky;varying vec2 vP;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
       'void main(){float d=length(vP)/uR;float edge=1.-smoothstep(.35,1.,d);float g=n(vP*24.)*.4+n(vP*7.)*.6;vec3 c=uSand*(.93+.12*g);'+
       'float dw=uWa.x>.001?length(vP/uWa):99.;float water=1.-smoothstep(.94,1.,dw);float halo=(1.-smoothstep(1.,1.35,dw))*uWet;c=mix(c,uDamp*(.95+.08*g),halo);'+
-      'vec3 wc=mix(uWater,uSky,.25+.35*clamp(vP.y/max(uWa.y,.001)*.5+.5,0.,1.));float rim=smoothstep(.86,.97,dw)*water;wc=mix(wc,uSky,rim*.5);{vec2 q=vP/max(uWa,vec2(.001))*vec2(3.6,2.2)-vec2(0.,.3);wc+=uSpk*exp(-dot(q,q))*vec3(.85,.88,.95);}c=mix(c,wc,water);gl_FragColor=vec4(c,edge*uK);}'});
+      'vec3 wc=mix(uWater,uSky,.25+.35*clamp(vP.y/max(uWa.y,.001)*.5+.5,0.,1.));float rim=smoothstep(.86,.97,dw)*water;wc=mix(wc,uSky,rim*.5);{vec2 q=vP/max(uWa,vec2(.001))*vec2(3.6,2.2)-vec2(0.,.3);wc+=uSpk*exp(-dot(q,q))*vec3(.85,.88,.95);}c=mix(c,wc,water);'+
+      '{float dr=length(vP),w=0.;for(int k=0;k<3;k++){float fr=uRp*(1.-.28*float(k)),x=(dr-fr)*7.;w+=sin(x*5.2)*exp(-x*x)*(1.-.3*float(k));}w*=uRa*smoothstep(.0,.06,dr);c=mix(c,uSky,clamp(w,0.,1.)*.4);c*=1.-clamp(-w,0.,1.)*.22;}gl_FragColor=vec4(c,edge*uK);}'});
   const ground=new THREE.Mesh(new THREE.CircleGeometry(HERO_SR,96),gMat);ground.rotation.x=-Math.PI/2;ground.position.y=.02;ground.renderOrder=11;G.add(ground);
-  // impact : trois anneaux fins et lumineux ; la couronne et le jet sont la planche d'images (splashAtlas)
-  const rings=[0,1,2].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.965,1,96),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.035;m.renderOrder=13;G.add(m);return m});
-  const crown=crownMake(G,1.2);crown.renderOrder=14;
+  /* Impact (refait le 19/11/2026, revue d'Adri : « trop cartoon ») : plus de planche d'images ni d'anneaux tracés. Une éclaboussure en 3D, dans la même eau
+     en réfraction que les gouttes : une lame d'eau fine et évasée (couronne) dont le bord se découpe en pointes, des gouttelettes en larme qui s'en
+     détachent sur des trajectoires balistiques, puis le jet central (colonne qui monte, s'amincit et lâche une goutte). Les ondes sont dans le shader
+     de l'eau (uRp, uRa). Tout est piloté par le défilement (rejouable à l'envers), géométries recalculées seulement pendant l'impact. */
+  const spl=new THREE.Group();spl.visible=false;G.add(spl);
+  const mkS=hc=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uHc:hc,uTint:RAIN.water.uTint,uSky:RAIN.water.uSky,uRim:RAIN.water.uRim,uRimK:RAIN.water.uRimK,uBg:RAIN.water.uBg,uRes:RAIN.water.uRes,uBgC:RAIN.water.uBgC,uRefK:RAIN.water.uRefK,uOp:{value:1}},
+    vertexShader:'varying vec3 vN;varying vec3 vV;varying float vY;void main(){vY=position.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 uTint,uSky,uRim;uniform float uRimK,uOp,uHc;varying vec3 vN;varying vec3 vV;varying float vY;'+REFR_GLSL+'void main(){vec3 n=normalize(vN);float ff=gl_FrontFacing?1.:.12;if(!gl_FrontFacing)n=-n;float f=pow(1.-abs(dot(n,normalize(vV))),2.2);vec3 h=normalize(normalize(vV)+vec3(-.45,.7,.35));float sp=pow(max(dot(n,h),0.),70.)*ff;'+
+      'vec3 c0=mix(mix(uTint,uSky,f),uRim,f*uRimK);vec3 cr=mix(min(refr(n,f,.35),vec3(.85))*mix(vec3(1.),uTint,.15),uSky,f*.35);cr=mix(cr,uRim,f*f*uRimK*.6);float crest=uHc>.001?smoothstep(.72,1.,vY/uHc):0.;vec3 c=mix(c0,cr,uRefK)+sp*.5+uSky*crest*.4*ff;gl_FragColor=vec4(c,uOp*clamp(.1+.72*f*mix(.6,1.,ff)+sp*.4+crest*.35,0.,1.));}'});   // bourrelet du bord : la crête de la couronne accroche la lumière
+  const sMat=mkS({value:0}),cMat=mkS({value:.3});   // lame d'eau : pellicule fine, surtout visible par ses bords (Fresnel) ; réfraction atténuée (elle ne recopie plus le reflet clair de la flaque en plaques blanches)
+  const CU=72,CV=10,cg=new THREE.BufferGeometry(),cp=new Float32Array((CU+1)*(CV+1)*3),ci=[];
+  for(let v=0;v<CV;v++)for(let u=0;u<CU;u++){const a=v*(CU+1)+u,b=a+1,c=a+CU+1,d=c+1;ci.push(a,c,b,b,c,d)}
+  cg.setAttribute('position',new THREE.BufferAttribute(cp,3));cg.setIndex(ci);
+  const crown=new THREE.Mesh(cg,cMat);crown.renderOrder=13;crown.frustumCulled=false;spl.add(crown);
+  const JN=24,jProf=[];for(let k=0;k<=JN;k++)jProf.push(new THREE.Vector2(0,0));
+  const jet=new THREE.Mesh(new THREE.LatheGeometry(jProf,24),sMat);jet.renderOrder=13;jet.frustumCulled=false;spl.add(jet);
+  const jDrop=new THREE.Mesh(tearGeo(.045,.3),sMat);jDrop.renderOrder=13;spl.add(jDrop);
+  const NSD=16,sDrops=new THREE.InstancedMesh(tearGeo(.1,.35),sMat,NSD);sDrops.visible=false;   // matière posée à la première utilisation (heroSplash) : celle des gouttes de pluie, toujours visiblesDrops.renderOrder=13;sDrops.frustumCulled=false;spl.add(sDrops);
+  const SPK=Array.from({length:14},(_,i)=>({a:i/14*Math.PI*2+(hh(i+20)-.5)*.3,h:.6+.6*hh(i+30)}));   // pointes du bord (fixes : même éclaboussure à chaque visite)
+  const SD=Array.from({length:NSD},(_,i)=>({k:i%14,v:1.6+1.2*hh(i+60),u:.35+.5*hh(i+70),t0:.18+.12*hh(i+80),s:.7+.6*hh(i+90)}));
+  const splash={spl,crown,cg,cp,CU,CV,jet,jProf,JN,jDrop,sDrops,SPK,SD,sMat,cMat,o:new THREE.Object3D()};
   // la stèle floue (mise au point sur la flaque) : un plan face à la caméra finale, à la profondeur de la stèle, avec son image floue (heroShot)
   const blur=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,depthTest:false,opacity:0}));blur.renderOrder=11.5;blur.visible=false;G.add(blur);
-  HERO={G,drop,dMat,glint,crown,rings,ground,gMat,wMat,blur,end,gx,gy,gz,fx,fz,rx,rz,top:HERO_TOP,shot:null}}
+  HERO={G,drop,dMat,glint,splash,ground,gMat,wMat,blur,end,gx,gy,gz,fx,fz,rx,rz,top:HERO_TOP,shot:null}}
 function heroTrace(k){const L=theme==='light';FATS.forEach(m=>{const o=m.userData.o;if(o)m.uniforms.uAlpha.value=(L?o.al:o.a)*k})}   // la trace GPS s'efface pendant la séquence : en reculant au ras de la carte, la caméra la survolait (grand trait au premier plan)
+/* éclaboussure de l'impact, pour t ∈ [0, 1] (t < 0 : rien) */
+function heroSplash(S,t){
+  S.spl.visible=t>=0;if(t<0)return;
+  // couronne : lame qui monte et s'évase (0 → .5), retombe (.5 → .8) ; bord découpé en pointes ; s'efface en retombant
+  {const life=t<.8?1:0;S.crown.visible=life>0;if(life){const ri=.06+.42*Math.sqrt(Math.min(t/.8,1)),hm=.34*Math.sin(Math.PI*Math.min(1,t/.8)),P=S.cp;
+    for(let v=0;v<=S.CV;v++)for(let u=0;u<=S.CU;u++){const a=u/S.CU*Math.PI*2,vv=v/S.CV;let sp=0;for(const k of S.SPK){const da=Math.atan2(Math.sin(a-k.a),Math.cos(a-k.a));sp+=k.h*Math.exp(-da*da*220)}
+      const hy=hm*(vv+.55*vv*vv*vv*sp*(1-sm(.3,.6,t))),rr=ri*(1+.55*Math.pow(vv,1.6))+.01*Math.sin(a*9)*vv,o=(v*(S.CU+1)+u)*3;
+      P[o]=Math.cos(a)*rr;P[o+1]=hy;P[o+2]=Math.sin(a)*rr}
+    S.cg.attributes.position.needsUpdate=true;S.cg.computeVertexNormals();S.crown.material.uniforms.uOp.value=1-sm(.55,.8,t);S.cMat.uniforms.uHc.value=Math.max(.001,hm*1.2)}}
+  // gouttelettes : elles quittent la pointe du bord (vers .2–.3) et retombent (balistique) ; même larme et même eau que toutes les gouttes
+  if(!S.dMat&&RAIN.mat){S.dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:Object.assign({},RAIN.water,{uK:{value:1}}),vertexShader:RAIN.mat.vertexShader,fragmentShader:RAIN.mat.fragmentShader});S.sDrops.material=S.dMat;S.sDrops.geometry.dispose();S.sDrops.geometry=RAIN.geo}
+  S.sDrops.visible=!!S.dMat;
+  {let k=0;for(const d of S.SD){const tt=t-d.t0;if(tt<0)continue;const sp=S.SPK[d.k],ri=.06+.42*Math.sqrt(Math.min(d.t0/.8,1)),h0=.34*Math.sin(Math.PI*d.t0/.8)*(1+.55*sp.h),
+      x=(ri*1.5+d.u*tt)*Math.cos(sp.a),z=(ri*1.5+d.u*tt)*Math.sin(sp.a),y=h0+d.v*.45*tt-3.2*tt*tt;if(y<0)continue;
+      const o=S.o;o.position.set(x,y,z);const vy=d.v*.45-6.4*tt;o.rotation.set(vy>0?Math.PI:0,0,0);o.scale.setScalar(.8*d.s*(1-.4*tt));o.updateMatrix();S.sDrops.setMatrixAt(k++,o.matrix)}
+   S.sDrops.count=k;S.sDrops.instanceMatrix.needsUpdate=true}
+  // jet de Worthington : monte (.35 → .6), s'amincit, lâche une goutte au sommet (.6), retombe
+  {const j=sm(.32,.58,t)*(1-sm(.72,.92,t)),Hj=.62*j;S.jet.visible=Hj>.01;if(S.jet.visible){const pr=S.jProf;for(let k=0;k<=S.JN;k++){const y=k/S.JN,neck=1-.55*Math.exp(-Math.pow((y-.82)*7,2))*sm(.5,.62,t);pr[k].set(Math.max(.0005,(.075*(1-y)+.012)*Math.pow(1-y*.92,.5)*neck),y*Hj)}
+     pr[S.JN].x=.0005;const ng=new THREE.LatheGeometry(pr,24);S.jet.geometry.dispose();S.jet.geometry=ng}
+   const dt0=t-.6;S.jDrop.visible=dt0>0&&t<.9;if(S.jDrop.visible){S.jDrop.position.set(0,.62*.96+.9*dt0-2.6*dt0*dt0,0);S.jDrop.scale.setScalar(1);S.jDrop.rotation.x=dt0<.17?Math.PI:0}}
+}
 function heroHide(){if(HERO&&HERO.G.visible)heroTrace(1);if(HERO)HERO.G.visible=false;heroFov=0;heroD=0;if(rake)rake.color.setHex(0xfff0dc)}
 /* vitesse du temps de la pluie pendant la séquence : ralenti (presque figé) pendant l'approche et la chute, puis averse rapide dès l'impact */
 function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.07,.18,r))):lerp(.035,1.6,sm(HERO_C[0],HERO_C[0]+.04,r))}
@@ -3680,15 +3720,12 @@ function heroStep(r,end,camP,camT){
    {const w=.055*Math.sin(now*5.2)*(1-sm(.85,1,fb));H.drop.scale.set(1+w,1-w,1+w);H.drop.rotation.y=now*.6}}   // la surface oscille (une vraie goutte qui tombe vibre) et le reflet tourne : jamais figée
   // impact
   const uc=clamp((r-HERO_C[0])/(HERO_C[1]-HERO_C[0])),ud=ease(sm(HERO_D[0],HERO_D[1],r)),inC=r>=HERO_C[0];
-  {const c=H.crown,on=inC&&uc<1;c.visible=on;if(on){crownFrame(c,uc*12);c.quaternion.copy(G.quaternion).invert().multiply(cam.quaternion)}}   // couronne puis jet : image de la planche choisie par le défilement (rejouable à l'envers), toujours face caméra
-  const ax=HERO_MS*PUD.rx,az=HERO_MS*PUD.rz;
-  H.rings.forEach((m,i)=>{const t=clamp((uc-i*.22)/.9);m.visible=inC&&(i===0||t<1);if(!m.visible)return;
-    if(i===0){const k=lerp(.12,.9,t);m.scale.set(lerp(k,ax,ud),lerp(k,az,ud),1);m.material.opacity=(L?.6:.5)*lerp(1,.1,ud)}   // l'anneau de l'impact devient le bord de la flaque, puis s'efface (plus de contour blanc dessiné)
-    else{const k=lerp(.1,.7+.25*i,t);m.scale.set(k,k,1);m.material.opacity=(L?.5:.42)*(1-t)*(1-ud)}
-    m.material.color.setHex(L?0xFFFFFF:0xCFE8F2)});
+  const ax=HERO_MS*PUD.rx,az=HERO_MS*PUD.rz,st=clamp((r-HERO_C[0])/(.80-HERO_C[0]));   // st : temps de l'éclaboussure (impact → .80)
+  heroSplash(H.splash,inC&&st<1?st:-1);
+  {const gu=H.gMat.uniforms;gu.uRp.value=inC?lerp(.04,ax*1.15,ease(clamp((r-HERO_C[0])/.3))):0;gu.uRa.value=inC?(1-sm(.15,1,clamp((r-HERO_C[0])/.3)))*(L?.8:1):0}
   {const gu=H.gMat.uniforms,w0=.9*ease(sm(HERO_C[0]+.01,HERO_C[1],r));gu.uK.value=sm(HERO_B[0],HERO_B[1]-.1,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1],r);
    gu.uWa.value.set(lerp(w0,ax,ud)*.985,lerp(w0,az,ud)*.985);
-   gu.uSpk.value=L?.12:.75;gu.uSand.value.setHex(L?0xDCD3C4:0x13171E);gu.uDamp.value.setHex(L?0xA8A094:0x0C0F14);gu.uWater.value.setHex(L?0xA4B9C2:0x1B1E28);gu.uSky.value.setHex(L?0xD2DEE3:0x30344A)}   // teintes mesurées sur l'image de l'étape 4 (sable, rive mouillée, eau) : le passage 3 → 4 ne change plus de couleur   // nuit : eau sombre et sable bleu nuit, comme la flaque de l'étape 4
+   gu.uSpk.value=(L?.12:.75)*sm(.4,1,ud);gu.uSand.value.setHex(L?0xDCD3C4:0x13171E);gu.uDamp.value.setHex(L?0xA8A094:0x0C0F14);gu.uWater.value.setHex(L?0xA4B9C2:0x1B1E28);gu.uSky.value.setHex(L?0xD2DEE3:0x30344A)}   // teintes mesurées sur l'image de l'étape 4 (sable, rive mouillée, eau) : le passage 3 → 4 ne change plus de couleur   // nuit : eau sombre et sable bleu nuit, comme la flaque de l'étape 4
   // mise au point sur la flaque : la stèle nette s'efface sous son image floue (heroD agit sur les matières du cairn, dans update)
   heroD=ud;{const b=H.blur;b.visible=!!b.material.map&&ud>0;b.material.opacity=ud*HERO_BO}
   // caméra : elle recule depuis la stèle jusqu'à la goutte en gardant la stèle dans l'axe (elle rapetisse au loin) et zoome (a), suit la chute en descendant (b),
@@ -3738,7 +3775,7 @@ function rainSpawn(d,bk,hk=0){
 function rainSplash(x,y,z,n,small){
   const r=RAIN.splash.find(s=>s.userData.t<0);if(!r)return;r.userData.k=small?.32:1;r.geometry=RAIN.rgs[small?1:0];
   r.position.set(x+n.x*.15,y+n.y*.15,z+n.z*.15);r.lookAt(x+n.x,y+n.y,z+n.z);r.userData.t=0;r.visible=true;
-  if(n.y>.55){const c=RL.crowns.find(q=>q.userData.t<0);if(c){c.position.set(x,y,z);c.scale.setScalar((small?.28:1)*(.75+.5*Math.random()));c.userData.t=0;c.userData.f=-1;c.visible=true}}}   // sur une face à peu près horizontale (dessus de la pierre, sol, eau) : une couronne d'éclaboussure
+  if(n.y>.55&&heroW<=.02){const c=RL.crowns.find(q=>q.userData.t<0);if(c){c.position.set(x,y,z);c.scale.setScalar((small?.28:1)*(.75+.5*Math.random()));c.userData.t=0;c.userData.f=-1;c.visible=true}}}   // sur une face à peu près horizontale (dessus de la pierre, sol, eau) : une couronne d'éclaboussure
 function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès que la caméra s'y pose (0 → 1 avec stopW)
   const L=theme==='light',col=L?0x27465C:0xCFE8F2;   // jour : gouttes et anneaux à l'encre de la carte ; nuit : eau claire
   // la pierre se mouille : plus sombre et plus brillante (sans gouttes en mouvement réduit)
@@ -3769,7 +3806,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
   RL.crowns.forEach(c=>{if(c.userData.t<0)return;c.userData.t+=tdt/.34;if(c.userData.t>=1){c.userData.t=-1;c.visible=false;return}crownFrame(c,c.userData.t*12);c.quaternion.copy(cam.quaternion)});
   RAIN.splash.forEach(s=>{if(s.userData.t<0)return;s.userData.t+=tdt/.45;const u=s.userData.t;
     if(u>=1){s.userData.t=-1;s.visible=false;return}
-    s.material.color.setHex(col);s.scale.setScalar((.6+2.4*u)*(s.userData.k||1));s.material.opacity=(L?.55:.7)*(1-u)*(1-u)})}
+    s.material.color.setHex(col);s.scale.setScalar((.6+2.4*u)*(s.userData.k||1));s.material.opacity=(L?.55:.7)*(1-u)*(1-u)*(heroW>.02?.3:1)})}
 function rainHide(){if(!RAIN.on)return;RAIN.drops.im.count=0;RAIN.drops.p.forEach(d=>d.on=false);RAIN.splash.forEach(s=>{s.userData.t=-1;s.visible=false});RAIN.acc=0;rlHide()}
 /* ---------- Pluie en trois couches + planche d'éclaboussure (19/11/2026) ----------
    La profondeur fait l'immersion, plus que la quantité :
@@ -4229,14 +4266,14 @@ function update(l,dt,intro,rain=0,drizzle=0){
 const WARM_AHEAD=2;
 const REF={rt:null,sz:new THREE.Vector2()};
 function refractPass(){
-  const W=RAIN.water,hd=HERO&&HERO.G.visible?HERO.drop:null,im=RAIN.drops&&RAIN.drops.im,need=!reduce&&!staticMode&&heroW>.02&&((hd&&hd.visible)||(((im&&im.count>0)||(RV.im&&RV.im.count>0))&&W.uK.value>.01));
+  const W=RAIN.water,hd=HERO&&HERO.G.visible?HERO.drop:null,im=RAIN.drops&&RAIN.drops.im,need=!reduce&&!staticMode&&heroW>.02&&((hd&&hd.visible)||(HERO&&HERO.splash.spl.visible)||(((im&&im.count>0)||(RV.im&&RV.im.count>0))&&W.uK.value>.01));
   W.uRefK.value=need?1:0;if(!need)return;
   renderer.getDrawingBufferSize(REF.sz);const w=Math.max(2,REF.sz.x>>1),h=Math.max(2,REF.sz.y>>1);
   if(!REF.rt){REF.rt=new THREE.WebGLRenderTarget(w,h);W.uBg.value=REF.rt.texture}else if(REF.rt.width!==w||REF.rt.height!==h)REF.rt.setSize(w,h);
   W.uRes.value.copy(REF.sz);try{W.uBgC.value.setStyle(pal['--bg'])}catch(e){}
-  const hv=hd?hd.visible:false,iv=im?im.visible:false,rv=RV.im?RV.im.visible:false;if(hd)hd.visible=false;if(im)im.visible=false;if(RV.im)RV.im.visible=false;
+  const hv=hd?hd.visible:false,iv=im?im.visible:false,rv=RV.im?RV.im.visible:false,sv=HERO?HERO.splash.spl.visible:false;if(HERO)HERO.splash.spl.visible=false;if(hd)hd.visible=false;if(im)im.visible=false;if(RV.im)RV.im.visible=false;
   try{renderer.setRenderTarget(REF.rt);renderer.clear();renderer.render(scene,cam)}finally{renderer.setRenderTarget(null)}
-  if(hd)hd.visible=hv;if(im)im.visible=iv;if(RV.im)RV.im.visible=rv}
+  if(hd)hd.visible=hv;if(im)im.visible=iv;if(RV.im)RV.im.visible=rv;if(HERO)HERO.splash.spl.visible=sv}
 function warmAhead(){
   if(staticMode||!OK||!inited||stopW<.9)return;   // seulement caméra posée sur une étape, jamais en plein mouvement
   let bk=null;blocks.forEach(b=>{if(!b.warm&&b.stopIdx>activeStop&&b.stopIdx<=activeStop+WARM_AHEAD&&(!bk||b.stopIdx<bk.stopIdx))bk=b});

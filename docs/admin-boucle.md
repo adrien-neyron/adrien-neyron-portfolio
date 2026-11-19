@@ -756,3 +756,18 @@ Désormais une seule forme et une seule matière :
 - Seule la taille varie (distance, ± 25 % par goutte).
 
 **Vérifié :** captures Chrome 1440 × 810 jour et nuit pendant l'approche, le ralenti et la chute ; Vitest. **Non vérifié :** performances (jusqu'à environ 1 000 larmes instanciées pendant le ralenti), mobile, Safari.
+
+
+## Impact de la goutte en 3D (19/11/2026)
+
+Revue d'Adri : « l'impact de la goutte ressemble trop à un cartoon ». Avant : une couronne en image plate (planche dessinée, liserés et billes blanches), un jet en cône blanc opaque, trois anneaux blancs tracés, un reflet de flaque très fort.
+
+Désormais (`heroSplash`, dans `loop.js`), dans la même eau en réfraction que les gouttes :
+- **Couronne** : une lame d'eau fine (maillage 72 × 10 recalculé pendant l'impact) qui monte et s'évase puis retombe ; son bord se découpe en 14 pointes (fixes : même éclaboussure à chaque visite) ; pellicule surtout visible par ses bords (Fresnel) et par sa crête qui accroche la lumière ; la face intérieure n'a presque pas de reflet (sinon des plaques blanches).
+- **Gouttelettes** : 16 larmes (la goutte commune) quittent les pointes et retombent en trajectoires balistiques, pointe vers l'arrière du mouvement.
+- **Jet de Worthington** : colonne qui monte, s'amincit sous le sommet et lâche une goutte qui monte puis retombe.
+- **Ondes** : trois trains d'ondes dans le shader de l'eau (`uRp`, `uRa`), clair / sombre, plus aucun cercle tracé ; le reflet clair de la flaque n'arrive qu'au raccord avec l'étape 4.
+- **Pluie autour** : pendant la goutte héroïne, plus de couronnes dessinées et des anneaux très discrets ; l'impact 3D reste le seul événement.
+- Tout est piloté par le défilement (temps d'éclaboussure = rainR .60 → .80), donc rejouable à l'envers. La planche d'images (`splashAtlas`, `crownMake`) reste pour les éclaboussures de pluie sur la stèle, en dehors de la séquence.
+
+**Vérifié :** captures Chrome 1440 × 810 jour et nuit (rainR .605 à .75) ; Vitest. **Non vérifié :** performances (maillage de la couronne et tour du jet recalculés à chaque image pendant l'impact), mobile, Safari. Les gouttelettes, petites et transparentes, se voient peu à cette distance.
