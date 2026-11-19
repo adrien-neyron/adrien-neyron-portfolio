@@ -1416,5 +1416,5 @@ body.static .pside .zmk{display:none}
 
 /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
    La garde « fantôme » le rend inert sous 35 % d'opacité. */
-#s2.hero .pl-dock{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s}
-@media (prefers-reduced-motion:reduce){#s2.hero .pl-dock{transition:none}}
+#s2.hero .pl-dock,#s2.hero .head{opacity:0!important;visibility:hidden;transition:opacity .3s ease,visibility .3s}   /* titre de scène et compteur aussi : la cinématique se joue sans texte */
+@media (prefers-reduced-motion:reduce){#s2.hero .pl-dock,#s2.hero .head{transition:none}}
