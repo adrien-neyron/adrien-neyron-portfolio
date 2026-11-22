@@ -265,20 +265,20 @@ function onSubmit() {
 
       <!-- Technologies -->
       <div>
-        <label class="admin-label">Technologies <span class="text-xs text-(--color-muted)">(séparées par des virgules)</span></label>
-        <input v-model="techInput" class="admin-input" placeholder="Nuxt 3, TypeScript, PostgreSQL…" />
+        <label for="pj-techinput" class="admin-label">Technologies <span class="text-xs text-(--color-muted)">(séparées par des virgules)</span></label>
+        <input id="pj-techinput" v-model="techInput" class="admin-input" placeholder="Nuxt 3, TypeScript, PostgreSQL…" />
       </div>
 
       <!-- Images -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Image mode clair</label>
-          <input v-model="form.image_light" class="admin-input mb-2" placeholder="/recentprojects/mon-projet-light.png" />
+          <label for="pj-image-light" class="admin-label">Image mode clair</label>
+          <input id="pj-image-light" v-model="form.image_light" class="admin-input mb-2" placeholder="/recentprojects/mon-projet-light.png" />
           <AdminFileUpload v-model="form.image_light" accept="image/*" label="Uploader une image" />
         </div>
         <div>
-          <label class="admin-label">Image mode sombre</label>
-          <input v-model="form.image_dark" class="admin-input mb-2" placeholder="/recentprojects/mon-projet-dark.png" />
+          <label for="pj-image-dark" class="admin-label">Image mode sombre</label>
+          <input id="pj-image-dark" v-model="form.image_dark" class="admin-input mb-2" placeholder="/recentprojects/mon-projet-dark.png" />
           <AdminFileUpload v-model="form.image_dark" accept="image/*" label="Uploader une image" />
         </div>
       </div>
@@ -392,32 +392,32 @@ function onSubmit() {
       <!-- Liens -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Lien démo <span class="normal-case font-normal">(optionnel : le projet en ligne)</span></label>
-          <input v-model="form.link" type="url" class="admin-input" placeholder="https://…" />
+          <label for="pj-link" class="admin-label">Lien démo <span class="normal-case font-normal">(optionnel : le projet en ligne)</span></label>
+          <input id="pj-link" v-model="form.link" type="url" class="admin-input" placeholder="https://…" />
         </div>
         <div>
-          <label class="admin-label">Lien code source <span class="normal-case font-normal">(optionnel : le dépôt)</span></label>
-          <input v-model="form.code" type="url" class="admin-input" placeholder="https://github.com/…" />
+          <label for="pj-code" class="admin-label">Lien code source <span class="normal-case font-normal">(optionnel : le dépôt)</span></label>
+          <input id="pj-code" v-model="form.code" type="url" class="admin-input" placeholder="https://github.com/…" />
         </div>
       </div>
 
       <!-- Difficulté / Durée / Catégorie / Type -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
-          <label class="admin-label">Difficulté *</label>
-          <select v-model="form.difficulty" required class="admin-input">
+          <label for="pj-difficulty" class="admin-label">Difficulté *</label>
+          <select id="pj-difficulty" v-model="form.difficulty" required class="admin-input">
             <option>Apprentissage</option>
             <option>Side Project</option>
             <option>Professionnel</option>
           </select>
         </div>
         <div>
-          <label class="admin-label">Durée *</label>
-          <input v-model="form.duration" required class="admin-input" placeholder="3 mois" />
+          <label for="pj-duration" class="admin-label">Durée *</label>
+          <input id="pj-duration" v-model="form.duration" required class="admin-input" placeholder="3 mois" />
         </div>
         <div>
-          <label class="admin-label">Catégorie *</label>
-          <select v-model="form.category" required class="admin-input">
+          <label for="pj-category" class="admin-label">Catégorie *</label>
+          <select id="pj-category" v-model="form.category" required class="admin-input">
             <option>Mobile</option>
             <option>E-commerce</option>
             <option>Outil métier</option>

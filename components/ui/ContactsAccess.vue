@@ -47,6 +47,7 @@ const iconMap: Record<string, unknown> = {
           :size="20"
           aria-hidden="true"
         />
+        <span class="sr-only">{{ profile.network }}</span>
       </a>
     </div>
   </div>

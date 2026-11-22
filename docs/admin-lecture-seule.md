@@ -35,4 +35,4 @@ Chaque `components/admin/*Form.vue` accepte `readonly`. Le contenu est envelopp�
 
 ## Dette d'accessibilité connue (antérieure, admin jamais audité tant qu'il était privé)
 
-Relevée par axe le 2026-10-14, à traiter dans une branche dédiée : pas de `<title>` propre aux pages admin, `<label>` non reliés à leurs champs dans `ProfileForm` (et probablement les autres formulaires), contraste du lien actif de la barre latérale (clair) et des encadrés d'erreur rouges (couleur brute `red`), bouton de `/admin/login` en sombre.
+Relevée par axe le 2026-10-14, à traiter dans une branche dédiée : pas de `<title>` propre aux pages admin, (corrigé le 22/11/2026 : `<label>` reliés à leurs champs dans tous les formulaires `components/admin/*Form.vue`), contraste du lien actif de la barre latérale (clair) et des encadrés d'erreur rouges (couleur brute `red`), bouton de `/admin/login` en sombre.

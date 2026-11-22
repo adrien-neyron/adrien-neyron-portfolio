@@ -177,6 +177,7 @@ onMounted(fetchStages);
       >{{ moveError }}</p>
       <p class="sr-only" aria-live="polite" role="status">{{ live }}</p>
     <ol class="space-y-3" aria-label="Étapes, dans l'ordre de la trace" :aria-busy="saving">
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- glisser-déposer facultatif : les boutons monter / descendre de la ligne sont l'équivalent clavier -->
       <li
         v-for="(row, idx) in view"
         :key="row.id"

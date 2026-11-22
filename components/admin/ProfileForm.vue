@@ -67,69 +67,69 @@ function onSubmit() {
       <!-- Identité -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Nom *</label>
-          <input v-model="form.name" required class="admin-input" />
+          <label for="pf-name" class="admin-label">Nom *</label>
+          <input id="pf-name" v-model="form.name" required class="admin-input" />
         </div>
         <div>
-          <label class="admin-label">Titre / label</label>
-          <input v-model="form.label" class="admin-input" placeholder="Développeur Web Fullstack JS · Vue.js…" />
+          <label for="pf-label" class="admin-label">Titre / label</label>
+          <input id="pf-label" v-model="form.label" class="admin-input" placeholder="Développeur Web Fullstack JS · Vue.js…" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Email *</label>
-          <input v-model="form.email" type="email" required class="admin-input" />
+          <label for="pf-email" class="admin-label">Email *</label>
+          <input id="pf-email" v-model="form.email" type="email" required class="admin-input" />
         </div>
         <div>
-          <label class="admin-label">Téléphone</label>
-          <input v-model="form.phone" class="admin-input" />
+          <label for="pf-phone" class="admin-label">Téléphone</label>
+          <input id="pf-phone" v-model="form.phone" class="admin-input" />
         </div>
       </div>
 
       <!-- Accroche (Home) -->
       <div class="grid grid-cols-1 gap-4">
         <div>
-          <label class="admin-label">Titre principal (accueil)</label>
-          <input v-model="form.heroTitle" class="admin-input" placeholder="Développeur spécialisé sport & outdoor" />
+          <label for="pf-herotitle" class="admin-label">Titre principal (accueil)</label>
+          <input id="pf-herotitle" v-model="form.heroTitle" class="admin-input" placeholder="Développeur spécialisé sport & outdoor" />
         </div>
         <div>
-          <label class="admin-label">Accroche principale (job1)</label>
-          <input v-model="form.job1" class="admin-input" placeholder="Je livre des applications qui tiennent en production." />
+          <label for="pf-job1" class="admin-label">Accroche principale (job1)</label>
+          <input id="pf-job1" v-model="form.job1" class="admin-input" placeholder="Je livre des applications qui tiennent en production." />
         </div>
         <div>
-          <label class="admin-label">Accroche secondaire (job2)</label>
-          <textarea v-model="form.job2" rows="2" class="admin-input resize-none" />
+          <label for="pf-job2" class="admin-label">Accroche secondaire (job2)</label>
+          <textarea id="pf-job2" v-model="form.job2" rows="2" class="admin-input resize-none" />
         </div>
         <div>
-          <label class="admin-label">Sous-titre du header</label>
-          <input v-model="form.headerSubtitle" class="admin-input" placeholder="Fullstack JS · Vue.js / Node.js · AI & Automation" />
+          <label for="pf-headersubtitle" class="admin-label">Sous-titre du header</label>
+          <input id="pf-headersubtitle" v-model="form.headerSubtitle" class="admin-input" placeholder="Fullstack JS · Vue.js / Node.js · AI & Automation" />
         </div>
         <div>
-          <label class="admin-label">Description courte</label>
-          <textarea v-model="form.description" rows="2" class="admin-input resize-none" />
+          <label for="pf-description" class="admin-label">Description courte</label>
+          <textarea id="pf-description" v-model="form.description" rows="2" class="admin-input resize-none" />
         </div>
         <div>
-          <label class="admin-label">Résumé (localisation / dispo)</label>
-          <input v-model="form.summary" class="admin-input" placeholder="CDI & Freelance · Haute-Savoie · Lyon · Remote" />
+          <label for="pf-summary" class="admin-label">Résumé (localisation / dispo)</label>
+          <input id="pf-summary" v-model="form.summary" class="admin-input" placeholder="CDI & Freelance · Haute-Savoie · Lyon · Remote" />
         </div>
       </div>
 
       <!-- About -->
       <div>
-        <label class="admin-label">Paragraphes "À propos" <span class="text-xs text-(--color-muted)">(un paragraphe par bloc, séparés par une ligne vide)</span></label>
-        <textarea v-model="aboutInput" rows="8" class="admin-input resize-y" />
+        <label for="pf-aboutinput" class="admin-label">Paragraphes "À propos" <span class="text-xs text-(--color-muted)">(un paragraphe par bloc, séparés par une ligne vide)</span></label>
+        <textarea id="pf-aboutinput" v-model="aboutInput" rows="8" class="admin-input resize-y" />
       </div>
 
       <!-- Images / CV -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Photo de profil</label>
-          <AdminFileUpload v-model="form.pictureUrl" accept="image/*" label="Changer la photo" />
+          <p id="pf-picture-label" class="admin-label">Photo de profil</p>
+          <AdminFileUpload role="group" aria-labelledby="pf-picture-label" v-model="form.pictureUrl" accept="image/*" label="Changer la photo" />
         </div>
         <div>
-          <label class="admin-label">CV (PDF)</label>
-          <AdminFileUpload v-model="form.cvUrl" accept="application/pdf" label="Changer le CV" />
+          <p id="pf-cv-label" class="admin-label">CV (PDF)</p>
+          <AdminFileUpload role="group" aria-labelledby="pf-cv-label" v-model="form.cvUrl" accept="application/pdf" label="Changer le CV" />
         </div>
       </div>
 
@@ -222,28 +222,28 @@ function onSubmit() {
       <!-- URL du site + mots-clés -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">URL publique du site</label>
-          <input v-model="form.url" class="admin-input" placeholder="https://adrien-neyron-portfolio.vercel.app/" />
+          <label for="pf-url" class="admin-label">URL publique du site</label>
+          <input id="pf-url" v-model="form.url" class="admin-input" placeholder="https://adrien-neyron-portfolio.vercel.app/" />
         </div>
         <div>
-          <label class="admin-label">Mots-clés SEO</label>
-          <input v-model="form.keywords" class="admin-input" />
+          <label for="pf-keywords" class="admin-label">Mots-clés SEO</label>
+          <input id="pf-keywords" v-model="form.keywords" class="admin-input" />
         </div>
       </div>
 
       <!-- Localisation -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label class="admin-label">Ville</label>
-          <input v-model="form.location.city" class="admin-input" />
+          <label for="pf-location-city" class="admin-label">Ville</label>
+          <input id="pf-location-city" v-model="form.location.city" class="admin-input" />
         </div>
         <div>
-          <label class="admin-label">Région</label>
-          <input v-model="form.location.region" class="admin-input" />
+          <label for="pf-location-region" class="admin-label">Région</label>
+          <input id="pf-location-region" v-model="form.location.region" class="admin-input" />
         </div>
         <div>
-          <label class="admin-label">Code postal</label>
-          <input v-model="form.location.postalCode" class="admin-input" />
+          <label for="pf-location-postalcode" class="admin-label">Code postal</label>
+          <input id="pf-location-postalcode" v-model="form.location.postalCode" class="admin-input" />
         </div>
       </div>
 
@@ -263,14 +263,14 @@ function onSubmit() {
       <!-- Réseaux sociaux -->
       <div>
         <div class="flex items-center justify-between mb-2">
-          <label class="admin-label mb-0">Liens sociaux</label>
+          <p id="pf-social-label" class="admin-label mb-0">Liens sociaux</p>
           <button type="button" class="text-xs font-medium" style="color: var(--color-accent);" @click="addSocial">+ Ajouter</button>
         </div>
-        <div v-for="(social, i) in form.profiles" :key="i" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_2fr_auto] gap-2 mb-2 items-center">
-          <input v-model="social.network" class="admin-input" placeholder="Réseau (LinkedIn…)" />
-          <input v-model="social.username" class="admin-input" placeholder="Nom d'utilisateur" />
-          <input v-model="social.url" class="admin-input" placeholder="https://…" />
-          <button type="button" class="text-xs px-2 py-1" style="color: #e53e3e;" @click="removeSocial(i)">✕</button>
+        <div v-for="(social, i) in form.profiles" :key="i" role="group" aria-labelledby="pf-social-label" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_2fr_auto] gap-2 mb-2 items-center">
+          <input v-model="social.network" :aria-label="`Réseau ${i + 1}`" class="admin-input" placeholder="Réseau (LinkedIn…)" />
+          <input v-model="social.username" :aria-label="`Nom d'utilisateur ${i + 1}`" class="admin-input" placeholder="Nom d'utilisateur" />
+          <input v-model="social.url" :aria-label="`Adresse du profil ${i + 1}`" class="admin-input" placeholder="https://…" />
+          <button type="button" class="text-xs px-2 py-1" style="color: #e53e3e;" :aria-label="`Retirer le lien ${i + 1}`" @click="removeSocial(i)">✕</button>
         </div>
       </div>
 

@@ -71,6 +71,7 @@ const skills = {
       <UiAnimatedSection>
         <div class="flex flex-col md:flex-row gap-10 items-center mb-16">
           <!-- Photo interactive -->
+          <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events -- le survol n'est qu'un confort : le clic, l'Entrée et l'Espace font la même chose (aria-pressed) -->
           <button
             type="button"
             class="relative w-56 h-56 shrink-0 cursor-pointer block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"

@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Performance** : 3D chargée après le contenu, DPR ≤ 1.5, pause hors écran, pas de JS bloquant. Pas de régression Lighthouse mobile (perf ≥ 90, a11y 100).
 - **Cohérence** : couleurs uniquement via les rôles (tokens) — jamais de couleur brute. Accueil (boucle) : rôles de `docs/charte-graphique.md` (`--bg`, `--fg`, `--acc`, `--brand`…). Pages Nuxt et /admin : tokens de `assets/css/main.css` (`--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-accent`, `--color-secondary`, `--color-highlight` décoratif uniquement, `--color-vue`, `--color-nuxt`). Symétrie jour/nuit. Vocabulaire de l'aventure (sentier, étape, cordée, bivouac).
 - **Méthode** : un changement = une branche courte, un commit clair. Ne toucher qu'aux fichiers nécessaires.
-- **Documentation** : à chaque étape, mettre à jour la doc concernée (`docs/` dans le dépôt ; `design/` / `dev/` côté projet claude.ai) et ce CLAUDE.md. Une fonctionnalité non documentée n'est pas terminée. Les audits externes (état en ligne, inspirations) sont rangés dans `context/` : voir la section « Audits du 13/11/2026 » en bas de ce fichier.
+- **Documentation** : à chaque étape, mettre à jour la doc concernée (`docs/` dans le dépôt ; `design/` / `dev/` côté projet claude.ai) et ce CLAUDE.md. Une fonctionnalité non documentée n'est pas terminée. Point d'entrée lisible : `docs/00-vision.md` à `docs/06-decisions-techniques.md` (synthèses ; le détail reste dans les autres fichiers de `docs/`). Les audits externes (état en ligne, inspirations) sont rangés dans `context/` : voir la section « Audits du 13/11/2026 » en bas de ce fichier.
 - **Fin d'étape** : lister ce qui a été vérifié (contrastes, clavier, Lighthouse) et ce qui n'a pas pu l'être.
 
 ## Commands
@@ -32,7 +32,7 @@ Voir `docs/tests.md`. Avant tout push : `npm test` ; avant une release : `npm ru
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and fill in:
+Créer un `.env` à la racine (il n'y a pas de `.env.example` dans le dépôt ; voir aussi le tableau du `README.md`) :
 - `MONGODB_URI` — MongoDB connection string (stores projects, profile, AI tools)
 - `POSTGRES_URL` — PostgreSQL connection string (optional; no route uses it since the visitor counter was removed in Nov 2026, `server/lib/pgsql.ts` kept for future use)
 - `AUTH0_DOMAIN` / `AUTH0_CLIENT_ID` — Auth0 SPA app, used to recognise the admin on `/admin/**` (visitors browse it read-only without logging in)
@@ -51,12 +51,11 @@ This is a **Nuxt 3 portfolio** with a Nitro backend, redesigned around a "trail/
 - **Layout** (`layouts/default.vue`): 3D background, `NavigationTrailNav` (header « Étapes | Projets | Outils », same as the home), `AppFooter`, and a `ClientOnly` contact-access overlay. No header component — page titles/identity live inside each page.
 - **Admin layout** (`layouts/admin.vue`): sidebar with Projets / Étapes / Carnet / Profil / Outils IA, used by every `/admin/**` page (`ssr: false` via `routeRules`).
 - **UI components** (`components/ui/`): Reusable pieces — cards, modals, forms, animated wrappers.
-- **Background** (`components/background/`): Three.js 3D scene, particle effects, and background music player.
+- **Background** (`components/background/`): `AppBackground.vue` (halos CSS flous décoratifs, `aria-hidden`) et `BackgroundMusic.vue` (musique d'ambiance des pages). La 3D (Three.js) n'existe que sur l'accueil.
 
 ### State Management (Pinia)
 
 Stores in `stores/`, all following the same pattern — fetch the Mongo-backed API, fall back to a static default if it's empty/erroring (so the site still renders if Mongo is paused):
-- `ui.ts` — Controls popup modal visibility
 - `projects.ts` — Projects, falls back to `data/projects.ts`
 - `profile.ts` — Singleton bio/contact/CV profile, falls back to `data/resume.json` + `staticProfileFallback` (used by `pages/index.vue` for the hero title/tagline, `pages/about.vue`, `pages/contact.vue`)
 - `aiTools.ts` — AI tools list, falls back to `data/ai-tools.ts` (used by `pages/ai-tools.vue`)
@@ -157,7 +156,7 @@ Audit and step plan: `docs/audit-coherence.md` (decisions: the loop's charter is
 
 ### Known gaps (not fixed as part of the backoffice work)
 
-- `npm run lint` : `eslint.config.js` (flat config, ESLint 9) ajouté le 05/11/2026 avec `typescript-eslint`, `eslint-plugin-vue` (essential) et `eslint-plugin-vuejs-accessibility` ; `assets/loop/**` est hors périmètre. Dépendances : `npm i -D eslint typescript-eslint eslint-plugin-vue eslint-plugin-vuejs-accessibility`. Étape `lint` dans la CI (`.github/workflows/ci.yml`), voir `docs/tests.md`.
+- `npm run lint` : `eslint.config.js` (flat config, ESLint 9) avec `typescript-eslint`, `eslint-plugin-vue` (essential) et `eslint-plugin-vuejs-accessibility` ; `assets/loop/**` est hors périmètre. **Dépendances déclarées dans `package.json` et job `Lint` ajouté à la CI le 20/11/2026** (avant : config présente mais ESLint non installé, donc `npm run lint` ne pouvait pas tourner). État : 0 erreur. Les labels de `components/admin/*Form.vue` ont été reliés à leurs champs le 22/11/2026 (lot L0b : `for` / `id`, ou `role="group"` + `aria-labelledby` pour les envois de fichiers et les groupes de champs) ; `label-has-for` et `form-control-has-label` sont de nouveau en erreur partout. Restent des avertissements sans lien avec l'accessibilité (`no-explicit-any`, variables inutilisées). Tout nouveau champ d'un formulaire admin doit avoir son `<label for>` relié.
 - ~~`pages/projects/[id].vue` read `data/projects.ts` directly~~ — fixed on `feat/ascension`: it now goes through `stores/projects.ts` (slug or `_id`), and `challenge` / `solution` / `result` were added to the store type and fallback.
 
 `job1` / `job2` / `summary` / `about` / `heroTitle` on the `Profile` model are now displayed live:

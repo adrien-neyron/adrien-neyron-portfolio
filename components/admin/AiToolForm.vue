@@ -54,23 +54,23 @@ function onSubmit() {
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Nom *</label>
-          <input v-model="form.name" required class="admin-input" placeholder="Claude" />
+          <label for="at-name" class="admin-label">Nom *</label>
+          <input id="at-name" v-model="form.name" required class="admin-input" placeholder="Claude" />
         </div>
         <div>
-          <label class="admin-label">Slug *</label>
-          <input v-model="form.slug" required class="admin-input font-mono text-sm" placeholder="claude-anthropic" />
+          <label for="at-slug" class="admin-label">Slug *</label>
+          <input id="at-slug" v-model="form.slug" required class="admin-input font-mono text-sm" placeholder="claude-anthropic" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label class="admin-label">Fournisseur</label>
-          <input v-model="form.provider" class="admin-input" placeholder="Anthropic" />
+          <label for="at-provider" class="admin-label">Fournisseur</label>
+          <input id="at-provider" v-model="form.provider" class="admin-input" placeholder="Anthropic" />
         </div>
         <div>
-          <label class="admin-label">Catégorie *</label>
-          <select v-model="form.category" required class="admin-input">
+          <label for="at-category" class="admin-label">Catégorie *</label>
+          <select id="at-category" v-model="form.category" required class="admin-input">
             <option>Productivité</option>
             <option>Création</option>
             <option>Analyse</option>
@@ -78,34 +78,34 @@ function onSubmit() {
           </select>
         </div>
         <div>
-          <label class="admin-label">Icône (emoji)</label>
-          <input v-model="form.icon" class="admin-input" placeholder="🤖" />
+          <label for="at-icon" class="admin-label">Icône (emoji)</label>
+          <input id="at-icon" v-model="form.icon" class="admin-input" placeholder="🤖" />
         </div>
       </div>
 
       <div>
-        <label class="admin-label">Tagline</label>
-        <input v-model="form.tagline" class="admin-input" placeholder="L'assistant IA pour rédiger, analyser…" />
+        <label for="at-tagline" class="admin-label">Tagline</label>
+        <input id="at-tagline" v-model="form.tagline" class="admin-input" placeholder="L'assistant IA pour rédiger, analyser…" />
       </div>
 
       <div>
-        <label class="admin-label">Description</label>
-        <textarea v-model="form.description" rows="3" class="admin-input resize-none" />
+        <label for="at-description" class="admin-label">Description</label>
+        <textarea id="at-description" v-model="form.description" rows="3" class="admin-input resize-none" />
       </div>
 
       <div>
-        <label class="admin-label">Cas d'usage <span class="text-xs text-(--color-muted)">(un par ligne)</span></label>
-        <textarea v-model="useCasesInput" rows="4" class="admin-input resize-none" />
+        <label for="at-usecasesinput" class="admin-label">Cas d'usage <span class="text-xs text-(--color-muted)">(un par ligne)</span></label>
+        <textarea id="at-usecasesinput" v-model="useCasesInput" rows="4" class="admin-input resize-none" />
       </div>
 
       <div>
-        <label class="admin-label">Valeur business</label>
-        <textarea v-model="form.businessValue" rows="2" class="admin-input resize-none" />
+        <label for="at-businessvalue" class="admin-label">Valeur business</label>
+        <textarea id="at-businessvalue" v-model="form.businessValue" rows="2" class="admin-input resize-none" />
       </div>
 
       <div>
-        <label class="admin-label">Lien (optionnel)</label>
-        <input v-model="form.link" type="url" class="admin-input" placeholder="https://…" />
+        <label for="at-link" class="admin-label">Lien (optionnel)</label>
+        <input id="at-link" v-model="form.link" type="url" class="admin-input" placeholder="https://…" />
       </div>
 
       <div v-if="!readonly" class="flex justify-end pt-2">
