@@ -50,7 +50,7 @@ let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaq
 let tNow=0, pS=0, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
-let mx=0,my=0,sapMat=null;
+let mx=0,my=0,sapMat=null,domeMat=null,domeMesh=null;
 
 /* ---------- Palettes par moment de la journée ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -345,7 +345,9 @@ const NEEDLE_PIV=.06,DIAL_R=1.98,NDL={ok:false,w:0,tip:[0,0],piv:[0,0]};   // pi
    // pointe nord de l'aiguille (pivot à .06 + losange de .38) et rayon du cadran, en unités de la montre : la trace des étapes démarre sous cette pointe
 /* ---------- Montre GPS outdoor, inspirée des séries Garmin Fenix et Enduro ---------- */
 const DIAL_NIGHT={bg:'#050607',pat:'rgba(255,255,255,.05)',tickBig:'#E6F4F1',tick:'rgba(200,210,216,.6)',ring:'rgba(255,255,255,.35)',N:'#E26D3B',card:'#E6F4F1',inter:'#9AA4AB',deg:'#B8C0C6',lab:'#AEB8BF',val:'#E6F4F1',qual:'#C9D1D6',rTitle:'#E6F4F1',rDesc:'#B9C2CA'};
-const DIAL_DAY={bg:'#F2EEE6',pat:'rgba(60,40,20,.045)',tickBig:'#1B1712',tick:'rgba(27,23,18,.62)',ring:'rgba(27,23,18,.45)',N:'#A8401B',card:'#1B1712',inter:'#5F584D',deg:'#554E43',lab:'#554E43',val:'#1B1712',qual:'#3F392F',rTitle:'#1B1712',rDesc:'#3F392F'};
+/* EVOL Compas (22/11/2026) : cadran ivoire légèrement texturé le jour (émail), graduations fines ; la nuit garde le fond noir (raccord avec la carte de nuit) avec des traits ivoire chaud */
+DIAL_NIGHT.tickBig='#EFE6D2';DIAL_NIGHT.tick='rgba(239,230,210,.55)';DIAL_NIGHT.card='#EFE6D2';DIAL_NIGHT.val='#EFE6D2';
+const DIAL_DAY={bg:'#F1E9D8',pat:'rgba(90,60,30,.05)',tickBig:'#1B1712',tick:'rgba(27,23,18,.62)',ring:'rgba(27,23,18,.45)',N:'#9E4220',card:'#1B1712',inter:'#5F584D',deg:'#554E43',lab:'#554E43',val:'#1B1712',qual:'#3F392F',rTitle:'#1B1712',rDesc:'#3F392F'};
 let dialAimK=null;   // point cardinal actif dessiné sur le cadran (redessiné seulement quand il change)
 const DIAL_STEPS=[['01','LE CAP'],['02',"L'ATELIER"],['03','LES RÉALISATIONS'],['04','LE PARCOURS'],['05','LA PROCHAINE CORDÉE']];let dialStep=0;   // étape affichée en bas du cadran (mêmes noms que le menu « Étapes », data/navigation.ts)
 const AZ16=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];   // rose des vents en français (O = ouest)
@@ -357,13 +359,18 @@ function makeDial(){   // écran MIP : boussole numérique ; nuit : fond noir, t
   x.fillStyle=P.bg;x.fillRect(0,0,1024,1024);
   const pc=document.createElement('canvas');pc.width=pc.height=4;const pp=pc.getContext('2d');pp.fillStyle=P.pat;pp.fillRect(0,0,2,2);
   x.fillStyle=x.createPattern(pc,'repeat')||'rgba(255,255,255,.02)';x.fillRect(0,0,1024,1024);
-  for(let d=0;d<360;d+=6){
-    const a=d*Math.PI/180-Math.PI/2,big=d%30===0,r1=486,r2=big?446:464;
-    x.strokeStyle=big?P.tickBig:P.tick;x.lineWidth=big?5:2.4;
+  {const DY=theme==='light';   // émail : grain fin déterministe, puis ombre portée de la lunette sur le bord du cadran (relief)
+   let sd=17;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   for(let i=0;i<9000;i++){x.fillStyle=DY?'rgba(110,80,45,'+(.025+rnd()*.05)+')':'rgba(255,240,215,'+(.012+rnd()*.025)+')';x.fillRect(rnd()*1024,rnd()*1024,1+rnd()*1.4,1+rnd()*1.4)}
+   const v=x.createRadialGradient(cx-40,cy-60,120,cx,cy,512);v.addColorStop(0,DY?'rgba(255,252,244,.35)':'rgba(255,255,255,0)');v.addColorStop(.82,'rgba(0,0,0,0)');v.addColorStop(.94,DY?'rgba(70,45,20,.10)':'rgba(0,0,0,.25)');v.addColorStop(1,DY?'rgba(60,38,16,.30)':'rgba(0,0,0,.55)');
+   x.fillStyle=v;x.fillRect(0,0,1024,1024)}
+  for(let d=0;d<360;d+=2){   // graduations fines et précises : 2° (fines), 10° (moyennes), 30° (fortes)
+    const a=d*Math.PI/180-Math.PI/2,big=d%30===0,mid=d%10===0,r1=484,r2=big?444:mid?458:470;
+    x.strokeStyle=big||mid?P.tickBig:P.tick;x.lineWidth=big?4.2:mid?2.4:1.3;
     x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke();
   }
-  x.strokeStyle=P.ring;x.lineWidth=2;x.beginPath();x.arc(cx,cy,490,0,TAU);x.stroke();
-  x.textAlign='center';x.textBaseline='middle';
+  x.strokeStyle=P.ring;x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,490,0,TAU);x.stroke();
+  x.lineWidth=1;x.beginPath();x.arc(cx,cy,436,0,TAU);x.stroke();   // anneau de minuterie intérieur, fin  x.textAlign='center';x.textBaseline='middle';
   const at=(d,r)=>{const a=d*Math.PI/180-Math.PI/2;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
   [['N',0,'n'],['E',90,'e'],['S',180,'s'],['O',270,'o']].forEach(([l,d,k])=>{const on=k===dialAimK;x.font='700 '+(on?74:66)+'px "JetBrains Mono", monospace';x.fillStyle=d===0||on?P.N:P.card;const p=at(d,392);
     if(on){x.save();x.shadowColor=P.N;x.shadowBlur=28;x.fillText(l,p[0],p[1]);x.shadowBlur=12;x.fillText(l,p[0],p[1]);x.restore()}else x.fillText(l,p[0],p[1])});   // point actif (souris à son azimut, focus, épinglé) : la lettre s'éclaire (orange, +12 %, halo), sans anneau ni balise
@@ -384,21 +391,21 @@ function makeDial(){   // écran MIP : boussole numérique ; nuit : fond noir, t
   // expérience (xpLabel / xpValue) et qualités (Résilience, Écoute, Stabilité, Curiosité) ne sont plus peintes sur le cadran :
   // elles sont dans le HTML (zones du cadran : nom accessible + infobulle au survol / focus, texte sr-only, visite guidée)
 }
-function makeBezel(){   // lunette acier brossé : graduations et points cardinaux gravés
+function makeBezel(){   // lunette bronze brossé (EVOL Compas, 22/11/2026 ; avant : acier) : graduations et points cardinaux gravés
   const c=bezelCanvas||(bezelCanvas=document.createElement('canvas'));c.width=c.height=1024;
   const x=c.getContext('2d'),R=512;
-  const g=x.createLinearGradient(0,0,1024,1024);g.addColorStop(0,'#B4BBC1');g.addColorStop(.5,'#6F787F');g.addColorStop(1,'#A5ACB2');
+  const g=x.createLinearGradient(0,0,1024,1024);g.addColorStop(0,'#E2BE98');g.addColorStop(.5,'#9C7452');g.addColorStop(1,'#D3AD86');
   x.fillStyle=g;x.fillRect(0,0,1024,1024);
   let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   for(let i=0;i<900;i++){const r=432+rnd()*80,a0=rnd()*6.283,len=.2+rnd()*.9;x.strokeStyle=(rnd()<.5?'rgba(255,255,255,':'rgba(20,26,32,')+(.05+rnd()*.08)+')';x.lineWidth=.6+rnd()*1.2;x.beginPath();x.arc(R,R,r,a0,a0+len);x.stroke()}
-  x.strokeStyle='rgba(22,27,32,.85)';
+  x.strokeStyle='rgba(48,28,14,.85)';
   for(let d=0;d<360;d+=6){const a=d*Math.PI/180-Math.PI/2,big=d%30===0,r1=508,r2=big?486:497;x.lineWidth=big?5:2.4;x.beginPath();x.moveTo(R+Math.cos(a)*r1,R+Math.sin(a)*r1);x.lineTo(R+Math.cos(a)*r2,R+Math.sin(a)*r2);x.stroke()}
   x.textAlign='center';x.textBaseline='middle';
   [['N',0],['NE',45],['E',90],['SE',135],['S',180],['SO',225],['O',270],['NO',315]].forEach(([l,d])=>{
     const a=d*Math.PI/180;x.save();x.translate(R+Math.sin(a)*458,R-Math.cos(a)*458);x.rotate(a);
     x.font=(l.length>1?'700 34px':'700 44px')+' "JetBrains Mono", monospace';
     x.fillStyle='rgba(255,255,255,.55)';x.fillText(l,1.5,1.5);   // arête claire sous la gravure
-    x.fillStyle=l==='N'?'#B8431A':'#1D2227';x.fillText(l,0,0);x.restore();
+    x.fillStyle=l==='N'?'#8E3412':'#3A2414';x.fillText(l,0,0);x.restore();
   });
 }
 function makeGlass(){
@@ -622,15 +629,18 @@ function initThree(){
   const l2=new THREE.PointLight(0xE26D3B,1.2,34);l2.position.set(6,1,3);scene3.add(l2);   // lueur cuivre du massif, à droite
   const l3=new THREE.PointLight(0xE26D3B,.6,24);l3.position.set(0,-5,4);scene3.add(l3);
   const env=makeEnv(),brushed=makeBrushed();
-  const polymer=new THREE.MeshStandardMaterial({color:0x17191C,roughness:.82,metalness:.08,bumpMap:brushed,bumpScale:.1});
-  const or=new THREE.MeshStandardMaterial({color:0x8E969D,metalness:.9,roughness:.5,roughnessMap:brushed,envMap:env,envMapIntensity:.7});
-  const orPoli=new THREE.MeshStandardMaterial({color:0xE6EAEE,metalness:.96,roughness:.14,envMap:env,envMapIntensity:1.7});
-  // boîtier en polymère renforcé, lunette en acier brossé
+  /* EVOL Compas (22/11/2026) : objet horloger, plus de polymère. Boîtier, pattes et poussoirs en bronze satiné, lunette en bronze brossé,
+     colliers polis ; la teinte chaude vient de la couleur du métal, les reflets du même environnement (makeEnv). */
+  const polymer=new THREE.MeshStandardMaterial({color:0x8A5E3B,metalness:.85,roughness:.42,roughnessMap:brushed,bumpMap:brushed,bumpScale:.02,envMap:env,envMapIntensity:.8});   // bronze satiné (nom gardé : boîtier, pattes, poussoirs)
+  const or=new THREE.MeshStandardMaterial({color:0xB98A5E,metalness:.9,roughness:.34,roughnessMap:brushed,envMap:env,envMapIntensity:.95});   // bronze brossé
+  const titane=new THREE.MeshStandardMaterial({color:0x3A3D40,metalness:.75,roughness:.62,roughnessMap:brushed,envMap:env,envMapIntensity:.3});   // titane brossé (pattes)
+  const orPoli=new THREE.MeshStandardMaterial({color:0xE3B98C,metalness:.96,roughness:.14,envMap:env,envMapIntensity:1.5});   // bronze poli
+  // boîtier en bronze, lunette en bronze brossé
   const body=new THREE.Mesh(new THREE.CylinderGeometry(2.46,2.5,.5,110),polymer);body.rotation.x=Math.PI/2;body.position.z=-.25;group.add(body);
   const bp=[[2.52,-.02],[2.52,.05],[2.44,.13],[2.04,.13],[1.98,.07],[1.98,-.02]].map(([r,y])=>new THREE.Vector2(r,y));   // profil décrit de l'extérieur vers l'intérieur : LatheGeometry oriente alors les faces vers l'extérieur (flanc, dessus, bord intérieur) ; dans l'autre sens elles étaient retournées et la lunette devenait transparente selon l'angle
   const bg=new THREE.LatheGeometry(bp,128);bg.rotateX(Math.PI/2);group.add(new THREE.Mesh(bg,or));
   makeBezel();bezelTex=new THREE.CanvasTexture(bezelCanvas);bezelTex.anisotropy=8;
-  const bz=new THREE.Mesh(new THREE.RingGeometry(2.05,2.43,128),new THREE.MeshStandardMaterial({map:bezelTex,color:0x5E5E5E,metalness:.7,roughness:.55,envMap:env,envMapIntensity:.32}));bz.position.z=.132;group.add(bz);
+  const bz=new THREE.Mesh(new THREE.RingGeometry(2.05,2.43,128),new THREE.MeshStandardMaterial({map:bezelTex,color:0x9A9A9A,metalness:.75,roughness:.45,envMap:env,envMapIntensity:.4}));bz.position.z=.132;group.add(bz);
   // écran
   makeDial();dialTex=new THREE.CanvasTexture(dialCanvas);dialTex.anisotropy=8;
   const scr=new THREE.Mesh(new THREE.CircleGeometry(1.98,120),new THREE.MeshBasicMaterial({map:dialTex}));scr.position.z=.05;group.add(scr);
@@ -657,11 +667,11 @@ function initThree(){
   const matB=new THREE.MeshStandardMaterial({color:0x9A9A9A,bumpScale:.5,roughness:.88,metalness:0,side:THREE.DoubleSide});
   const strapSide=new THREE.MeshStandardMaterial({color:0x0E0F10,roughness:.9,metalness:0});
   const keeperM=new THREE.MeshStandardMaterial({color:0x15171A,roughness:.9,metalness:0});   // passants : même caoutchouc mat que la sangle (couleur suivie dans strapApply)
-  const steelBuckle=new THREE.MeshStandardMaterial({color:0xB4BAC0,metalness:.8,roughness:.3,roughnessMap:brushed,envMap:env,envMapIntensity:.35});   // boucle : acier brossé, reflets d'environnement atténués (pas de teinte cuivre ni cyan)
+  const steelBuckle=new THREE.MeshStandardMaterial({color:0xB8946F,metalness:.8,roughness:.3,roughnessMap:brushed,envMap:env,envMapIntensity:.35});   // boucle : acier brossé, reflets d'environnement atténués (pas de teinte cuivre ni cyan)
   strapApply=dark=>{dark=!dark;const kk=dark?'blanc':'noir';if(strapTex[kk]){[[matA,'A'],[matB,'B']].forEach(([m,q])=>{m.map=strapTex[kk][q];m.bumpMap=strapTex[kk][q];m.roughness=dark?.38:.9;m.bumpScale=dark?.08:.5;m.needsUpdate=true})}strapSide.color.set(dark?0xC9C9C3:0x0E0F10);strapSide.roughness=dark?.5:.9;keeperM.color.set(dark?0xECECE8:0x15171A);keeperM.roughness=dark?.38:.9};
   /* Bracelet fermé : anneau complet (voir buildStrapRing) ; les pattes et les vis restent sur le boîtier */
   [1,-1].forEach(sg=>{
-    const lg=new THREE.Mesh(lgeo,polymer);lg.rotation.z=sg>0?0:Math.PI;lg.position.set(0,sg*1.95,-.42);group.add(lg);
+    const lg=new THREE.Mesh(lgeo,titane);   // pattes en titane brossé sombre : en bronze, elles formaient deux gros blocs qui volaient la vedette au cadranlg.rotation.z=sg>0?0:Math.PI;lg.position.set(0,sg*1.95,-.42);group.add(lg);
     [-1,1].forEach(sx=>{const sc=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.03,6),orPoli);sc.rotation.x=Math.PI/2;sc.position.set(sx*1.6,sg*2.78,-.075);group.add(sc)});
   });
   {
@@ -690,7 +700,13 @@ function initThree(){
       'float spot=exp(-dot(vU-c*.9,vU-c*.9)/.006)*.16;'+
       'vec3 col=(b+vec3(rim)+vec3(1.,.93,.84)*spot)*smoothstep(1.0,.97,r);'+
       'gl_FragColor=vec4(col*uK*uF,1.0);}'});
-  {const sp=new THREE.Mesh(new THREE.CircleGeometry(1.98,96),sapMat);sp.position.z=.165;sp.renderOrder=5;group.add(sp)}
+  /* Verre bombé (EVOL Compas, 22/11/2026) : calotte sphérique de 0,13 de flèche posée sur la lunette. La couche saphir s'y dessine (le shader
+     lit position.xy, inchangé sur la calotte) et une seconde couche additive y reflète l'environnement : seuls les reflets clairs s'ajoutent,
+     le cadran reste lisible. Les deux s'effacent avant la plongée (uF / domeMat.opacity, voir update). */
+  {const H=.13,Rs=(1.98*1.98+H*H)/(2*H),th=Math.asin(1.98/Rs),dg=new THREE.SphereGeometry(Rs,128,12,0,TAU,0,th);dg.rotateX(Math.PI/2);dg.translate(0,0,.14-(Rs-H));
+   const sp=new THREE.Mesh(dg,sapMat);sp.renderOrder=5;group.add(sp);
+   domeMat=new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.06,envMap:env,envMapIntensity:1,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending});
+   const dm=new THREE.Mesh(dg,domeMat);dm.renderOrder=6;group.add(dm);domeMesh=dm}
   buildScenery();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{applyDialTheme();makeBezel();bezelTex.needsUpdate=true;if(staticMode)drawStatic()});
 }
@@ -700,6 +716,11 @@ function makeNeedle(){
   g.add(mk([[0,N],[-W,0],[0,0]],0xF59A5C));g.add(mk([[0,N],[0,0],[W,0]],0xD4581F));   // nord, deux facettes
   g.add(mk([[0,-S],[0,0],[-W,0]],0xDDE3E7));g.add(mk([[0,-S],[W,0],[0,0]],0x9AA3AA));   // sud
   const piv=new THREE.Mesh(new THREE.CircleGeometry(.035,20),new THREE.MeshBasicMaterial({color:0x0B0D10,transparent:true}));piv.position.z=.004;g.add(piv);
+  /* EVOL Compas (22/11/2026) : ombre portée de l'aiguille sur le cadran (relief) ; enfant n° 5, après les quatre facettes et le pivot que
+     applyDialTheme recolore ; userData.k règle son opacité relative (update multiplie l'opacité de l'aiguille par k) */
+  {const sh=new THREE.Shape();sh.moveTo(0,N);sh.lineTo(-W,0);sh.lineTo(0,-S);sh.lineTo(W,0);sh.closePath();
+   const s=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x2A1A0E,transparent:true,depthWrite:false}));
+   s.position.set(.028,-.04,-.012);s.scale.setScalar(1.06);s.userData.k=.28;s.renderOrder=-1;g.add(s)}
   return g;
 }
 function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
@@ -707,7 +728,7 @@ function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
-  if(needle){const L=theme==='light',cols=L?[0xD2672B,0xA8401B,0x4A4F55,0x23272B]:[0xF59A5C,0xD4581F,0xDDE3E7,0x9AA3AA];cols.forEach((h,i)=>needle.children[i].material.color.setHex(h));needle.children[4].material.color.setHex(L?0x1B1712:0x0B0D10)}
+  if(needle){const L=theme==='light',cols=L?[0xC9602F,0x9E4220,0x34496A,0x1C2B45]:[0xEE8F5E,0xC85A2C,0x7E98BE,0x51698F];cols.forEach((h,i)=>needle.children[i].material.color.setHex(h));needle.children[4].material.color.setHex(L?0xB07A4A:0xC89466)}   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
 }
 /* ---------- Décor de l'accueil : sol rocheux, rochers, massif en fil de fer lumineux (cyan à gauche, cuivre à droite) ---------- */
 const FOOT=4.23,PITCH=3.1*Math.PI/180,MNX=110,MNZ=64,MU0=1.35;
@@ -1011,7 +1032,8 @@ function updateCompass(p,dt){
   aimK+=((aimKey&&!reduce?1:0)-aimK)*Math.min(1,dt*6);
   eqAnim(dt);   // pivot doux vers l'utilisateur pendant la visée d'une zone du cadran
   {const k=38,c=9,mxv=reduce?0:mx,myv=reduce?0:my;tiltS.vx+=((mxv-tiltS.x)*k-tiltS.vx*c)*dt;tiltS.vy+=((myv-tiltS.y)*k-tiltS.vy*c)*dt;tiltS.x+=tiltS.vx*dt;tiltS.y+=tiltS.vy*dt}
-  if(sapMat){sapMat.uniforms.uP.value.set(tiltS.x,tiltS.y);sapMat.uniforms.uK.value=theme==='light'?.55:1;sapMat.uniforms.uF.value=p<.5?1-sm(.19,.24,p):sm(.97,1,p)}   // verre saphir : suit la souris ; atténué de jour (cadran clair) ; s'efface avant la plongée dans le verre
+  if(sapMat){sapMat.uniforms.uP.value.set(tiltS.x,tiltS.y);sapMat.uniforms.uK.value=theme==='light'?.55:1;sapMat.uniforms.uF.value=p<.5?1-sm(.19,.24,p):sm(.97,1,p);
+    if(domeMat){const f=sapMat.uniforms.uF.value;domeMat.opacity=(theme==='light'?.16:.3)*f;domeMesh.visible=f>.01}}   // verre bombé : reflets d'environnement, effacés avec le saphir avant la plongée   // verre saphir : suit la souris ; atténué de jour (cadran clair) ; s'efface avant la plongée dans le verre
   /* Orbite : la caméra semble tourner autour de la montre (souris, défilement, balancement lent) ; face au visiteur pendant le zoom */
   const pc=p>.5?0:p,face=p<.5?1-sm(.22,.30,p):sm(.95,1,p);   // fin de boucle = début (mêmes angles)
   stand.rotation.x=(-.1+Math.sin(tNow*.8)*.03*sw)*face+tiltS.y*.2*face+eqRot.x;
@@ -1026,7 +1048,7 @@ function updateCompass(p,dt){
   const nf=p<.5?1-sm(.29,.33,p):sm(.96,1,p),tf=p<.5?sm(.19,.26,p):1-sm(.96,1,p);
   const tw=transW(p),bk=needleBlink(tNow),no=nf*(1-tw*(1-bk));   // pendant la transition, l'aiguille reste visible et clignote : c'est elle qui fait le halo
   NDL.w=nf;   // la carte ne recopie l'aiguille du cadran que tant qu'elle est visible
-  needle.children.forEach(m=>{m.material.opacity=no});needle.visible=no>.01&&!preTraveling();needle.scale.setScalar(1+.4*(1-nf)+tw*.18*bk);   // elle grandit autour de son pivot, posé sur le départ de la trace : en grandissant, elle recouvre un peu plus la trace
+  needle.children.forEach(m=>{m.material.opacity=no*(m.userData.k||1)});needle.visible=no>.01&&!preTraveling();needle.scale.setScalar(1+.4*(1-nf)+tw*.18*bk);   // elle grandit autour de son pivot, posé sur le départ de la trace : en grandissant, elle recouvre un peu plus la trace
   {const on=tw>.2&&bk>.5;if(on&&!lastBlinkOn&&!paused&&!reduce)tickSoft();lastBlinkOn=on}
   roMesh.material.opacity=p<.5?1-sm(.17,.22,p):sm(.96,1,p);
   topoMesh.material.opacity=tf;topoMesh.visible=tf>.01;
@@ -2602,6 +2624,10 @@ $('#railNav').addEventListener('click',e=>{
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
   scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'});
 });
+/* Invitation à poursuivre (#scue, EVOL Compas) : même cible que « L'atelier » du menu Étapes (data-p lu dans #railNav, une seule source) */
+$('#scue')?.addEventListener('click',()=>{const b=$('#railNav [data-h="equiper"]');if(!b)return;
+  if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
+  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
 /* ---------- Menus en burger : étapes du parcours et outils de réglage (motif « disclosure » : bouton, état, panneau) ---------- */
 const burgers=[...$$('.burger')];
 function menuOf(b){return document.getElementById(b.getAttribute('aria-controls'))}
@@ -4058,7 +4084,7 @@ function parcTheme(L){   // carte de jour : relief en teintes cuivre foncé en m
     m.blending=(o.add&&!L)?THREE.AdditiveBlending:THREE.NormalBlending;m.needsUpdate=true;   // l'additif s'efface sur fond clair
     m.uniforms.uColor.value.set(L?o.cl:o.c);m.uniforms.uC2.value.set(L?(o.c2l||o.cl):(o.c2||o.c));m.uniforms.uAlpha.value=L?o.al:o.a;m.uniforms.uBoost.value=L?(o.boostl||1):(o.boost||1)});
   blocks.forEach(b=>{b.bead.material.color.set(L?0x0B2E3A:0xF2FBF8)});STONE_RIM.c.value.setHex(L?0xB0683A:0xD08A55);STONE_RIM.k.value=L?.22:.32;
-  if(ball){(L?[0xD2672B,0xA8401B]:[0xF59A5C,0xD4581F]).forEach((h,i)=>ball.children[i].material.color.setHex(h))}   // mêmes teintes que le nord de l'aiguille du cadran
+  if(ball){(L?[0xC9602F,0x9E4220]:[0xEE8F5E,0xC85A2C]).forEach((h,i)=>ball.children[i].material.color.setHex(h))}   // mêmes teintes que le nord de l'aiguille du cadran
 }
 function updateSky(p){
   if(parcLt!==(theme==='light'))parcTheme(theme==='light');
