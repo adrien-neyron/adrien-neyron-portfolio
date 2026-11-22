@@ -1,6 +1,6 @@
 # Brouillon des fiches projet (lot L5, 22/11/2026)
 
-**Statut : brouillon à relire, rien n'est appliqué.** Ni `data/projects.ts` ni la base n'ont été modifiés. Chaque texte reprend uniquement des faits déjà présents dans `data/projects.ts` ; ce qui manque est marqué **[à compléter]** (je ne l'invente pas). À saisir ensuite dans `/admin › Projets` (la base prime sur `data/projects.ts`), puis à reporter dans `data/projects.ts` pour le repli.
+**Statut : validé par Adri le 22/11/2026 et appliqué à `data/projects.ts` (repli). Les marqueurs « à compléter » ont été retirés des textes publiés. Reste à saisir dans `/admin › Projets`, la base primant sur le code.**
 
 Gabarit : **Le problème** (`challenge`) · **Ce que j'ai fait** (`solution`) · **Le résultat** (`result`). Un paragraphe = une ligne vide. Phrases courtes, un fait vérifiable par phrase, lisibles par un recruteur non développeur ; le détail technique reste dans la stack.
 
