@@ -1,0 +1,198 @@
+{
+ "date": "2026-11-22",
+ "outil": "Lighthouse 13.6.0",
+ "conditions": "build de production local (npm run build, node .output/server/index.mjs) SANS base de donnees, Chrome headless Linux sans GPU, pas de compression gzip/brotli du serveur, images Unsplash injoignables depuis l'environnement de mesure. Mobile = emulation Lighthouse par defaut (Slow 4G, CPU x4), bureau = preset desktop. Mediane de 3 passes pour l'accueil, 1 passe pour les autres pages.",
+ "pages": [
+  {
+   "page": "/",
+   "formFactor": "mobile",
+   "passes": 3,
+   "performance": 75,
+   "performanceRuns": [
+    74,
+    75,
+    76
+   ],
+   "accessibility": 100,
+   "bestPractices": 100,
+   "seo": 100,
+   "lcpMs": 2325,
+   "cls": 0,
+   "tbtMs": 737,
+   "transferKB": 1981,
+   "requests": 46,
+   "auditsEnEchec": [
+    "valid-source-maps"
+   ]
+  },
+  {
+   "page": "/",
+   "formFactor": "desktop",
+   "passes": 3,
+   "performance": 93,
+   "performanceRuns": [
+    93,
+    93,
+    93
+   ],
+   "accessibility": 100,
+   "bestPractices": 100,
+   "seo": 100,
+   "lcpMs": 1603,
+   "cls": 0,
+   "tbtMs": 98,
+   "transferKB": 2090,
+   "requests": 46,
+   "auditsEnEchec": [
+    "valid-source-maps"
+   ]
+  },
+  {
+   "page": "/projects",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 80,
+   "performanceRuns": [
+    80
+   ],
+   "accessibility": 96,
+   "bestPractices": 96,
+   "seo": 100,
+   "lcpMs": 1660,
+   "cls": 0.004,
+   "tbtMs": 736,
+   "transferKB": 1547,
+   "requests": 55,
+   "auditsEnEchec": [
+    "errors-in-console",
+    "target-size"
+   ]
+  },
+  {
+   "page": "/projects/click2sellsite-accessibilite",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 57,
+   "performanceRuns": [
+    57
+   ],
+   "accessibility": 96,
+   "bestPractices": 100,
+   "seo": 100,
+   "lcpMs": 8544,
+   "cls": 0.023,
+   "tbtMs": 744,
+   "transferKB": 1234,
+   "requests": 51,
+   "auditsEnEchec": [
+    "target-size"
+   ]
+  },
+  {
+   "page": "/about",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 95,
+   "performanceRuns": [
+    95
+   ],
+   "accessibility": 96,
+   "bestPractices": 96,
+   "seo": 100,
+   "lcpMs": 1260,
+   "cls": 0.0,
+   "tbtMs": 244,
+   "transferKB": 1109,
+   "requests": 56,
+   "auditsEnEchec": [
+    "errors-in-console",
+    "target-size"
+   ]
+  },
+  {
+   "page": "/carnet",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 65,
+   "performanceRuns": [
+    65
+   ],
+   "accessibility": 93,
+   "bestPractices": 96,
+   "seo": 100,
+   "lcpMs": 7756,
+   "cls": 0.0,
+   "tbtMs": 406,
+   "transferKB": 1081,
+   "requests": 58,
+   "auditsEnEchec": [
+    "errors-in-console",
+    "heading-order",
+    "target-size"
+   ]
+  },
+  {
+   "page": "/contact",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 92,
+   "performanceRuns": [
+    92
+   ],
+   "accessibility": 91,
+   "bestPractices": 96,
+   "seo": 100,
+   "lcpMs": 1205,
+   "cls": 0.0,
+   "tbtMs": 332,
+   "transferKB": 1037,
+   "requests": 54,
+   "auditsEnEchec": [
+    "errors-in-console",
+    "color-contrast",
+    "target-size"
+   ]
+  },
+  {
+   "page": "/ai-tools",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 90,
+   "performanceRuns": [
+    90
+   ],
+   "accessibility": 96,
+   "bestPractices": 96,
+   "seo": 100,
+   "lcpMs": 1204,
+   "cls": 0.0,
+   "tbtMs": 397,
+   "transferKB": 1041,
+   "requests": 54,
+   "auditsEnEchec": [
+    "errors-in-console",
+    "target-size"
+   ]
+  },
+  {
+   "page": "/outils/allure-denivele",
+   "formFactor": "mobile",
+   "passes": 1,
+   "performance": 94,
+   "performanceRuns": [
+    94
+   ],
+   "accessibility": 96,
+   "bestPractices": 100,
+   "seo": 100,
+   "lcpMs": 1131,
+   "cls": 0.001,
+   "tbtMs": 296,
+   "transferKB": 1034,
+   "requests": 52,
+   "auditsEnEchec": [
+    "target-size"
+   ]
+  }
+ ]
+}

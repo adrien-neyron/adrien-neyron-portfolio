@@ -73,6 +73,8 @@ Two databases:
 - **MongoDB** (via Mongoose, `server/lib/mongodb.ts`) — Projects (`server/models/project.ts`), Stages (`server/models/stage.ts`), Profile singleton (`server/models/profile.ts`), AI tools (`server/models/aiTool.ts`), Carnet articles (`server/models/carnetArticle.ts`).
 - **PostgreSQL** (via pg pool, `server/lib/pgsql.ts`) — No route uses it at the moment (the visitor counter was removed in Nov 2026 for GDPR reasons: no audience tracking, see `/mentions-legales`).
 
+**Lecture publique tolérante (22/11/2026)** : les routes publiques lisant Mongo (`profile`, `carnet`, `ai-tools`, `stages`, `projects`) passent par `readOrFallback` (`server/utils/publicRead.ts`) : base absente ou en erreur → réponse vide en 200 avec `Cache-Control: no-store` (profil : 204) et un `console.warn` ; les stores retombent sur `data/*.ts`. Ne pas utiliser pour les routes admin ni les écritures.
+
 Public API routes in `server/api/` (no auth): `GET /api/projects`, `GET /api/stages`, `GET /api/profile`, `GET /api/ai-tools`, `GET /api/carnet`, `POST /api/contact` (contact form, validated, honeypot + 5/10 min/IP), `GET /api/auth/role` (`{ role: "admin" | "lecteur" }` from the optional Bearer token, via `isAdminRequest` — never throws, UI hint only).
 
 Admin API routes in `server/api/admin/` (all behind `requireAdminWrite` from `server/utils/requireAuth.ts` — verifies the Auth0 JWT and checks the email against `ADMIN_EMAIL`):

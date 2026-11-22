@@ -83,3 +83,7 @@ Proposition d'Adri, reprise en web design : **la barre globale = l'expédition (
 ## Non vérifié
 
 VoiceOver / NVDA (le calque est `aria-hidden`, rien ne devrait changer), Safari et Firefox (API `popover` : Safari 17+, Firefox 125+), un vrai téléphone avec clavier, mode nuit en capture, Lighthouse.
+
+## Test du 22/11/2026
+
+Le test e2e « Tab : le viseur entoure l'élément qui a vraiment le focus » comptait comme « texte visible » le texte masqué (`.sr-only`) ajouté aux liens sociaux de `ContactsAccess.vue`. Il ignore désormais `.sr-only` et `[aria-hidden]`, comme `visibleText()` de `utils/wayfinder.ts` : le comportement du viseur n'a pas changé.

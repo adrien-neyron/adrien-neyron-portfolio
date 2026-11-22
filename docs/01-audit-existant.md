@@ -30,8 +30,8 @@ Issu de l'audit du 13/11/2026 (mesures sur le site déployé, une seule charge, 
 |---|---|---|
 | P0 | Deux domaines en ligne (`adrienneyronportfolio…` et `adrien-neyron-portfolio…`) alors que canonical, sitemap et JSON-LD pointent l'un d'eux : n'en garder qu'un en 200 | décision d'Adri en attente |
 | P0 | Hero mobile : grand vide, ni montre ni bouton « Visite guidée » dans la première vue (émulation 375 × 812) | à confirmer sur un vrai téléphone |
-| P0 | 7 cibles interactives sur 47 sous 44 px en mobile (règle du projet : ≥ 44 px) ; Lighthouse a11y 95 sur mobile à cause de `target-size` (zones `.hot` du cadran) | ouvert |
-| P0 | `/outils` répond 404 alors que le menu affiche « Outils » ; vérifier que toute URL du sitemap répond 200 | ouvert |
+| P0 | Cibles sous 44 px : sur l'accueil, `target-size` n'apparaît plus ; les liens du pied de page et de `/contact` ont été portés à 44 px (L1b, 22/11) | **corrigé** sur le build local (Lighthouse a11y 100 sur 8 pages) ; à reconfirmer sur un téléphone |
+| P0 | `/outils` répond 404 : aucun lien vers cette URL n'existe sur l'accueil et le menu « Outils » est un panneau de réglages ; les 9 URL du sitemap répondent toutes 200 (vérifié le 22/11 sur le build local, sans les projets, qui viennent de la base) | **non confirmé comme défaut** ; décision : redirection ou page `/outils` |
 | P0 | Chiffres sans source datée (30 → 52 % de conformité RGAA, 100+ sites corrigés, −50 % de temps de traitement, 500+ personnes formées) et droit de citer les clients (DGFiP, Amiltone / BeTeam, Euromaster, Tyredating) | à sourcer ou retirer |
 | P1 | Carnet et `/about` absents du menu principal (partiellement traité par le découpage du 19/11), lien « Admin » dans la navigation publique | à revérifier |
 | P1 | En-têtes de sécurité absents ou non vérifiés (`Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) ; pas de `vercel.json` | ouvert |
@@ -52,7 +52,22 @@ Une seule série, du 14/11/2026, sur **build local** (sans compression gzip / br
 | `/` bureau | avant | 67 | 100 | 1,3 s |
 | `/` bureau | après | 70 | 100 | 1,4 s |
 
-Objectif du projet : performance ≥ 90 (mobile) et accessibilité 100. **L'objectif n'est pas atteint sur l'accueil mobile** dans ces mesures ; les autres pages n'ont pas été mesurées. Aucune mesure sur la production ni sur un appareil réel.
+Mesures du 22/11/2026 (branche `refonte/l0-base`, Lighthouse 13.6.0, autre machine : **non comparables** aux précédentes) :
+
+| Page (mobile) | Perf | A11y | Bonnes pratiques | LCP |
+|---|---|---|---|---|
+| `/` (médiane de 3 passes) | 75 | 100 | 100 | 2,3 s |
+| `/projects` | 80 | 96 | 96 | 1,7 s |
+| `/projects/click2sellsite-accessibilite` | 57 | 96 | 100 | 8,5 s (non fiable, images Unsplash bloquées) |
+| `/about` | 95 | 96 | 96 | 1,3 s |
+| `/carnet` | 65 | 93 | 96 | 7,8 s (à remesurer avec la base) |
+| `/contact` | 92 | 91 | 96 | 1,2 s |
+| `/ai-tools` | 90 | 96 | 96 | 1,2 s |
+| `/outils/allure-denivele` | 94 | 96 | 100 | 1,1 s |
+
+Accueil bureau : performance 93, accessibilité 100. Objectif du projet : performance ≥ 90 et accessibilité 100 ; **non atteint** sur l'accueil mobile (75), `/projects`, la fiche et `/carnet`, et sur l'accessibilité hors accueil. Ces mesures viennent d'un serveur local sans base ni compression : à refaire sur la production (PageSpeed Insights) et sur un appareil réel avant de les citer.
+
+Autres constats du 22/11, corrigés le jour même (L1b) : `color-contrast` de `/contact`, `heading-order` de `/carnet`, API qui renvoyait 500 sans base. Après correction : accessibilité 100 sur les 8 pages mesurées (accueil, `/projects`, fiche, `/about`, `/carnet`, `/contact`, `/ai-tools`, `/outils/allure-denivele`) ; performance inchangée au bruit près. Tests : e2e + axe sur le build, 98 réussis du premier coup ; le 99e (WAYFINDER) échouait à cause du lot L0, il a été corrigé puis relancé seul (4/4 réussis, voir `docs/wayfinder.md`). La suite complète n'a pas été relancée après la correction.
 
 ## Ce qui n'a pas été vérifié
 

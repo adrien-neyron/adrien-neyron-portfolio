@@ -101,7 +101,7 @@ async function sendEmail(e: Event) {
                 </span>
                 {{ profileStore.profile.email }}
               </a>
-              <div class="flex items-center gap-3 text-sm text-[var(--color-text)]/60">
+              <div class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
                 <span class="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-accent)]/15 flex items-center justify-center">
                   <MapPin :size="15" class="text-[var(--color-accent)]" aria-hidden="true" />
                 </span>
@@ -129,7 +129,7 @@ async function sendEmail(e: Event) {
                 :href="profile.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-sm text-[var(--color-text)]/60 hover:text-[var(--color-accent)] transition-colors"
+                class="inline-flex items-center min-h-11 text-sm text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
               >
                 {{ profile.network }}
               </a>

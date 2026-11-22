@@ -23,7 +23,11 @@ const state = (page: import('@playwright/test').Page) => page.evaluate(() => {
     fv: a.matches(':focus-visible'),
     desc: (a.tagName + '.' + (typeof a.className === 'string' ? a.className : '')).slice(0, 60) + ' « ' + (a.textContent || '').trim().slice(0, 30) + ' »',
     labelOn: !!document.querySelector('.wf-l')?.classList.contains('on'),
-    visibleText: (a.innerText || '').trim().length > 0 && !a.querySelector('svg:only-child'),
+    visibleText: (() => {   // texte réellement visible : sans .sr-only ni aria-hidden (même règle que visibleText() de utils/wayfinder.ts)
+      const c = a.cloneNode(true) as HTMLElement
+      c.querySelectorAll('.sr-only, [aria-hidden="true"]').forEach((n) => n.remove())
+      return (c.textContent || '').trim().length > 0
+    })(),
   }
 })
 

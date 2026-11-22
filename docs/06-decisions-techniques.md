@@ -34,6 +34,7 @@ Raison du repli : le site doit s'afficher même si la base gratuite est en pause
 | Carnet en Mongo, pas en fichiers Markdown (`@nuxt/content` retiré) | écrire depuis l'admin ; le système de fichiers de Vercel est en lecture seule |
 | Modèle 3D de la chaussure sans compression Draco / meshopt / quantification | r128 et `fitModel` lisent les attributs bruts ; compresser demande d'abord de changer de chargeur (décision en attente) |
 | Une seule préférence jour / nuit (`localStorage['color-mode']`) | accueil et pages restent synchronisés ; la préférence du visiteur l'emporte toujours |
+| Routes publiques en lecture : réponse vide (200, `no-store`) si la base est indisponible, au lieu d'un 500 | les stores retombent déjà sur les données statiques ; évite les erreurs en console et un `best-practices` abaissé ; l'erreur reste dans les journaux (`server/utils/publicRead.ts`) |
 | Verrou d'écriture côté serveur, interface en lecture seule pour les visiteurs | l'admin est une vitrine ; l'interface n'est qu'un confort |
 | Aucun suivi d'audience, pas de bannière | RGPD ; compteur de visites retiré |
 | Un seul menu (`data/navigation.ts`), copié dans la boucle et gardé par un test | ordre et libellés identiques partout |

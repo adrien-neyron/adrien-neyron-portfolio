@@ -107,7 +107,7 @@ function formatDate(value: string) {
                   </time>
                 </div>
 
-                <h3 class="font-bold text-[var(--color-text)] text-base leading-snug">{{ article.title }}</h3>
+                <h2 class="font-bold text-[var(--color-text)] text-base leading-snug">{{ article.title }}</h2>
                 <p class="text-sm text-[var(--color-text)]/70 leading-relaxed line-clamp-3">{{ article.excerpt }}</p>
 
                 <span class="flex items-center gap-1.5 text-xs font-medium text-[var(--color-accent)] mt-auto pt-2 border-t border-[var(--color-accent)]/10 group/link">
