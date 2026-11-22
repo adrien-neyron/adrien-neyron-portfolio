@@ -787,3 +787,9 @@ Demande d'Adri : l'étape 02 présentait les outils développés, pas assez les 
 **À faire dans /admin › Profil** : le surtitre de l'étape 02 enregistré en base (« S'équiper · Les outils de développement ») prime sur le texte par défaut ; le mettre à jour.
 
 **Vérifié :** captures Chrome 1440 × 810 et 390 × 844, jour et nuit, aux deux temps ; vue statique ; Vitest 274/274. **Non vérifié :** formulaire de l'admin dans le navigateur (enregistrement réel), parcours clavier complet, lecteur d'écran, Lighthouse.
+
+### Offre de l'atelier réécrite (lot L5, 22/11/2026)
+
+Les quatre domaines génériques sont remplacés par **trois offres** (`data/loopServices.ts`, `loop.html`, test `loopServices.test.ts`) : remédiation de composants Vue 3 / Nuxt (correctifs + tests de non-régression) ; garde-fou continu (axe, Playwright en CI) et formation d'équipe ; pré-audit technique de composants ou parcours, **explicitement pas un audit RGAA officiel** (pas de certification d'auditeur). Aucun tarif affiché (testé : ni « € » ni « HT ») ; seule action : le lien « Parler de votre besoin » → `/contact` (`.svc-cta`). `cleanServices` accepte 3 offres au plus ; la 3e carte occupe toute la ligne (`.svc-i:last-child:nth-child(odd)`). Titre : « Ce que je peux faire pour votre équipe ».
+
+**À faire dans /admin › Profil** : les champs `loopServicesTitle`, `loopServicesNote`, `loopServices` saisis en base remplacent ces textes ; les vider ou les mettre à jour. **Non vérifié** : rendu visuel (grille, jour/nuit, mobile), à contrôler dans un navigateur.
