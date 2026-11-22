@@ -44,9 +44,9 @@
   --color-bg:        #202925;  /* Deep Forest */
   --color-text:      #F1F0E9;  /* Warm Paper — ≥ 11,1:1 */
   --color-accent:    #E0865F;  /* Signal Orange éclairci pour le texte : ≥ 4,7:1 sur chaque surface (#D9764E : 4,0:1) */
-  --color-accent-text: #F29A6B;
+  --color-accent-text: #F9B28A;  /* ≥ 5,4:1 même sur une pastille teintée à 20 % */
   --color-on-accent: #202925;  /* 5,5:1 sur l'accent */
-  --color-secondary: #8DBB8A;
+  --color-secondary: #A3CCA0;  /* ≥ 4,9:1 sur une pastille teintée à 20 % */
   --color-highlight: #F0C050;
   --color-surface:   #2A3530;
   --color-muted:     #A6AE9F;  /* Stone Grey — ≥ 5,6:1 */
