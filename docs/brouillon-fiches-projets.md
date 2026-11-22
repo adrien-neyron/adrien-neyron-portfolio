@@ -1,6 +1,6 @@
 # Brouillon des fiches projet (lot L5, 22/11/2026)
 
-**Statut : validé par Adri le 22/11/2026 et appliqué à `data/projects.ts` (repli). Les marqueurs « à compléter » ont été retirés des textes publiés. Reste à saisir dans `/admin › Projets`, la base primant sur le code.**
+**Statut : validé par Adri le 22/11/2026 et appliqué à `data/projects.ts` (repli). Les marqueurs « à compléter » ont été retirés des textes publiés. La base primant sur le code : lancer `node --env-file=.env scripts/update-fiches.mjs` (simulation) puis `--apply`, ou saisir à la main dans `/admin › Projets`.**
 
 Gabarit : **Le problème** (`challenge`) · **Ce que j'ai fait** (`solution`) · **Le résultat** (`result`). Un paragraphe = une ligne vide. Phrases courtes, un fait vérifiable par phrase, lisibles par un recruteur non développeur ; le détail technique reste dans la stack.
 
