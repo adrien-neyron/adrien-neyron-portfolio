@@ -142,7 +142,7 @@ onMounted(fetchTools);
                 </NuxtLink>
                 <button
                   class="p-1.5 rounded-lg transition hover:opacity-80"
-                  style="color: #e53e3e;"
+                  style="color: var(--color-danger);"
                   title="Supprimer"
                   @click="deleteTool(tool.id, tool.name)"
                 >

@@ -222,7 +222,7 @@ onMounted(fetchStages);
           </NuxtLink>
           <button
             class="flex items-center justify-center min-h-11 min-w-11 rounded-lg transition hover:opacity-80"
-            style="border: 1px solid color-mix(in srgb, #e53e3e 30%, transparent); color: #e53e3e;"
+            style="border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent); color: var(--color-danger);"
             :aria-label="`Supprimer ${row.title}`"
             @click="deleteStage(row.id, row.title)"
           >

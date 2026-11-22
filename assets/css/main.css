@@ -5,8 +5,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 
-::-moz-selection { background: var(--color-accent); color: #fafafa; }
-::selection      { background: var(--color-accent); color: #fafafa; }
+::-moz-selection { background: var(--color-accent); color: var(--color-on-accent); }
+::selection      { background: var(--color-accent); color: var(--color-on-accent); }
 ::-webkit-scrollbar { width: 0px; background: transparent; }
 
 /* ─── Design tokens — Trail / Camp de base ──────────────── */
@@ -15,31 +15,45 @@
   --font-title: "DM Serif Display", serif;
   --font-mono:  "JetBrains Mono", monospace;
 
-  --color-bg:        #F5F0E8;
-  --color-text:      #2C2416;
-  --color-accent:    #A84E20;  /* 4.8:1 sur --color-bg  ✓ WCAG AA */
-  --color-accent-text: #7F3A15; /* accent pour petit texte sur fond teinté (≥ 5:1) */
-  --color-on-accent: #ffffff; /* texte sur fond accent plein */
-  --color-secondary: #3C5C3A;  /* 6.1:1 sur --color-bg  ✓ WCAG AA */
+  /* Palette « Cordée » (22/11/2026, lot L3) : Deep Forest #202925 · Warm Paper #F1F0E9 ·
+     Signal Orange #D9764E · Stone Grey #A6AE9F. Contrastes calculés (WCAG) sur chaque fond et chaque surface. */
+  --color-bg:        #F1F0E9;  /* Warm Paper */
+  --color-text:      #202925;  /* Deep Forest — 13,1:1 sur le fond, 11,7:1 sur la surface */
+  --color-accent:    #9E4220;  /* orange foncé (le Signal Orange #D9764E n'atteint que 3,0:1 sur le papier) — ≥ 5,0:1 partout */
+  --color-accent-text: #803515; /* petit texte accentué — ≥ 6,6:1 */
+  --color-on-accent: #ffffff;  /* texte sur fond accent plein — 6,5:1 */
+  --color-secondary: #33523A;  /* vert forêt — ≥ 5,8:1 */
   --color-highlight: #E8A838;  /* usage décoratif uniquement        */
-  --color-surface:   #EDE7D9;
-  --color-muted:     #6B5A4A;  /* 5.3:1 sur --color-bg  ✓ WCAG AA */
-  --color-vue:       #065F46;  /* vert Vue.js assombri — 6.8:1 sur --color-bg ✓ WCAG AA */
-  --color-nuxt:      #166534;  /* vert Nuxt assombri — 6.3:1 sur --color-bg ✓ WCAG AA */
+  --color-surface:   #E5E4DA;
+  --color-muted:     #555E53;  /* Stone Grey assombri — ≥ 5,2:1 sur chaque surface */
+  --color-danger:    #A32620;  /* erreurs — ≥ 5,6:1 */
+  --color-success:   #1F6B3A;  /* succès — ≥ 5,0:1 */
+  --color-vue:       #065F46;  /* vert Vue.js assombri — 6,0:1 sur la surface ✓ WCAG AA */
+  --color-nuxt:      #166534;  /* vert Nuxt assombri — 5,6:1 sur la surface ✓ WCAG AA */
+  /* Pastilles à couleurs fixes (identiques en jour et en nuit) : texte blanc, ≥ 4,8:1 */
+  --badge-learn:     #4F6F4D;
+  --badge-pro:       #9E4220;
+  --badge-trail:     #33523A;
+  --badge-behind:    #4A3F33;
+  --badge-side-bg:   #E8A838;  /* texte sombre --color-text-fixed : 7,2:1 */
+  --color-text-fixed: #202925;
+  --color-paper-fixed: #F1F0E9;
 }
 
 .dark {
-  --color-bg:        #1A1410;
-  --color-text:      #F0E8D8;
-  --color-accent:    #E07840;
+  --color-bg:        #202925;  /* Deep Forest */
+  --color-text:      #F1F0E9;  /* Warm Paper — ≥ 11,1:1 */
+  --color-accent:    #E0865F;  /* Signal Orange éclairci pour le texte : ≥ 4,7:1 sur chaque surface (#D9764E : 4,0:1) */
   --color-accent-text: #F29A6B;
-  --color-on-accent: #1A1410;
-  --color-secondary: #7AAD78;
+  --color-on-accent: #202925;  /* 5,5:1 sur l'accent */
+  --color-secondary: #8DBB8A;
   --color-highlight: #F0C050;
-  --color-surface:   #251E16;
-  --color-muted:     #9A8878;
-  --color-vue:       #41B883;  /* vert Vue.js officiel — 7.3:1 sur --color-bg (dark) ✓ WCAG AA */
-  --color-nuxt:      #00C16A;  /* vert Nuxt officiel — contraste suffisant sur --color-bg (dark) ✓ WCAG AA */
+  --color-surface:   #2A3530;
+  --color-muted:     #A6AE9F;  /* Stone Grey — ≥ 5,6:1 */
+  --color-danger:    #F2928A;
+  --color-success:   #8DBB8A;
+  --color-vue:       #41B883;  /* vert Vue.js officiel — 5,1:1 sur la surface ✓ WCAG AA */
+  --color-nuxt:      #00C16A;  /* vert Nuxt officiel — contraste suffisant ✓ WCAG AA */
 }
 
 /* ─── Moment de la page (refonte « L'ascension ») ───────────
@@ -50,27 +64,19 @@
      aucune page n'impose le mode sombre, le bouton fonctionne partout
    Seuls le fond et la surface changent : texte, accent, secondaire et muted gardent
    leurs valeurs, contrastes vérifiés AA (≥ 4.5:1) sur chaque fond et chaque surface. */
-html[data-time="dawn"]   { --color-bg: #EEF1EF; --color-surface: #E3E9E6; }
-html[data-time="golden"] { --color-bg: #F7EBD8; --color-surface: #F4E9D8; }
-html.dark[data-time="dawn"]   { --color-bg: #111B20; --color-surface: #18252B; }
-html.dark[data-time="golden"] { --color-bg: #1D1611; --color-surface: #281E16; }
+html[data-time="dawn"]   { --color-bg: #ECEFE9; --color-surface: #E0E5DD; }
+html[data-time="golden"] { --color-bg: #F3EBDA; --color-surface: #EDE4D1; }
+html.dark[data-time="dawn"]   { --color-bg: #1B2420; --color-surface: #242F2B; }
+html.dark[data-time="golden"] { --color-bg: #24251F; --color-surface: #2E2F27; }
 /* Bivouac en mode jour : crépuscule (fond rosé), contrastes AA vérifiés
-   (accent 4.6:1, muted 5.4:1, texte 12.6:1) */
-html[data-time="night"] { --color-bg: #F3E8E0; --color-surface: #F1E7E1; }
+   (accent ≥ 5,0:1, muted ≥ 5,2:1, texte ≥ 11:1, calculés le 22/11/2026) */
+html[data-time="night"] { --color-bg: #EFE9E1; --color-surface: #E8E1D8; }
 /* Bivouac en mode nuit : bleu nuit du concept */
 html.dark[data-time="night"] {
   color-scheme: dark;
-  --color-bg:        #0E1A1F;
-  --color-surface:   #16262C;
-  --color-text:      #F0E8D8;
-  --color-accent:    #E07840;  /* 5.8:1 sur le fond, 5.1:1 sur la surface ✓ */
-  --color-accent-text: #F29A6B;
-  --color-on-accent: #1A1410;
-  --color-secondary: #7AAD78;
-  --color-highlight: #F0C050;
-  --color-muted:     #A6B3AE;  /* 8.2:1 ✓ */
-  --color-vue:       #41B883;
-  --color-nuxt:      #00C16A;
+  --color-bg:        #18211E;
+  --color-surface:   #212C28;
+  /* texte, accent, secondaire, muted : valeurs de .dark (≥ 4,7:1 sur ce fond et cette surface) */
 }
 
 /* ─── Fond de base ──────────────────────────────────────── */
@@ -166,8 +172,8 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #2C2416;                                   /* fixe : 12:1 sur le fond ci-dessous */
-  background: rgba(245, 240, 232, 0.92);
+  color: var(--color-text-fixed);                   /* fixe : 13:1 sur le fond ci-dessous */
+  background: color-mix(in srgb, var(--color-paper-fixed) 92%, transparent);
   border-radius: 4px;
   padding: 3px 7px;
 }
@@ -177,16 +183,16 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
    affiché a changé (sept. 2026) : badge-debutant = "Apprentissage",
    badge-intermediaire = "Side Project", badge-expert = "Professionnel" —
    voir composables/useDifficultyBadge.ts. */
-.badge-debutant     { background-color: #5C7A5A; color: #fff; }
-.badge-intermediaire { background-color: #E8A838; color: #2C2416; } /* texte sombre : 7:1 (blanc = 2:1) */
-.badge-expert       { background-color: #A84E20; color: #fff; } /* 5.3:1 */
+.badge-debutant     { background-color: var(--badge-learn); color: #fff; } /* 5,7:1 */
+.badge-intermediaire { background-color: var(--badge-side-bg); color: var(--color-text-fixed); } /* texte sombre : 7:1 (blanc = 2:1) */
+.badge-expert       { background-color: var(--badge-pro); color: #fff; } /* 6,5:1 */
 
 /* ─── Carnet — pastille catégorie ────────────────────────────
    Couleurs fixes (indépendantes du mode clair/sombre), comme les badges
    de difficulté ci-dessus. Voir composables/useCarnetCategory.ts. */
-.badge-carnet-trail     { background-color: #3C5C3A; color: #fff; }
-.badge-carnet-dev       { background-color: #A84E20; color: #fff; }
-.badge-carnet-coulisses { background-color: #4A3F33; color: #fff; }
+.badge-carnet-trail     { background-color: var(--badge-trail); color: #fff; }
+.badge-carnet-dev       { background-color: var(--badge-pro); color: #fff; }
+.badge-carnet-coulisses { background-color: var(--badge-behind); color: #fff; }
 
 /* ─── Nav trail marker ───────────────────────────────────── */
 .nav-trail-active {

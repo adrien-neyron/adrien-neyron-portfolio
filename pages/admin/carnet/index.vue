@@ -139,7 +139,7 @@ onMounted(fetchArticles);
             </NuxtLink>
             <button
               class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition hover:opacity-80"
-              style="border: 1px solid color-mix(in srgb, #e53e3e 30%, transparent); color: #e53e3e;"
+              style="border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent); color: var(--color-danger);"
               :aria-label="`Supprimer ${article.title}`"
               @click="deleteArticle(article.id, article.title)"
             >
@@ -196,7 +196,7 @@ onMounted(fetchArticles);
                   </NuxtLink>
                   <button
                     class="p-1.5 rounded-lg transition hover:opacity-80"
-                    style="color: #e53e3e;"
+                    style="color: var(--color-danger);"
                     title="Supprimer"
                     @click="deleteArticle(article.id, article.title)"
                   >

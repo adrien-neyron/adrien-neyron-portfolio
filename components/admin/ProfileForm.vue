@@ -270,7 +270,7 @@ function onSubmit() {
           <input v-model="social.network" :aria-label="`Réseau ${i + 1}`" class="admin-input" placeholder="Réseau (LinkedIn…)" />
           <input v-model="social.username" :aria-label="`Nom d'utilisateur ${i + 1}`" class="admin-input" placeholder="Nom d'utilisateur" />
           <input v-model="social.url" :aria-label="`Adresse du profil ${i + 1}`" class="admin-input" placeholder="https://…" />
-          <button type="button" class="text-xs px-2 py-1" style="color: #e53e3e;" :aria-label="`Retirer le lien ${i + 1}`" @click="removeSocial(i)">✕</button>
+          <button type="button" class="text-xs px-2 py-1" style="color: var(--color-danger);" :aria-label="`Retirer le lien ${i + 1}`" @click="removeSocial(i)">✕</button>
         </div>
       </div>
 

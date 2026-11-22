@@ -67,7 +67,7 @@ async function handleSubmit(payload: Profile) {
       </p>
     </div>
 
-    <div v-if="saved" class="mb-4 p-3 rounded-lg text-sm" style="background: color-mix(in srgb, #22c55e 12%, transparent); color: #16a34a;">
+    <div v-if="saved" class="mb-4 p-3 rounded-lg text-sm" style="background: color-mix(in srgb, var(--color-success) 12%, transparent); color: var(--color-success);">
       Profil enregistré.
     </div>
     <div v-if="error" class="mb-4 p-3 rounded-lg text-sm" style="background: color-mix(in srgb, red 10%, transparent); color: red;">

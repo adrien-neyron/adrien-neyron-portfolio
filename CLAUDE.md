@@ -102,7 +102,7 @@ Follows the standard Mongo-backed pattern above — **not** Nuxt Content: articl
 ### Styling
 
 - **Tailwind CSS 4** with custom design tokens in `assets/css/main.css`
-- Accent color: `#A84E20` (light) / `#E07840` (dark) — via `--color-accent`
+- Palette des pages (lot L3, 22/11/2026) : Deep Forest `#202925` / Warm Paper `#F1F0E9` / Signal Orange `#D9764E` / Stone Grey `#A6AE9F`. Accent `#9E4220` (jour, orange foncé : le Signal Orange n'atteint que 3,0:1 sur le papier) / `#E0865F` (nuit) via `--color-accent` ; `--color-danger` / `--color-success` pour les erreurs de l'admin ; pastilles fixes `--badge-*`. Détails et contrastes : `docs/charte-graphique.md`. La boucle d'accueil (`loop.source.css`) n'est pas encore migrée (lot L3b).
 - Highlight color: `#E8A838` (light) / `#F0C050` (dark) — via `--color-highlight` (decorative use only — not contrast-checked for text, see the comment in `main.css`)
 - `--color-vue` / `--color-nuxt` — tech-stack badge colors used in `components/AppFooter.vue`, darkened in light mode (`#065F46` / `#166534`) to clear 4.5:1 contrast against `--color-bg`; full brand brightness (`#41B883` / `#00C16A`) in dark mode, where contrast against the dark background is already sufficient. Never hardcode the raw Vue/Nuxt brand hexes directly in a template — go through these tokens so contrast stays correct in both modes.
 - Dark mode: `@nuxtjs/color-mode` puts `.dark` on `<html>` (localStorage key `color-mode`, `preference: "system"` → follows the device until the visitor changes it in the « Outils » panel). Tailwind's `dark:` variant is redefined in `main.css` with `@custom-variant` so it follows that class instead of Tailwind 4's default `prefers-color-scheme` media query.

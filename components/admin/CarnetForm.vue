@@ -222,7 +222,7 @@ function discardAiPreview() {
           </button>
         </div>
 
-        <p v-if="aiError" class="text-xs mt-2" style="color: #e53e3e;">{{ aiError }}</p>
+        <p v-if="aiError" class="text-xs mt-2" style="color: var(--color-danger);">{{ aiError }}</p>
 
         <!-- Prévisualisation du résultat IA -->
         <div v-if="aiPreview" class="trail-card p-4 mt-3 space-y-2">
