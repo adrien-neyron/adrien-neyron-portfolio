@@ -5,7 +5,7 @@ import { useProfileStore } from "~/stores/profile";
 import { buildStageView, isListedProject, projectType, stageHeading, stageOfProject } from "~/utils/stages";
 
 usePageSeo({
-  title: "Projets | Adrien Neyron",
+  title: "Les réalisations — Projets | Adrien Neyron",
   description: "Missions en production et projets personnels : le point de départ, les difficultés, l'itinéraire et le résultat de chaque projet.",
 });
 

@@ -3,7 +3,7 @@ import { Mail, MapPin, Send, MessageCircle } from "lucide-vue-next";
 import { useProfileStore } from "~/stores/profile";
 
 usePageSeo({
-  title: "Bivouac — Contact | Adrien Neyron",
+  title: "La prochaine cordée — Contact | Adrien Neyron",
   description: "Un projet front-end ou un audit d'accessibilité RGAA ? Décrivez votre besoin, réponse sous 48 h.",
 });
 
@@ -74,6 +74,7 @@ async function sendEmail(e: Event) {
             <MessageCircle :size="16" class="text-[var(--color-accent)]" aria-hidden="true" />
             <span class="text-xs font-mono text-[var(--color-accent)] uppercase tracking-widest">Bivouac</span>
           </div>
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-3">La prochaine cordée · Contact et collaboration</p>
           <h1 class="text-3xl sm:text-5xl font-bold text-[var(--color-text)] mb-3">
             Posez vos sacs
           </h1>

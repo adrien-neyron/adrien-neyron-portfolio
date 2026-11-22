@@ -3,7 +3,7 @@ import { MapPin, Download, Mail } from "lucide-vue-next";
 import { useProfileStore } from "~/stores/profile";
 
 usePageSeo({
-  title: "Le Randonneur — À propos | Adrien Neyron",
+  title: "Le parcours — Profil | Adrien Neyron",
   description: "Dix ans de management et de formation, puis le développement front-end : le parcours, les valeurs et la stack d'Adrien Neyron.",
 });
 
@@ -107,6 +107,7 @@ const skills = {
           <!-- Identité -->
           <div>
             <span class="text-xs font-mono text-[var(--color-accent)] uppercase tracking-widest">Le Randonneur</span>
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-3">Le parcours · Expérience et profil</p>
             <h1 class="text-3xl sm:text-5xl font-bold text-[var(--color-text)] mt-2 mb-3">
               Adrien Neyron
             </h1>

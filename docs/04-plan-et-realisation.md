@@ -37,7 +37,7 @@ La refonte vise un rendu de très haut niveau, rapide, accessible, crédible, su
 | L1 | Mesurer : Lighthouse en production, appareils réels, clavier, lecteur d'écran | **partiellement fait** (22/11 : build local, Lighthouse, e2e + axe ; reste la production, les appareils réels, le clavier et les lecteurs d'écran) ; L1b fait le 22/11 : pied de page, contraste de `/contact`, titres du carnet, API publiques tolérantes) |
 | L2 | Vérité du contenu : sources et droit de citer les chiffres et les clients | à faire (décisions d'Adri) |
 | L3 | Charte unique et jetons ; palette Deep Forest / Warm Paper / Signal Orange / Stone Grey avec orange foncé en clair | pages Nuxt faites (22/11) ; boucle d'accueil (L3b) à faire |
-| L4 | Sections et URLs | à faire (décision sur le renommage des URLs) |
+| L4 | Sections et URLs | fait (22/11) : URLs conservées (décision D4), titres de page et surtitres alignés sur les 5 sections + carnet |
 | L5 | Réalisations et offre de service | à faire |
 | L6 | FIELD MODE | à faire |
 | L7 | Performance de l'accueil | à faire |

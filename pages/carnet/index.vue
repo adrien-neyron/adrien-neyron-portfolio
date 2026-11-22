@@ -3,7 +3,7 @@ import { BookOpen, Filter, ChevronRight } from "lucide-vue-next";
 import { useCarnetStore } from "~/stores/carnet";
 
 usePageSeo({
-  title: "Le Carnet — Trail, Dev & Coulisses | Adrien Neyron",
+  title: "Le carnet — Trail, Dev & Coulisses | Adrien Neyron",
   description: "Articles sur le trail, le développement front-end, l'accessibilité et les coulisses de ce portfolio.",
 });
 
@@ -42,6 +42,7 @@ function formatDate(value: string) {
             <BookOpen :size="16" class="text-[var(--color-accent)]" aria-hidden="true" />
             <span class="text-xs font-mono text-[var(--color-accent)] uppercase tracking-widest">Carnet de route</span>
           </div>
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-3">Le carnet · Blog, notes de terrain et veille</p>
           <h1 class="text-3xl sm:text-5xl font-bold text-[var(--color-text)] mb-3">
             Le Carnet
           </h1>
