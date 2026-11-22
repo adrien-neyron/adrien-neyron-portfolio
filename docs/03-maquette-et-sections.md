@@ -30,7 +30,7 @@ Fichiers : `pages/index.vue`, `components/loop/LoopHome.vue`, `assets/loop/loop.
 | Page | Rôle | Fichiers clés |
 |---|---|---|
 | `/projects` | catalogue des projets **publiés** (type + défi + solution + résultat renseignés), filtre Tous / Missions / Projets perso, bandeau de chiffres, cartes classées par étape | `pages/projects/index.vue`, `components/ui/UiProjectCard.vue`, `utils/stages.ts` |
-| `/projects/[id]` | fiche topo : en-tête, fiche technique, chapitres, fin « Une étape à écrire ensemble ? », voisins | `pages/projects/[id].vue` |
+| `/projects/[id]` | fiche topo : en-tête, fiche technique, chapitres, fin « Un besoin proche de celui-ci ? », voisins | `pages/projects/[id].vue` |
 | `/about` (« Le Randonneur ») | histoire, parcours, profil | `pages/about.vue` |
 | `/ai-tools` | outils IA et inventaire | `pages/ai-tools.vue`, `stores/aiTools.ts` |
 | `/outils/allure-denivele` | calculateur d'allure et de dénivelé | `pages/outils/allure-denivele.vue`, `utils/allure.ts` ; `/outils` seul n'a pas de page (404 relevé le 13/11, point ouvert) |

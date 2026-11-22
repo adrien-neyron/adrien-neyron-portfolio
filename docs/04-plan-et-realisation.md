@@ -38,7 +38,7 @@ La refonte vise un rendu de très haut niveau, rapide, accessible, crédible, su
 | L2 | Vérité du contenu : sources et droit de citer les chiffres et les clients | à faire (décisions d'Adri) |
 | L3 | Charte unique et jetons ; palette Deep Forest / Warm Paper / Signal Orange / Stone Grey avec orange foncé en clair | pages Nuxt faites (22/11) ; boucle d'accueil (L3b) à faire |
 | L4 | Sections et URLs | fait (22/11) : URLs conservées (décision D4), titres de page et surtitres alignés sur les 5 sections + carnet |
-| L5 | Réalisations et offre de service | offre de l'atelier faite (3 offres, contact seul, sans tarif) ; réalisations (gabarit des fiches) à faire |
+| L5 | Réalisations et offre de service | offre de l'atelier faite (3 offres, contact seul, sans tarif) ; gabarit des fiches fait (contexte → problème → action → résultat → besoin proche) ; rédaction des fiches projet par projet à faire |
 | L6 | FIELD MODE | à faire |
 | L7 | Performance de l'accueil | à faire |
 | L8 | Parcours et photos | à faire |

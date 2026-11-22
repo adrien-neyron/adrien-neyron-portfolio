@@ -48,3 +48,6 @@ Articles écrits dans l'admin (titre, slug, accroche, catégorie Trail / Dev / C
 ## Administration : lisible par tous, modifiable par un seul
 
 `/admin` sert de vitrine : tout le monde peut le parcourir en lecture seule (bandeau « Visite en lecture seule », formulaires désactivés, lien « Consulter »). Seul le compte dont l'e-mail est `ADMIN_EMAIL` peut écrire, et ce verrou est **côté serveur** (`requireAdminWrite` en première ligne de chaque route `server/api/admin/**`, testé automatiquement). L'interface masque simplement ce que le visiteur ne peut pas faire. `docs/admin-lecture-seule.md`.
+
+## Gabarit de la fiche projet (lot L5, 22/11/2026)
+Titres de chapitres en langage clair, surtitres en vocabulaire du sentier : **Le contexte** (`description`) · **Le problème** (`challenge`) · **Ce que j'ai fait** (`solution`) · **Le résultat** (`result` + `stats` + stack) · fin « Un besoin proche de celui-ci ? » → `/contact`, qui rappelle les trois offres de l'atelier. Aucun champ ni schéma modifié. Les chapitres vides ne s'affichent pas : à chaque projet de remplir problème, action et résultat avec des faits datés et sourcés (règle de `07-verite-du-contenu.md`).
