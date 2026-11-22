@@ -39,11 +39,11 @@ export const projects: ProjectData[] = [
     description:
       "Sprint d'accessibilité mené sur Click2SellSite (YepGarage), plateforme SaaS Vue 3 qui permet à des garages du monde entier de créer leur site de vente et d'installation de pneus. Remédiation RGAA/WCAG 2.1 AA sur des dizaines de composants existants : navigation clavier, accordéons, onglets, carrousel, formulaires multi-étapes, localisateur de garages, modales et annonceur ARIA global.",
     challenge:
-      "Rendre conforme RGAA/WCAG 2.1 AA une plateforme SaaS déjà en production, construite sur des dizaines de composants Vue 3 existants (carrousel Hooper, modales, tabs, formulaires) non pensés pour l'accessibilité — sans casser le design ni les fonctionnalités en place, sur un périmètre multi-langues (7 langues).",
+      "Rendre conforme RGAA/WCAG 2.1 AA une plateforme SaaS déjà en production, construite sur des dizaines de composants Vue 3 existants (carrousel Hooper, modales, tabs, formulaires) non pensés pour l'accessibilité — sans casser le design ni les fonctionnalités en place, sur un périmètre multi-langues.",
     solution:
       "Audit puis remédiation composant par composant : refonte de la navigation clavier (pattern ARIA tablist, roving tabindex), résolution des conflits de cache v-show sur les accordéons, remplacement des <a>/<div> cliquables par des <button> sémantiques, attribut inert sur les panneaux latéraux, création d'un annonceur ARIA live global en singleton (useA11yAnnouncer), correction d'un bug de rôles ARIA implicites HTML5 sur les balises <section>/<header>/<footer>, centralisation de la logique de labels dans a11y.util.ts. Mise en place d'un garde-fou CI : eslint-plugin-vuejs-accessibility + hook Husky pre-commit, suites de tests Vitest dédiées (.a11y.spec.ts), et validation manuelle au lecteur d'écran Orca sous Linux avec cross-check Chrome/Firefox.",
     result:
-      "Remédiation livrée sur la navbar, les accordéons, les onglets, les modales, le breadcrumb, le carrousel, le localisateur de garages et les formulaires. Gate CI automatisé pour prévenir les régressions d'accessibilité, traductions a11y déployées sur 7 langues, et documentation des conventions pour l'équipe.",
+      "Remédiation livrée sur la navbar, les accordéons, les onglets, les modales, le breadcrumb, le carrousel, le localisateur de garages et les formulaires. Gate CI automatisé pour prévenir les régressions d'accessibilité, traductions a11y déployées en multi-langues, et documentation des conventions pour l'équipe.",
     technologies: ["Vue 3", "TypeScript", "RGAA / WCAG 2.1 AA", "Vitest", "ESLint (vuejs-accessibility)", "Husky", "Hooper", "i18n"],
     // Illustration : Euromaster.ro (site Click2SellSite) + score Lighthouse accessibilité 100
     cover: "/recentprojects/tyredating-cover.webp",
@@ -57,7 +57,7 @@ export const projects: ProjectData[] = [
     duration: "Mai – octobre 2026",
     category: "E-commerce",
     status: "Case study pro",
-    impact: "RGAA/WCAG 2.1 AA · gate CI a11y · tests Orca · 7 langues",
+    impact: "RGAA/WCAG 2.1 AA · gate CI a11y · tests Orca · conformité RGAA 30 → 52 % (mai–oct. 2026)",
     place: "Lyon",
     coords: { lat: 45.764, lon: 4.836 },
     startDate: "Mai 2026",
@@ -145,7 +145,7 @@ export const projects: ProjectData[] = [
     solution:
       "Architecture Make.com pour l'orchestration du pipeline. Playwright pour le scraping des plateformes d'offres. Claude API pour le scoring de pertinence et la génération de lettres contextualisées. Dashboard React avec validation human-in-the-loop avant envoi. Airtable comme base de données de suivi.",
     result:
-      "Pipeline opérationnel. Réduction du temps de candidature de 80%. Human-in-the-loop préserve la qualité des candidatures.",
+      "Pipeline opérationnel. Réduction du temps de candidature d'environ 80 % (estimation personnelle, 2026). Human-in-the-loop préserve la qualité des candidatures.",
     technologies: ["Make.com", "Claude API", "Playwright", "React", "Airtable", "Node.js", "TypeScript"],
     cover: "https://images.unsplash.com/photo-1595327656903-2f54e37ce09b?w=1600&q=80&auto=format&fit=crop",
     coverCredit: "I'M ZION / Unsplash",
@@ -155,7 +155,7 @@ export const projects: ProjectData[] = [
     duration: "3 semaines",
     category: "Automatisation",
     status: "En cours",
-    impact: "-80% temps de candidature · human-in-the-loop",
+    impact: "-80 % temps de candidature (estimation) · human-in-the-loop",
   },
   {
     id: "dgfip-outil-metier",
