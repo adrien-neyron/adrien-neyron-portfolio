@@ -16,19 +16,19 @@ const timeline = [
   {
     period: "2010 – 2021",
     title: "Éducateur sportif & Formateur",
-    description: "10 ans dans les secteurs du sport, du tourisme et du social. Animation, enseignement, conception de parcours pédagogiques pour des publics variés.",
+    description: "11 ans dans les secteurs du sport, du tourisme et du social. Animation, enseignement, conception de parcours pédagogiques pour des publics variés.",
     icon: "🏃",
     color: "var(--color-secondary)",
   },
   {
-    period: "2021 – 2023",
+    period: "Oct. 2021 – Déc. 2023",
     title: "La transition numérique",
-    description: "Reconversion vers le développement web. Formations intensives, premiers projets freelance, découverte de Vue.js et Nuxt. La pédagogie terrain devient pédagogie code.",
+    description: "Reconversion vers le développement web, en freelance dès octobre 2021. Formations intensives, premiers projets, découverte de Vue.js et Nuxt. La pédagogie terrain devient pédagogie code.",
     icon: "💡",
     color: "var(--color-highlight)",
   },
   {
-    period: "2023 – Aujourd'hui",
+    period: "Déc. 2023 – Aujourd'hui",
     title: "Développeur front-end Sport & Outdoor",
     description: "Conception d'interfaces métier, de plateformes e-commerce et d'une plateforme LMS pour les acteurs du sport. Intégration d'outils IA. Profil hybride : développeur + formateur + passionné trail.",
     icon: "🚀",

@@ -223,7 +223,7 @@ function onSubmit() {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label for="pf-url" class="admin-label">URL publique du site</label>
-          <input id="pf-url" v-model="form.url" class="admin-input" placeholder="https://adrien-neyron-portfolio.vercel.app/" />
+          <input id="pf-url" v-model="form.url" class="admin-input" placeholder="https://adrienneyronportfolio.vercel.app/" />
         </div>
         <div>
           <label for="pf-keywords" class="admin-label">Mots-clés SEO</label>
