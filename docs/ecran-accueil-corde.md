@@ -469,3 +469,6 @@ Limite connue (inchangée) : sur grand écran, la carte d'« Est » passe sous l
 
 - **Trait de liaison retiré** (23/11/2026, demande d'Adri) : plus de trait lumineux entre la carte et la lettre du cadran (horizontal sur ordinateur, vertical sur mobile) ; `--lead` ne règle plus que l'écart entre la zone et la carte.
 - **Cartes allégées** (23/11/2026, demande d'Adri) : environ 15 % plus petites (largeur max. 250 px, marges 12/16/14 px, titre 22 px, chapô 13,5 px, paragraphe 12,5 px, espacements resserrés) pour réduire la densité visuelle ; plus étroite, la carte du Nord tient à droite du compas sans le recouvrir.
+
+### Compas qui glisse vers la gauche : plus de cartes ni d'ombres (23/11/2026)
+Demande d'Adri : quand le compas quitte le rocher pour « L'atelier » (grand écran, glissement `hk2`), les cartes des points cardinaux ne doivent plus être disponibles et l'ombre disparaît. `hkMove` (copie de `hk2`, posée dans `update()`) : les zones du cadran s'éteignent dès le début du glissement (`vis1 × (1 − hkMove × 8)`, carte refermée même épinglée, comme à l'étape suivante) ; les trois ombres sur la roche s'effacent avec lui (`shK = gnd × (1 − hkMove × 4)`). Retour au premier écran : tout revient. Vérifié : zones visibles au premier écran, masquées (`hidden`, opacité 0) sur L'atelier, aucune carte au survol du cadran, ombres absentes (capture 1440 × 900).

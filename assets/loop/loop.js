@@ -50,7 +50,7 @@ let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaq
 let tNow=0, pS=0, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
-let mx=0,my=0,sapMat=null,domeMat=null,domeMesh=null;const caseMats=[],caseLights=[];   // métaux du compas : reflets atténués la nuit (applyDialTheme)
+let mx=0,my=0,sapMat=null,domeMat=null,domeMesh=null;const caseMats=[],caseLights=[];let hkMove=0;   // part du glissement du compas vers la gauche (« L'atelier », grand écran) : zones du cadran et ombres s'éteignent avec lui   // métaux du compas : reflets atténués la nuit (applyDialTheme)
 
 /* ---------- Palettes par moment de la journée ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -890,7 +890,7 @@ function updateCompass(p,dt){
   const zi=sm(.2,.30,p),scl=p<.5?lerp(1,4.6,zi):lerp(4.6,1,sm(.95,1,p));
   const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):0)):0;
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
-  const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs;const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;stand.position.x=(hk*1.07-hk2)*LAY.sx/(LAY.W||1)*vis*cam.aspect;   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
+  const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs;const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;stand.position.x=(hk*1.07-hk2)*LAY.sx/(LAY.W||1)*vis*cam.aspect;   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
      // accueil large : la montre est à droite et le texte à gauche dès l'arrivée ; elle passe à gauche pour « S'équiper », puis revient au centre avant le zoom
     // le centre du cadran reste fixe pendant le zoom
   scenery.position.y=sceneryNear.position.y=sc.yD-FOOT;scenery.scale.setScalar(sc.s);
@@ -923,7 +923,7 @@ function updateCompass(p,dt){
   /* Compas posé sur la roche de la photo (EVOL Compas, 23/11/2026, d'après l'image de référence) : tant que la photo est là (gnd), le compas
      est couché en arrière contre la pente (COMPASS_TILT), ne se balance plus (un objet posé ne flotte pas) et suit à peine la souris ;
      une ombre portée douce, plus dense au point de contact, le colle au décor. Tout revient à la pose de face avant la plongée (face → 0). */
-  const gnd=phK*face,idle=1-gnd,mk=1-.75*gnd;
+  const gnd=phK*face,idle=1-gnd,mk=1-.75*gnd,shK=gnd*(1-clamp(hkMove*4));   // shK : les ombres s'effacent dès que le compas quitte le rocher vers la gauche
   group.rotation.set(-COMPASS_TILT*gnd,COMPASS_YAW*gnd,COMPASS_ROLL*gnd);   // revue du 23/11/2026 : 7° de biais et 3° de roulis, un objet posé n'est jamais parfaitement de face
   if(dialMesh)dialMesh.material.color.setScalar(theme==='light'?1-.09*gnd:1);   // cadran ivoire un peu moins lumineux sur la roche (MeshBasic : non éclairé)
   stand.rotation.x=(-.1*idle+Math.sin(tNow*.8)*.03*sw*idle)*face+tiltS.y*.2*face*mk+eqRot.x;
@@ -931,16 +931,16 @@ function updateCompass(p,dt){
   {const xs=LAY.sx?LAY.sx/(LAY.W||1)*vis*cam.aspect:0;   // grand écran : les cailloux restent posés au sol, mais ceux qui gêneraient le passage de la montre sont déplacés hors de son couloir (de x = 0 à x = xs)
    nearRocks.forEach((m,k)=>{const b=m.userData.b,a=xs&&m.userData.alt?m.userData.alt(xs):b;m.position.x=a[0];m.position.z=a[1]})}
   if(rockShadow){   // ombre sur la pente : suit la position et l'échelle du compas, mais pas sa rotation verticale (la roche ne tourne pas avec lui)
-    const s=stand.scale.x,on=gnd>.01,L=theme==='light';rockShadow.visible=contactShadow.visible=contactCore.visible=on;
+    const s=stand.scale.x,on=shK>.01,L=theme==='light';rockShadow.visible=contactShadow.visible=contactCore.visible=on;
     if(on){stand.updateMatrixWorld(true);
       _shB.set(0,-2.45,-.25);group.localToWorld(_shB);   // point bas du boîtier : les trois ombres partent de là, couchées sur le dessus du rocher (-1,15 rad)
       contactCore.position.set(_shB.x,_shB.y-.02*s,_shB.z-.05*s);contactCore.rotation.set(-1.15,0,COMPASS_ROLL*gnd);contactCore.scale.setScalar(s);
-      contactCore.material.opacity=gnd*(L?.95:1);contactCore.material.color.setHex(L?0x1A0D05:0x000000);
+      contactCore.material.opacity=shK*(L?.95:1);contactCore.material.color.setHex(L?0x1A0D05:0x000000);
       contactShadow.position.set(_shB.x+.2*s,_shB.y-.05*s,_shB.z-.2*s);contactShadow.rotation.set(-1.15,0,0);contactShadow.scale.setScalar(s);
-      contactShadow.material.opacity=gnd*(L?.8:.95);contactShadow.material.color.setHex(L?0x2A160A:0x000000);
+      contactShadow.material.opacity=shK*(L?.8:.95);contactShadow.material.color.setHex(L?0x2A160A:0x000000);
       // ombre portée très légère sur la roche, allongée vers la droite (soleil de la photo en haut à gauche)
       rockShadow.position.set(_shB.x+2.1*s,_shB.y+.05*s,_shB.z-.7*s);rockShadow.rotation.set(-1.15,0,-.08);rockShadow.scale.set(6.4*s,2.6*s,s);
-      rockShadow.material.opacity=gnd*(L?.34:.45);rockShadow.material.color.setHex(L?0x3E220E:0x000000)}}
+      rockShadow.material.opacity=shK*(L?.34:.45);rockShadow.material.color.setHex(L?0x3E220E:0x000000)}}
   // métamorphose : les aiguilles s'effacent, les données du cadran se dilatent en relief topographique
   const nf=p<.5?1-sm(.29,.33,p):sm(.96,1,p),tf=p<.5?sm(.19,.26,p):1-sm(.96,1,p);
   const tw=transW(p),bk=needleBlink(tNow),no=nf*(1-tw*(1-bk));   // pendant la transition, l'aiguille reste visible et clignote : c'est elle qui fait le halo
@@ -2834,7 +2834,7 @@ const _pv=THREE_OK?new THREE.Vector3():null,_pw=THREE_OK?new THREE.Vector3():nul
 function placeHot(p){
   if(aimKey){const D=57.3,ry=clamp(stand.rotation.y*D*.6,-16,16),rx=clamp(-stand.rotation.x*D*.6,-12,12);   // infobulle holographique : elle pivote avec le cadran (orientation atténuée pour rester lisible) ; le reflet suit la souris
     tip.style.setProperty('--ry',ry.toFixed(1)+'deg');tip.style.setProperty('--rx',rx.toFixed(1)+'deg');tip.style.setProperty('--sx',(50+tiltS.x*40).toFixed(1)+'%')}
-  const w=cv.clientWidth,h=cv.clientHeight,vis1=loaded?(p<.5?1-sm(CSP-.02,CSP,p):sm(.98,1,p)):0;   // les zones du cadran ne sont plus disponibles dès que les boutons du boîtier apparaissent
+  const w=cv.clientWidth,h=cv.clientHeight,vis1=loaded?(p<.5?(1-sm(CSP-.02,CSP,p))*(1-clamp(hkMove*8)):sm(.98,1,p)):0;   // (23/11/2026) et dès que le compas glisse vers la gauche : plus de carte des points cardinaux pendant le déplacement   // les zones du cadran ne sont plus disponibles dès que les boutons du boîtier apparaissent
   stand.updateMatrixWorld(true);
   hotEls.forEach(b=>{
     const H=HOT[b.dataset.k];
