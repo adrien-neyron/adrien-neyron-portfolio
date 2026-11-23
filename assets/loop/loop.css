@@ -1494,7 +1494,8 @@ html.loop-on .menu .sec-nav a:focus-visible{outline:3px solid var(--focus);outli
    Cartes des domaines : verre léger sur la photo (--bg à 58 %), filet --fg, numéro --acc-text, technologies --muted ; texte --fg (contraste ≥ 4,5:1 avec le halo du bloc). */
 html.loop-on .eq-stack{display:grid}
 html.loop-on .eq-stack>.eq-a,html.loop-on .eq-stack>.eq-b{grid-area:1/1;align-self:start}
-html.loop-on #head2 .eq-a h2{font-size:clamp(24px,2.5vw,36px);line-height:1.12;margin-bottom:6px}
+html.loop-on #head2 .eq-a{container-type:inline-size}
+html.loop-on #head2 .eq-a h2{font-size:min(clamp(24px,2.5vw,36px),6cqi);white-space:nowrap;line-height:1.12;margin-bottom:6px}   /* titre sur une seule ligne (23/11/2026, demande d'Adri) : taille plafonnée par la largeur de la colonne (6cqi ≈ « Ce que je peux construire pour vous. ») */
 html.loop-on .svc-note{margin:0 0 14px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--fg);opacity:.86}
 html.loop-on .svc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-shadow:none}
 html.loop-on .svc-i{position:relative;display:flex;flex-direction:column;padding:12px 14px 12px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:12px;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
