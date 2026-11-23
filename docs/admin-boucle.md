@@ -787,3 +787,6 @@ Demande d'Adri : l'étape 02 présentait les outils développés, pas assez les 
 **À faire dans /admin › Profil** : le surtitre de l'étape 02 enregistré en base (« S'équiper · Les outils de développement ») prime sur le texte par défaut ; le mettre à jour.
 
 **Vérifié :** captures Chrome 1440 × 810 et 390 × 844, jour et nuit, aux deux temps ; vue statique ; Vitest 274/274. **Non vérifié :** formulaire de l'admin dans le navigateur (enregistrement réel), parcours clavier complet, lecteur d'écran, Lighthouse.
+
+### Cartes de L'atelier : structure éditoriale (23/11/2026)
+Revue design : surtitre « 01 — Domaine » (le `h3`, numéro décoratif), phrase-titre en serif italique (nouveau champ `lead`, éditable dans /admin › Profil, « Phrase-titre » ; un domaine enregistré avant reprend la phrase du domaine par défaut de même titre, `cleanServices`), description, technologies en pied de carte sous un filet. Grille aérée avec paliers de hauteur (≤ 900 px, ≤ 760 px) ; mesuré : la grille ne touche jamais le pied de page en 1920 × 1080, 1440 × 900, 1536 × 864, 1280 × 760, 1366 × 720. Si des domaines sont déjà enregistrés dans /admin, leurs textes priment sur les nouveaux textes par défaut.

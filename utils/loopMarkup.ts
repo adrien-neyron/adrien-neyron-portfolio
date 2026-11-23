@@ -81,7 +81,9 @@ const PLIST_OPEN = '<ol class="pl-list" id="pList" aria-label="Étapes du parcou
 /** Domaines d'intervention de l'étape 02 (« L'atelier ») : une carte par domaine, numéro, titre, phrase, technologies. Textes échappés.
  *  Sert au HTML par défaut de loop.html (test tests/unit/loopServices.test.ts) et aux textes saisis dans /admin. */
 export function servicesHtml(list: LoopService[]): string {
-  return list.map((s, i) => `<li class="svc-i"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><h3 class="svc-t">${escHtml(s.title)}</h3>`
+  // carte éditoriale (23/11/2026) : surtitre « 01 — Domaine » (le h3, numéro décoratif), phrase-titre, description, technologies
+  return list.map((s, i) => `<li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${escHtml(s.title)}</h3>`
+    + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
     + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
     + (s.tags.length ? `<p class="svc-k"><span class="sr-only">Technologies : </span>${s.tags.map(escHtml).join(' · ')}</p>` : '')
     + '</li>').join('')

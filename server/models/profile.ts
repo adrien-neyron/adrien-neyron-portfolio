@@ -47,7 +47,7 @@ export interface IProfile extends Document {
   loopMapTitle?: string;     // accueil, étape « L'ascension » : titre
   loopServicesTitle?: string; // accueil, étape 02 « L'atelier » : titre des domaines d'intervention
   loopServicesNote?: string;  // accueil, étape 02 : phrase sous ce titre
-  loopServices?: { title: string; text: string; tags: string[] }[]; // accueil, étape 02 : domaines d'intervention (4 au plus)
+  loopServices?: { title: string; lead?: string; text: string; tags: string[] }[]; // accueil, étape 02 : domaines d'intervention (4 au plus)
   trailStats?: { value: string; label: string }[]; // bandeau de chiffres sous le titre de /projects
   url?: string;
   keywords?: string;
@@ -89,7 +89,7 @@ const ProfileSchema = new Schema<IProfile>(
     loopMapTitle:   String,
     loopServicesTitle: String,
     loopServicesNote:  String,
-    loopServices:   { type: [{ title: String, text: String, tags: [String], _id: false }], default: undefined },
+    loopServices:   { type: [{ title: String, lead: String, text: String, tags: [String], _id: false }], default: undefined },   // lead : phrase-titre (23/11/2026)
     trailStats:     { type: [{ value: String, label: String, _id: false }], default: undefined },
     url:            String,
     keywords:       String,

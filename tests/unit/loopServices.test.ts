@@ -22,9 +22,16 @@ describe('L’atelier en deux temps : domaines d’intervention puis « Mes inst
     expect(lab).toContain('id="eqMore"')
   })
 
-  it('chaque domaine : numéro décoratif, titre h3, phrase, technologies annoncées', () => {
-    const h = servicesHtml([{ title: 'A & B', text: '<b>x</b>', tags: ['Vue.js', 'RGAA'] }])
-    expect(h).toBe('<li class="svc-i"><span class="svc-n" aria-hidden="true">01</span><h3 class="svc-t">A &amp; B</h3><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p><p class="svc-k"><span class="sr-only">Technologies : </span>Vue.js · RGAA</p></li>')
+  it('chaque domaine : titre h3 avec numéro décoratif, phrase-titre, description, technologies annoncées', () => {
+    const h = servicesHtml([{ title: 'A & B', lead: 'Faire <bien>.', text: '<b>x</b>', tags: ['Vue.js', 'RGAA'] }])
+    expect(h).toBe('<li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">01 — </span>A &amp; B</h3><p class="svc-h">Faire &lt;bien&gt;.</p><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p><p class="svc-k"><span class="sr-only">Technologies : </span>Vue.js · RGAA</p></li>')
+    expect(servicesHtml([{ title: 'Sans', text: 'T', tags: [] }])).not.toContain('svc-h')
+  })
+
+  it('phrase-titre : un domaine enregistré avant le champ reprend celle du domaine par défaut de même titre', () => {
+    expect(cleanServices([{ title: 'accessibilité numérique', text: 'x', tags: [] }])[0].lead).toBe('Rendre les interfaces accessibles.')
+    expect(cleanServices([{ title: 'Autre', text: 'x', tags: [] }])[0].lead).toBe('')
+    expect(cleanServices([{ title: 'Applications web', lead: ' Mon accroche ', text: 'x', tags: [] }])[0].lead).toBe('Mon accroche')
   })
 
   it('textes de l’admin : remplacent liste, titre et phrase ; vide = défaut ; 4 domaines au plus', () => {

@@ -1513,6 +1513,19 @@ html.loop-on body.static .eq-stack{display:block}
 html.loop-on body.static .eq-stack>.eq-b{margin-top:clamp(24px,4vw,40px)}
 html.loop-on body.static .lab-l{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
 html.loop-on body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+/* Cartes de L'atelier, structure éditoriale (23/11/2026, revue design : « les descriptions et les technologies se disputent l'attention ») :
+   surtitre « 01 — Domaine » (le h3, petites capitales mono --acc-text), phrase-titre en serif italique (.svc-h, elle porte la carte),
+   description, puis technologies en pied de carte sous un filet. Grille et marges aérées. Couleurs inchangées (--fg, --muted, --acc-text). */
+html.loop-on .svc{gap:12px 16px}
+html.loop-on .svc-i{padding:16px 20px 13px}
+html.loop-on .svc-t{margin:0 0 10px;font:600 10.5px/1.35 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-n{display:inline;font:inherit;letter-spacing:inherit;color:inherit}
+html.loop-on .svc-h{margin:0 0 7px;font:italic 500 19px/1.2 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
+html.loop-on .svc-d{margin:0 0 12px;font-size:13px;line-height:1.5}
+html.loop-on .svc-k{padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font-size:10.5px;letter-spacing:.04em}
+@media (max-height:900px) and (min-height:761px){html.loop-on .svc{gap:10px 14px}html.loop-on .svc-i{padding:12px 16px 10px}html.loop-on .svc-t{margin-bottom:6px}html.loop-on .svc-h{font-size:17.5px;margin-bottom:5px}html.loop-on .svc-d{font-size:12.5px;line-height:1.45;margin-bottom:9px}html.loop-on .svc-k{padding-top:6px}}   /* palier intermédiaire (1440 × 900, 1536 × 864) */
+@media (max-height:760px){html.loop-on .svc{gap:8px 12px}html.loop-on .svc-i{padding:10px 14px 9px}html.loop-on .svc-t{margin-bottom:6px;font-size:10px}html.loop-on .svc-h{font-size:17px;margin-bottom:4px}html.loop-on .svc-d{font-size:12px;line-height:1.45;margin-bottom:8px}html.loop-on .svc-k{padding-top:6px}}   /* écran bas : la grille ne doit pas atteindre le pied de page */
+@media (max-width:999px){html.loop-on .svc{gap:8px}html.loop-on .svc-i{padding:10px 12px}html.loop-on .svc-t{margin-bottom:4px;font-size:9.5px}html.loop-on .svc-h{font-size:15px;margin-bottom:4px}html.loop-on .svc-k{padding-top:6px;border-top:0}}
 
 /* Indicateur de progression (EVOL Compas, 23/11/2026, revue design) : la barre de droite garde sa logique (position, carte à deux niveaux,
    clavier) et prend un dessin plus sobre : ligne fine, repères d'étape en petits cercles (pleins une fois passés), marqueur rond terracotta,

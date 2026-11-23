@@ -24,8 +24,8 @@ const form = ref<Profile>({
 
 // Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
 const savedServices = cleanServices(props.initial.loopServices);
-const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, text: s.text, tags: s.tags.join(" · ") })));
-while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", text: "", tags: "" });
+const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · ") })));
+while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -50,7 +50,7 @@ function onSubmit() {
   form.value.trailStats = (form.value.trailStats ?? [])
     .map((s) => ({ value: s.value.trim(), label: s.label.trim() }))
     .filter((s) => s.value);
-  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, text: s.text, tags: s.tags.split(/[·,]/) })));
+  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/) })));
   form.value.about = aboutInput.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -183,6 +183,10 @@ function onSubmit() {
             <div>
               <label :for="`pr-svc-${i}-t`" class="admin-label">Titre</label>
               <input :id="`pr-svc-${i}-t`" v-model="svc.title" type="text" maxlength="50" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-h`" class="admin-label">Phrase-titre (ex. « Concevoir des outils utiles. »)</label>
+              <input :id="`pr-svc-${i}-h`" v-model="svc.lead" type="text" maxlength="60" class="admin-input" />
             </div>
             <div>
               <label :for="`pr-svc-${i}-d`" class="admin-label">Description</label>
