@@ -24,8 +24,8 @@ const form = ref<Profile>({
 
 // Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
 const savedServices = cleanServices(props.initial.loopServices);
-const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · ") })));
-while (servicesInput.value.length < 3) servicesInput.value.push({ title: "", lead: "", text: "", tags: "" });
+const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "" })));
+while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -50,7 +50,7 @@ function onSubmit() {
   form.value.trailStats = (form.value.trailStats ?? [])
     .map((s) => ({ value: s.value.trim(), label: s.label.trim() }))
     .filter((s) => s.value);
-  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/) })));
+  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples })));
   form.value.about = aboutInput.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -168,8 +168,8 @@ function onSubmit() {
           </div>
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
-          <legend class="admin-label px-1">Étape 02 « L'atelier » : offres de service (trois au plus)</legend>
-          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Une offre sans titre n'est pas affichée ; trois au plus. Aucun tarif. « Mes instruments » n'est plus affiché sur l'accueil.</p>
+          <legend class="admin-label px-1">Étape 02 « L'atelier » : offres de service (quatre au plus)</legend>
+          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Une offre sans titre n'est pas affichée ; quatre au plus. Aucun tarif. La carte montre la phrase-titre et la description ; prestations, exemples et technologies s'ouvrent dans « Voir les prestations ».</p>
           <div>
             <label for="pr-svc-title" class="admin-label">Titre</label>
             <input id="pr-svc-title" v-model="form.loopServicesTitle" type="text" maxlength="70" class="admin-input" />
@@ -184,16 +184,28 @@ function onSubmit() {
               <label :for="`pr-svc-${i}-t`" class="admin-label">Titre</label>
               <input :id="`pr-svc-${i}-t`" v-model="svc.title" type="text" maxlength="50" class="admin-input" />
             </div>
+            <div class="flex items-center gap-2">
+              <input :id="`pr-svc-${i}-p`" v-model="svc.priority" type="checkbox" class="h-5 w-5" />
+              <label :for="`pr-svc-${i}-p`" class="admin-label !mb-0">Offre prioritaire (badge sur la carte)</label>
+            </div>
             <div>
               <label :for="`pr-svc-${i}-h`" class="admin-label">Phrase-titre (ex. « Concevoir des outils utiles. »)</label>
               <input :id="`pr-svc-${i}-h`" v-model="svc.lead" type="text" maxlength="60" class="admin-input" />
             </div>
             <div>
               <label :for="`pr-svc-${i}-d`" class="admin-label">Description</label>
-              <textarea :id="`pr-svc-${i}-d`" v-model="svc.text" rows="2" maxlength="140" class="admin-input resize-none" />
+              <textarea :id="`pr-svc-${i}-d`" v-model="svc.text" rows="2" maxlength="160" class="admin-input resize-none" />
             </div>
             <div>
-              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus ; non affichées sur l'accueil depuis le 23/11/2026, gardées pour plus tard)</label>
+              <label :for="`pr-svc-${i}-l`" class="admin-label">Prestations (une par ligne, 6 au plus)</label>
+              <textarea :id="`pr-svc-${i}-l`" v-model="svc.items" rows="4" maxlength="400" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-e`" class="admin-label">Exemples ou références (ligne libre, ex. « Exemples : C+Paie, StockPulse. »)</label>
+              <input :id="`pr-svc-${i}-e`" v-model="svc.examples" type="text" maxlength="120" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus ; dans « Voir les prestations »)</label>
               <input :id="`pr-svc-${i}-k`" v-model="svc.tags" type="text" maxlength="90" class="admin-input" />
             </div>
           </div>

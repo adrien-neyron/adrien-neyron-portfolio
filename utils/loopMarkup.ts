@@ -81,11 +81,22 @@ const PLIST_OPEN = '<ol class="pl-list" id="pList" aria-label="Étapes du parcou
 /** Domaines d'intervention de l'étape 02 (« L'atelier ») : une carte par domaine, numéro, titre, phrase, technologies. Textes échappés.
  *  Sert au HTML par défaut de loop.html (test tests/unit/loopServices.test.ts) et aux textes saisis dans /admin. */
 export function servicesHtml(list: LoopService[]): string {
-  // carte d'offre (23/11/2026) : surtitre « 01 — Offre » (le h3, numéro décoratif), phrase-titre (bénéfice), description ; les technologies ne sont plus affichées (vitrine commerciale, pas de liste de compétences)
-  return list.map((s, i) => `<li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${escHtml(s.title)}</h3>`
-    + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
-    + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
-    + '</li>').join('')
+  // carte d'offre (23/11/2026) : surtitre « 01 — Offre » (le h3, numéro décoratif), badge « Offre prioritaire », phrase-titre, description ;
+  // prestations, exemples et technologies dans un <details> « Voir les prestations » (contenu 100 % HTML ; loop.js l'ouvre en fiche)
+  return list.map((s, i) => {
+    const more = (s.items?.length || s.examples || s.tags.length)
+      ? `<details class="svc-x"><summary>Voir les prestations<span class="sr-only"> : ${escHtml(s.title)}</span></summary>`
+        + (s.items?.length ? `<ul class="svc-l">${s.items.map((x) => `<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
+        + (s.examples ? `<p class="svc-e">${escHtml(s.examples)}</p>` : '')
+        + (s.tags.length ? `<p class="svc-k"><span class="sr-only">Technologies : </span>${s.tags.map(escHtml).join(' · ')}</p>` : '')
+        + '</details>'
+      : ''
+    return `<li class="svc-i${s.priority ? ' svc-prio' : ''}"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${escHtml(s.title)}</h3>`
+      + (s.priority ? '<p class="svc-b">Offre prioritaire</p>' : '')
+      + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
+      + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
+      + more + '</li>'
+  }).join('')
 }
 
 export const toolCount = (content?: LoopContentTexts | null) => {

@@ -2232,6 +2232,7 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
   const gps=proj&&proj.gps;dlgTool.classList.toggle('is-proj',!!proj);
   // fiche projet : une seule ligne de coordonnées de parcours (étape · lieu · rôle · km · altitude · période) ; atelier : surtitre et statut séparés
   $('#toolE').innerHTML=proj?esc([f.e,gps,f.st].filter(Boolean).join(' · ')):esc(f.e);$('#toolT').textContent=title;$('#toolS').textContent=proj?'':f.st;$('#toolS').hidden=!!proj;$('#toolL').textContent=f.l;
+  {const ph=$('#toolPh');ph.textContent=f.ph||'';ph.hidden=!f.ph}   // intitulé de la liste (« Prestations » pour les offres de L'atelier), absent ailleurs
   $('#toolP').innerHTML=(f.pts||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('#toolK').innerHTML=(f.k||[]).map((x,i)=>`<li style="--d:${i*70}ms">${esc(x)}</li>`).join('');
   // chiffres clés (3 au plus) juste sous le titre, puis la photo d'ambiance sous verre ; absents des données = rien d'affiché
   const sl=$('#toolStats');sl.innerHTML=(f.stats||[]).slice(0,3).map(x=>`<li><b>${esc(x.value)}</b> <span>${esc(x.label)}</span></li>`).join('');sl.hidden=!sl.children.length;
@@ -2245,6 +2246,16 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
   bk.textContent=back;toolOpener=opener||null;root.style.overflow='hidden';dlgTool.showModal();
   requestAnimationFrame(drawLeads);
 }
+/* Offres de L'atelier (23/11/2026) : « Voir les prestations » est un <details> (contenu lisible sans JavaScript) ; avec JavaScript, il ouvre la fiche
+   (même dialogue que les projets) : surtitre « L'atelier · Offre 01 », statut « Offre prioritaire », phrase-titre et description, prestations,
+   technologies, exemples ; action « Parler de votre besoin » vers le bivouac (contact). Le contenu est relu dans le balisage (admin compris). */
+$('#svcList')?.addEventListener('click',e=>{
+  const sm=e.target.closest('summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();
+  const h=li.querySelector('.svc-t'),n=(h.querySelector('.svc-n')||{}).textContent||'',t=h.textContent.replace(n,'').trim();
+  const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
+  showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:li.classList.contains('svc-prio')?'Offre prioritaire':'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
+    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:'Parler de votre besoin',go:'contact'}]},sm,'Revenir aux offres');
+});
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.
    Recalculées à l'ouverture, au chargement de la photo et quand la fiche change de taille ; rien sans chiffres ou sans photo. */
 const leadsSvg=$('#toolLeads');

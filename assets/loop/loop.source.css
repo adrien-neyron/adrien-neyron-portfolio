@@ -1520,6 +1520,25 @@ body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:
 .svc-i:last-child:nth-child(odd){grid-column:1/-1}   /* nombre impair d'offres : la dernière prend toute la ligne */
 .svc-cta{margin:14px 0 0}
 #eqB[hidden],#eqHud[hidden],#eqWire[hidden],#tools[hidden],#toolLines[hidden]{display:none!important}   /* « Mes instruments » retiré (23/11/2026) : masqué même en vue statique et sans JavaScript */
+/* Offres de L'atelier (23/11/2026) : badge « Offre prioritaire » au-dessus du surtitre (ordre visuel ; dans le DOM après le h3), carte prioritaire
+   à filet terracotta, bouton « Voir les prestations » (summary d'un details, ouvert en fiche par loop.js ; déplié sur place sans JavaScript). */
+.svc-b{order:-1;align-self:flex-start;margin:0 0 9px;padding:3px 9px;border:1px solid var(--acc-text);border-radius:999px;font:600 9.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+.svc-prio{border-color:color-mix(in srgb,var(--acc-text) 45%,transparent)}
+.svc-x{margin-top:auto;pointer-events:auto}   /* le bloc .head laisse passer les clics vers la 3D : le bouton et la liste dépliée les reprennent */
+.svc-x>summary{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;list-style:none;cursor:pointer;font:600 10.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
+.svc-x>summary::-webkit-details-marker{display:none}
+.svc-x>summary::after{content:"→";transition:transform .25s ease}
+.svc-x>summary::before{content:"";position:absolute;inset:-8px -10px}   /* cible de 44 px */
+.svc-x>summary:hover::after{transform:translateX(3px)}
+.svc-x>summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.svc-x[open]>summary::after{transform:rotate(90deg)}
+.svc-l{margin:8px 0 0;padding-left:18px;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:var(--fg)}
+.svc-e{margin:8px 0 0;font:italic 400 12.5px/1.45 Inter,system-ui,sans-serif;color:var(--fg)}
+.svc-x .svc-k{margin-top:8px}
+.tool-ph{margin:18px 0 6px;font:600 11px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+@media (prefers-reduced-motion:reduce){.svc-x>summary::after{transition:none}}
+@media (max-width:999px){.svc-b{margin-bottom:5px;font-size:9px}.svc-x>summary{font-size:9.5px;min-height:24px}}
+@media (max-height:760px) and (min-width:1000px){.svc-d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.svc-b{margin-bottom:5px}.svc-h{margin-bottom:6px}}   /* écran bas : la phrase-titre suffit sur la carte ; la description reste lue et s'affiche dans la fiche */
 .svc-i{padding:16px 20px 13px}
 .svc-t{margin:0 0 10px;font:600 10.5px/1.35 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 .svc-n{display:inline;font:inherit;letter-spacing:inherit;color:inherit}
