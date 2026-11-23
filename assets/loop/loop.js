@@ -2680,12 +2680,14 @@ function railMark(i){
       l.innerHTML='<b>'+String(j+1).padStart(2,'0')+'</b> '+esc(names[j]||'')+'<em> · suivant</em>';rail.appendChild(l);return l});
     rail.addEventListener('mouseleave',()=>rail.classList.remove('hush'));
     addEventListener('keydown',e=>{if(e.key==='Escape')rail.classList.add('hush')});   // pas d'arrêt de propagation : Échap garde son rôle ailleurs
+    {const cap=$('#railCap');if(cap)cap.addEventListener('click',()=>{const b=$$('#railNav button')[railI+1];if(b)b.click()})}   // capsule (EVOL Compas) : étape suivante, raccourci souris du menu « Étapes »
   }
   if(i===railI)return;railI=i;
   const n=railLbl.length,nm=$$('#railNav button .m')[i];
   $('#railNum').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   $('#railName').textContent=nm?nm.textContent.trim():'';
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
+  {const cn=$('#railCapN');if(cn)cn.textContent=String(i+1).padStart(2,'0');rail.querySelectorAll('.tk').forEach((t,j)=>t.classList.toggle('past',j<i));rail.classList.toggle('last',i>=n-1)}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
   rail.classList.toggle('map',i===2);   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
 const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null;

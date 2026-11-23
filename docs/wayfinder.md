@@ -83,3 +83,12 @@ Proposition d'Adri, reprise en web design : **la barre globale = l'expédition (
 ## Non vérifié
 
 VoiceOver / NVDA (le calque est `aria-hidden`, rien ne devrait changer), Safari et Firefox (API `popover` : Safari 17+, Firefox 125+), un vrai téléphone avec clavier, mode nuit en capture, Lighthouse.
+
+## Indicateur de progression redessiné (EVOL Compas, 23/11/2026)
+Revue design : « ligne fine, marqueur circulaire terracotta, petite capsule numérotée, flèche au survol, qui évolue au fil des cinq étapes ». Choix d'Adri : **refaire la barre de droite** (`.altrail`) plutôt qu'ajouter un second indicateur ; le bouton central `#scue` reste l'invitation du premier écran.
+- Ligne 1 px, partie parcourue 1,5 px ; repères d'étape en cercles de 7 px, pleins une fois l'étape passée (`.tk.past`, posé par `railMark`).
+- Marqueur `.rmk` : rond terracotta `--wf-c` (≥ 3:1 sur les deux fonds) à la place de la flèche-curseur.
+- Capsule `#railCap` à gauche du marqueur : numéro `#railCapN` (« 02 ») ; au survol de la barre, une flèche apparaît ; un clic déclenche le bouton suivant du menu `#railNav` (même défilement, même vue statique). Cible pointeur de 44 px (`::before`), pas de flèche à l'étape 05 (`.altrail.last`), inerte au premier écran et sur écran tactile, masquée sur la carte (la jonction vers la ligne des cairns occupe cet espace).
+- Libellé vertical `.wcur` : hors carte, seul le nom de l'étape (la capsule porte le numéro) ; sur la carte, « 03 / 05 » inchangé. Au survol, le repère courant de la liste `.wl.on` s'efface (la capsule en tient lieu).
+- La barre reste décorative (`aria-hidden`) : la capsule est un raccourci souris du menu « Étapes », pas un contrôle (non focalisable).
+Vérifié : `npm test`, captures jour et nuit (L'atelier, survol, clic → étape 03, carte).

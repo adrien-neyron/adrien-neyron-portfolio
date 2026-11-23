@@ -1513,3 +1513,29 @@ html.loop-on body.static .eq-stack{display:block}
 html.loop-on body.static .eq-stack>.eq-b{margin-top:clamp(24px,4vw,40px)}
 html.loop-on body.static .lab-l{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
 html.loop-on body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+
+/* Indicateur de progression (EVOL Compas, 23/11/2026, revue design) : la barre de droite garde sa logique (position, carte à deux niveaux,
+   clavier) et prend un dessin plus sobre : ligne fine, repères d'étape en petits cercles (pleins une fois passés), marqueur rond terracotta,
+   capsule numérotée « 02 » à sa gauche ; au survol, une flèche apparaît dans la capsule et un clic mène à l'étape suivante.
+   La barre reste décorative (aria-hidden) : au clavier, le menu « Étapes » et le bouton #scue font la même chose (raccourci souris seulement). */
+html.loop-on .altrail .ln{width:1px;margin-left:-.5px}
+html.loop-on .altrail .ln.done{width:1.5px;margin-left:-.75px;box-shadow:none}
+html.loop-on .altrail .tk{left:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;border:1px solid var(--rl);background:var(--wf-halo);opacity:var(--tk,1);transition:background-color .3s ease,border-color .3s ease}
+html.loop-on .altrail .tk.past{background:var(--rd);border-color:var(--rd)}
+html.loop-on .altrail .dot{width:12px;height:12px;margin:-6px 0 0 -6px}
+html.loop-on .altrail .rmk{position:absolute;inset:0;border-radius:50%;background:var(--wf-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--wf-c) 22%,transparent),0 0 10px color-mix(in srgb,var(--wf-c) 45%,transparent)}   /* terracotta du rôle --wf-c (≥ 3:1 sur les deux fonds), pas la teinte pêche de railTone */
+html.loop-on .altrail:not(.map) .wcur b{display:none}   /* hors carte, la capsule porte le numéro : le libellé vertical ne garde que le nom de l'étape (sur la carte, capsule masquée, « 03 / 05 » reste) */
+html.loop-on .altrail .rcap{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:0;height:22px;padding:0 8px;border:1px solid var(--wf-c);border-radius:999px;background:color-mix(in srgb,var(--wf-bg) 92%,transparent);color:var(--wf-fg);font:700 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto;transition:gap .2s ease,background-color .2s ease}
+html.loop-on .altrail .rcap::before{content:"";position:absolute;inset:-11px -10px}   /* cible de 44 px au pointeur */
+html.loop-on .altrail .dot .rcap .rcap-a{display:block;width:0;height:12px;opacity:0;filter:none;overflow:visible;transition:width .2s ease,opacity .2s ease}   /* sélecteurs renforcés : les anciennes règles « .altrail .dot svg » (flèche-curseur) ne s'y appliquent plus */
+html.loop-on .altrail .dot .rcap svg.rcap-a path{fill:none;stroke:currentColor}
+html.loop-on .altrail:hover .rcap{gap:5px}
+html.loop-on .altrail:hover .dot .rcap .rcap-a{width:12px;opacity:1}
+html.loop-on .altrail .rcap:hover{background:var(--wf-bg)}
+html.loop-on .altrail.last .dot .rcap .rcap-a,html.loop-on .altrail.last .rcap::before{display:none}
+html.loop-on .altrail.last .rcap{cursor:default}
+html.loop-on .altrail:hover .wl.on{opacity:0;visibility:hidden}   /* au survol, la capsule tient lieu de repère courant : pas de doublon */
+html.loop-on .altrail.map .rcap{display:none}   /* carte : la jonction vers la ligne des cairns occupe la gauche du marqueur */
+html.loop-on.at-hero:not(.wf-nav) .altrail .rcap,html.loop-on:not(.loop-live) .altrail .rcap{pointer-events:none}   /* barre masquée au premier écran : capsule inerte */
+@media (hover:none){html.loop-on .altrail .rcap{pointer-events:none}}
+@media (prefers-reduced-motion:reduce){html.loop-on .altrail .tk,html.loop-on .altrail .rcap,html.loop-on .altrail .dot .rcap .rcap-a{transition:none}}
