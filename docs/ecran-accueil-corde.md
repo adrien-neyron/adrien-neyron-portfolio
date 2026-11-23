@@ -468,3 +468,4 @@ Demande d'Adri : apparition plus progressive, plus de « Ex. », une vraie tonal
 Limite connue (inchangée) : sur grand écran, la carte d'« Est » passe sous le cadran et en recouvre le bas, faute de place à droite du compas.
 
 - **Trait de liaison retiré** (23/11/2026, demande d'Adri) : plus de trait lumineux entre la carte et la lettre du cadran (horizontal sur ordinateur, vertical sur mobile) ; `--lead` ne règle plus que l'écart entre la zone et la carte.
+- **Cartes allégées** (23/11/2026, demande d'Adri) : environ 15 % plus petites (largeur max. 250 px, marges 12/16/14 px, titre 22 px, chapô 13,5 px, paragraphe 12,5 px, espacements resserrés) pour réduire la densité visuelle ; plus étroite, la carte du Nord tient à droite du compas sans le recouvrir.
