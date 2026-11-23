@@ -466,3 +466,5 @@ Demande d'Adri : apparition plus progressive, plus de « Ex. », une vraie tonal
 - Lecteur d'écran : le bouton de zone garde le titre comme nom ; surtitre et titre de la carte sont `aria-hidden`, chapô et paragraphe sont la description (`aria-describedby="tip"`).
 - Corrigé au passage : `aria-pressed="false"` initial des zones était neutralisé par un commentaire `//` en milieu de ligne.
 Limite connue (inchangée) : sur grand écran, la carte d'« Est » passe sous le cadran et en recouvre le bas, faute de place à droite du compas.
+
+- **Trait de liaison retiré** (23/11/2026, demande d'Adri) : plus de trait lumineux entre la carte et la lettre du cadran (horizontal sur ordinateur, vertical sur mobile) ; `--lead` ne règle plus que l'écart entre la zone et la carte.
