@@ -1517,6 +1517,9 @@ body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:
    surtitre « 01 — Domaine » (le h3, petites capitales mono --acc-text), phrase-titre en serif italique (.svc-h, elle porte la carte),
    description, puis technologies en pied de carte sous un filet. Grille et marges aérées. Couleurs inchangées (--fg, --muted, --acc-text). */
 .svc{gap:12px 16px}
+.svc-i:last-child:nth-child(odd){grid-column:1/-1}   /* nombre impair d'offres : la dernière prend toute la ligne */
+.svc-cta{margin:14px 0 0}
+#eqB[hidden],#eqHud[hidden],#eqWire[hidden],#tools[hidden],#toolLines[hidden]{display:none!important}   /* « Mes instruments » retiré (23/11/2026) : masqué même en vue statique et sans JavaScript */
 .svc-i{padding:16px 20px 13px}
 .svc-t{margin:0 0 10px;font:600 10.5px/1.35 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 .svc-n{display:inline;font:inherit;letter-spacing:inherit;color:inherit}
@@ -1551,4 +1554,5 @@ body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:
 .altrail.map .rcap{display:none}   /* carte : la jonction vers la ligne des cairns occupe la gauche du marqueur */
 html.at-hero:not(.wf-nav) .altrail .rcap,html:not(.loop-live) .altrail .rcap{pointer-events:none}   /* barre masquée au premier écran : capsule inerte */
 @media (hover:none){.altrail .rcap{pointer-events:none}}
+@media (max-width:899px){.altrail .rcap{display:none}}   /* écran étroit : la barre longe le contenu, la capsule le recouvrirait (le libellé vertical garde le nom de l'étape) */
 @media (prefers-reduced-motion:reduce){.altrail .tk,.altrail .rcap,.altrail .dot .rcap .rcap-a{transition:none}}

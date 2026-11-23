@@ -20,7 +20,7 @@ export const sceneHref = (step: Pick<NavStep, "scene">) => (step.scene ? `/#${st
    internes : elles ne changent pas, pour ne casser aucun lien déjà partagé. */
 export const NAV_STEPS: NavStep[] = [
   { metaphor: "Le cap",              label: "Identité et introduction",      links: [{ label: "Accueil", path: "/" }], scene: "" },
-  { metaphor: "L'atelier",           label: "Expertise, services et outils", links: [{ label: "Outils développés", path: "/ai-tools" }], scene: "equiper" },
+  { metaphor: "L'atelier",           label: "Offres de service", links: [{ label: "Outils développés", path: "/ai-tools" }], scene: "equiper" },
   { metaphor: "Les réalisations",    label: "Projets et études de cas",      links: [{ label: "Projets", path: "/projects" }], scene: "ascension" },
   { metaphor: "Le parcours",         label: "Expérience et profil",          links: [{ label: "Profil", path: "/about" }], scene: "randonneur" },
   { metaphor: "La prochaine cordée", label: "Contact et collaboration",      links: [{ label: "Contact", path: "/contact" }], scene: "bivouac" },

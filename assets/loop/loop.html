@@ -10,7 +10,7 @@
         <div class="mh" aria-hidden="true"><span class="t">Parcours</span><svg class="mr rose" aria-hidden="true" focusable="false" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19.6" fill="none" stroke="url(#cg)" stroke-width="1.3"/><circle cx="24" cy="24" r="19.6" fill="none" stroke="#2A130A" stroke-opacity=".55" stroke-width="1.3" stroke-dasharray="1 2.1"/><path d="M24 8L25.3 20.86L30.79 17.21L27.14 22.7L40 24L27.14 25.3L30.79 30.79L25.3 27.14L24 40L22.7 27.14L17.21 30.79L20.86 25.3L8 24L20.86 22.7L17.21 17.21L22.7 20.86Z" fill="rgba(226,109,59,.2)" stroke="url(#cg)" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 8L25.3 20.86L30.79 17.21L27.14 22.7L40 24L27.14 25.3L30.79 30.79L25.3 27.14L24 40L22.7 27.14L17.21 30.79L20.86 25.3L8 24L20.86 22.7L17.21 17.21L22.7 20.86Z" fill="none" stroke="#2A130A" stroke-opacity=".3" stroke-width="1.5" stroke-dasharray="1 2.4" stroke-linejoin="round"/><path d="M24 8L25.3 20.86L24 24L22.7 20.86Z" fill="url(#cg2)" opacity=".92"/><circle cx="24" cy="24" r="2.2" fill="#120B07" stroke="url(#cg2)" stroke-width="1"/><g class="mk"><circle cx="24" cy="3.6" r="1.9" fill="url(#cg2)" stroke="#E26D3B" stroke-width=".8"/></g></svg></div>
         <ol id="railNav">
           <li><button type="button" data-h="accueil" data-p="0.02" data-s="s1"><span class="m">Le cap</span><span class="l">Identité et introduction</span></button></li>
-          <li><button type="button" data-h="equiper" data-p="0.135" data-s="s1"><span class="m">L'atelier</span><span class="l">Expertise, services et outils</span></button></li>
+          <li><button type="button" data-h="equiper" data-p="0.135" data-s="s1"><span class="m">L'atelier</span><span class="l">Offres de service</span></button></li>
           <li><button type="button" data-h="ascension" data-p="0.41" data-s="s2"><span class="m">Les réalisations</span><span class="l">Projets et études de cas</span></button></li>
           <li><button type="button" data-h="randonneur" data-p="0.67" data-s="s3"><span class="m">Le parcours</span><span class="l">Expérience et profil</span></button></li>
           <li><button type="button" data-h="bivouac" data-p="0.845" data-s="s4"><span class="m">La prochaine cordée</span><span class="l">Contact et collaboration</span></button></li>
@@ -52,7 +52,7 @@
     <p class="sr-only">Mes qualités : résilience (cap fixe face aux bugs), écoute active (collaboration d'équipe), stabilité (gestion de la pression), ouverture d'esprit (curiosité technique), endurance, rigueur, pédagogie, persévérance, esprit de cordée. Expérience : dans le sport depuis 2006. Compétences : Vue 3, TypeScript, accessibilité RGAA.</p>
     <canvas id="compassCanvas" aria-hidden="true"></canvas>
     <div class="lens" id="lens" aria-hidden="true"></div>
-    <svg id="toolLines" aria-hidden="true"></svg>
+    <svg id="toolLines" aria-hidden="true" hidden></svg>
     <div class="tip" id="tip" role="tooltip" aria-hidden="true"><span class="tip-k" id="tipK" aria-hidden="true"></span><b class="tip-t" id="tipT" aria-hidden="true"></b><span class="tip-l" id="tipL"></span><span class="tip-d" id="tipD"></span></div>
     <div class="head" id="head1">
       <p class="eyebrow who">Adrien Neyron · Développeur front-end Vue 3 · Accessibilité RGAA</p>
@@ -65,15 +65,16 @@
          Vrai bouton (clavier, 44 px), mène à « L'atelier » ; visible seulement au premier écran (html.at-hero), absent en vue statique. -->
     <button type="button" class="scue" id="scue" aria-label="Poursuivre l'exploration : L'atelier"><i class="scue-ln" aria-hidden="true"></i><i class="scue-dot" aria-hidden="true"></i><span class="scue-cap" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><path d="M10 3.5v12M4.8 10.6 10 15.8l5.2-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div class="head" id="head2" style="opacity:0">
-      <p class="eyebrow">L'atelier · Expertise, services et outils</p>
-      <!-- Deux temps (20/11/2026) : d'abord les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB, outils reliés aux boutons de la montre). Superposés ; loop.js fait le fondu au défilement. Vue statique : l'un sous l'autre. -->
+      <p class="eyebrow">L'atelier · Offres de service</p>
+      <!-- L'atelier = vitrine des offres (#eqA). Le second temps « Mes instruments » (#eqB, carte #eqHud, fil #eqWire, cartes #tools) est retiré le 23/11/2026 : balisage gardé mais masqué (hidden), loop.js le désactive (ATELIER_TOOLS=false). -->
       <div class="eq-stack">
         <div class="eq-a" id="eqA">
-          <h2 id="h-svc">Ce que je peux construire pour vous</h2>
-          <p class="svc-note">Quatre domaines d'intervention : des capacités que je mets au service de votre projet.</p>
-          <ol class="svc" id="svcList"><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">01 — </span>Applications web</h3><p class="svc-h">Concevoir des outils utiles.</p><p class="svc-d">Interfaces métier, applications SaaS, tableaux de bord et outils de gestion.</p><p class="svc-k"><span class="sr-only">Technologies : </span>Vue.js · TypeScript · Java · API REST</p></li><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">02 — </span>Accessibilité numérique</h3><p class="svc-h">Rendre les interfaces accessibles.</p><p class="svc-d">Audit, amélioration et intégration de composants conformes aux exigences RGAA et WCAG.</p><p class="svc-k"><span class="sr-only">Technologies : </span>RGAA · WCAG · ARIA · Vitest</p></li><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">03 — </span>Automatisation &amp; IA</h3><p class="svc-h">Simplifier les processus.</p><p class="svc-d">Automatisation métier, intégration d'API et conception de workflows intelligents.</p><p class="svc-k"><span class="sr-only">Technologies : </span>Python · Make · API · IA</p></li><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">04 — </span>Design systems &amp; front-end</h3><p class="svc-h">Construire des interfaces durables.</p><p class="svc-d">Composants réutilisables, architecture d'interface, responsive design et optimisation des performances.</p><p class="svc-k"><span class="sr-only">Technologies : </span>Vue.js · TypeScript · SCSS · A11y</p></li></ol>
+          <h2 id="h-svc">Ce que je peux faire pour votre équipe</h2>
+          <p class="svc-note">Trois offres pour les équipes qui développent en Vue 3 / Nuxt. Pas de grille tarifaire : on en parle d'abord.</p>
+          <ol class="svc" id="svcList"><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">01 — </span>Remédiation de composants Vue 3 / Nuxt</h3><p class="svc-h">Des composants accessibles, sans tout réécrire.</p><p class="svc-d">Je corrige les anomalies d'accessibilité dans le code : navigation, modales, formulaires, carrousels. Chaque correction est livrée avec des tests de non-régression.</p></li><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">02 — </span>Garde-fou continu et formation d'équipe</h3><p class="svc-h">Une accessibilité qui tient dans la durée.</p><p class="svc-d">Des tests d'accessibilité (axe, Playwright) branchés sur votre intégration continue, et la formation de vos développeurs pour qu'ils tiennent le niveau seuls.</p></li><li class="svc-i"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">03 — </span>Pré-audit technique de composants ou de parcours</h3><p class="svc-h">Savoir où vous en êtes, et par où commencer.</p><p class="svc-d">Un échantillon de pages ou un parcours critique, testé au clavier et au lecteur d'écran, avec une liste de corrections classées par priorité. Ce n'est pas un audit RGAA officiel : je ne suis pas auditeur certifié.</p></li></ol>
+          <p class="eq-more svc-cta"><a class="eq-cta" href="/contact"><svg class="go" aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="18" height="18"><path d="M6 14 14 6M7.5 6H14v6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Parler de votre besoin</span></a></p>
         </div>
-        <div class="eq-b" id="eqB">
+        <div class="eq-b" id="eqB" hidden>
           <h2>Des outils construits pour le terrain</h2>
           <p class="sub">Architecte de données et de l'interface, je donne vie à des applications web Vue et TypeScript accessibles, propulsées par des classes Java robustes et administrables en temps réel.</p>
           <h3 class="lab-h">Mes instruments</h3>
@@ -82,8 +83,8 @@
         </div>
       </div>
     </div>
-    <svg class="eq-wire" id="eqWire" aria-hidden="true"><path pathLength="1"/></svg>
-    <div class="eq-hud" id="eqHud">
+    <svg class="eq-wire" id="eqWire" aria-hidden="true" hidden><path pathLength="1"/></svg>
+    <div class="eq-hud" id="eqHud" hidden>
       <div class="eq-tabs" id="eqTabs" role="tablist" aria-label="Mes instruments"></div>
       <div class="eq-panel" id="eqPanel" role="tabpanel">
         <p class="tip-badge eq-badge"><i class="tip-dot" aria-hidden="true"></i><span id="eqK"></span></p>
@@ -92,7 +93,7 @@
         <button type="button" class="eq-open" id="eqOpen" aria-haspopup="dialog">Ouvrir la fiche<span class="sr-only" id="eqOpenSr"></span><span aria-hidden="true"> →</span></button>
       </div>
     </div>
-    <ul class="tools" id="tools" aria-label="Outils construits"></ul>
+    <ul class="tools" id="tools" aria-label="Outils construits" hidden></ul>
   </section>
 
   <!-- 2. Carte -->

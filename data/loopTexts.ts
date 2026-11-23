@@ -7,7 +7,7 @@ export const LOOP_TEXT_DEFAULTS = {
   loopEyebrow: "Adrien Neyron · Développeur front-end Vue 3 · Accessibilité RGAA",
   loopTitle: "Trouver le cap. Concevoir le chemin.",
   loopLede: "Je conçois des expériences numériques où design, ingénierie et accessibilité avancent dans la même direction.",
-  loopToolsEyebrow: "L'atelier · Expertise, services et outils",
+  loopToolsEyebrow: "L'atelier · Offres de service",
   loopToolsTitle: "Des outils construits pour le terrain",
   loopMapEyebrow: "Les réalisations · Projets et études de cas",
   loopMapTitle: "Un parcours, des projets",

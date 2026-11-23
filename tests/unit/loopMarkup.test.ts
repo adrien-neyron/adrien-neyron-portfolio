@@ -63,7 +63,7 @@ describe('applyLoopContent', () => {
   it('un champ vide garde le texte par défaut du champ voisin', () => {
     const out = applyLoopContent(markup, { toolsHead: { title: 'Seul le titre' } })
     expect(out).toContain('<h2>Seul le titre</h2>')
-    expect(out).toContain("L'atelier · Expertise, services et outils")
+    expect(out).toContain("L'atelier · Offres de service")
   })
 
   it('échappe le HTML saisi (pas d’injection)', () => {
@@ -91,11 +91,11 @@ describe('« Explorer l’inventaire complet » (S’équiper)', () => {
   })
 })
 
-describe('HUD connecté de « S’équiper »', () => {
+describe('HUD connecté de « S’équiper » (masqué depuis le 23/11/2026, balisage conservé)', () => {
   it('onglets + panneau ARIA, dans l’ordre : lien inventaire → HUD → liste des outils', () => {
     expect(markup).toMatch(/id="eqTabs" role="tablist" aria-label="[^"]+"/)
     expect(markup).toMatch(/id="eqPanel" role="tabpanel"/)
-    expect(markup).toMatch(/<svg class="eq-wire" id="eqWire" aria-hidden="true">/)
+    expect(markup).toMatch(/<svg class="eq-wire" id="eqWire" aria-hidden="true"( hidden)?>/)
     const a = markup.indexOf('id="eqMore"'), h = markup.indexOf('id="eqHud"'), t = markup.indexOf('id="tools"')
     expect(a).toBeLessThan(h); expect(h).toBeLessThan(t)
   })

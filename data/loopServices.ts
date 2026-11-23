@@ -1,25 +1,24 @@
 /**
- * Étape 02 « L'atelier » de l'accueil, premier temps : les domaines d'intervention (20/11/2026, demande d'Adri).
+ * Étape 02 « L'atelier » de l'accueil : la vitrine des offres de service (20/11/2026 ; trois offres le 22/11, lot L5 ; seul contenu de l'étape depuis le 23/11/2026).
  * Ce sont des capacités, présentées comme telles : rien n'affirme que chaque offre a déjà été réalisée pour un client.
  * Textes par défaut (repris dans assets/loop/loop.html, test tests/unit/loopServices.test.ts) ; modifiables dans /admin › Profil
  * (champs `loopServicesTitle`, `loopServicesNote`, `loopServices`) : un champ vide reprend le texte par défaut.
  */
 export interface LoopService { title: string; lead?: string; text: string; tags: string[] }   // lead : phrase-titre de la carte (23/11/2026)
 
-export const SERVICES_TITLE_DEFAULT = "Ce que je peux construire pour vous";
-export const SERVICES_NOTE_DEFAULT = "Quatre domaines d'intervention : des capacités que je mets au service de votre projet.";
+export const SERVICES_TITLE_DEFAULT = "Ce que je peux faire pour votre équipe";
+export const SERVICES_NOTE_DEFAULT = "Trois offres pour les équipes qui développent en Vue 3 / Nuxt. Pas de grille tarifaire : on en parle d'abord.";
 
-export const SERVICES_DEFAULT: LoopService[] = [   // structure éditoriale (revue design du 23/11/2026) : surtitre « 01 — Domaine », phrase-titre, description, technologies
-  { title: "Applications web", lead: "Concevoir des outils utiles.", text: "Interfaces métier, applications SaaS, tableaux de bord et outils de gestion.", tags: ["Vue.js", "TypeScript", "Java", "API REST"] },
-  { title: "Accessibilité numérique", lead: "Rendre les interfaces accessibles.", text: "Audit, amélioration et intégration de composants conformes aux exigences RGAA et WCAG.", tags: ["RGAA", "WCAG", "ARIA", "Vitest"] },
-  { title: "Automatisation & IA", lead: "Simplifier les processus.", text: "Automatisation métier, intégration d'API et conception de workflows intelligents.", tags: ["Python", "Make", "API", "IA"] },
-  { title: "Design systems & front-end", lead: "Construire des interfaces durables.", text: "Composants réutilisables, architecture d'interface, responsive design et optimisation des performances.", tags: ["Vue.js", "TypeScript", "SCSS", "A11y"] },
+export const SERVICES_DEFAULT: LoopService[] = [   // vitrine commerciale (23/11/2026) : les trois offres du lot L5, chacune avec une phrase-titre orientée bénéfice ; aucun tarif, pas d'« audit RGAA officiel »
+  { title: "Remédiation de composants Vue 3 / Nuxt", lead: "Des composants accessibles, sans tout réécrire.", text: "Je corrige les anomalies d'accessibilité dans le code : navigation, modales, formulaires, carrousels. Chaque correction est livrée avec des tests de non-régression.", tags: ["Vue 3", "Nuxt", "TypeScript", "RGAA", "WCAG"] },
+  { title: "Garde-fou continu et formation d'équipe", lead: "Une accessibilité qui tient dans la durée.", text: "Des tests d'accessibilité (axe, Playwright) branchés sur votre intégration continue, et la formation de vos développeurs pour qu'ils tiennent le niveau seuls.", tags: ["axe-core", "Playwright", "Vitest", "CI"] },
+  { title: "Pré-audit technique de composants ou de parcours", lead: "Savoir où vous en êtes, et par où commencer.", text: "Un échantillon de pages ou un parcours critique, testé au clavier et au lecteur d'écran, avec une liste de corrections classées par priorité. Ce n'est pas un audit RGAA officiel : je ne suis pas auditeur certifié.", tags: ["Clavier", "Lecteur d'écran", "ARIA", "RGAA"] },
 ];
 
 /** Phrase-titre par défaut d'un domaine portant l'un des titres par défaut (domaines enregistrés dans l'admin avant l'ajout du champ). */
 const defaultLead = (title: string) => SERVICES_DEFAULT.find((d) => d.title.toLowerCase() === title.toLowerCase())?.lead ?? "";
 
-/** Liste saisie dans l'admin, nettoyée : titre obligatoire, 4 domaines au plus, 6 technologies au plus par domaine. Vide = défaut. */
+/** Liste saisie dans l'admin, nettoyée : titre obligatoire, 3 offres au plus, 6 technologies au plus par domaine. Vide = défaut. */
 export function cleanServices(list: unknown): LoopService[] {
   if (!Array.isArray(list)) return [];
   return list
@@ -31,5 +30,5 @@ export function cleanServices(list: unknown): LoopService[] {
     }))
     .filter((s) => s.title)
     .map((s) => ({ ...s, lead: s.lead || defaultLead(s.title) }))
-    .slice(0, 4);
+    .slice(0, 3);
 }

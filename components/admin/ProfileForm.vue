@@ -25,7 +25,7 @@ const form = ref<Profile>({
 // Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
 const savedServices = cleanServices(props.initial.loopServices);
 const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · ") })));
-while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "" });
+while (servicesInput.value.length < 3) servicesInput.value.push({ title: "", lead: "", text: "", tags: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -168,8 +168,8 @@ function onSubmit() {
           </div>
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
-          <legend class="admin-label px-1">Étape 02 « L'atelier » : domaines d'intervention (premier temps de l'étape)</legend>
-          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Un domaine sans titre n'est pas affiché ; quatre au plus. Ensuite vient « Mes instruments » (titre et paragraphe ci-dessus, outils de /admin › Outils IA).</p>
+          <legend class="admin-label px-1">Étape 02 « L'atelier » : offres de service (trois au plus)</legend>
+          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Une offre sans titre n'est pas affichée ; trois au plus. Aucun tarif. « Mes instruments » n'est plus affiché sur l'accueil.</p>
           <div>
             <label for="pr-svc-title" class="admin-label">Titre</label>
             <input id="pr-svc-title" v-model="form.loopServicesTitle" type="text" maxlength="70" class="admin-input" />
@@ -179,7 +179,7 @@ function onSubmit() {
             <input id="pr-svc-note" v-model="form.loopServicesNote" type="text" maxlength="140" class="admin-input" />
           </div>
           <div v-for="(svc, i) in servicesInput" :key="i" class="space-y-2 border-t border-[var(--line,#ccc)] pt-3">
-            <p class="admin-label">Domaine {{ String(i + 1).padStart(2, "0") }}</p>
+            <p class="admin-label">Offre {{ String(i + 1).padStart(2, "0") }}</p>
             <div>
               <label :for="`pr-svc-${i}-t`" class="admin-label">Titre</label>
               <input :id="`pr-svc-${i}-t`" v-model="svc.title" type="text" maxlength="50" class="admin-input" />
@@ -193,7 +193,7 @@ function onSubmit() {
               <textarea :id="`pr-svc-${i}-d`" v-model="svc.text" rows="2" maxlength="140" class="admin-input resize-none" />
             </div>
             <div>
-              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus)</label>
+              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus ; non affichées sur l'accueil depuis le 23/11/2026, gardées pour plus tard)</label>
               <input :id="`pr-svc-${i}-k`" v-model="svc.tags" type="text" maxlength="90" class="admin-input" />
             </div>
           </div>

@@ -93,6 +93,10 @@ let pal=palette(0);
 /* ---------- Références ---------- */
 const S=[$('#s1'),$('#s2'),$('#s3'),$('#s4')];
 const head1=$('#head1'),head2=$('#head2');
+/* « Mes instruments » retiré de L'atelier (23/11/2026, demande d'Adri : l'étape 02 est une vitrine des services, pas des compétences techniques).
+   ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
+   l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
+const ATELIER_TOOLS=false;
 let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
@@ -860,7 +864,7 @@ const tiltS={x:0,y:0,vx:0,vy:0};let lastBlinkOn=false;const MAP_LINE=new THREE.C
 function updateCompass(p,dt){
   if(!THREE_OK)return;
   if(preT0===-1&&preEl)nRot=preAngle();   // l'aiguille 3D repart de l'angle où se trouvait l'aiguille HTML
-  const tools=p>=CS&&p<.25;
+  const tools=ATELIER_TOOLS&&p>=CS&&p<.25;   // balayage de l'aiguille vers les outils : seulement avec « Mes instruments »
   let target=0;
   if(tools){
     const idx=clamp(Math.floor((p-CS)/CST),0,TOOLS.length-1);target=-TOOLS[idx].a*Math.PI/180;
@@ -2428,8 +2432,8 @@ function draw(p,dt){
   head2.style.opacity=split?trap(p,.105,.125,.19,.20):trap(p,.08,.11,.24,.28);
   /* L'atelier en deux temps (20/11/2026, demande d'Adri) : les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB) avec
      les outils reliés aux boutons de la montre ; la carte des outils, le fil et les boutons n'arrivent qu'au second temps (eqVis) */
-  {const ab=split?sm(.148,.158,p):sm(.165,.18,p);eqAB=ab;setVisible(eqAEl,1-ab);setVisible(eqBEl,ab)}   // le titre « S'équiper » attend que l'accroche ait disparu
-  $('#eqMore').classList.toggle('on',+head2.style.opacity>=.05);   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
+  {const ab=!ATELIER_TOOLS?0:split?sm(.148,.158,p):sm(.165,.18,p);eqAB=ab;setVisible(eqAEl,1-ab);setVisible(eqBEl,ab)}   // le titre « S'équiper » attend que l'accroche ait disparu
+  $$('#head2 .eq-more').forEach(e=>e.classList.toggle('on',+head2.style.opacity>=.05));   // « Parler de votre besoin » (offres) et lien d'inventaire (masqué) suivent le fondu du bloc   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
   placeHud(S[0].style.visibility==='visible'?p:-1);   // lien « Explorer l'inventaire complet » : dans le bloc du titre, visible (et focalisable) avec lui
   ghostGuard();
   chips.forEach((c,i)=>{
@@ -3060,7 +3064,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
 const tourEl=$('#tour'),tourLbl=$('#tourLbl'),tPause=$('#tPause'),tSkip=$('#tSkip'),tStop=$('#tStop'),tPauseIc=$('#tPauseIc');
 const TOUR={on:false,paused:false,hold:0,i:0,pts:[],phase:'dwell',t:0,dw:0,y0:0,y1:0,dur:1,raf:0,last:0,hide:0};
 function tourPlan(){
-  const sp=LAY.sx>0&&!staticMode,pts=[{p:0,move:0,dwell:.9,name:'Le cap'},{p:.135,move:3.2,dwell:4.2,name:'L\'atelier · domaines d\'intervention'},{p:sp?.175:.205,move:1.6,dwell:3.6,name:'L\'atelier · mes instruments'}];   // L'atelier en deux temps (20/11/2026)
+  const sp=LAY.sx>0&&!staticMode,pts=[{p:0,move:0,dwell:.9,name:'Le cap'},{p:.135,move:3.2,dwell:5,name:'L\'atelier · les offres'}];if(ATELIER_TOOLS)pts.push({p:sp?.175:.205,move:1.6,dwell:3.6,name:'L\'atelier · mes instruments'});   // L'atelier en deux temps (20/11/2026)
   PARC.stopPs().forEach((s,i)=>pts.push({p:s.p,move:i===0?3.4:2.4,dwell:i===0?2.2:3.6,name:s.name}));
   pts.push({p:.64,move:4,dwell:4.5,name:'Le parcours'},{p:.875,move:4.6,dwell:5.5,name:'La prochaine cordée'},{p:.918,move:2.4,dwell:3,name:'Recommencer'});
   return pts;
