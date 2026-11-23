@@ -440,3 +440,12 @@ Vérifié : `npm test` (274/274), captures 1440 × 900 jour et nuit sans erreur 
 ### EVOL Compas : compas posé sur la roche (23/11/2026)
 Tant que la photo du hero est visible (`gnd = phK × face`), le compas est couché de 23° en arrière (`COMPASS_TILT` .4, appliqué à `group.rotation.x`), ne se balance plus au repos et ne suit la souris qu'à 25 % ; une ombre portée sur la pente (`rockShadow`, décalée en bas à droite, lumière en haut à gauche) et une ombre de contact sous le bord bas (`contactShadow`) le relient au décor. Les deux ombres sont dans `scene3` (pas dans `group`) : elles suivent position et échelle du compas mais pas sa rotation verticale. Tout s'efface avec la photo, avant la plongée (pose de face inchangée pour la carte).
 Limite : la photo actuelle (`hero-gorge-*`) montre un canyon lointain à l'endroit du compas, sans surface proche ; l'ombre ne suffit pas à donner l'impression d'un objet posé. Il faut une photo avec un rocher au premier plan sous le compas (comme l'image de référence d'Adri) : décision en attente.
+
+### Nouvelle photo du hero : le rocher (23/11/2026)
+Photos générées par Adri d'après `docs/hero-photo-rocher.md` (jour doré, nuit au clair de lune, même cadrage), converties avec `cwebp` (q 82 / 78) en `public/loop/hero-roc-{light,dark}.webp` (2000 × 1125, 159 Ko / 73 Ko) et `-m` (1000 × 563, 52 Ko / 22 Ko), plus légères que `hero-gorge-*` (conservées). Pas de passage par `scripts/hero-gorge.py` : son nettoyage était propre aux anciennes images et les nouvelles sont déjà aux couleurs de la charte.
+- Le dessus du rocher tombe sous le compas (bord bas du compas ≈ 66 % de la hauteur) : il est posé dessus, ombre de contact comprise.
+- `--hero-top` mesuré : jour `#DFD4C9` ; nuit mesurée `#4A4F65`, ramenée à `#2B3045` car sur `#4A4F65` le logo « Cordée » (`--brand` `#EE9468`) n'atteignait que ≈ 3,6:1 (≈ 5,9:1 maintenant). Le bandeau `.htop` assombrit donc le haut du ciel de nuit en fondu.
+- Zone du texte (tiers gauche, 40–60 % de hauteur) : jour `#F0CFAE` (titre `--fg` ≈ 11:1), nuit `#534D57` (titre ≈ 7:1), avant même le voile `--hero-scrim`.
+- Nuit : lumières du compas × 0,55 (`caseLights`, `applyDialTheme`) en plus des reflets × 0,35, pour la lumière de lune.
+
+Vérifié : `npm test` (274/274), captures 1440 × 900 jour et nuit et 390 × 844 (mobile, jour) sans erreur JS. Non vérifié : Lighthouse (poids de l'image LCP plus faible qu'avant), vrai téléphone, mobile de nuit.

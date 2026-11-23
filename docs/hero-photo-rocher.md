@@ -26,3 +26,6 @@ Générer **deux images du même cadrage**, format paysage 16:10 ou 16:9, sans t
 5. Vérifier les contrastes du texte de gauche sur la nouvelle photo (voile `--hero-scrim`) et la version mobile (`-m`).
 
 Provenance : image générée ; ne pas retirer les marqueurs de provenance éventuels (même règle que `hero-gorge`).
+
+## Fait (23/11/2026)
+Images livrées par Adri, intégrées en `hero-roc-*` (conversion `cwebp`, sans `hero-gorge.py`). Détails : `docs/ecran-accueil-corde.md` (« Nouvelle photo du hero : le rocher »).

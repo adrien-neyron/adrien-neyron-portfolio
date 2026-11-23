@@ -50,7 +50,7 @@ let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaq
 let tNow=0, pS=0, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
-let mx=0,my=0,sapMat=null,domeMat=null,domeMesh=null;const caseMats=[];   // métaux du compas : reflets atténués la nuit (applyDialTheme)
+let mx=0,my=0,sapMat=null,domeMat=null,domeMesh=null;const caseMats=[],caseLights=[];   // métaux du compas : reflets atténués la nuit (applyDialTheme)
 
 /* ---------- Palettes par moment de la journée ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -521,6 +521,7 @@ function initThree(){
   const l1=new THREE.PointLight(0xFFD9B0,.9,34);l1.position.set(-6,3,4);scene3.add(l1);
   const l2=new THREE.PointLight(0xE26D3B,1.1,34);l2.position.set(6,1,3);scene3.add(l2);   // contre-jour cuivré à droite (la roche de la photo)
   const l3=new THREE.PointLight(0xC8743E,.5,24);l3.position.set(0,-5,4);scene3.add(l3);
+  scene3.children.filter(o=>o.isLight).forEach(o=>{o.userData.i=o.intensity;caseLights.push(o)});   // nuit : éclairage du compas atténué (applyDialTheme), scène au clair de lune
   const env=makeWarmEnv(),brushed=makeBrushed();
   /* Objet horloger : boîtier épais et arrondi en bronze satiné, lunette polie en relief avec un plat gravé, colliers et poussoirs en bronze ;
      reflets d'un environnement chaud (ciel ivoire, roche cuivrée, sol brun) au lieu de l'environnement froid de l'ancienne montre. */
@@ -598,7 +599,7 @@ function makeNeedle(){
 }
 function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   if(!dialTex)return;
-  caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?1:.35)});   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
+  caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?1:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?1:.55)});   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
