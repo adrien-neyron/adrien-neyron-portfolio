@@ -1602,3 +1602,21 @@ html.at-hero:not(.wf-nav) .altrail .rcap,html:not(.loop-live) .altrail .rcap{poi
 #dlgTool .sh-xr:active{box-shadow:none;transform:rotate(90deg) scale(.95)}
 #dlgTool .sh-xr svg{width:14px;height:14px}
 @media (prefers-reduced-motion:reduce){#dlgTool .sh-xr{transition:background-color .2s}#dlgTool .sh-xr:hover,#dlgTool .sh-xr:active{transform:none}}
+
+/* Offres de L'atelier : apparition et micro-interactions (23/11/2026). Classes posées par loop.js sur #svcList : svc-anim (animation permise :
+   ni vue statique ni mouvement réduit), in (entrée dans la section, après la migration du compas), done (cascade terminée : le survol répond
+   sans délai). Uniquement transform et opacity pour le mouvement ; visibility empêche le focus clavier sur une carte encore invisible.
+   Sans JavaScript, sans svc-anim : cartes visibles d'emblée. */
+.svc-anim .svc-i{transition:opacity .55s cubic-bezier(.2,.7,.2,1),transform .55s cubic-bezier(.2,.7,.2,1),visibility 0s,border-color .22s ease,background-color .22s ease}
+.svc-anim:not(.in) .svc-i{opacity:0;transform:translateY(16px);visibility:hidden;transition:none}
+.svc-anim.in:not(.done) .svc-i:nth-child(2){transition-delay:.1s}
+.svc-anim.in:not(.done) .svc-i:nth-child(3){transition-delay:.2s}
+.svc-anim.in:not(.done) .svc-i:nth-child(4){transition-delay:.3s}
+.svc-anim.done .svc-i{transition-duration:.22s,.22s,0s,.22s,.22s}
+/* survol et focus clavier : 3 px vers le haut au plus, bordure renforcée, fond un peu plus lumineux, flèche du lien qui avance ; ni zoom ni rotation */
+.svc-anim.done .svc-i:hover,.svc-anim.done .svc-i:focus-within{transform:translateY(-3px)}
+.svc-i:hover,.svc-i:focus-within{border-color:color-mix(in srgb,var(--fg) 30%,transparent);background-color:color-mix(in srgb,var(--bg) 72%,transparent)}
+.svc-prio:hover,.svc-prio:focus-within{border-color:var(--acc-text)}
+.svc-i:hover .svc-x>summary::after,.svc-i:focus-within .svc-x>summary::after{transform:translateX(3px)}
+.svc-i .svc-x[open]>summary::after{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.svc-i{transition:border-color .2s,background-color .2s}.svc-i:hover,.svc-i:focus-within{transform:none}.svc-i:hover .svc-x>summary::after,.svc-i:focus-within .svc-x>summary::after{transform:none}}

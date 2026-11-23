@@ -97,7 +97,7 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
-let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -2443,6 +2443,13 @@ function draw(p,dt){
   head2.style.opacity=split?trap(p,.105,.125,.19,.20):trap(p,.08,.11,.24,.28);
   /* L'atelier en deux temps (20/11/2026, demande d'Adri) : les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB) avec
      les outils reliés aux boutons de la montre ; la carte des outils, le fil et les boutons n'arrivent qu'au second temps (eqVis) */
+  /* Apparition des offres (23/11/2026, revue « animations et micro-interactions ») : après la migration du compas (hkMove ≥ .95 sur grand écran)
+     et une fois le bloc de L'atelier presque opaque, la liste reçoit .in (cascade CSS de 100 ms entre les cartes, 550 ms ease-out), puis .done
+     (le survol répond sans délai). Elle ne se rejoue qu'après être vraiment sorti de la section (bloc sous 5 %), dans un sens ou dans l'autre :
+     pas de relance à chaque petit défilement. Ni cascade ni translation sous mouvement réduit ou en vue statique (cartes visibles d'emblée). */
+  if(svcListEl){const anim=!staticMode&&!reduce,o=+head2.style.opacity||0;svcListEl.classList.toggle('svc-anim',anim);
+    if(anim&&o>=.9&&(!split||hkMove>=.95)&&!svcListEl.classList.contains('in')){svcListEl.classList.add('in');clearTimeout(svcT);svcT=setTimeout(()=>svcListEl.classList.add('done'),1000)}
+    else if(o<.05&&svcListEl.classList.contains('in')){svcListEl.classList.remove('in','done');clearTimeout(svcT)}}
   {const ab=!ATELIER_TOOLS?0:split?sm(.148,.158,p):sm(.165,.18,p);eqAB=ab;setVisible(eqAEl,1-ab);setVisible(eqBEl,ab)}   // le titre « S'équiper » attend que l'accroche ait disparu
   $$('#head2 .eq-more').forEach(e=>e.classList.toggle('on',+head2.style.opacity>=.05));   // « Parler de votre besoin » (offres) et lien d'inventaire (masqué) suivent le fondu du bloc   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
   placeHud(S[0].style.visibility==='visible'?p:-1);   // lien « Explorer l'inventaire complet » : dans le bloc du titre, visible (et focalisable) avec lui

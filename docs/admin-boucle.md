@@ -817,3 +817,12 @@ Revue design sur la fenêtre `#dlgTool` (bleu nuit, gardée) :
 - **B. Prestations éditoriales** : `#toolP` devient une liste numérotée `<ol>` (numéros « 01. » terracotta en monospace, filet fin entre les lignes, plus de blocs encadrés qui ressemblaient à des boutons) ; technologies en une ligne « MAKE · PYTHON · API… » (plus de pastilles gravées ni d'animation).
 - **C. Fermeture sobre** : cercle fin terracotta `#E26D3B` (≈ 5:1 sur le fond), fond bleu nuit à peine éclairci, croix 14 px, rotation de 90° au survol (aucune sous mouvement réduit) ; plus d'aspect métal 3D.
 Le même dialogue sert aux fiches d'outils (désactivés) et aux rares fiches ouvertes depuis la boucle : elles prennent le même style. Vérifié : `npm test` (278/278), capture 1440 × 900 avec survol du bouton de fermeture.
+
+### Offres : apparition et micro-interactions (23/11/2026)
+- **Séquence** respectée : les cartes du cadran se ferment au début du glissement du compas ; le compas migre (p .09 → .125) ; le bloc de L'atelier apparaît ; puis les offres entrent en cascade (`#svcList.in`, posé quand `#head2` ≥ 90 % d'opacité et, sur grand écran, `hkMove` ≥ .95).
+- **Entrée** : opacité 0 → 1 et translation de 16 px, 550 ms `cubic-bezier(.2,.7,.2,1)`, 100 ms entre les cartes, dans l'ordre 01 → 04. `visibility` hidden tant qu'une carte est invisible (pas de focus clavier dessus). Classe `.done` après 1 s : le survol répond sans délai.
+- **Relance** : seulement après être sorti de la section (`#head2` sous 5 %, en avançant ou en revenant) ; un petit défilement ne relance rien.
+- **Survol et focus clavier** : −3 px au plus, bordure renforcée (terracotta pleine sur les offres prioritaires), fond un peu plus lumineux, flèche de « Voir les prestations » qui avance de 3 px ; ni zoom ni rotation. Focus clavier : viseur WAYFINDER existant.
+- **Mouvement réduit et vue statique** : pas de classe `svc-anim`, cartes visibles d'emblée, pas de translation (seules bordure et fond changent au survol). Sans JavaScript : cartes visibles.
+- Uniquement `transform` et `opacity` pour le mouvement ; aucune dépendance. Compas, fonds, structure des cartes, textes et palette inchangés.
+Vérifié (Playwright) : bureau 1440 × 900 (cascade 01 → 04, pas de relance au petit défilement, remise à zéro au retour au premier écran puis relance), mouvement réduit (cartes visibles d'emblée), mobile 390 × 844 (même cascade), focus clavier dans la première carte ; `npm test` 278/278.
