@@ -208,7 +208,7 @@ The hero background is now `public/loop/hero-roc-{light,dark}{,-m}.webp` (Gemini
 The right rail `.altrail` (logic unchanged: position, two-level map, keyboard) now has a 1 px line, 7 px circle step marks filled once passed (`.tk.past`), a terracotta round marker `.rmk` (`--wf-c`) instead of the arrow cursor, and a numbered capsule `#railCap` / `#railCapN` left of the marker: arrow on hover, click = next `#railNav` button (mouse shortcut; the rail stays `aria-hidden`, not focusable). Off the map `.wcur` shows the step name only; capsule hidden on the map and inert on the first screen / touch. Old `.altrail .dot svg` rules no longer apply (stronger selectors on `.rcap-a`). Details: `docs/wayfinder.md`.
 
 ### Dial centre = guided-tour trigger (23/11/2026)
-The dial centre (`.dial-go`, built next to the N E S O zones, placed by `placeHot`) is a second trigger of the **existing** guided tour: hover = thin terracotta ring + « Visite guidée » label; click = two expanding waves then `startTour()` (same as `#cta`). Mouse/touch shortcut (`aria-hidden`, not tabbable; keyboard equivalent = `#cta`), hidden during the tour and in static view. Don't build a second navigation. Details: `docs/ecran-accueil-corde.md`.
+The dial centre (`.dial-go`, built next to the N E S O zones, placed by `placeHot`) is a second trigger of the **existing** guided tour: nothing on hover (cursor only, 23/11/2026); click = two expanding waves + « Visite guidée » label then `startTour()` (same as `#cta`). Mouse/touch shortcut (`aria-hidden`, not tabbable; keyboard equivalent = `#cta`), hidden during the tour and in static view. Don't build a second navigation. Details: `docs/ecran-accueil-corde.md`.
 
 ### Watch strap — removed (23/11/2026)
 The strap, buckle, keepers and lugs of the hero watch were removed with EVOL Compas (Adri's request): the compass is a standalone object. `buildStrapRing`, `makeLoopStrap`, `makeStrap`, `strapApply`, `strapLow` lift are gone; the old construction stays described in `docs/ascension-boucle.md`. Don't reintroduce a strap.
@@ -260,6 +260,9 @@ Site-wide (home + pages), keyboard only (first Tab, or a focus move < 0.4 s afte
 
 ### No invisible element in the Tab order (18/11/2026)
 `ghostGuard` in `loop.js` (called from `draw`, every 100 ms at most): each interactive block of `GHOST_SEL` (`#head1`, `#head2`, `#eqHud`, `.pl-stages`, `.pl-dock`, `#plMore`, `#stopCard`, `#s3`, `#bivtext`, `#restart`, `.hot`) becomes `inert` while its real opacity (product of ancestors) is under 35 %; never in static view. Audit found nothing obsolete (nothing deleted). **A new interactive block that fades by opacity must be added to `GHOST_SEL`** (tested: each selector exists). Menu underline: « Étapes » / « Outils » use the same solid 1 px underline as « Projets » (hover, keyboard focus, open menu), home and pages. Details: `docs/ecran-accueil-corde.md`.
+
+### Skip link never covers content (23/11/2026)
+While `.skip` has focus, `header.top` (and `#head1` under 900 px) shift down 60 px (`translate`, `:has(.skip:focus)`), so the link covers nothing.
 
 ### Skip link vs logo (18/11/2026)
 On the home, « Aller au contenu » (`.skip`) focuses the **current scene's heading** (`HW[curName]`, no scroll, no scene change; static view: first scene heading below the header; `#main` without JS), so it no longer duplicates the « Cordée » logo, which still returns to the start. Details: `docs/ecran-accueil-corde.md`.

@@ -488,3 +488,7 @@ Demande d'Adri : le centre du compas lance la visite guidée **existante** (pas 
 - Au clic : deux ondes terracotta qui s'élargissent (0,56 s) avec le libellé, puis `startTour()`, la même fonction que le bouton « Lancer la visite guidée » : même parcours, même barre (étape n / total, étape suivante, pause, arrêt), mêmes sections.
 - Accessibilité : raccourci souris / tactile (`aria-hidden`, `tabindex=-1`), l'équivalent clavier reste le bouton `#cta`. Sous mouvement réduit : pas d'onde (et la vue statique, sans visite, le masque).
 Vérifié (Playwright, 1440 × 900) : survol, onde au clic, visite démarrée (« 2/12 · L'atelier · les offres »), étape suivante, arrêt ; `npm test` 278/278.
+
+### « Aller au contenu » sans recouvrement ; centre du cadran sans effet au survol (23/11/2026)
+- **Lien d'évitement** : tant que « Aller au contenu » (`.skip`) a le focus, l'en-tête descend de 60 px sous lui (`html:has(.skip:focus) header.top{translate:0 60px}`) et, sous 900 px, le bloc d'accroche `#head1` aussi (son surtitre est juste sous l'en-tête). Propriété `translate`, distincte des `transform` existants ; retour dès que le lien est activé ou quitté ; sans animation sous mouvement réduit. Vérifié : aucun chevauchement avec le logo, le menu, le surtitre ni le titre en 1440 × 900 et 390 × 844.
+- **Centre du cadran** : plus d'anneau ni de libellé au survol (il ressemblait à un focus visible) ; seul le curseur change. Ondes et libellé « Visite guidée » restent au clic, avant le départ de la visite.
