@@ -14,7 +14,7 @@ export interface LoopService {
   examples?: string;    // ligne libre « Exemples : … » ou « Références : … » (fiche)
 }
 
-export const SERVICES_TITLE_DEFAULT = "Ce que je peux faire pour vous";
+export const SERVICES_TITLE_DEFAULT = "Ce que je peux construire pour vous.";   // choix d'Adri (23/11/2026) : cohérent avec le positionnement de développeur indépendant et Cordée
 export const SERVICES_NOTE_DEFAULT = "Quatre offres, deux priorités : des outils pensés pour votre activité et du temps gagné sur les tâches répétitives. Pas de grille tarifaire : on en parle d'abord.";
 
 export const SERVICES_DEFAULT: LoopService[] = [   // offres définitives d'Adri (23/11/2026)
