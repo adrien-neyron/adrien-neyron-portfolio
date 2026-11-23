@@ -457,3 +457,12 @@ Retour de revue : le compas flottait encore un peu au-dessus du rocher, son poid
 - **Luminosité** : de jour, lumières ×.88 et reflets ×.85 (`applyDialTheme`), cadran ivoire −9 % sur la roche (`dialMesh`, non éclairé), plat gravé de la lunette en bronze mat (il virait au blanc sous le ciel clair).
 
 Vérifié : `npm test` (274/274), captures 1440 × 900 jour et nuit sans erreur JS.
+
+### Cartes du cadran : ton éditorial et apparition progressive (23/11/2026)
+Demande d'Adri : apparition plus progressive, plus de « Ex. », une vraie tonalité éditoriale.
+- **Structure** (`#tip`) : surtitre `.tip-k` (point cardinal « Nord », mono capitales, filet), titre `.tip-t` (serif italique 26 px), chapô `.tip-l` (Inter 14,5 px), paragraphe `.tip-d` sous un filet (Inter 13,5 px, `--hud-muted`). Le préfixe « Ex. » est supprimé ; le badge à point clignotant, le reflet holographique et les lignes de balayage aussi (verre sombre calme, mêmes jetons : contrastes testés inchangés). Largeur max. 290 px.
+- **Textes** (`HOT` dans `loop.js`, fixes) : chapôs réécrits en phrases (« Garder le cap quand un bug bloque tout. », « Comprendre avant de construire. », « Rester clair sous la pression. », « Apprendre en construisant. »), mêmes faits dans les paragraphes ; « une montre 3D » devient « un compas 3D ».
+- **Apparition** : la carte glisse et se pose en .55 s, puis surtitre, titre, chapô et paragraphe arrivent en cascade (.12 / .2 / .3 / .42 s, classe `.rv` rejouée à chaque changement de point). Sous mouvement réduit : simple fondu, sans délai.
+- Lecteur d'écran : le bouton de zone garde le titre comme nom ; surtitre et titre de la carte sont `aria-hidden`, chapô et paragraphe sont la description (`aria-describedby="tip"`).
+- Corrigé au passage : `aria-pressed="false"` initial des zones était neutralisé par un commentaire `//` en milieu de ligne.
+Limite connue (inchangée) : sur grand écran, la carte d'« Est » passe sous le cadran et en recouvre le bas, faute de place à droite du compas.

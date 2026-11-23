@@ -2751,16 +2751,16 @@ setDlg.addEventListener('close',()=>{root.style.overflow=''});
 
 
 /* ---------- Points d'interaction : qualités aux points cardinaux, compétences, expérience ---------- */
-const HOT={   // t : titre (badge de l'infobulle), d : phrase principale, x : exemple court (textes fixes, pas dans /admin)
-  n:{x:'Un bug bloquant en production : je le reproduis, je l\'isole, je le corrige, puis un test l\'empêche de revenir.',t:'Résilience',d:'Cap fixe face aux bugs.',b:0,p:[0,1.40],r:.42},
-  e:{x:'Avant de coder, je reformule le besoin avec l\'équipe pour vérifier qu\'on parle de la même chose.',t:'Écoute active',d:'Collaboration d\'équipe.',b:90,p:[1.36,0],r:.42},
-  s:{x:'Une livraison serrée : je découpe, je garde l\'essentiel et je tiens l\'équipe informée.',t:'Stabilité',d:'Gestion de la pression.',b:180,p:[0,-1.46],r:.40},
-  o:{x:'Ce portfolio : une montre 3D en Three.js, apprise en la construisant.',t:'Ouverture d\'esprit',d:'Curiosité technique.',b:270,p:[-1.36,0],r:.42}
+const HOT={   // ton éditorial (23/11/2026) : k surtitre (point cardinal), t titre, d chapô, x paragraphe (textes fixes, pas dans /admin ; plus de « Ex. »)
+  n:{k:'Nord',t:'Résilience',d:'Garder le cap quand un bug bloque tout.',x:'En production, je reproduis le problème, je l\'isole, je le corrige. Puis un test l\'empêche de revenir.',b:0,p:[0,1.40],r:.42},
+  e:{k:'Est',t:'Écoute active',d:'Comprendre avant de construire.',x:'Avant d\'écrire une ligne, je reformule le besoin avec l\'équipe pour vérifier que nous parlons de la même chose.',b:90,p:[1.36,0],r:.42},
+  s:{k:'Sud',t:'Stabilité',d:'Rester clair sous la pression.',x:'Quand la livraison se resserre, je découpe, je garde l\'essentiel et je tiens l\'équipe informée.',b:180,p:[0,-1.46],r:.40},
+  o:{k:'Ouest',t:'Ouverture d\'esprit',d:'Apprendre en construisant.',x:'Ce portfolio en est la preuve : un compas 3D en Three.js, appris pièce par pièce.',b:270,p:[-1.36,0],r:.42}
 };
-const tip=$('#tip'),tipT=$('#tipT'),tipD=$('#tipD'),tipK=$('#tipK');   // badge = titre de la zone, gras = phrase, dessous = exemple
+const tip=$('#tip'),tipT=$('#tipT'),tipD=$('#tipD'),tipK=$('#tipK'),tipL=$('#tipL');let tipShown=null;   // surtitre, titre, chapô, paragraphe
 const hotEls=Object.keys(HOT).map(k=>{
   const b=document.createElement('button');b.type='button';b.className='hot';b.dataset.k=k;
-  b.setAttribute('aria-label',HOT[k].t);   // phrase et exemple : lus via aria-describedby → #tip au focus (pas de répétition)b.setAttribute('aria-pressed','false');
+  b.setAttribute('aria-label',HOT[k].t);b.setAttribute('aria-pressed','false');   // chapô et paragraphe : lus via aria-describedby → #tip au focus (surtitre et titre aria-hidden : pas de répétition du nom)
   S[0].appendChild(b);return b;
 });
 let aimK=0;   // pivot de la montre vers l'utilisateur pendant la visée d'une zone (survol, focus, clic)
@@ -2768,7 +2768,9 @@ function refreshAim(){
   aimKey=pinnedKey||hoverKey;
   hotEls.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.k===pinnedKey));if(b.dataset.k===aimKey)b.setAttribute('aria-describedby','tip');else b.removeAttribute('aria-describedby')});
   if(dialAimK!==aimKey&&dialTex){dialAimK=aimKey;makeDial();dialTex.needsUpdate=true}
-    if(aimKey){const H=HOT[aimKey];tipK.textContent=H.t;tipT.textContent=H.d;tipD.textContent=H.x;tip.classList.add('on')}else tip.classList.remove('on');
+    if(aimKey){const H=HOT[aimKey];if(tipShown!==aimKey){tipShown=aimKey;tipK.textContent=H.k;tipT.textContent=H.t;tipL.textContent=H.d;tipD.textContent=H.x;
+      tip.classList.remove('rv');void tip.offsetWidth;requestAnimationFrame(()=>{if(tipShown)tip.classList.add('rv')})}   // cascade rejouée à chaque nouveau point
+      tip.classList.add('on')}else{tip.classList.remove('on','rv');tipShown=null}
 }
 hotEls.forEach(b=>{
   const k=b.dataset.k;
