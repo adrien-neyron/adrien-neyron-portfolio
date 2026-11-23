@@ -15,7 +15,7 @@ export interface LoopService {
 }
 
 export const SERVICES_TITLE_DEFAULT = "Ce que je peux construire pour vous.";   // choix d'Adri (23/11/2026) : cohérent avec le positionnement de développeur indépendant et Cordée
-export const SERVICES_NOTE_DEFAULT = "Quatre offres, deux priorités : des outils pensés pour votre activité et du temps gagné sur les tâches répétitives. Pas de grille tarifaire : on en parle d'abord.";
+export const SERVICES_NOTE_DEFAULT = "Des solutions numériques conçues pour simplifier votre activité, structurer vos outils et vous faire gagner du temps.";
 
 export const SERVICES_DEFAULT: LoopService[] = [   // offres définitives d'Adri (23/11/2026)
   { title: "Applications métier", priority: true, lead: "Vos outils, pensés pour votre activité.", text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
