@@ -1581,3 +1581,24 @@ html.loop-on.at-hero:not(.wf-nav) .altrail .rcap,html.loop-on:not(.loop-live) .a
 @media (hover:none){html.loop-on .altrail .rcap{pointer-events:none}}
 @media (max-width:899px){html.loop-on .altrail .rcap{display:none}}   /* écran étroit : la barre longe le contenu, la capsule le recouvrirait (le libellé vertical garde le nom de l'étape) */
 @media (prefers-reduced-motion:reduce){html.loop-on .altrail .tk,html.loop-on .altrail .rcap,html.loop-on .altrail .dot .rcap .rcap-a{transition:none}}
+
+/* Fiche détaillée (#dlgTool : offres de L'atelier et projets de la carte), revue design du 23/11/2026 :
+   A. la monospace devient un accent : titre en serif (inchangé), description, prestations et note en sans-serif ; surtitre, numéros,
+      statut, technologies et références restent en monospace ;
+   B. les prestations ne ressemblent plus à des boutons : liste numérotée éditoriale (numéros terracotta en monospace, filet fin entre les lignes),
+      technologies en une ligne de texte séparée par des points médians ;
+   C. bouton de fermeture sobre : cercle fin terracotta, fond bleu nuit à peine éclairci, croix discrète, légère rotation au survol. */
+html.loop-on #dlgTool .lead{font:400 17px/1.65 Inter,system-ui,sans-serif;color:#E6F4F1}
+html.loop-on #dlgTool .tool-note{font:500 12px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:#B9C2CA}
+html.loop-on #dlgTool .tool-pts{counter-reset:pt;gap:0;margin:2px 0 18px}
+html.loop-on #dlgTool .tool-pts li{counter-increment:pt;display:grid;grid-template-columns:2.4em 1fr;align-items:baseline;padding:10px 0;border:0;border-bottom:1px solid rgba(230,244,241,.1);border-radius:0;background:none;font:400 15.5px/1.55 Inter,system-ui,sans-serif;color:#E6F4F1}
+html.loop-on #dlgTool .tool-pts li:last-child{border-bottom:0}
+html.loop-on #dlgTool .tool-pts li::before{content:counter(pt,decimal-leading-zero) ".";font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;color:#F0A27A}
+html.loop-on #dlgTool .tool-tags{gap:0;margin:0 0 8px}
+html.loop-on #dlgTool .tool-tags li{padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-shadow:none;animation:none;font:500 11.5px/1.8 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#C9D4DA}
+html.loop-on #dlgTool .tool-tags li+li::before{content:"·";margin:0 .7em;color:#F0A27A}
+html.loop-on #dlgTool .sh-xr{background:#1A2638;border:1px solid #E26D3B;color:#E6F4F1;box-shadow:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),background-color .25s ease}
+html.loop-on #dlgTool .sh-xr:hover{background:#22324A;transform:rotate(90deg)}
+html.loop-on #dlgTool .sh-xr:active{box-shadow:none;transform:rotate(90deg) scale(.95)}
+html.loop-on #dlgTool .sh-xr svg{width:14px;height:14px}
+@media (prefers-reduced-motion:reduce){html.loop-on #dlgTool .sh-xr{transition:background-color .2s}html.loop-on #dlgTool .sh-xr:hover,html.loop-on #dlgTool .sh-xr:active{transform:none}}

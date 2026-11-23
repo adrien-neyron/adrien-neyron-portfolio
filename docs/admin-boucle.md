@@ -810,3 +810,10 @@ Vérifié : `npm test` (278/278) ; captures 1920 × 1080, 1536 × 864, 1440 × 9
 - **Sous-titre** (23/11/2026, choix d'Adri) : « Des solutions numériques conçues pour simplifier votre activité, structurer vos outils et vous faire gagner du temps. » La phrase sur l'absence de grille tarifaire est retirée (elle attirait l'attention sur les tarifs) ; toujours aucun tarif affiché. Un sous-titre enregistré dans /admin › Profil prime.
 - **Titre sur une ligne** (23/11/2026, demande d'Adri) : `white-space:nowrap` et taille plafonnée par la largeur de la colonne (`#head2 .eq-a` en conteneur, `min(clamp(24px,2.5vw,36px),6cqi)`) ; mesuré : une ligne, sans débordement, de 1920 × 1080 à 320 × 640 (≈ 26 px sur grand écran, 17 à 21 px sur mobile).
 - **Offres prioritaires plus distinctives** (23/11/2026, revue design), sans changer leur taille : filet terracotta de 2 px en haut, bordure plus marquée, léger voile chaud en tête de carte, badge plein (texte `--bg` sur `--acc-text`, ≈ 5,4:1 jour, 6:1 nuit).
+
+### Fiche détaillée des offres : lecture et sobriété (23/11/2026)
+Revue design sur la fenêtre `#dlgTool` (bleu nuit, gardée) :
+- **A. Monospace en accent seulement** : description (`.lead`) et prestations en Inter ; titre en serif (inchangé) ; surtitre, numéros, statut « Offre prioritaire », technologies et ligne d'exemples ou de références en JetBrains Mono.
+- **B. Prestations éditoriales** : `#toolP` devient une liste numérotée `<ol>` (numéros « 01. » terracotta en monospace, filet fin entre les lignes, plus de blocs encadrés qui ressemblaient à des boutons) ; technologies en une ligne « MAKE · PYTHON · API… » (plus de pastilles gravées ni d'animation).
+- **C. Fermeture sobre** : cercle fin terracotta `#E26D3B` (≈ 5:1 sur le fond), fond bleu nuit à peine éclairci, croix 14 px, rotation de 90° au survol (aucune sous mouvement réduit) ; plus d'aspect métal 3D.
+Le même dialogue sert aux fiches d'outils (désactivés) et aux rares fiches ouvertes depuis la boucle : elles prennent le même style. Vérifié : `npm test` (278/278), capture 1440 × 900 avec survol du bouton de fermeture.
