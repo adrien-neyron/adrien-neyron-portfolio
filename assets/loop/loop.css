@@ -1292,6 +1292,8 @@ html.loop-on body.static #restart span{font-size:14px;color:var(--fg);text-shado
    Invisible tant que l'image n'est pas chargée (la photo CSS reste dessous) ; absent sans curseur fin / sous 900 px / en mouvement réduit. */
 html.loop-on .hphoto .hrelief{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease}
 html.loop-on .hphoto .hrelief.on{opacity:1}
+html.loop-on .hphoto .rshade{position:absolute;inset:0;z-index:2;width:100%;height:100%;display:block;pointer-events:none;mix-blend-mode:multiply}   /* ombre du compas dans la photo (loop.js, shadeDraw) : z 2, au-dessus du relief (z 1, ajouté après dans le DOM) et sous le voile ::after (peint après les enfants) ; « produit » : assombrit la roche sans la masquer */
+html.loop-on body.static .hphoto .rshade{display:none}
 html.loop-on body.static .hphoto .hrelief{display:none}
 
 /* Premier écran épuré (17/11/2026) : tant que le visiteur n'a pas quitté le haut de page (classe at-hero sur <html>, posée par initHeroClean),

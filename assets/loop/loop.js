@@ -343,7 +343,7 @@ function drawAurora(t){if(!auroraGL)return;auroraGL.uniform2f(auroraU.res,aurora
 function webglOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}}
 const THREE_OK=!!THREE&&webglOK();
 const cv=$('#compassCanvas');
-let rockShadow=null,contactShadow=null,contactCore=null,dialMesh=null,skyK=-1;const COMPASS_TILT=.4,COMPASS_YAW=.12,COMPASS_ROLL=-.05,_shB=THREE?new THREE.Vector3():null;   // compas couché de 23° contre la roche au premier écran ; ombre portée sur la pente (initThree, update)
+let dialMesh=null,skyK=-1;const COMPASS_TILT=.4,COMPASS_YAW=.12,COMPASS_ROLL=-.05,_shB=THREE?new THREE.Vector3():null;   // compas couché de 23° contre la roche au premier écran ; ombre portée sur la pente (initThree, update)
 let renderer,scene3,cam,group,needle,dialTex,dialCanvas,bezelTex,bezelCanvas,vis=10,readCanvas=null,readTex=null,lastReadDeg=-1,lastReadKey='',aimKey=null,toolAim=-1,dialTool=-1,dialOver=null,pinnedKey=null,hoverKey=null,roMesh=null,topoMesh=null,topoTex=null,lastInto=null;
 const NEEDLE_PIV=.06,DIAL_R=1.98,NDL={ok:false,w:0,tip:[0,0],piv:[0,0]};   // pivot de l'aiguille (base du triangle nord) et rayon du cadran, en unités de la montre : la trace des étapes démarre sous ce pivot, l'aiguille la recouvre ; NDL : pointe et pivot de l'aiguille à l'écran (px), recopiés par l'aiguille de la carte pendant la plongée
    // pointe nord de l'aiguille (pivot à .06 + losange de .38) et rayon du cadran, en unités de la montre : la trace des étapes démarre sous cette pointe
@@ -509,20 +509,6 @@ function initThree(){
   cam=new THREE.PerspectiveCamera(30,1,.1,500);
   stand=new THREE.Group();scene3.add(stand);   // pivot du compas (sans bracelet depuis le 22/11/2026, il ne repose plus au sol)
   group=new THREE.Group();group.position.y=FOOT;stand.add(group);
-  {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');   // ombre portée sur la roche : halo large et doux (lumière en haut à gauche) + contact dense sous le bord bas du boîtier
-   let g=x.createRadialGradient(256,256,120,256,256,254);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,512,512);
-   rockShadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x5A3418,transparent:true,opacity:0,depthWrite:false,fog:false}));
-   rockShadow.renderOrder=-2;rockShadow.visible=false;scene3.add(rockShadow);
-   // ombre de contact : ellipse sombre sur la roche, juste sous le bord bas du boîtier (le repère le plus fort d'un objet posé)
-   const k=document.createElement('canvas');k.width=256;k.height=128;const y=k.getContext('2d');y.translate(128,64);y.scale(1,.5);
-   const h=y.createRadialGradient(0,0,0,0,0,124);h.addColorStop(0,'rgba(255,255,255,.95)');h.addColorStop(.35,'rgba(255,255,255,.6)');h.addColorStop(1,'rgba(255,255,255,0)');y.fillStyle=h;y.fillRect(-128,-128,256,256);
-   contactShadow=new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),color:0x3A2010,transparent:true,opacity:0,depthWrite:false,fog:false}));
-   contactShadow.renderOrder=-1;contactShadow.visible=false;scene3.add(contactShadow);
-   // cœur du contact (revue du 23/11/2026 : « son poids doit être perceptible ») : bande étroite presque noire là où le boîtier écrase la roche
-   const kc=document.createElement('canvas');kc.width=256;kc.height=64;const yc=kc.getContext('2d');yc.translate(128,32);yc.scale(1,.25);
-   const hc=yc.createRadialGradient(0,0,0,0,0,124);hc.addColorStop(0,'rgba(255,255,255,1)');hc.addColorStop(.45,'rgba(255,255,255,.8)');hc.addColorStop(.8,'rgba(255,255,255,.2)');hc.addColorStop(1,'rgba(255,255,255,0)');yc.fillStyle=hc;yc.fillRect(-128,-128,256,256);
-   contactCore=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.05),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(kc),color:0x1A0D05,transparent:true,opacity:0,depthWrite:false,fog:false}));
-   contactCore.renderOrder=0;contactCore.visible=false;scene3.add(contactCore)}
   /* EVOL Compas (22/11/2026, d'après l'image de référence d'Adri) : lumière chaude de fin de journée, plus de lueur cyan
      (elle servait au massif en fil de fer, retiré le 17/11 ; cette scène ne contient que le compas, la carte a la sienne). */
   scene3.add(new THREE.HemisphereLight(0xFFF1DE,0x2A1A10,.6));
@@ -631,7 +617,61 @@ function veilSet(p){
   const k=staticMode?0:Math.max(.4*sm(.43,.478,p),sm(.478,.486,p))*(1-sm(.555,.59,p)),t=sm(.51,.545,p);   // bruine avant le dernier cairn, pleine sous l'averse et pendant la goutte, puis s'efface quand l'étape 4 est posée ; teinte : carte → flaque entre l'impact et le raccord
   {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
-const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;   // fond photographique du premier écran (opacité 1 → 0 pendant les premiers pixels de défilement)
+const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
+/* Ombre du compas sur la roche (23/11/2026, demande d'Adri : « l'ombre doit être très travaillée, réaliste ; si elle quitte la roche, l'effet disparaît »).
+   Elle n'est plus dessinée dans la scène 3D (des aplats bruns par-dessus la photo) mais dans un calque 2D glissé DANS la photo (.rshade, entre le
+   relief et les voiles), en mix-blend-mode: multiply : elle assombrit les pixels de la roche et garde leur grain, leurs fissures, leur relief.
+   Forme : la silhouette du boîtier (deux cercles, face et dos) projetée le long de la lumière de la photo (haut gauche) sur le plan de la roche
+   passant par le point de contact ; enveloppe convexe, puis trois passes (pénombre large et douce, ombre plus nette, occlusion serrée au contact).
+   Découpée par le contour du rocher (ROCK, mesuré sur hero-roc, coordonnées 0-1 de l'image, recalé sur le cadrage cover) ; si le point de contact
+   n'est pas sur le rocher, l'ombre s'efface (fondu sur 36 px depuis le bord). Redessinée seulement quand la pose change (clé arrondie). */
+const ROCK=[[.385,1],[.405,.865],[.445,.765],[.5,.68],[.535,.635],[.6,.6],[.69,.575],[.8,.57],[.885,.585],[.95,.6],[1,.625],[1,1]];
+const SH_L=THREE?new THREE.Vector3(.9,-.36,-.22).normalize():null,SH_N=THREE?new THREE.Vector3(0,Math.cos(.62),Math.sin(.62)):null;   // direction de la lumière : soleil bas à gauche de la photo, l'ombre s'allonge vers la droite sur la dalle (plus haut, elle tombait derrière le boîtier) ; normale du plan de la roche (relevé vers l'objectif)
+let shadeCv=null,shadeX=null,shadeKey='',shadeOn=false;
+if(hphotoEl&&THREE){shadeCv=document.createElement('canvas');shadeCv.className='rshade';shadeCv.setAttribute('aria-hidden','true');hphotoEl.appendChild(shadeCv);shadeX=shadeCv.getContext('2d')}
+function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const q of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}
+  for(let i=P.length-1;i>=0;i--){const q=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}
+  return lo.slice(0,-1).concat(up.slice(0,-1))}
+function edgeIn(pt,poly){   // distance au bord du polygone si le point est dedans, sinon -1
+  let inside=false,d=1e9;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
+    if(((a[1]>pt[1])!==(b[1]>pt[1]))&&(pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]))inside=!inside;
+    const vx=b[0]-a[0],vy=b[1]-a[1],t=Math.max(0,Math.min(1,((pt[0]-a[0])*vx+(pt[1]-a[1])*vy)/(vx*vx+vy*vy||1)));d=Math.min(d,Math.hypot(pt[0]-a[0]-vx*t,pt[1]-a[1]-vy*t))}
+  return inside?d:-1}
+function shadeDraw(k){
+  if(!shadeCv)return;
+  const R=hphotoEl.getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=Math.min(devicePixelRatio||1,1.5);
+  if(!W||!H)return;
+  if(shadeCv.width!==Math.round(W*dpr)||shadeCv.height!==Math.round(H*dpr)){shadeCv.width=Math.round(W*dpr);shadeCv.height=Math.round(H*dpr);shadeKey=''}
+  const x=shadeX,clear=()=>{if(shadeOn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,shadeCv.width,shadeCv.height);shadeOn=false;shadeKey=''}};
+  if(k<.01||staticMode){clear();return}
+  const C=cv.getBoundingClientRect(),toS=v=>{v.project(cam);return [(v.x*.5+.5)*C.width+C.left-R.left,(-v.y*.5+.5)*C.height+C.top-R.top]};
+  const sc=Math.max(W/16,H/9),ox=(W-16*sc)/2,oy=(H-9*sc)/2,rock=ROCK.map(([u,v])=>[ox+u*16*sc,oy+v*9*sc]);   // contour du rocher à l'écran (même cadrage que background-size: cover)
+  stand.updateMatrixWorld(true);
+  const Pc=new THREE.Vector3(0,-2.45,-.25);group.localToWorld(Pc);
+  const cS=toS(Pc.clone()),din=edgeIn(cS,rock),f=din<0?0:Math.min(1,din/36),a=k*f;
+  if(a<.01){clear();return}
+  const Pf=new THREE.Vector3(0,-2.52,.12);group.localToWorld(Pf);const fS=toS(Pf);   // bord bas AVANT du boîtier (le contact visible)
+  const ctr=new THREE.Vector3();group.localToWorld(ctr);const e=new THREE.Vector3(2.5,0,0);group.localToWorld(e);const c0=toS(ctr.clone()),c1=toS(e.clone()),r=Math.hypot(c1[0]-c0[0],c1[1]-c0[1]);   // rayon du boîtier à l'écran (px)
+  const L=theme==='light',key=[Math.round(fS[0]),Math.round(fS[1]),Math.round(r),Math.round(a*50),L,W,H,Math.round(group.rotation.x*100),Math.round(stand.rotation.y*200)].join(',');
+  if(key===shadeKey)return;shadeKey=key;
+  const pts=[],v=new THREE.Vector3(),tmp=new THREE.Vector3();
+  for(const z of [.18,-.62])for(let i=0;i<40;i++){const t=i/40*TAU;v.set(Math.cos(t)*2.52,Math.sin(t)*2.52,z);group.localToWorld(v);
+    const d=SH_L.dot(SH_N),u=tmp.copy(Pc).sub(v).dot(SH_N)/(Math.abs(d)>1e-4?d:1e-4);if(u>0)v.addScaledVector(SH_L,u);pts.push(toS(v))}   // chaque point du boîtier, projeté sur la roche le long de la lumière
+  const hp=hull(pts),col=L?'62,46,40':'4,5,12';
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.save();
+  x.beginPath();rock.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath();x.clip();   // rien hors du rocher
+  /* flou par l'ombre du canvas (shadowBlur), pas par ctx.filter : le flou par filtre n'était pas affiché de façon fiable (Chrome). La forme est tracée
+     hors champ (décalée de OFF) et seule son ombre floue, ramenée par shadowOffsetX, se dépose sur la roche. */
+  const OFF=W+4000,soft=(path,blur,al)=>{x.save();x.shadowColor=`rgba(${col},${al.toFixed(3)})`;x.shadowBlur=blur*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;x.fillStyle='#000';x.translate(-OFF,0);path();x.fill();x.restore()};
+  const shape=()=>{x.beginPath();hp.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath()};
+  soft(shape,r*.16,.34*a);   // pénombre : large, douce
+  soft(shape,r*.05,.30*a);   // ombre plus nette
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.025,r*.6,r*.075,0,0,TAU)},Math.max(2,r*.04),.6*a);   // occlusion au contact : le boîtier écrase la roche
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.02,fS[1]+r*.008,r*.36,r*.024,0,0,TAU)},Math.max(1,r*.012),.6*a);   // trait de contact, presque net
+  x.restore();shadeOn=true;
+}
+   // fond photographique du premier écran (opacité 1 → 0 pendant les premiers pixels de défilement)
 let gtxDay=null,gtxNight=null,sceneLt=null,stand,scenery,sceneryNear,mtnGeo,mtnMat,mtnMesh,nearGeo,nearMat,nearMesh,gndMat,rockMat,shadowMat;const farRocks=[],nearRocks=[];
 const FAR_ALT={};   // grand écran : trois rochers qui tomberaient sur le bracelet (de x centré à x décalé) passent sur le côté gauche
 function makeRockTex(){   // roche volcanique : basalte sombre vésiculaire (trous de gaz), fissures fines, éclats de cristaux ; teinte, relief et rugosité raccordables
@@ -930,17 +970,7 @@ function updateCompass(p,dt){
   stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*idle*(1-sm(.05,.2,pc)*.7)+tiltS.x*.6*mk+Math.sin(pc*11)*.14*idle-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
   {const xs=LAY.sx?LAY.sx/(LAY.W||1)*vis*cam.aspect:0;   // grand écran : les cailloux restent posés au sol, mais ceux qui gêneraient le passage de la montre sont déplacés hors de son couloir (de x = 0 à x = xs)
    nearRocks.forEach((m,k)=>{const b=m.userData.b,a=xs&&m.userData.alt?m.userData.alt(xs):b;m.position.x=a[0];m.position.z=a[1]})}
-  if(rockShadow){   // ombre sur la pente : suit la position et l'échelle du compas, mais pas sa rotation verticale (la roche ne tourne pas avec lui)
-    const s=stand.scale.x,on=shK>.01,L=theme==='light';rockShadow.visible=contactShadow.visible=contactCore.visible=on;
-    if(on){stand.updateMatrixWorld(true);
-      _shB.set(0,-2.45,-.25);group.localToWorld(_shB);   // point bas du boîtier : les trois ombres partent de là, couchées sur le dessus du rocher (-1,15 rad)
-      contactCore.position.set(_shB.x,_shB.y-.02*s,_shB.z-.05*s);contactCore.rotation.set(-1.15,0,COMPASS_ROLL*gnd);contactCore.scale.setScalar(s);
-      contactCore.material.opacity=shK*(L?.95:1);contactCore.material.color.setHex(L?0x1A0D05:0x000000);
-      contactShadow.position.set(_shB.x+.2*s,_shB.y-.05*s,_shB.z-.2*s);contactShadow.rotation.set(-1.15,0,0);contactShadow.scale.setScalar(s);
-      contactShadow.material.opacity=shK*(L?.8:.95);contactShadow.material.color.setHex(L?0x2A160A:0x000000);
-      // ombre portée très légère sur la roche, allongée vers la droite (soleil de la photo en haut à gauche)
-      rockShadow.position.set(_shB.x+2.1*s,_shB.y+.05*s,_shB.z-.7*s);rockShadow.rotation.set(-1.15,0,-.08);rockShadow.scale.set(6.4*s,2.6*s,s);
-      rockShadow.material.opacity=shK*(L?.34:.45);rockShadow.material.color.setHex(L?0x3E220E:0x000000)}}
+  shadeDraw(shK);   // ombre du compas sur la roche de la photo (calque 2D en « produit », voir shadeDraw)
   // métamorphose : les aiguilles s'effacent, les données du cadran se dilatent en relief topographique
   const nf=p<.5?1-sm(.29,.33,p):sm(.96,1,p),tf=p<.5?sm(.19,.26,p):1-sm(.96,1,p);
   const tw=transW(p),bk=needleBlink(tNow),no=nf*(1-tw*(1-bk));   // pendant la transition, l'aiguille reste visible et clignote : c'est elle qui fait le halo
