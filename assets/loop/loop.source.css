@@ -419,6 +419,7 @@ body.static .veil{display:none}
 }
 .pwrap .head .sub{margin-top:8px;color:var(--muted);font-size:15px;max-width:44ch;margin-inline:auto}
 dialog.sheet{width:min(900px,calc(100% - 16px));max-height:94vh;max-height:94svh;padding:0;border-radius:18px;overflow:auto}
+dialog:modal{position:fixed;inset:0;margin:auto}   /* fiches et dialogues toujours centrés dans la fenêtre (23/11/2026) : ne plus dépendre du style par défaut du navigateur, qu'une remise à zéro des marges (préflight) peut annuler */
 dialog.sheet::backdrop{background:rgba(5,8,11,.74)}
 #dlgProfil{background:#121B2B;color:#E6F4F1;border:1px solid #26344A}
 #dlgCarnet{background:#F3EFE6;color:#1B2A24;border:1px solid #CBC2AE}
