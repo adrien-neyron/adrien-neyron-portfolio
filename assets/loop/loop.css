@@ -1525,6 +1525,11 @@ html.loop-on #eqB[hidden],html.loop-on #eqHud[hidden],html.loop-on #eqWire[hidde
    à filet terracotta, bouton « Voir les prestations » (summary d'un details, ouvert en fiche par loop.js ; déplié sur place sans JavaScript). */
 html.loop-on .svc-b{order:-1;align-self:flex-start;margin:0 0 9px;padding:3px 9px;border:1px solid var(--acc-text);border-radius:999px;font:600 9.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-prio{border-color:color-mix(in srgb,var(--acc-text) 45%,transparent)}
+/* Offres prioritaires plus distinctives (23/11/2026, revue design), même taille que les autres : filet terracotta de 2 px en haut, bordure plus
+   marquée, léger voile chaud en tête de carte, badge plein (texte --bg sur --acc-text : ≥ 4,5:1 dans les deux thèmes). */
+html.loop-on .svc-prio{overflow:hidden;border-color:color-mix(in srgb,var(--acc-text) 62%,transparent);background:linear-gradient(to bottom,color-mix(in srgb,var(--acc-text) 9%,transparent),transparent 55%),color-mix(in srgb,var(--bg) 66%,transparent)}
+html.loop-on .svc-prio::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc-text)}
+html.loop-on .svc-prio .svc-b{background:var(--acc-text);color:var(--bg)}
 html.loop-on .svc-x{margin-top:auto;pointer-events:auto}   /* le bloc .head laisse passer les clics vers la 3D : le bouton et la liste dépliée les reprennent */
 html.loop-on .svc-x>summary{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;list-style:none;cursor:pointer;font:600 10.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-x>summary::-webkit-details-marker{display:none}
