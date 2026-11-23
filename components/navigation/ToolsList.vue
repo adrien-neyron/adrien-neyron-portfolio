@@ -5,7 +5,8 @@ import { useColorMode } from "#imports";
 
 /**
  * Contenu du panneau « Outils » (mêmes réglages que l'accueil : jour / nuit, son, figer la scène).
- * Chaque réglage est un bouton à bascule (aria-pressed) ; l'accès à l'admin reste en bas.
+ * Chaque réglage est un bouton à bascule (aria-pressed). L'accès à l'admin a été retiré du panneau le 23/11/2026 (demande d'Adri) :
+ * il reste dans le pied de page.
  */
 const { isMuted }  = useBackgroundAudio();
 const { isPaused } = useSceneState();
@@ -31,10 +32,6 @@ function toggleScene() { isPaused.value = !isPaused.value; }
       <component :is="isPaused ? Play : Pause" :size="18" :stroke-width="1.6" aria-hidden="true" />
       <span>Pause de la scène</span><i class="switch" aria-hidden="true" />
     </button>
-    <div class="admin">
-      <ClientOnly><NavigationAdminNavButton /></ClientOnly>
-      <span class="admin-l">Espace admin</span>
-    </div>
   </div>
 </template>
 
@@ -51,7 +48,5 @@ function toggleScene() { isPaused.value = !isPaused.value; }
 .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--color-muted); transition: transform 0.2s, background 0.2s; }
 .tool[aria-pressed="true"] .switch { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
 .tool[aria-pressed="true"] .switch::after { transform: translateX(18px); background: var(--color-accent); }
-.admin { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-top: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); margin-top: 4px; }
-.admin-l { font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
 @media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
 </style>
