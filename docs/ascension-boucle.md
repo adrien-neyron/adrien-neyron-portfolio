@@ -58,3 +58,6 @@ Texte toujours présent dans le HTML ; 3D décorative (`aria-hidden`) ; lien d'�
 ## Lunette de la montre
 
 La lunette en acier est un profil tourné (`LatheGeometry`). `LatheGeometry` oriente ses faces selon le sens de parcours du profil : il doit être décrit **de l'extérieur vers l'intérieur** (flanc, dessus, bord intérieur). Décrit dans l'autre sens, toutes ses faces regardaient l'intérieur de la montre ; masquées par l'élimination des faces arrière, le bord arrondi et le flanc devenaient transparents selon l'angle (la couronne gravée posée dessus cachait le défaut de face). Même règle pour tout nouveau profil tourné.
+
+
+> **23/11/2026 (EVOL Compas)** : le bracelet de la montre du hero (anneau, boucle à ardillon, passants, pattes) a été retiré à la demande d'Adri ; les sections ci-dessus qui le décrivent sont historiques. La montre du bivouac (`buildWatchGps`) garde le sien.
