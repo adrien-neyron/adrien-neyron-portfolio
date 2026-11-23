@@ -339,7 +339,7 @@ function drawAurora(t){if(!auroraGL)return;auroraGL.uniform2f(auroraU.res,aurora
 function webglOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}}
 const THREE_OK=!!THREE&&webglOK();
 const cv=$('#compassCanvas');
-let strapLow=null,skyK=-1;
+let rockShadow=null,contactShadow=null,skyK=-1;const COMPASS_TILT=.4,_shW=THREE?new THREE.Vector3():null,_shB=THREE?new THREE.Vector3():null;   // compas couché de 23° contre la roche au premier écran ; ombre portée sur la pente (initThree, update)
 let renderer,scene3,cam,group,needle,dialTex,dialCanvas,bezelTex,bezelCanvas,vis=10,readCanvas=null,readTex=null,lastReadDeg=-1,lastReadKey='',aimKey=null,toolAim=-1,dialTool=-1,dialOver=null,pinnedKey=null,hoverKey=null,roMesh=null,topoMesh=null,topoTex=null,lastInto=null;
 const NEEDLE_PIV=.06,DIAL_R=1.98,NDL={ok:false,w:0,tip:[0,0],piv:[0,0]};   // pivot de l'aiguille (base du triangle nord) et rayon du cadran, en unités de la montre : la trace des étapes démarre sous ce pivot, l'aiguille la recouvre ; NDL : pointe et pivot de l'aiguille à l'écran (px), recopiés par l'aiguille de la carte pendant la plongée
    // pointe nord de l'aiguille (pivot à .06 + losange de .38) et rayon du cadran, en unités de la montre : la trace des étapes démarre sous cette pointe
@@ -505,6 +505,15 @@ function initThree(){
   cam=new THREE.PerspectiveCamera(30,1,.1,500);
   stand=new THREE.Group();scene3.add(stand);   // pivot du compas (sans bracelet depuis le 22/11/2026, il ne repose plus au sol)
   group=new THREE.Group();group.position.y=FOOT;stand.add(group);
+  {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');   // ombre portée sur la roche : halo large et doux (lumière en haut à gauche) + contact dense sous le bord bas du boîtier
+   let g=x.createRadialGradient(256,256,120,256,256,254);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,512,512);
+   rockShadow=new THREE.Mesh(new THREE.PlaneGeometry(7.6,7.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x5A3418,transparent:true,opacity:0,depthWrite:false,fog:false}));
+   rockShadow.renderOrder=-2;rockShadow.visible=false;scene3.add(rockShadow);
+   // ombre de contact : ellipse sombre sur la roche, juste sous le bord bas du boîtier (le repère le plus fort d'un objet posé)
+   const k=document.createElement('canvas');k.width=256;k.height=128;const y=k.getContext('2d');y.translate(128,64);y.scale(1,.5);
+   const h=y.createRadialGradient(0,0,0,0,0,124);h.addColorStop(0,'rgba(255,255,255,.95)');h.addColorStop(.35,'rgba(255,255,255,.6)');h.addColorStop(1,'rgba(255,255,255,0)');y.fillStyle=h;y.fillRect(-128,-128,256,256);
+   contactShadow=new THREE.Mesh(new THREE.PlaneGeometry(6.4,3.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k),color:0x3A2010,transparent:true,opacity:0,depthWrite:false,fog:false}));
+   contactShadow.renderOrder=-1;contactShadow.visible=false;scene3.add(contactShadow)}
   /* EVOL Compas (22/11/2026, d'après l'image de référence d'Adri) : lumière chaude de fin de journée, plus de lueur cyan
      (elle servait au massif en fil de fer, retiré le 17/11 ; cette scène ne contient que le compas, la carte a la sienne). */
   scene3.add(new THREE.HemisphereLight(0xFFF1DE,0x2A1A10,.6));
@@ -901,14 +910,23 @@ function updateCompass(p,dt){
     if(domeMat){const f=sapMat.uniforms.uF.value;domeMat.opacity=(theme==='light'?.16:.3)*f;domeMesh.visible=f>.01}}   // verre bombé : reflets d'environnement, effacés avec le saphir avant la plongée   // verre saphir : suit la souris ; atténué de jour (cadran clair) ; s'efface avant la plongée dans le verre
   /* Orbite : la caméra semble tourner autour de la montre (souris, défilement, balancement lent) ; face au visiteur pendant le zoom */
   const pc=p>.5?0:p,face=p<.5?1-sm(.22,.30,p):sm(.95,1,p);   // fin de boucle = début (mêmes angles)
-  stand.rotation.x=(-.1+Math.sin(tNow*.8)*.03*sw)*face+tiltS.y*.2*face+eqRot.x;
-  stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*(1-sm(.05,.2,pc)*.7)+tiltS.x*.6+Math.sin(pc*11)*.14-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
+  /* Compas posé sur la roche de la photo (EVOL Compas, 23/11/2026, d'après l'image de référence) : tant que la photo est là (gnd), le compas
+     est couché en arrière contre la pente (COMPASS_TILT), ne se balance plus (un objet posé ne flotte pas) et suit à peine la souris ;
+     une ombre portée douce, plus dense au point de contact, le colle au décor. Tout revient à la pose de face avant la plongée (face → 0). */
+  const gnd=phK*face,idle=1-gnd,mk=1-.75*gnd;
+  group.rotation.x=-COMPASS_TILT*gnd;
+  stand.rotation.x=(-.1*idle+Math.sin(tNow*.8)*.03*sw*idle)*face+tiltS.y*.2*face*mk+eqRot.x;
+  stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*idle*(1-sm(.05,.2,pc)*.7)+tiltS.x*.6*mk+Math.sin(pc*11)*.14*idle-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
   {const xs=LAY.sx?LAY.sx/(LAY.W||1)*vis*cam.aspect:0;   // grand écran : les cailloux restent posés au sol, mais ceux qui gêneraient le passage de la montre sont déplacés hors de son couloir (de x = 0 à x = xs)
    nearRocks.forEach((m,k)=>{const b=m.userData.b,a=xs&&m.userData.alt?m.userData.alt(xs):b;m.position.x=a[0];m.position.z=a[1]})}
-  if(strapLow){   // le bracelet repose sur le sol : on relève la montre de ce que l'inclinaison ferait entrer sous le sol
-    const ca=Math.cos(stand.rotation.x),sa=Math.sin(stand.rotation.x),cb=Math.cos(stand.rotation.y),sb=Math.sin(stand.rotation.y);let m=0;
-    for(let i=0;i<strapLow.length;i++){const q=strapLow[i],zz=q.z*cb-q.x*sb,yy=(q.y+FOOT)*ca-zz*sa;if(yy<m)m=yy}
-    stand.position.y-=m*scl}
+  if(rockShadow){   // ombre sur la pente : suit la position et l'échelle du compas, mais pas sa rotation verticale (la roche ne tourne pas avec lui)
+    const s=stand.scale.x,on=gnd>.01,L=theme==='light';rockShadow.visible=contactShadow.visible=on;
+    if(on){stand.updateMatrixWorld(true);group.getWorldPosition(_shW);
+      rockShadow.position.set(_shW.x+.9*s,_shW.y-.75*s,_shW.z-.9*s);rockShadow.rotation.set(-COMPASS_TILT,0,0);rockShadow.scale.set(s*.82,s*.82,s);   // décalée en bas à droite : la lumière vient d'en haut à gauche
+      rockShadow.material.opacity=gnd*(L?.85:.95);rockShadow.material.color.setHex(L?0x3E220E:0x000000);
+      _shB.set(0,-2.45,-.25);group.localToWorld(_shB);   // point bas du boîtier
+      contactShadow.position.set(_shB.x+.15*s,_shB.y-.05*s,_shB.z-.2*s);contactShadow.rotation.set(-1.15,0,0);contactShadow.scale.setScalar(s);
+      contactShadow.material.opacity=gnd*(L?.9:1);contactShadow.material.color.setHex(L?0x2A160A:0x000000)}}
   // métamorphose : les aiguilles s'effacent, les données du cadran se dilatent en relief topographique
   const nf=p<.5?1-sm(.29,.33,p):sm(.96,1,p),tf=p<.5?sm(.19,.26,p):1-sm(.96,1,p);
   const tw=transW(p),bk=needleBlink(tNow),no=nf*(1-tw*(1-bk));   // pendant la transition, l'aiguille reste visible et clignote : c'est elle qui fait le halo

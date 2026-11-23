@@ -436,3 +436,7 @@ Vérifié : `npm test` (274/274), captures Playwright 1440 × 900 jour et nuit (
 - **Cadran et verre** : repères cardinaux terracotta sur le cadran ; verre bombé posé sur le plat de la lunette ; large reflet doux en diagonale peint dans `makeGlass`.
 
 Vérifié : `npm test` (274/274), captures 1440 × 900 jour et nuit sans erreur JS, plongée jusqu'à la carte intacte. Non vérifié : Lighthouse, lecteur d'écran, vrai téléphone.
+
+### EVOL Compas : compas posé sur la roche (23/11/2026)
+Tant que la photo du hero est visible (`gnd = phK × face`), le compas est couché de 23° en arrière (`COMPASS_TILT` .4, appliqué à `group.rotation.x`), ne se balance plus au repos et ne suit la souris qu'à 25 % ; une ombre portée sur la pente (`rockShadow`, décalée en bas à droite, lumière en haut à gauche) et une ombre de contact sous le bord bas (`contactShadow`) le relient au décor. Les deux ombres sont dans `scene3` (pas dans `group`) : elles suivent position et échelle du compas mais pas sa rotation verticale. Tout s'efface avec la photo, avant la plongée (pose de face inchangée pour la carte).
+Limite : la photo actuelle (`hero-gorge-*`) montre un canyon lointain à l'endroit du compas, sans surface proche ; l'ombre ne suffit pas à donner l'impression d'un objet posé. Il faut une photo avec un rocher au premier plan sous le compas (comme l'image de référence d'Adri) : décision en attente.
