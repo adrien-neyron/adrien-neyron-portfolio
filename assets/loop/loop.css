@@ -1622,4 +1622,18 @@ html.loop-on .svc-i:hover,html.loop-on .svc-i:focus-within{border-color:color-mi
 html.loop-on .svc-prio:hover,html.loop-on .svc-prio:focus-within{border-color:var(--acc-text)}
 html.loop-on .svc-i:hover .svc-x>summary::after,html.loop-on .svc-i:focus-within .svc-x>summary::after{transform:translateX(3px)}
 html.loop-on .svc-i .svc-x[open]>summary::after{transform:rotate(90deg)}
+/* Centre du cadran : second déclencheur de la visite guidée (23/11/2026). Discret : rien au repos ; au survol, un cercle fin terracotta et le
+   libellé « Visite guidée » sous le centre ; au clic (.fire), deux ondes qui s'élargissent puis la visite démarre (startTour). Libellé ≥ 4,5:1
+   (texte --fg sur pastille --bg). Sous mouvement réduit : pas d'onde, le libellé s'affiche simplement. */
+html.loop-on .dial-go{position:absolute;z-index:3;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;visibility:hidden}
+html.loop-on .dial-go .dg-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc-text);opacity:0;transform:scale(.92);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+html.loop-on .dial-go .dg-r2{display:none}
+html.loop-on .dial-go .dg-l{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-3px);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--fg);font:600 10.5px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+html.loop-on .dial-go:hover .dg-ring{opacity:.75;transform:none}
+html.loop-on .dial-go:hover .dg-l,html.loop-on .dial-go.fire .dg-l{opacity:1;transform:translate(-50%,0)}
+html.loop-on .dial-go.fire .dg-ring{animation:dgWave .56s cubic-bezier(.2,.7,.2,1) both}
+html.loop-on .dial-go.fire .dg-r2{display:block;animation:dgWave .56s cubic-bezier(.2,.7,.2,1) .14s both}
+@keyframes dgWave{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.9)}}
+@media (prefers-reduced-motion:reduce){html.loop-on .dial-go .dg-ring,html.loop-on .dial-go .dg-l{transition:none}html.loop-on .dial-go.fire .dg-ring,html.loop-on .dial-go.fire .dg-r2{animation:none;opacity:.75;transform:none}}
+html.loop-on body.static .dial-go{display:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-i{transition:border-color .2s,background-color .2s}html.loop-on .svc-i:hover,html.loop-on .svc-i:focus-within{transform:none}html.loop-on .svc-i:hover .svc-x>summary::after,html.loop-on .svc-i:focus-within .svc-x>summary::after{transform:none}}

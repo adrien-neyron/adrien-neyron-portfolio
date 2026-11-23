@@ -207,6 +207,9 @@ The hero background is now `public/loop/hero-roc-{light,dark}{,-m}.webp` (Gemini
 ### Progress rail redesign (23/11/2026)
 The right rail `.altrail` (logic unchanged: position, two-level map, keyboard) now has a 1 px line, 7 px circle step marks filled once passed (`.tk.past`), a terracotta round marker `.rmk` (`--wf-c`) instead of the arrow cursor, and a numbered capsule `#railCap` / `#railCapN` left of the marker: arrow on hover, click = next `#railNav` button (mouse shortcut; the rail stays `aria-hidden`, not focusable). Off the map `.wcur` shows the step name only; capsule hidden on the map and inert on the first screen / touch. Old `.altrail .dot svg` rules no longer apply (stronger selectors on `.rcap-a`). Details: `docs/wayfinder.md`.
 
+### Dial centre = guided-tour trigger (23/11/2026)
+The dial centre (`.dial-go`, built next to the N E S O zones, placed by `placeHot`) is a second trigger of the **existing** guided tour: hover = thin terracotta ring + « Visite guidée » label; click = two expanding waves then `startTour()` (same as `#cta`). Mouse/touch shortcut (`aria-hidden`, not tabbable; keyboard equivalent = `#cta`), hidden during the tour and in static view. Don't build a second navigation. Details: `docs/ecran-accueil-corde.md`.
+
 ### Watch strap — removed (23/11/2026)
 The strap, buckle, keepers and lugs of the hero watch were removed with EVOL Compas (Adri's request): the compass is a standalone object. `buildStrapRing`, `makeLoopStrap`, `makeStrap`, `strapApply`, `strapLow` lift are gone; the old construction stays described in `docs/ascension-boucle.md`. Don't reintroduce a strap.
 

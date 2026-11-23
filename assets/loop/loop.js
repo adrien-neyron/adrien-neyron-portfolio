@@ -2810,6 +2810,16 @@ const HOT={   // ton éditorial (23/11/2026) : k surtitre (point cardinal), t ti
   o:{k:'Ouest',t:'Ouverture d\'esprit',d:'Apprendre en construisant.',x:'Ce portfolio en est la preuve : un compas 3D en Three.js, appris pièce par pièce.',b:270,p:[-1.36,0],r:.42}
 };
 const tip=$('#tip'),tipT=$('#tipT'),tipD=$('#tipD'),tipK=$('#tipK'),tipL=$('#tipL');let tipShown=null;   // surtitre, titre, chapô, paragraphe
+/* Centre du cadran = second déclencheur de la visite guidée existante (23/11/2026, demande d'Adri ; pas une nouvelle fonctionnalité).
+   Au clic : onde terracotta et libellé « Visite guidée » (confirmation), puis startTour(), exactement comme le bouton « Lancer la visite guidée » :
+   même parcours, même barre (étape n / total, étape suivante, pause, arrêt). Raccourci souris / tactile : aria-hidden et hors tabulation,
+   l'équivalent clavier est le bouton #cta. Visible avec les zones du cadran (premier écran), jamais pendant la visite ni en vue statique. */
+const dialGo=document.createElement('button');dialGo.type='button';dialGo.className='dial-go';dialGo.tabIndex=-1;dialGo.setAttribute('aria-hidden','true');
+dialGo.innerHTML='<i class="dg-ring"></i><i class="dg-ring dg-r2"></i><span class="dg-l">Visite guidée</span>';S[0].appendChild(dialGo);
+let dialGoT=0;
+dialGo.addEventListener('click',()=>{if(!loaded||staticMode||TOUR.on)return;haptic(10);tick();
+  dialGo.classList.remove('fire');void dialGo.offsetWidth;dialGo.classList.add('fire');
+  clearTimeout(dialGoT);dialGoT=setTimeout(()=>{dialGo.classList.remove('fire');startTour()},reduce?0:560)});
 const hotEls=Object.keys(HOT).map(k=>{
   const b=document.createElement('button');b.type='button';b.className='hot';b.dataset.k=k;
   b.setAttribute('aria-label',HOT[k].t);b.setAttribute('aria-pressed','false');   // chapô et paragraphe : lus via aria-describedby → #tip au focus (surtitre et titre aria-hidden : pas de répétition du nom)
@@ -2890,6 +2900,9 @@ function placeHot(p){
       if(side){tip.style.setProperty('--lead',(side==='r'?leadR:leadL).toFixed(1)+'px');tip.style.left=(side==='r'?rx:lx).toFixed(1)+'px';tip.style.top=clamp(y,th/2+16,h-th/2-16).toFixed(1)+'px'}
       else{tip.style.removeProperty('--lead');tip.style.left=clamp(x,tw/2+16,w-tw/2-16).toFixed(1)+'px';tip.style.top=(y+d/2+14).toFixed(1)+'px'}}
   });
+  {const on=vis1>.5&&!staticMode&&!TOUR.on&&DIAL.r>5,d=Math.max(44,DIAL.r*.42);   // centre du cadran : déclencheur de la visite guidée
+   dialGo.style.left=DIAL.cx.toFixed(1)+'px';dialGo.style.top=DIAL.cy.toFixed(1)+'px';dialGo.style.width=dialGo.style.height=d.toFixed(1)+'px';
+   dialGo.style.visibility=on||dialGo.classList.contains('fire')?'visible':'hidden'}
   sectorOn=loaded&&vis1>.5&&!staticMode;if(ptrIn||sectorKey)updateSector();
   if(!sectorOn&&(aimKey||pinnedKey||hoverKey)){pinnedKey=hoverKey=sectorKey=null;document.body.style.cursor='';refreshAim();if(hotEls.includes(document.activeElement))document.activeElement.blur()}   // étape suivante (zones masquées) : la carte se ferme toujours, même épinglée ou ouverte au clavier
   if(hintState===0&&loaded&&vis1>.95&&!staticMode){hintState=1;hotEls.find(b=>b.dataset.k==='e').classList.add('hint');hintT=setTimeout(hintGone,HINT_MS)}

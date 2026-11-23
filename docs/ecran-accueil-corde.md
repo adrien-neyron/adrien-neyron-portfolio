@@ -481,3 +481,10 @@ Demande d'Adri : « l'ombre doit être très travaillée pour une sensation de r
 - **Flou** : par `shadowBlur` (forme tracée hors champ, ombre ramenée par `shadowOffsetX`) ; le flou par `ctx.filter` était bien écrit dans le canvas mais pas affiché par Chrome. Redessin seulement quand la pose change (clé arrondie).
 - Limite : le relief à la souris zoome la photo de 3,5 % ; l'ombre suit le cadrage `cover` sans ce zoom (écart de quelques pixels près des bords).
 Vérifié : ombre présente au premier écran (1440 × 900, jour et nuit), absente sur L'atelier et sur mobile (compas hors du rocher) ; `npm test` 278/278. Non vérifié : Safari, Firefox.
+
+### Centre du cadran : second déclencheur de la visite guidée (23/11/2026)
+Demande d'Adri : le centre du compas lance la visite guidée **existante** (pas de seconde navigation). Bouton `.dial-go` créé dans `loop.js` à côté des zones N E S O, posé par `placeHot` au centre du cadran (diamètre `max(44 px, 0,42 × rayon du cadran)`), visible dans les mêmes conditions que les zones (premier écran ; jamais pendant la visite ni en vue statique).
+- Au repos : rien. Au survol : cercle fin terracotta et libellé « Visite guidée » sous le centre (texte `--fg` sur pastille `--bg`).
+- Au clic : deux ondes terracotta qui s'élargissent (0,56 s) avec le libellé, puis `startTour()`, la même fonction que le bouton « Lancer la visite guidée » : même parcours, même barre (étape n / total, étape suivante, pause, arrêt), mêmes sections.
+- Accessibilité : raccourci souris / tactile (`aria-hidden`, `tabindex=-1`), l'équivalent clavier reste le bouton `#cta`. Sous mouvement réduit : pas d'onde (et la vue statique, sans visite, le masque).
+Vérifié (Playwright, 1440 × 900) : survol, onde au clic, visite démarrée (« 2/12 · L'atelier · les offres »), étape suivante, arrêt ; `npm test` 278/278.
