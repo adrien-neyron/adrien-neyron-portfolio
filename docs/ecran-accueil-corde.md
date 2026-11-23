@@ -449,3 +449,11 @@ Photos générées par Adri d'après `docs/hero-photo-rocher.md` (jour doré, nu
 - Nuit : lumières du compas × 0,55 (`caseLights`, `applyDialTheme`) en plus des reflets × 0,35, pour la lumière de lune.
 
 Vérifié : `npm test` (274/274), captures 1440 × 900 jour et nuit et 390 × 844 (mobile, jour) sans erreur JS. Non vérifié : Lighthouse (poids de l'image LCP plus faible qu'avant), vrai téléphone, mobile de nuit.
+
+### Revue du compas : poids et perspective (23/11/2026)
+Retour de revue : le compas flottait encore un peu au-dessus du rocher, son poids devait se sentir.
+- **Perspective** : sur la roche (`gnd`), le compas est tourné de 7° (`COMPASS_YAW` .12) et roulé de 3° (`COMPASS_ROLL` −.05) en plus de son inclinaison de 23° ; le flanc du boîtier se voit. Tout revient à 0 avant la plongée.
+- **Contact renforcé** : trois ombres partent du point bas du boîtier, couchées sur le dessus du rocher : un cœur étroit presque noir (`contactCore`, là où le boîtier écrase la roche), le contact plus large (`contactShadow`) et une ombre portée très légère, allongée vers la droite, à l'opposé du soleil de la photo (`rockShadow`, opacité .34 jour / .45 nuit ; l'ancienne ombre « derrière » le compas est supprimée).
+- **Luminosité** : de jour, lumières ×.88 et reflets ×.85 (`applyDialTheme`), cadran ivoire −9 % sur la roche (`dialMesh`, non éclairé), plat gravé de la lunette en bronze mat (il virait au blanc sous le ciel clair).
+
+Vérifié : `npm test` (274/274), captures 1440 × 900 jour et nuit sans erreur JS.
