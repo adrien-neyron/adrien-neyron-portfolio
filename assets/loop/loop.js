@@ -600,7 +600,7 @@ const lensEl=document.getElementById('lens');let lensK=-1;
 let veilK=-1,veilT=-1;
 function veilInit(){
   try{const r=document.createElement('canvas');r.width=r.height=256;const x=r.getContext('2d');x.lineCap='round';
-    for(let i=0;i<46;i++){const px=Math.random()*256,py=Math.random()*256,l=14+Math.random()*30;x.strokeStyle=`rgba(255,255,255,${.25+.55*Math.random()})`;x.lineWidth=Math.random()<.2?1.4:.9;
+    for(let i=0;i<46;i++){const px=Math.random()*256,py=Math.random()*256,l=24;x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;   // bruine homogène : même longueur, même épaisseur, même opacité
       for(const oy of [0,-256,256]){x.beginPath();x.moveTo(px,py+oy);x.lineTo(px,py+oy+l);x.stroke()}}   // recopié en haut et en bas : le motif se raccorde
     const g=document.createElement('canvas');g.width=g.height=128;const y=g.getContext('2d'),im=y.createImageData(128,128);
     for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=255;im.data[i+3]=Math.random()<.5?0:Math.floor(Math.random()*150)}y.putImageData(im,0,0);
@@ -3782,8 +3782,8 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
     if(!d.on)continue;
     d.y-=d.v*tdt;
     if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm);continue}
-    if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<(ts>.5?42:20))continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
-    if(kS>.01)rlPut(M,km++,d.x,d.y,d.z,Math.max(.001,d.v*ts*.032),L?1.9:1.7,(L?.55:.6)*kS);
+    if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<100)continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
+    if(kS>.01){const dd=cam.position.distanceTo(v3.set(d.x,d.y,d.z));rlPut(M,km++,d.x,d.y,d.z,Math.max(.001,d.v*ts*.032*clamp(dd/24,.5,3)),1.3,(L?.42:.5)*.8*kS)}   // même trait que le volume de pluie (pluie homogène, 24/11/2026)
     if(kS>.99)continue;D.o.position.set(d.x,d.y,d.z);{const q=Math.min(ts,1);D.o.scale.set(lerp(1,.3,q),lerp(1,7,q),lerp(1,.3,q))}D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}   // au ralenti, plus de traînée : la goutte redevient ronde
   RAIN.acc=Math.min(RAIN.acc,4);D.im.count=k;D.im.instanceMatrix.needsUpdate=true;rlEnd(M,km);
   {const rs=renderer.getSize(new THREE.Vector2());[RV.far,RL.mid,RV.near].forEach(q=>q.m.uniforms.uRes.value.copy(rs));
@@ -3875,17 +3875,17 @@ function rlHide(){if(RV.im)RV.im.count=0;[RV.far,RL.mid,RV.near].forEach(L=>{if(
    - intensité continue (stormK, dans update) : bruine dès l'arrivée sur l'avant-dernier cairn, de plus en plus forte jusqu'à l'averse du dernier.
    Nombre de gouttes selon la qualité (2 100 / 1 400 / 800) ; seules celles devant la caméra sont dessinées. */
 const RV={n:0,p:null,far:null,near:null,wd:{value:new THREE.Vector2()},fresh:true},RV_UP=new THREE.Vector3(0,1,0);
-function rvInit(){if(RV.p)return;const N=[2100,1400,800][QC.tier]||1400;RV.n=N;RV.p=new Float32Array(N*6);RV.im=new THREE.InstancedMesh(RAIN.geo,RAIN.mat,N);RV.im.frustumCulled=false;RV.im.renderOrder=12;RV.im.count=0;RV.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(RV.im);RV.o=new THREE.Object3D();RV.far=rlMake(N,11.7,false,RV.wd);RV.near=rlMake(90,15,true,RV.wd)}
+function rvInit(){if(RV.p)return;const N=[3400,2300,1300][QC.tier]||2300;RV.n=N;RV.p=new Float32Array(N*6);RV.im=new THREE.InstancedMesh(RAIN.geo,RAIN.mat,N);RV.im.frustumCulled=false;RV.im.renderOrder=12;RV.im.count=0;RV.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(RV.im);RV.o=new THREE.Object3D();RV.far=rlMake(N,11.7,false,RV.wd);RV.near=rlMake(90,15,true,RV.wd)}   // boîte élargie (BX 56) : plus de gouttes pour garder la même densité sur tout le champ
 function rvStep(k,tdt,ts,L){
   if(!RV.p)rvInit();
   const n=Math.round(RV.n*clamp(k));if(n<=0){rlEnd(RV.far,0);rlEnd(RV.near,0);RV.im.count=0;RV.fresh=true;return}
   const kS=sm(.3,.75,ts);let ki=0;   // kS : pleine vitesse → traits ; ralenti → les mêmes larmes 3D que la goutte héroïne (jusqu'à 70 unités ; au-delà, de simples points)
-  const cp=cam.position,f=v3.set(0,0,-1).applyQuaternion(cam.quaternion),fx=f.x,fy=f.y,fz=f.z,fl=Math.hypot(fx,fz)||1,BX=42,HU=30,HD=58;   // vers le bas, jusqu'à 58 unités sous la caméra : à l'arrêt sur un cairn, elle est haute et filme vers le bas
-  const cx=cp.x+fx/fl*26,cz=cp.z+fz/fl*26,cy=cp.y,g=.5+.5*Math.sin(tNow*.37)*Math.sin(tNow*.13+1.7),wx=.08+.07*g,wz=.03;   // rafales lentes
+  const cp=cam.position,f=v3.set(0,0,-1).applyQuaternion(cam.quaternion),fx=f.x,fy=f.y,fz=f.z,fl=Math.hypot(fx,fz)||1,BX=56,HU=30,HD=58;   // vers le bas, jusqu'à 58 unités sous la caméra : à l'arrêt sur un cairn, elle est haute et filme vers le bas
+  const cx=cp.x+fx/fl*34,cz=cp.z+fz/fl*34,cy=cp.y,g=.5+.5*Math.sin(tNow*.37)*Math.sin(tNow*.13+1.7),wx=.08+.07*g,wz=.03;   // rafales lentes
   RV.wd.value.set(-wx,-wz);
   const P=RV.p,fogA=L?.42:.5,nearA=L?.1:.13,slow=1-sm(.15,.6,ts),sw=lerp(1,4,slow),sa=lerp(1,1.8,slow);let kf=0,kn=0;   // au ralenti, les traits deviennent des gouttes : plus larges et un peu plus présentes, sinon des points de 1 px disparaissaient
   for(let i=0;i<n;i++){const o=i*6;
-    if(RV.fresh||P[o+5]===0){P[o]=cx+(Math.random()*2-1)*BX;P[o+2]=cz+(Math.random()*2-1)*BX;P[o+1]=cy-HD+Math.random()*(HU+HD);P[o+3]=50+Math.random()*18;P[o+4]=.45+.55*Math.random();P[o+5]=1}
+    if(RV.fresh||P[o+5]===0){P[o]=cx+(Math.random()*2-1)*BX;P[o+2]=cz+(Math.random()*2-1)*BX;P[o+1]=cy-HD+Math.random()*(HU+HD);P[o+3]=58;P[o+4]=.8;P[o+5]=1}   // pluie homogène (24/11/2026, demande d'Adri) : même vitesse et même opacité pour toutes les gouttes
     const v=P[o+3]*tdt;P[o]+=wx*v;P[o+2]+=wz*v;P[o+1]-=v;
     {const dx=P[o]-cx;if(dx>BX)P[o]-=2*BX;else if(dx<-BX)P[o]+=2*BX;const dz=P[o+2]-cz;if(dz>BX)P[o+2]-=2*BX;else if(dz<-BX)P[o+2]+=2*BX}   // la boîte suit la caméra : une goutte qui en sort revient de l'autre côté
     const gy=terrainAt(P[o],P[o+2]);
@@ -3895,12 +3895,13 @@ function rvStep(k,tdt,ts,L){
     else if(P[o+1]>cy+HU)P[o+1]-=HU+HD;
     const ex=P[o]-cp.x,ey=P[o+1]-cp.y,ez=P[o+2]-cp.z;if(ex*fx+ey*fy+ez*fz<.5)continue;   // derrière la caméra : rien à dessiner
     const d=Math.hypot(ex,ey,ez);if(d<.9)continue;
-    const len=Math.max(.05,P[o+3]*ts*.032);
+    const len=Math.max(.05,P[o+3]*ts*.032*clamp(d/24,.5,3));   // longueur proportionnelle à la distance : même longueur de trait à l'écran, de près comme de loin
+    if(kS<.99&&d<10)continue;   // ralenti : pas de grosse larme collée à la caméra (pluie homogène, 24/11/2026)
     const near3=kS<.99&&d<70;
     if(near3){const o3=RV.o;o3.position.set(P[o],P[o+1],P[o+2]);const sz=.8+.5*P[o+4],q=Math.min(ts,1);o3.scale.set(sz*lerp(1,.3,q),sz*lerp(1,7,q),sz*lerp(1,.3,q));o3.updateMatrix();RV.im.setMatrixAt(ki++,o3.matrix)}
     const ka=near3?kS:1;if(ka<=.01)continue;
-    if(d<6){if(kn<90)rlPut(RV.near,kn++,P[o],P[o+1],P[o+2],len*1.15,clamp(42/d,6,22),nearA*P[o+4]*sm(.9,2.4,d)*ka)}
-    else rlPut(RV.far,kf++,P[o],P[o+1],P[o+2],len,clamp(30/d,.8,2.8)*sw,fogA*P[o+4]*(1-sm(16,BX*1.6,d))*sa*ka)}
+    if(d<6)continue;   // plus de grosses gouttes floues au premier plan (RV.near) : elles faisaient les longues traînées claires
+    rlPut(RV.far,kf++,P[o],P[o+1],P[o+2],len,1.3*sw,fogA*P[o+4]*sa*ka)}   // même finesse et même opacité partout (plus de variation avec la profondeur)
   RV.fresh=false;rlEnd(RV.far,kf);rlEnd(RV.near,kn);RV.im.count=ki;RV.im.instanceMatrix.needsUpdate=true}
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!OK)return;renderer.setSize(w,h,false);{const bs=renderer.getDrawingBufferSize(new THREE.Vector2()),k=bs.x/w;FATS.forEach(m=>{m.uniforms.uRes.value.copy(bs);m.uniforms.uW.value=m.userData.cw*k})}cam.aspect=w/h;if(!staticMode)cam.fov=baseFov();cam.updateProjectionMatrix();placeBlocks()}
 

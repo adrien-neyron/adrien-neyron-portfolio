@@ -827,3 +827,12 @@ Le même dialogue sert aux fiches d'outils (désactivés) et aux rares fiches ou
 - Uniquement `transform` et `opacity` pour le mouvement ; aucune dépendance. Compas, fonds, structure des cartes, textes et palette inchangés.
 Vérifié (Playwright) : bureau 1440 × 900 (cascade 01 → 04, pas de relance au petit défilement, remise à zéro au retour au premier écran puis relance), mouvement réduit (cartes visibles d'emblée), mobile 390 × 844 (même cascade), focus clavier dans la première carte ; `npm test` 278/278.
 - **Fiche centrée** (23/11/2026, demande d'Adri) : `dialog:modal{position:fixed;inset:0;margin:auto}` rend le centrage explicite pour toutes les fiches et dialogues de l'accueil, au lieu de dépendre du style par défaut du navigateur (une remise à zéro des marges, comme le préflight de Tailwind, l'annule et colle la fiche en haut à gauche). Mesuré dans Chromium : marges égales à 1920 × 1080, 1440 × 900, 1366 × 720, 1280 × 800 et 390 × 844. Non vérifié : Safari, Firefox (non installés pour les tests).
+
+### Pluie homogène entre les étapes 3 et 4 (24/11/2026)
+Demande d'Adri : la pluie de la transition doit être homogène (la séquence goutte, couronne et flaque est gardée telle quelle, choix d'Adri).
+- **Volume de pluie** (`rvStep`) : toutes les gouttes ont la même vitesse (58) et la même opacité (.8) ; la largeur est fixe (1,3 px) et la longueur proportionnelle à la distance, donc les traits ont la même taille à l'écran de près comme de loin ; plus d'opacité qui baisse avec la profondeur ; la couche de grosses gouttes floues du premier plan (`RV.near`, 6 à 22 px) n'est plus utilisée.
+- **Boîte élargie** : 56 unités au lieu de 42, centrée 34 unités devant la caméra (au lieu de 26), avec plus de gouttes (3 400 / 2 300 / 1 300 selon la qualité) pour garder la même densité sur tout le champ.
+- **Gouttes qui tombent sur la stèle** (`rainStep`) : même trait que le volume (1,3 px, même opacité, même longueur à l'écran) au lieu de 1,7 à 1,9 px plus opaques.
+- **Ralenti** : plus de grosse larme à moins de 10 unités de la caméra, dans les deux systèmes.
+- **Bruine CSS** (`.veil`) : traits identiques (24 px, 1 px, opacité .5) au lieu de longueurs, épaisseurs et opacités aléatoires.
+Vérifié : captures de nuit pendant le ralenti et à l'impact (1440 × 900), sans erreur JS ; `npm test` 278/278. Non vérifié : fluidité sur appareil modeste (plus de gouttes calculées).
