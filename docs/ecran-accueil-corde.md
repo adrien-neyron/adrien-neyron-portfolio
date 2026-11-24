@@ -492,3 +492,6 @@ Vérifié (Playwright, 1440 × 900) : survol, onde au clic, visite démarrée (�
 ### « Aller au contenu » sans recouvrement ; centre du cadran sans effet au survol (23/11/2026)
 - **Lien d'évitement** : tant que « Aller au contenu » (`.skip`) a le focus, l'en-tête descend de 60 px sous lui (`html:has(.skip:focus) header.top{translate:0 60px}`) et, sous 900 px, le bloc d'accroche `#head1` aussi (son surtitre est juste sous l'en-tête). Propriété `translate`, distincte des `transform` existants ; retour dès que le lien est activé ou quitté ; sans animation sous mouvement réduit. Vérifié : aucun chevauchement avec le logo, le menu, le surtitre ni le titre en 1440 × 900 et 390 × 844.
 - **Centre du cadran** : plus d'anneau ni de libellé au survol (il ressemblait à un focus visible) ; seul le curseur change. Ondes et libellé « Visite guidée » restent au clic, avant le départ de la visite.
+
+### Fond étoilé supprimé (24/11/2026)
+Demande d'Adri : le champ d'étoiles du shader plein écran (`AUR_FS`, `#aurora`, loop.js) semait des points blancs sur tout l'écran la nuit, roche comprise, pendant le premier écran, L'atelier et la plongée. Les étoiles sont retirées du shader ; l'aurore reste. Les étoiles du ciel du bivouac (`.stars`, étape 5) et celles peintes dans la photo de nuit ne sont pas concernées.

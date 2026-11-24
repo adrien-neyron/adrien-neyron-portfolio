@@ -275,7 +275,7 @@ function layoutTools(){
 }
 
 
-/* ---------- Aurore boréale et étoiles (shader plein écran, basse résolution) ---------- */
+/* ---------- Aurore boréale (shader plein écran, basse résolution) ; champ d'étoiles retiré le 24/11/2026 (demande d'Adri : points blancs sur tout l'écran, roche comprise) ---------- */
 const auroraCv=$('#aurora');let auroraGL=null,auroraU=null;
 const AUR_FS=`precision highp float;
 uniform vec2 uRes;uniform float uT;uniform float uK;uniform float uW;
@@ -285,13 +285,6 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec2(
 void main(){
   vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;
   vec3 col=vec3(0.);
-  vec2 g=vec2(uv.x*asp,uv.y)*85.;vec2 id=floor(g);vec2 f=fract(g)-.5;
-  float h=hash(id);float st=step(.962,h);
-  vec2 off=vec2(hash(id+1.3),hash(id+7.7))-.5;
-  float d=length(f-off*.6);
-  float tw=.65+.35*sin(uT*(1.2+h*3.)+h*40.);
-  float sv=st*smoothstep(.2,.0,d)*tw*(.35+.65*hash(id+3.1));
-  col+=vec3(.9,.96,.95)*sv*smoothstep(.06,.5,uv.y);
   vec3 aur=vec3(0.);
   for(int i=0;i<3;i++){
     float fi=float(i);
