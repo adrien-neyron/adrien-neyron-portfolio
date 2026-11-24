@@ -836,3 +836,11 @@ Demande d'Adri : la pluie de la transition doit être homogène (la séquence go
 - **Ralenti** : plus de grosse larme à moins de 10 unités de la caméra, dans les deux systèmes.
 - **Bruine CSS** (`.veil`) : traits identiques (24 px, 1 px, opacité .5) au lieu de longueurs, épaisseurs et opacités aléatoires.
 Vérifié : captures de nuit pendant le ralenti et à l'impact (1440 × 900), sans erreur JS ; `npm test` 278/278. Non vérifié : fluidité sur appareil modeste (plus de gouttes calculées).
+
+### Une seule pluie, celle du début, jusqu'aux chaussures (24/11/2026)
+Constat d'Adri : trois pluies différentes se succédaient. (1) Sur la stèle, focus sur la goutte : ralenti, les gouttes sont des larmes 3D (même forme et même eau que la goutte héroïne). (2) Quand la flaque se crée : le temps de la pluie repartait à ×1,6, et le même volume repassait en traits plats. (3) Étape 4 : un autre système (petites sphères 6 × 4 d'une couleur unie, étirées en traits). Adri préfère les gouttes du début.
+- `heroTS` : après l'impact, la pluie remonte à ×0,3 seulement (avant ×1,6) : elle reste dessinée en larmes 3D jusqu'au raccord.
+- Étirement des larmes limité (×2,2 en hauteur au plus, au lieu de ×7) dans le volume (`rvStep`) et dans les gouttes de la stèle (`rainStep`) : plus de bâtons au ralenti partiel.
+- Au ralenti, les gouttes lointaines (au-delà des larmes 3D, plus de 70 unités) restent des points, comme au début, au lieu de s'allonger en traits.
+- Étape 4 (`dropInit`, `stepDrops`) : larmes (profil tourné : demi-sphère et pointe), eau brillante (`MeshPhongMaterial`, reflets des lumières de la scène), chute ×0,3, à peine étirées, taille ×2 ; le ralenti sous la souris reste.
+Vérifié : captures de nuit sur la stèle, pendant la formation de la flaque et à l'arrivée des chaussures (1440 × 900), sans erreur JS ; `npm test` 278/278. Non vérifié : de jour, appareil modeste.

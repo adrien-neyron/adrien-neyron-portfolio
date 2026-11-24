@@ -1662,8 +1662,13 @@ const SHOE=(()=>{
   /* --- gouttelettes en suspension (InstancedMesh) : près du centre d'une zone cible, le temps de la goutte ralentit de façon exponentielle (easeOutExpo sur la distance) ; le curseur proche la soulève très lentement et la fait onduler. Coupé sous prefers-reduced-motion. --- */
   const ND=[130,90,50][QC.tier],ZR=2.6,dummy=new THREE.Object3D(),DROPS=[],NSP=[44,32,20][QC.tier],SPL=[];let dropMesh=null,splMesh=null,splMat=null,splI=0;
   function dropInit(){
-    const m=new THREE.MeshBasicMaterial({color:0x2A6F8C,transparent:true,opacity:.75,depthWrite:false});   // comme la pluie du dernier cairn : fines gouttes étirées, matériau simple
-    dropMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,4),m,ND);dropMesh.frustumCulled=false;dropMesh.renderOrder=3;dropMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);dropMesh.count=0;scene.add(dropMesh);
+    /* larmes d'eau, comme les gouttes du début de la séquence (24/11/2026, demande d'Adri) : forme de larme (bas rond, pointe en haut), eau brillante
+       (reflets des lumières de la scène), chute lente ; avant : petites sphères 6 × 4 d'une couleur unie, étirées en traits */
+    const m=new THREE.MeshPhongMaterial({color:0x2A6F8C,specular:0xffffff,shininess:120,transparent:true,opacity:.75,depthWrite:false});
+    const tp=[];for(let i=0;i<=8;i++){const a=-Math.PI/2+i/8*Math.PI/2;tp.push(new THREE.Vector2(Math.max(.001,Math.cos(a)),Math.sin(a)))}
+    for(let i=1;i<=8;i++){const t=i/8;tp.push(new THREE.Vector2(Math.max(.001,(1-t)*(1-t)*.98),t*2.2))}   // profil : demi-sphère puis pointe effilée
+    const tg=new THREE.LatheGeometry(tp,14);
+    dropMesh=new THREE.InstancedMesh(tg,m,ND);dropMesh.frustumCulled=false;dropMesh.renderOrder=3;dropMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);dropMesh.count=0;scene.add(dropMesh);
     for(let i=0;i<ND;i++)DROPS.push({x:0,y:0,zz:0,v:0,r:0,id:Math.random()*50,age:0});
     // impacts dans la flaque : anneaux plats qui s'élargissent et s'effacent (un par goutte qui touche l'eau), en plus des ondes du shader d'eau
     const sg=new THREE.RingGeometry(.62,1,24);sg.rotateX(-Math.PI/2);sg.setAttribute('aLife',new THREE.InstancedBufferAttribute(new Float32Array(NSP),1));
@@ -1689,12 +1694,12 @@ const SHOE=(()=>{
     for(const d of DROPS){
       // temps de la goutte : bulle autour du curseur (distance au curseur, courbe exponentielle) ; loin du curseur, plein débit
       const cd=Math.hypot(d.x-curV.x,d.zz-curV.y,(d.y-.8)*.35),ts=1-cs*(1-(.025+.975*easeOutExpo(Math.min(1,cd/14)))),pr=cs*Math.exp(-cd*cd/2.4);
-      const tg=ts*G;d.y-=d.v*tg*dt;d.age+=dt;
+      const tg=ts*G;d.y-=d.v*tg*dt*.3;d.age+=dt;   // chute lente (×0,3) : des larmes visibles, comme au début de la séquence
       d.y+=.3*pr*dt;d.x+=Math.sin(tNow*.8+d.id)*.18*pr*dt;d.zz+=Math.cos(tNow*.65+d.id*1.7)*.18*pr*dt;   // élévation et dérive organique près du curseur
       if(d.y<=0){if(Math.hypot(d.x/RX,d.zz/RZ)<.95){const q=SPL[splI++%NSP];q.x=d.x;q.z=d.zz;q.t=0;if(Math.random()<.4)ripple(d.x,d.zz,.2)}dropSpawn(d,false);continue}   // impact : anneau + onde d'eau
 
       if(d.age>20){dropSpawn(d,false);continue}
-      const sq=1.5+tg*9,sz=d.r*k;   // trait long en pleine chute, petite goutte quasi ronde quand le temps se fige
+      const sq=1+tg*.6,sz=d.r*k*2;   // larme à peine étirée en chute, ronde quand le temps se fige (plus de trait) ; taille proche des larmes du début de la séquence
       dummy.position.set(d.x,d.y,d.zz);dummy.scale.set(sz,sz*sq,sz);dummy.updateMatrix();dropMesh.setMatrixAt(n++,dummy.matrix);
     }
     dropMesh.count=n;dropMesh.instanceMatrix.needsUpdate=true;
@@ -3650,7 +3655,7 @@ function heroSplash(S,t){
 }
 function heroHide(){if(HERO&&HERO.G.visible)heroTrace(1);if(HERO)HERO.G.visible=false;heroFov=0;heroD=0;if(rake)rake.color.setHex(0xfff0dc)}
 /* vitesse du temps de la pluie pendant la séquence : ralenti (presque figé) pendant l'approche et la chute, puis averse rapide dès l'impact */
-function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.07,.18,r))):lerp(.035,1.6,sm(HERO_C[0],HERO_C[0]+.04,r))}
+function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.07,.18,r))):lerp(.035,.3,sm(HERO_C[0],HERO_C[0]+.04,r))}   // après l'impact : la pluie reprend un peu de vitesse mais reste lente (.3, avant 1,6) : les gouttes restent des larmes jusqu'à la flaque (24/11/2026, demande d'Adri)
 /* lumière rasante de l'arrêt sur un cairn (rig et heroShot) */
 function rakeFor(blk){const fx=Math.sin(blk.faceYaw),fz=Math.cos(blk.faceYaw);   // de la gauche de la stèle, basse (≈ 14°), un peu vers l'avant
   rake.position.set(blk.pos.x-fz*60+fx*16,blk.base+16,blk.pos.z+fx*60+fz*16);rake.target.position.copy(blk.pos);rake.intensity=theme==='light'?1.2:.85;rake.color.setHex(0xfff0dc)}
@@ -3784,7 +3789,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
     if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm);continue}
     if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<100)continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
     if(kS>.01){const dd=cam.position.distanceTo(v3.set(d.x,d.y,d.z));rlPut(M,km++,d.x,d.y,d.z,Math.max(.001,d.v*ts*.032*clamp(dd/24,.5,3)),1.3,(L?.42:.5)*.8*kS)}   // même trait que le volume de pluie (pluie homogène, 24/11/2026)
-    if(kS>.99)continue;D.o.position.set(d.x,d.y,d.z);{const q=Math.min(ts,1);D.o.scale.set(lerp(1,.3,q),lerp(1,7,q),lerp(1,.3,q))}D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}   // au ralenti, plus de traînée : la goutte redevient ronde
+    if(kS>.99)continue;D.o.position.set(d.x,d.y,d.z);{const q=Math.min(ts,1);D.o.scale.set(lerp(1,.75,q),lerp(1,2.2,q),lerp(1,.75,q))}D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}   // au ralenti, plus de traînée : la goutte redevient ronde
   RAIN.acc=Math.min(RAIN.acc,4);D.im.count=k;D.im.instanceMatrix.needsUpdate=true;rlEnd(M,km);
   {const rs=renderer.getSize(new THREE.Vector2());[RV.far,RL.mid,RV.near].forEach(q=>q.m.uniforms.uRes.value.copy(rs));
    RV.far.m.uniforms.uC.value.setHex(L?0x55707F:0xB8D0DC);M.m.uniforms.uC.value.setHex(L?0x27465C:0xCFE8F2);RV.near.m.uniforms.uC.value.setHex(L?0x46657A:0xDDEEF6);
@@ -3898,10 +3903,10 @@ function rvStep(k,tdt,ts,L){
     const len=Math.max(.05,P[o+3]*ts*.032*clamp(d/24,.5,3));   // longueur proportionnelle à la distance : même longueur de trait à l'écran, de près comme de loin
     if(kS<.99&&d<10)continue;   // ralenti : pas de grosse larme collée à la caméra (pluie homogène, 24/11/2026)
     const near3=kS<.99&&d<70;
-    if(near3){const o3=RV.o;o3.position.set(P[o],P[o+1],P[o+2]);const sz=.8+.5*P[o+4],q=Math.min(ts,1);o3.scale.set(sz*lerp(1,.3,q),sz*lerp(1,7,q),sz*lerp(1,.3,q));o3.updateMatrix();RV.im.setMatrixAt(ki++,o3.matrix)}
+    if(near3){const o3=RV.o;o3.position.set(P[o],P[o+1],P[o+2]);const sz=.8+.5*P[o+4],q=Math.min(ts,1);o3.scale.set(sz*lerp(1,.75,q),sz*lerp(1,2.2,q),sz*lerp(1,.75,q));o3.updateMatrix();RV.im.setMatrixAt(ki++,o3.matrix)}
     const ka=near3?kS:1;if(ka<=.01)continue;
     if(d<6)continue;   // plus de grosses gouttes floues au premier plan (RV.near) : elles faisaient les longues traînées claires
-    rlPut(RV.far,kf++,P[o],P[o+1],P[o+2],len,1.3*sw,fogA*P[o+4]*sa*ka)}   // même finesse et même opacité partout (plus de variation avec la profondeur)
+    rlPut(RV.far,kf++,P[o],P[o+1],P[o+2],kS<.99?.05:len,1.3*sw,fogA*P[o+4]*sa*ka)}   /* au ralenti, les gouttes lointaines (au-delà des larmes 3D) restent des points, comme au début de la séquence */   // même finesse et même opacité partout (plus de variation avec la profondeur)
   RV.fresh=false;rlEnd(RV.far,kf);rlEnd(RV.near,kn);RV.im.count=ki;RV.im.instanceMatrix.needsUpdate=true}
 function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!OK)return;renderer.setSize(w,h,false);{const bs=renderer.getDrawingBufferSize(new THREE.Vector2()),k=bs.x/w;FATS.forEach(m=>{m.uniforms.uRes.value.copy(bs);m.uniforms.uW.value=m.userData.cw*k})}cam.aspect=w/h;if(!staticMode)cam.fov=baseFov();cam.updateProjectionMatrix();placeBlocks()}
 
