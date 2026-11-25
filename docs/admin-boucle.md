@@ -857,3 +857,10 @@ Demande d'Adri : la pluie doit être similaire partout. Avant, elle était dessi
 - Voile `.veil` : la couche de traits de bruine (`.veil i::before`) est masquée ; brume et grain restent.
 - Étape 4 : mêmes larmes (voir la section précédente).
 Vérifié : captures 1440 × 900 de nuit (avant-dernier cairn, dernier cairn, ralenti, flaque, chaussures) et de jour (dernier cairn, chaussures), sans erreur JS ; `npm test` 278/278. Non vérifié : fluidité sur appareil modeste (larmes 3D en instances au lieu de traits, jusqu'à 3 400 gouttes au niveau de qualité le plus haut).
+
+### Pluie : seulement sur le dernier cairn, plus légère, gouttes de l'étape 4 (25/11/2026)
+Demande d'Adri : la pluie est sur le dernier cairn et doit être moins importante ; les gouttes décoratives de l'étape 3 reprennent celles de l'étape 4.
+- **Seulement sur le dernier cairn** : la bruine de l'avant-dernier cairn est supprimée (`dz = 0` à l'appel de `rainStep` ; `stormK` n'est plus utilisée pour la pluie).
+- **Moins dense** : volume de pluie × 0,45 (`rvStep`) ; gouttes sur la stèle 120 à 150 / s au lieu de 240 à 300 (averse à l'arrêt 120 / s au lieu de 240) ; apport pendant la goutte héroïne 18 / s au lieu de 30.
+- **Gouttes de l'étape 4** : les gouttes décoratives (volume et stèle) utilisent la larme de `dropInit` (profil tourné, `decoTearGeo`, à l'échelle de la carte) en `MeshPhongMaterial` (bleu `#2A6F8C` opacité .8 le jour, `#CFEFFF` opacité .6 la nuit, comme l'étape 4). La goutte héroïne et ses éclaboussures gardent l'eau réfractive (`RAIN.geo`, `RAIN.mat`).
+Vérifié : captures 1440 × 900 (avant-dernier cairn sans pluie, dernier cairn de nuit et de jour, ralenti, flaque, chaussures) sans erreur JS ; `npm test` vert.
