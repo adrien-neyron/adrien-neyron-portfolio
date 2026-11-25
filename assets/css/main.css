@@ -290,3 +290,17 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
 .admin-row-action:hover {
   background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
+
+/* ─── Mode terrain (lot L6, 23/11/2026) ──────────────────────
+   Lisibilité renforcée, choisie par le visiteur (Outils › Mode terrain, clé localStorage « field-mode »). Jamais nécessaire à
+   l'accessibilité de base. Couleurs uniquement via les jetons : le texte « discret » prend la couleur du texte principal. */
+html.field-mode { font-size: 112.5%; --color-muted: var(--color-text); }
+html.field-mode *, html.field-mode *::before, html.field-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.field-mode :focus-visible { outline: 4px solid var(--color-accent); outline-offset: 4px; }
+html.field-mode button, html.field-mode [role="button"] { min-height: 48px; }

@@ -45,7 +45,9 @@ let theme='light';
 try{const cm=localStorage.getItem('color-mode');theme=cm==='dark'||cm==='light'?cm:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
 /* Vue statique d'office : mouvement réduit, connexion lente / économie de données / appareil léger (décidé par la page, LOADERS.lite), ou choix mémorisé du visiteur */
 let prefStatic=false;try{prefStatic=localStorage.getItem('asc-static')==='1'}catch(e){}
-let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic, paused=false, loaded=false;
+// Mode terrain (lot L6) : même clé que useFieldMode ; actif = vue statique + classe field-mode sur <html>
+let prefField=false;try{prefField=localStorage.getItem('field-mode')==='1'}catch(e){}
+let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic||prefField, paused=false, loaded=false;
 let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaque (étape 4)
 let tNow=0, pS=0, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
@@ -2612,6 +2614,17 @@ $('#tgNight').addEventListener('click',e=>{
 });
 root.dataset.theme=theme;$('#tgNight').setAttribute('aria-pressed',String(theme==='dark'));
 $('#tgStatic').setAttribute('aria-pressed',String(staticMode));
+// Mode terrain : bascule la classe, mémorise, et passe en vue statique ; en le quittant, retour à la 3D sauf si le visiteur, son appareil ou sa connexion demandent la vue statique
+$('#tgField').setAttribute('aria-pressed',String(prefField));
+$('#tgField').addEventListener('click',e=>{
+  const on=!document.documentElement.classList.contains('field-mode');
+  document.documentElement.classList.toggle('field-mode',on);
+  try{localStorage.setItem('field-mode',on?'1':'0')}catch(err){}
+  e.currentTarget.setAttribute('aria-pressed',String(on));
+  let keepStatic=false;try{keepStatic=localStorage.getItem('asc-static')==='1'}catch(err){}
+  if(on&&!staticMode)setStatic(true);
+  else if(!on&&staticMode&&!reduce&&!(LOADERS&&LOADERS.lite)&&!keepStatic)setStatic(false);
+});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layoutTools();sizeThree();sizePuddle();if(staticMode)drawStatic()},80)});
 
 

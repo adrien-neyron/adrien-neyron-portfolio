@@ -5,6 +5,7 @@ Mis à jour le 05/11/2026.
 | Choix du visiteur | Où il est mémorisé | Durée |
 |---|---|---|
 | Bouton « Vue statique » (menu de l'accueil) | `localStorage['asc-static']` (`1` / `0`) | Durable : revient à chaque visite |
+| Bouton « Mode terrain » (Outils des pages, Réglages de l'accueil) | `localStorage['field-mode']` (`1` / `0`) | Durable ; active aussi la vue statique sur l'accueil |
 | Mouvement réduit de l'appareil (`prefers-reduced-motion`) | réglage système | Automatique |
 | Appareil léger / économie de données (`LOADERS.lite`) | décidé par la page | Automatique |
 

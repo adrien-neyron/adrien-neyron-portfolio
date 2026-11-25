@@ -49,9 +49,13 @@ Sur l'accueil, deux familles : **Cordée Serif** (Cormorant Garamond, romain et 
 
 Calque décoratif (`aria-hidden`), actif seulement au clavier, qui complète le focus natif sans le remplacer : un viseur à quatre coins autour de l'élément focalisé (nom affiché pour les contrôles sans texte), une trace pointillée de type carte entre deux positions successives (coupée si elle croiserait du texte), et sur l'accueil une barre d'altitude « 02 / 05 S'ÉQUIPER ». Il n'intercepte aucune touche et ne pose aucun `tabindex`. Sur la carte, la barre à deux niveaux (étapes globales, puis cairns) sert aussi de navigation. Détail : `docs/wayfinder.md`. Vérifié sur Chrome en 1440 px ; **non vérifié** : lecteurs d'écran, Safari, Firefox, téléphone avec clavier.
 
-## FIELD MODE
+## FIELD MODE (« Mode terrain », lot L6, 23/11/2026)
 
-N'existe pas encore. Il est prévu dans la refonte (lot L6) comme mode de lisibilité renforcée (effets réduits, rendu lourd en pause, aide clavier), sans jamais conditionner l'accessibilité de base. Des briques existent : vue statique, pause de la scène, mouvement réduit.
+Un seul réglage de lisibilité renforcée, choisi par le visiteur : bouton « Mode terrain » dans le panneau « Outils » des pages et dans « Réglages » de l'accueil. Clé unique `localStorage['field-mode']` (`utils/fieldMode.ts`, `composables/useFieldMode.ts`, `plugins/field-mode.client.ts`).
+
+Effets (classe `field-mode` sur `<html>`) : texte à 112,5 %, texte discret (`--color-muted`) pris à la couleur du texte principal, focus de 4 px, boutons de 48 px minimum, plus aucune animation, transition ni flou (`backdrop-filter`), scène 3D en pause, son coupé ; sur l'accueil, vue statique. Couleurs uniquement par les jetons (testé). Il ne conditionne jamais l'accessibilité de base : le site reste conforme sans lui, et la vue statique, la pause et `prefers-reduced-motion` existent indépendamment.
+
+**Pas encore fait :** l'« aide clavier » (la barre WAYFINDER reste réservée au clavier, sans panneau d'aide), le texte agrandi et les contrastes renforcés dans la boucle d'accueil elle-même (la vue statique garde ses styles), un indice « Mode terrain » dans le menu « Outils » de l'accueil (seul le dialogue Réglages l'a). **Non vérifié :** lecteurs d'écran, Safari, Firefox, téléphone ; rendu visuel du mode sur toutes les pages (axe OK sur `/about` et le comportement sur `/`).
 
 ## Fiche projet
 

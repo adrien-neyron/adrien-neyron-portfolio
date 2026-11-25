@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Volume2, VolumeX, Moon, Sun, Pause, Play } from "lucide-vue-next";
+import { Volume2, VolumeX, Moon, Sun, Pause, Play, Binoculars } from "lucide-vue-next";
 import { useColorMode } from "#imports";
 
 /**
@@ -11,6 +11,7 @@ import { useColorMode } from "#imports";
 const { isMuted }  = useBackgroundAudio();
 const { isPaused } = useSceneState();
 const colorMode    = useColorMode();
+const field        = useFieldMode();
 const isDark       = computed(() => colorMode.value === "dark");
 
 function toggleDark()  { colorMode.preference = isDark.value ? "light" : "dark"; }
@@ -32,6 +33,11 @@ function toggleScene() { isPaused.value = !isPaused.value; }
       <component :is="isPaused ? Play : Pause" :size="18" :stroke-width="1.6" aria-hidden="true" />
       <span>Pause de la scène</span><i class="switch" aria-hidden="true" />
     </button>
+    <button type="button" class="tool" :aria-pressed="field.enabled.value" aria-describedby="field-d" @click="field.toggle()">
+      <Binoculars :size="18" :stroke-width="1.6" aria-hidden="true" />
+      <span>Mode terrain</span><i class="switch" aria-hidden="true" />
+    </button>
+    <p id="field-d" class="field-d">Texte plus grand, contrastes renforcés, focus épais, sans animation ni flou ; scène en pause.</p>
   </div>
 </template>
 
@@ -41,6 +47,7 @@ function toggleScene() { isPaused.value = !isPaused.value; }
   display: grid; grid-template-columns: 22px 1fr auto; align-items: center; column-gap: 14px; width: 100%; min-height: 48px; padding: 6px 12px;
   border-radius: 12px; text-align: left; color: var(--color-text); font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.02em;
 }
+.field-d { margin: 0; padding: 0 12px 6px 48px; font-size: 12px; line-height: 1.4; color: var(--color-muted); }
 .tool:hover { background: color-mix(in srgb, var(--color-accent) 9%, transparent); }
 .tool svg { color: var(--color-accent); }
 /* interrupteur : l'état est porté par aria-pressed, la forme le montre aussi */

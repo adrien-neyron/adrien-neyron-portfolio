@@ -435,3 +435,6 @@ Sources : `context/audit-portfolio-awwwards-2026-11-13.md` (site en ligne, grill
 
 ### Avant toute mise en ligne
 Lighthouse mobile + bureau sur `/`, `/projects`, une fiche, `/about`, `/contact` (consigner les scores dans `docs/`) ; axe sur toutes les scènes et les deux thèmes ; parcours clavier complet de la visite guidée ; VoiceOver iOS et NVDA ; test sur iPhone Safari et un Android milieu de gamme ; toutes les URL du sitemap en 200.
+
+### Mode terrain / FIELD MODE (lot L6, 23/11/2026)
+One shared reading-comfort setting, key `localStorage['field-mode']` (`utils/fieldMode.ts`, `composables/useFieldMode.ts`, `plugins/field-mode.client.ts`): `html.field-mode` in `assets/css/main.css` (112.5 % text, `--color-muted` = `--color-text`, 4 px focus, 48 px buttons, no animation/transition/blur; tokens only), scene paused, sound muted; on the home `loop.js` reads the same key (`prefField`) → static view, button `#tgField` in the « Réglages » dialog. Never required for baseline accessibility. Not done: keyboard help panel, boosted styles inside the loop itself. Details: `docs/02-direction-artistique.md`. Tests: `tests/unit/fieldMode.test.ts`, `tests/e2e/field-mode.spec.ts`.
