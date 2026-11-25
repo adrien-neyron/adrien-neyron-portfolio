@@ -4076,6 +4076,9 @@ function updateSky(p){
   const a=SK[i],b=SK[i+1],u=clamp((p-a.p)/(b.p-a.p)),m=k=>a[k].map((v,j)=>Math.round(lerp(v,b[k][j],u))),g=lerp(a.g,b.g,u);
   sky.style.background=`radial-gradient(ellipse 90% 45% at 50% 105%,rgba(240,120,60,${(g*(theme==='light'?.3:.55)).toFixed(3)}),transparent 70%),linear-gradient(to bottom,rgb(${m('t')}),rgb(${m('b')}))`;
   if(mat)mat.uniforms.uGlow.value=1+g*.5;
+  /* raccord 3 → 4 invisible (25/11/2026, demande d'Adri) : pendant que l'onde de la goutte s'élargit en flaque (rainR .64 → .90, juste avant le raccord),
+     le ciel de la carte s'efface et laisse voir le fond uni #hback (--hero-top), qui est exactement le ciel de l'étape 4 : au raccord, les deux ciels sont identiques. */
+  {const o=(1-sm(.64,.9,rainR)).toFixed(3);if(sky.style.opacity!==o)sky.style.opacity=o}
 }
 
 /* ---------- Interface : étapes, métriques, étiquettes holographiques ---------- */

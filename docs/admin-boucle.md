@@ -864,3 +864,10 @@ Demande d'Adri : la pluie est sur le dernier cairn et doit être moins important
 - **Moins dense** : volume de pluie × 0,45 (`rvStep`) ; gouttes sur la stèle 120 à 150 / s au lieu de 240 à 300 (averse à l'arrêt 120 / s au lieu de 240) ; apport pendant la goutte héroïne 18 / s au lieu de 30.
 - **Gouttes de l'étape 4** : les gouttes décoratives (volume et stèle) utilisent la larme de `dropInit` (profil tourné, `decoTearGeo`, à l'échelle de la carte) en `MeshPhongMaterial` (bleu `#2A6F8C` opacité .8 le jour, `#CFEFFF` opacité .6 la nuit, comme l'étape 4). La goutte héroïne et ses éclaboussures gardent l'eau réfractive (`RAIN.geo`, `RAIN.mat`).
 Vérifié : captures 1440 × 900 (avant-dernier cairn sans pluie, dernier cairn de nuit et de jour, ralenti, flaque, chaussures) sans erreur JS ; `npm test` vert.
+
+### Raccord de fond 3 → 4 invisible (25/11/2026)
+Constat d'Adri : le fondu du fond entre la fin de l'étape 3 et l'étape 4 se voyait. Mesure : la carte peint son ciel avec le dégradé `#sky2` (table `SKY` / `SKYL`), alors que le ciel de l'étape 4 est le fond uni `#hback` (`--hero-top`) vu à travers la scène ; au raccord (fenêtre courte p .5338 → .5395), le ciel passait de `#14151E` à `#303345` la nuit et d'un gris neutre `#E2E2E0` à `#DFD3C7` le jour.
+- `updateSky` : pendant l'élargissement de l'onde en flaque (`rainR` .64 → .90, juste avant le raccord), `#sky2` s'efface et laisse voir `#hback` ; au raccord, les deux ciels sont identiques (nuit `#313446` → `#2F3346`, jour `#DED0C3` → `#DFD1C4`, écart ≤ 3 par canal). Le changement de couleur se fait progressivement, pendant que l'onde s'élargit.
+- Le sol était déjà proche (écart ≤ 5 la nuit). Restent les différences propres aux deux scènes (forme de la flaque, relief du sable), hors du fond.
+- Si `--hero-top` change, le ciel de fin de carte suit automatiquement.
+Vérifié : mesures de couleur sur captures 960 × 600 de p .525 à .542, jour et nuit, sans erreur JS ; tests verts.
