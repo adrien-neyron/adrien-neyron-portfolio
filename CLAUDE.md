@@ -217,6 +217,9 @@ The hero background is now `public/loop/hero-roc-{light,dark}{,-m}.webp` (Gemini
 ### Progress rail redesign (23/11/2026)
 The right rail `.altrail` (logic unchanged: position, two-level map, keyboard) now has a 1 px line, 7 px circle step marks filled once passed (`.tk.past`), a terracotta round marker `.rmk` (`--wf-c`) instead of the arrow cursor, and a numbered capsule `#railCap` / `#railCapN` left of the marker: arrow on hover, click = next `#railNav` button (mouse shortcut; the rail stays `aria-hidden`, not focusable). Off the map `.wcur` shows the step name only; capsule hidden on the map and inert on the first screen / touch. Old `.altrail .dot svg` rules no longer apply (stronger selectors on `.rcap-a`). Details: `docs/wayfinder.md`.
 
+### One rain everywhere (25/11/2026)
+From the penultimate cairn to step 4, rain is always the slow-motion look: 3D teardrops in the hero water material (`rvStep`/`rainStep`: `kS = 0`, dots beyond 70 units, stretch ≤ ×2.2), only the speed changes (`heroTS` after impact = .3; step 4 drops are lathe teardrops in `MeshPhongMaterial`, fall ×0.3). The CSS veil drizzle streaks (`.veil i::before`) are hidden. Don't reintroduce streaks. Details: `docs/admin-boucle.md`.
+
 ### Dial centre = guided-tour trigger (23/11/2026)
 The dial centre (`.dial-go`, built next to the N E S O zones, placed by `placeHot`) is a second trigger of the **existing** guided tour: nothing on hover (cursor only, 23/11/2026); click = two expanding waves + « Visite guidée » label then `startTour()` (same as `#cta`). Mouse/touch shortcut (`aria-hidden`, not tabbable; keyboard equivalent = `#cta`), hidden during the tour and in static view. Don't build a second navigation. Details: `docs/ecran-accueil-corde.md`.
 

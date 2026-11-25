@@ -405,6 +405,7 @@ html.loop-on .veil{position:absolute;inset:0;z-index:1;pointer-events:none;overf
 html.loop-on .veil i{position:absolute;inset:0;overflow:hidden;opacity:var(--veil-dz,1);-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 22%,#000 40%);mask-image:linear-gradient(180deg,transparent 0,transparent 22%,#000 40%)}   /* la bruine s'efface sous le menu et le titre de la scène */
 html.loop-on .veil i::before,html.loop-on .veil::after{content:"";position:absolute;-webkit-mask-repeat:repeat;mask-repeat:repeat;will-change:transform}
 html.loop-on .veil i::before{inset:-256px 0 0 0;background:var(--veil-ink);-webkit-mask-image:var(--veil-rain);mask-image:var(--veil-rain);-webkit-mask-size:256px 256px;mask-size:256px 256px;opacity:.5;animation:veilRain .5s linear infinite}
+html.loop-on .veil i::before{display:none}   /* plus de traits de bruine dans le voile (25/11/2026) : une seule pluie sur tous les écrans, les larmes 3D ; brume et grain restent */
 html.loop-on .veil::after{inset:-128px 0 0 -128px;background:var(--veil-grainc);-webkit-mask-image:var(--veil-grain);mask-image:var(--veil-grain);-webkit-mask-size:128px 128px;mask-size:128px 128px;opacity:.16;animation:veilGrain .32s steps(1) infinite}
 @keyframes veilRain{to{transform:translate3d(0,256px,0)}}
 @keyframes veilGrain{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(37px,71px,0)}50%{transform:translate3d(83px,19px,0)}75%{transform:translate3d(11px,103px,0)}}

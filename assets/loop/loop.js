@@ -3799,7 +3799,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
   else if(hk===0)RAIN.filled=false;
   RAIN.acc+=rate*tdt;
   if(HERO&&hk>0&&r<HERO_C[0]){RAIN.vacc=(RAIN.vacc||0)+dt*30;for(const d of D.p){if(RAIN.vacc<1)break;if(!d.on){RAIN.vol=true;rainSpawn(d,bk,1);RAIN.vol=false;RAIN.vacc-=1}}RAIN.vacc=Math.min(RAIN.vacc,3)}else RAIN.vacc=0;   // ralenti : apport continu (en temps réel, ≈ 30 / s) de gouttes autour de la goutte héroïne, sinon l'air se vidait en quelques secondes pendant qu'elle descend
-  const kS=sm(.3,.75,ts),M=RL.mid;W3.uK.value=1-kS;let k=0,km=0;   // kS : pleine vitesse → traits nets ; ralenti → gouttes 3D rondes
+  const kS=0,M=RL.mid;W3.uK.value=1-kS;let k=0,km=0;   // kS : pleine vitesse → traits nets ; ralenti → gouttes 3D rondes   /* toujours des larmes 3D, même à pleine vitesse (une seule pluie sur tous les écrans) */
   for(const d of D.p){
     if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk,hk)}
     if(!d.on)continue;
@@ -3902,7 +3902,7 @@ function rvInit(){if(RV.p)return;const N=[3400,2300,1300][QC.tier]||2300;RV.n=N;
 function rvStep(k,tdt,ts,L){
   if(!RV.p)rvInit();
   const n=Math.round(RV.n*clamp(k));if(n<=0){rlEnd(RV.far,0);rlEnd(RV.near,0);RV.im.count=0;RV.fresh=true;return}
-  const kS=sm(.3,.75,ts);let ki=0;   // kS : pleine vitesse → traits ; ralenti → les mêmes larmes 3D que la goutte héroïne (jusqu'à 70 unités ; au-delà, de simples points)
+  const kS=0;let ki=0;   // une seule pluie sur tous les écrans (25/11/2026, demande d'Adri) : toujours des larmes 3D (même eau que la goutte héroïne), jamais de traits ; seule la vitesse change   // kS : pleine vitesse → traits ; ralenti → les mêmes larmes 3D que la goutte héroïne (jusqu'à 70 unités ; au-delà, de simples points)
   const cp=cam.position,f=v3.set(0,0,-1).applyQuaternion(cam.quaternion),fx=f.x,fy=f.y,fz=f.z,fl=Math.hypot(fx,fz)||1,BX=56,HU=30,HD=58;   // vers le bas, jusqu'à 58 unités sous la caméra : à l'arrêt sur un cairn, elle est haute et filme vers le bas
   const cx=cp.x+fx/fl*34,cz=cp.z+fz/fl*34,cy=cp.y,g=.5+.5*Math.sin(tNow*.37)*Math.sin(tNow*.13+1.7),wx=.08+.07*g,wz=.03;   // rafales lentes
   RV.wd.value.set(-wx,-wz);
