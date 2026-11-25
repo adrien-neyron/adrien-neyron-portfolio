@@ -47,6 +47,7 @@ header.top{position:fixed;top:0;left:0;right:0;z-index:30;padding:calc(env(safe-
 main{height:1800vh;position:relative}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .scene{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0}
+#s3{z-index:2}#s4{z-index:3}   /* étape 4 au-dessus de la carte, bivouac au-dessus de l'étape 4 (25/11/2026) : sans z-index, une scène en fondu (opacité < 1) formait un bloc de niveau 0 et passait sous le canvas de la carte (z 1) ; l'étape 4 restait cachée pendant son fondu puis apparaissait d'un coup. Étapes 1 et 2 inchangées (plongée dans le cadran). */
 .scene canvas{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block}
 .camp-fx{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 88% 78% at 46% 52%,transparent 52%,rgba(2,4,9,.6) 100%)}
 .camp-fx::after{content:'';position:absolute;inset:0;opacity:.1;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}

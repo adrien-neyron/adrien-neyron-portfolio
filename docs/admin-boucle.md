@@ -871,3 +871,10 @@ Constat d'Adri : le fondu du fond entre la fin de l'étape 3 et l'étape 4 se vo
 - Le sol était déjà proche (écart ≤ 5 la nuit). Restent les différences propres aux deux scènes (forme de la flaque, relief du sable), hors du fond.
 - Si `--hero-top` change, le ciel de fin de carte suit automatiquement.
 Vérifié : mesures de couleur sur captures 960 × 600 de p .525 à .542, jour et nuit, sans erreur JS ; tests verts.
+
+### Sol 3 → 4 : fondu enchaîné réel (25/11/2026)
+Demande d'Adri (rôle de web designer) : améliorer la transition du sol entre les étapes 3 et 4.
+- **Cause de la bascule** : sans `z-index`, une scène en fondu (opacité < 1) forme un bloc d'empilement de niveau 0 ; l'étape 4 passait donc *sous* le canvas de la carte (`#parcCanvas`, z 1) pendant tout son fondu, puis apparaissait d'un coup quand la carte s'effaçait (p .5372). Le commentaire « l'étape 4, qui est au-dessus » n'était vrai qu'une fois son opacité à 1.
+- **Correction** : `#s3{z-index:2}`, `#s4{z-index:3}` (ordre des étapes conservé ; étapes 1 et 2 inchangées pour ne pas toucher à la plongée dans le cadran).
+- **Fondu enchaîné long et doux** : l'étape 4 apparaît par-dessus la carte de p .5251 à .5345 (`sm`, pendant la fin de l'élargissement de l'onde, `rainR` .76 → .91) au lieu de .5338 → .5372 en linéaire ; la carte s'efface ensuite, cachée derrière. Les ciels étant identiques (section précédente), seul le sol se transforme : le sable plat prend son relief et l'ovale d'eau devient la flaque irrégulière avec ses anneaux.
+Vérifié : captures de p .526 à .538, jour et nuit (fondu progressif du sol), bivouac (étape 5) toujours au-dessus ; tests verts. Limite : pendant le fondu, la stèle nette de la carte et la stèle floue de l'étape 4 se superposent brièvement.
