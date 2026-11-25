@@ -17,7 +17,7 @@
  * - Three.js r128 est importé sous l'alias `three-r128` (le reste du site garde sa version de three).
  */
 import markup from '~/assets/loop/loop.html?raw'
-import loopCss from '~/assets/loop/loop.css?inline'
+import loopCss from '~/assets/loop/loopCss'
 import { applyLoopContent, type LoopContentTexts } from '~/utils/loopMarkup'
 import { initHeroRelief, initHeroClean } from '~/utils/heroRelief'
 

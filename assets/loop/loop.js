@@ -464,6 +464,7 @@ function drawReadout(deg,force){
   readTex.needsUpdate=true;
 }
 let topoDay=false;
+let topoBuilt=false;function topoEnsure(){if(topoBuilt||!topoMesh)return;topoBuilt=true;const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
 function makeTopoTex(){   // relief gravé dans le verre : EXACTEMENT ce que verra la caméra de la carte (mêmes courbes, même grille, même perspective), vu de dessus au départ
   const I=PARC.topoInfo(),c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
   const DY=topoDay=theme==='light';   // jour : le relief s'écrit sur le même papier clair que le cadran (transition clair → clair)
@@ -529,7 +530,7 @@ function initThree(){
   // écran
   makeDial();dialTex=new THREE.CanvasTexture(dialCanvas);dialTex.anisotropy=8;
   const scr=new THREE.Mesh(new THREE.CircleGeometry(1.98,120),new THREE.MeshBasicMaterial({map:dialTex}));scr.position.z=.05;group.add(scr);dialMesh=scr;
-  topoTex=makeTopoTex();
+  topoTex=new THREE.CanvasTexture(document.createElement('canvas'));   // relief gravé construit hors de la tâche de démarrage (topoEnsure, L7)
   topoMesh=new THREE.Mesh(new THREE.CircleGeometry(1.98,120),new THREE.MeshBasicMaterial({map:topoTex,transparent:true,opacity:0,depthWrite:false}));topoMesh.position.z=.053;topoMesh.visible=false;group.add(topoMesh);
   const ro=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:makeReadout(),transparent:true,depthWrite:false}));ro.position.set(0,toolAim>=0?-.32:.70,.06);group.add(ro);roMesh=ro;
   // six boutons, un par carte de l'atelier : 10 h, 9 h, 8 h à gauche ; 2 h, 3 h, 4 h à droite (voir PUSH)
@@ -591,7 +592,7 @@ function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   if(!dialTex)return;
   caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?.85:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?.88:.55)});   // jour : -12 à -15 % (revue du 23/11/2026, compas un peu trop lumineux)   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
   makeDial();dialTex.needsUpdate=true;
-  if(topoMesh&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
+  if(topoMesh&&topoBuilt&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
   if(needle){const L=theme==='light',cols=L?[0xC9602F,0x9E4220,0x34496A,0x1C2B45]:[0xEE8F5E,0xC85A2C,0x7E98BE,0x51698F];cols.forEach((h,i)=>needle.children[i].material.color.setHex(h));needle.children[4].material.color.setHex(L?0xB07A4A:0xC89466)}   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
 }
@@ -973,6 +974,7 @@ function updateCompass(p,dt){
   needle.children.forEach(m=>{m.material.opacity=no*(m.userData.k||1)});needle.visible=no>.01&&!preTraveling();needle.scale.setScalar(1+.4*(1-nf)+tw*.18*bk);   // elle grandit autour de son pivot, posé sur le départ de la trace : en grandissant, elle recouvre un peu plus la trace
   {const on=tw>.2&&bk>.5;if(on&&!lastBlinkOn&&!paused&&!reduce)tickSoft();lastBlinkOn=on}
   roMesh.material.opacity=p<.5?1-sm(.17,.22,p):sm(.96,1,p);
+  if(tf>.01)topoEnsure();
   topoMesh.material.opacity=tf;topoMesh.visible=tf>.01;
   const zz=lerp(1,.55,tf);topoTex.repeat.set(zz,zz);topoTex.offset.set((1-zz)/2,(1-zz)/2);
   // franchissement du verre : clic, souffle, vibration
@@ -2450,7 +2452,7 @@ const GHOST_MIN=.35,GHOST_SEL='#head1,#head2,#eqA,#eqB,#eqHud,.pl-stages,.pl-doc
 let ghostT=0,ghostEls=null;
 function effOpacity(el){let o=1;for(let e=el;e&&e!==document.body;e=e.parentElement){o*=+getComputedStyle(e).opacity;if(o<.01)return 0}return o}
 function ghostGuard(){
-  const now=performance.now();if(now-ghostT<100)return;ghostT=now;
+  const now=performance.now();if(now-ghostT<250)return;ghostT=now;
   ghostEls=ghostEls||[...document.querySelectorAll(GHOST_SEL)];
   for(const el of ghostEls){const off=!staticMode&&effOpacity(el)<GHOST_MIN;if(el.inert!==off)el.inert=off}
 }
@@ -3258,7 +3260,10 @@ const fbm=(x,y)=>{let a=.5,f=1,s=0;for(let o=0;o<5;o++){s+=a*vnoise(x*f,y*f);a*=
    qu'elle franchit, comme sur une carte autour d'une crête. Loin d'elle, un bruit doux donne un paysage naturel. */
 const RK=.7,RDC=50,ridgeFall=d=>RK*Math.min(d,RDC)+.25*RK*Math.max(0,d-RDC);
 const Ys=P.map((p,i)=>{let s=0,n=0;for(let k=-4;k<=4;k++){const q=P[i+k];if(q){s+=q.y;n++}}return s/n});   // altitudes lissées : le bruit du GPS ne fait pas trembler les courbes
-const H0=new Float32Array((NX0+1)*(NZ0+1));
+/* Relief calculé à la première utilisation (terrainAt, topoInfo, maillage), plus au chargement du script : sort ≈ 140 ms de la tâche de démarrage (L7, 25/11/2026) */
+let H0,H,hmin=1e9,hmax=-1e9,terrainReady=false;
+function buildTerrain(){if(terrainReady)return;terrainReady=true;
+H0=new Float32Array((NX0+1)*(NZ0+1));
 for(let j=0;j<=NZ0;j++)for(let i=0;i<=NX0;i++){
   const x=bx0+i*cell0,z=bz0+j*cell0;let sw=0,sy=0,dmin=1e9;
   for(let q=0;q<P.length;q++){const p=P[q],d=Math.hypot(p.x-x,p.z-z);if(d<dmin)dmin=d;const w=1/(d*d*d+40);sw+=w;sy+=w*(Ys[q]-ridgeFall(d))}
@@ -3271,18 +3276,18 @@ for(let j=0;j<=NZ0;j++)for(let i=0;i<=NX0;i++){
     for(let j=0;j<=NZ0;j++)for(let i=0;i<=NX0;i++)T[j*W+i]=(at(H0,i-2,j)+4*at(H0,i-1,j)+6*at(H0,i,j)+4*at(H0,i+1,j)+at(H0,i+2,j))/16;
     for(let j=0;j<=NZ0;j++)for(let i=0;i<=NX0;i++)H0[j*W+i]=(at(T,i,j-2)+4*at(T,i,j-1)+6*at(T,i,j)+4*at(T,i,j+1)+at(T,i,j+2))/16;
   }})();
-const H=UPF===1?H0:(()=>{const W0=NX0+1,W=NX+1,out=new Float32Array(W*(NZ+1)),at=(i,j)=>H0[Math.min(NZ0,Math.max(0,j))*W0+Math.min(NX0,Math.max(0,i))];
+H=UPF===1?H0:(()=>{const W0=NX0+1,W=NX+1,out=new Float32Array(W*(NZ+1)),at=(i,j)=>H0[Math.min(NZ0,Math.max(0,j))*W0+Math.min(NX0,Math.max(0,i))];
   const cr=(a,b,c,d,t)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));
   for(let j=0;j<=NZ;j++){const fj=j/UPF,j0=Math.floor(fj),v=fj-j0;
     for(let i=0;i<=NX;i++){const fi=i/UPF,i0=Math.floor(fi),u=fi-i0;
       const r=[-1,0,1,2].map(dj=>cr(at(i0-1,j0+dj),at(i0,j0+dj),at(i0+1,j0+dj),at(i0+2,j0+dj),u));
       out[j*W+i]=cr(r[0],r[1],r[2],r[3],v)}}
   return out})();
-function terrainAt(x,z){
+for(const h of H){if(h<hmin)hmin=h;if(h>hmax)hmax=h}}
+function terrainAt(x,z){buildTerrain();
   const fx=clamp((x-bx0)/cell,0,NX-.001),fz=clamp((z-bz0)/cell,0,NZ-.001),i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,W=NX+1;
   return lerp(lerp(H[j*W+i],H[j*W+i+1],u),lerp(H[(j+1)*W+i],H[(j+1)*W+i+1],u),v);
 }
-let hmin=1e9,hmax=-1e9;for(const h of H){if(h<hmin)hmin=h;if(h>hmax)hmax=h}
 
 /* ---------- Arrêts : départ, un par projet, bivouac ---------- */
 const STOPS=PROJECTS.map(p=>({t:p.t,proj:p,name:p.title,ttl:p.stage+(p.place?' · '+p.place:''),sg:p.sg}));   // un arrêt par étape (départ et cairn final compris)
@@ -3400,7 +3405,7 @@ function initScene(){
   scene.add(new THREE.HemisphereLight(0xbcd0e4,0x1a1410,.7));
   const dl=new THREE.DirectionalLight(0xffd9b0,1.1);dl.position.set(-40,60,30);scene.add(dl);
   rake=new THREE.DirectionalLight(0xfff0dc,1.2);rake.target=new THREE.Object3D();scene.add(rake,rake.target);   // lumière rasante sur la stèle affichée (rig) : la gravure et les arêtes ressortent
-  const g=new THREE.PlaneGeometry(bx1-bx0,bz1-bz0,NX,NZ);g.rotateX(-Math.PI/2);
+  buildTerrain();const g=new THREE.PlaneGeometry(bx1-bx0,bz1-bz0,NX,NZ);g.rotateX(-Math.PI/2);
   const pos=g.attributes.position;
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i;pos.setY(k,H[k]);pos.setX(k,bx0+i*cell);pos.setZ(k,bz0+j*cell)}
   mat=new THREE.ShaderMaterial({
@@ -4291,7 +4296,7 @@ function warmAhead(){
 function sizeIt(){if(inited)resize()}
 function setQuality(){if(inited){renderer.setPixelRatio(Math.min(devicePixelRatio,QDPR()));resize()}}
 function stopPs(){return STOPS.map(s=>({p:PC0+PCW*(s.a+s.b)/2,name:s.name}))}
-return {ensure,update,resize:sizeIt,staticView,dynamicView,setQuality,stopPs,steleShot,topoInfo(){return {heightAt:terrainAt,x0:C0.x,z0:C0.z,gy0:terrainAt(C0.x,C0.z),hx:hd.x,hz:hd.z,cstep:20*SC*EX,rfin:RFIN,kappa:KAPPA,hmin,hmax}},dispose(){if(inited)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+return {ensure,update,resize:sizeIt,staticView,dynamicView,setQuality,stopPs,steleShot,topoInfo(){buildTerrain();return {heightAt:terrainAt,x0:C0.x,z0:C0.z,gy0:terrainAt(C0.x,C0.z),hx:hd.x,hz:hd.z,cstep:20*SC*EX,rfin:RFIN,kappa:KAPPA,hmin,hmax}},dispose(){if(inited)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 
 })();
 
@@ -4300,6 +4305,7 @@ function finishLoad(){
   if(loaded)return;
   try{localStorage.setItem('asc-seen','1')}catch(e){}
   loaded=true;
+  (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{try{topoEnsure()}catch(e){}},{timeout:5000});   // relief du cadran construit au repos (L7)
   nRot=((nRot%TAU)+TAU)%TAU;if(nRot>Math.PI)nRot-=TAU;nVel=-2.2;
   live.textContent='Boussole calée sur le nord. Faites défiler pour explorer.';
   gotoHash();

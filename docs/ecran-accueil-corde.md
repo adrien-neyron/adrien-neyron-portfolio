@@ -401,7 +401,7 @@ Reste inchangé : le cercle de la zone « E » pulse une fois par visite au char
 
 **Aucun élément obsolète** : tous servent dans leur scène, rien n'a été supprimé.
 
-**Garde** (`ghostGuard` dans `loop.js`, appelée par `draw`, au plus toutes les 100 ms) : pour chaque bloc de `GHOST_SEL`, si son opacité réelle est sous `GHOST_MIN` (35 %, illisible), le bloc devient `inert` (hors tabulation, hors lecteur d'écran, non cliquable) ; il redevient actif dès qu'il réapparaît. Jamais en vue statique. Testé : chaque sélecteur de `GHOST_SEL` existe dans `loop.html` (ou est créé par `loop.js`). **Un nouveau bloc interactif qui s'efface par l'opacité doit être ajouté à `GHOST_SEL`.**
+**Garde** (`ghostGuard` dans `loop.js`, appelée par `draw`, au plus toutes les 250 ms depuis L7) : pour chaque bloc de `GHOST_SEL`, si son opacité réelle est sous `GHOST_MIN` (35 %, illisible), le bloc devient `inert` (hors tabulation, hors lecteur d'écran, non cliquable) ; il redevient actif dès qu'il réapparaît. Jamais en vue statique. Testé : chaque sélecteur de `GHOST_SEL` existe dans `loop.html` (ou est créé par `loop.js`). **Un nouveau bloc interactif qui s'efface par l'opacité doit être ajouté à `GHOST_SEL`.**
 
 **Après** : même relevé, plus aucun élément atteignable sous 30 % d'opacité (seuls restent le lien d'évitement et des liens « Fiche … » sortis du panneau défilant, ramenés à l'écran par le focus) ; parcours Tab de chaque scène (S'équiper, L'ascension, Le randonneur, Le bivouac) sans élément invisible, zone → bouton de carte du randonneur conservé.
 

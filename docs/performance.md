@@ -59,4 +59,10 @@ Mesurer aussi la production : <https://adrien-neyron-portfolio.vercel.app/> via 
 
 Détail (médiane de 3 passages, Lighthouse 12.6.1) : `docs/lighthouse/2026-11-14-accueil-avant-phase3.json` et `…-apres-phase3.json`. INP n'est pas mesurable en laboratoire : Lighthouse donne le TBT à la place ; l'INP réel viendra de PageSpeed Insights (CrUX) quand le trafic le permettra.
 
+### L7 — démarrage de l'accueil (25/11/2026)
+Constats (profil CPU, mobile émulé ×4, build non minifié) : le HTML de l'accueil embarquait **deux fois** `loop.css` (≈ 150 Ko de plus : Nuxt réinjecte tout CSS importé depuis un `.vue`, même en `?inline` ; l'import passe par `assets/loop/loopCss.ts`, qui évite ce doublon), et la tâche de démarrage de `loop.js` calculait le relief de la carte (`buildTerrain`) et la texture du verre du cadran (`makeTopoTex`) avant le premier affichage.
+Corrections : relief calculé à la première utilisation (`terrainAt`, `topoInfo`, maillage de la carte) ; texture du relief du cadran construite au repos après `finishLoad` (`topoEnsure`, `requestIdleCallback`) ou dès que le relief devient visible ; `ghostGuard` limitée à 4 passes par seconde.
+Mesure (conteneur Linux, serveur local sans compression, Lighthouse mobile, 3 passes avant / 3 après, bruit élevé, **à refaire sur la production**) : performance 71 / 75 / 78 → 88 / 91 / 89 ; TBT 1 025 / 714 / 599 ms → 350 / 280 / 340 ms ; LCP ≈ 2,35 s → ≈ 1,72 s ; CLS 0. Le « avant » vient de la série du 22/11 (build sans la correction du CSS en double), le contexte n'est donc pas strictement identique.
+Reste : le calcul du relief (≈ 110 ms réels) s'exécute encore d'un bloc au repos ; le découper en tranches si le TBT de la production le justifie. Poids du GLB (872 Ko, chargé à l'étape 4) inchangé, Draco toujours exclu (voir CLAUDE.md).
+
 Règle : toute régression de plus de 5 points de performance sur une page entre deux mesures est analysée avant publication (rapport HTML, onglet « Opportunités »).
