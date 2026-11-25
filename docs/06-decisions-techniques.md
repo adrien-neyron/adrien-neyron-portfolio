@@ -73,4 +73,4 @@ Lien d'évitement (sur l'accueil, il mène au titre de la scène courante), `lan
 
 ## Sécurité et SEO : état
 
-Sitemap et `robots.txt` dynamiques (`server/routes/`), balises par page (`composables/usePageSeo.ts`), JSON-LD sur l'accueil. **Pas d'en-têtes de sécurité** (pas de `vercel.json`) : à ajouter. Changer de domaine = changer `SITE_URL` et rediriger l'ancien (`docs/seo.md`).
+Sitemap et `robots.txt` dynamiques (`server/routes/`), balises par page (`composables/usePageSeo.ts`), JSON-LD sur l'accueil. En-têtes de sécurité et CSP via `routeRules` (`utils/securityHeaders.ts`, `docs/securite.md`). Changer de domaine = changer `SITE_URL` et rediriger l'ancien (`docs/seo.md`).

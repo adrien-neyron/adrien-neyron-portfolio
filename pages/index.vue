@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Accueil : la boucle « L'ascension » (voir docs/ascension-boucle.md).
 // L'ancien accueil /camp-de-base redirige ici (301, nuxt.config.ts).
+import { SERVICES_DEFAULT } from '~/data/loopServices'
+
 definePageMeta({ layout: 'loop' })
 
 // Données structurées (JSON-LD) : identité professionnelle lisible par les moteurs de recherche.
@@ -33,6 +35,8 @@ useHead({
             knowsAbout: ['Vue.js', 'Nuxt', 'TypeScript', 'Accessibilité numérique', 'RGAA', 'WCAG'],
             address: { '@type': 'PostalAddress', addressLocality: 'Araches-la-Frasse', addressRegion: 'Haute-Savoie', addressCountry: 'FR' },
             sameAs: ['https://github.com/adrien-neyron', 'https://www.linkedin.com/in/adrienneyron/'],
+            // offres de l'atelier (data/loopServices.ts) : même liste que la scène « L'atelier », sans tarif
+            makesOffer: SERVICES_DEFAULT.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text } })),
           },
         ],
       }),

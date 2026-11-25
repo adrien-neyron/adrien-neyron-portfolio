@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import { buildSecurityHeaders } from "./utils/securityHeaders";
 
 export default defineNuxtConfig({
   compatibilityDate: "2024-11-01",
@@ -37,6 +38,8 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // en-têtes de sécurité (CSP, nosniff, Referrer-Policy…) : production seulement, la CSP gênerait le rechargement à chaud du mode dev
+    ...(process.env.NODE_ENV === "development" ? {} : { "/**": { headers: buildSecurityHeaders(process.env.AUTH0_DOMAIN) } }),
     "/admin/**": { ssr: false },
     "/callback":  { ssr: false },
     // ancien accueil « Camp de Base » : remplacé par la boucle (docs/audit-coherence.md, décision du 19/10/2026)

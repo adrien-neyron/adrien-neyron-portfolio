@@ -38,13 +38,18 @@ usePageSeo({
           <li>Tout le contenu est en texte ; la 3D et les décors sont ignorés par les lecteurs d'écran.</li>
           <li>Un plan de navigation permet d'atteindre chaque scène de l'accueil au clavier.</li>
           <li>Boutons « Pause », « Vue statique » et « Mode nuit ». La vue statique s'active seule si votre appareil demande moins d'animations.</li>
+          <li>Réglage « Mode terrain » : texte agrandi, contrastes renforcés, aucune animation, focus plus visible et cibles plus grandes, en vue statique.</li>
           <li>Après un changement de page, le focus est placé sur le titre et le nouveau titre est annoncé.</li>
         </ul>
       </section>
 
       <section aria-labelledby="limites">
         <h2 id="limites">Défauts connus</h2>
-        <p>Quelques éléments de certaines pages n'atteignent pas encore le rapport de contraste minimal (4,5:1 pour le texte). Leur correction est en cours.</p>
+        <p>
+          Les tests automatisés ne détectent aucun défaut de contraste ni de structure sur les pages publiques, mais ils ne couvrent qu'une partie des critères :
+          les parcours complets au clavier et avec lecteur d'écran (VoiceOver, NVDA) n'ont pas encore été vérifiés de façon systématique et feront partie de l'audit.
+          La scène 3D de l'accueil est décorative : son contenu est repris en texte dans la page.
+        </p>
       </section>
 
       <section aria-labelledby="contact">
@@ -63,7 +68,7 @@ usePageSeo({
         </p>
       </section>
 
-      <p class="mt-10 text-sm text-[var(--color-muted)]">Établie le 3 novembre 2026.</p>
+      <p class="mt-10 text-sm text-[var(--color-muted)]">Établie le 3 novembre 2026, mise à jour le 25 novembre 2026.</p>
     </article>
   </div>
 </template>

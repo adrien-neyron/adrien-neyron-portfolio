@@ -113,12 +113,12 @@ const ICONS={
   spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>'
 };
 /* Liens : le site en ligne est la référence (relatif quand on est dessus, absolu ailleurs, par exemple dans le prototype) */
-const SITE=(typeof location!=='undefined'&&/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))?'':'https://adrien-neyron-portfolio.vercel.app';
+const SITE=(typeof location!=='undefined'&&/(^|\.)vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))?'':'https://adrienneyronportfolio.vercel.app';
 $$('a[data-site]').forEach(a=>{a.href=SITE+a.dataset.site});   // lien d'administration : l'espace /admin du site
 const PROJECT_LINKS={
   runfit:[{l:'Ouvrir RunFit Advisor',u:'https://runfit-advisor.vercel.app/'}],
   coach:[{l:'Ouvrir CoachFlow',u:'https://with-coachflow.vercel.app/'},{l:'Code sur GitHub',u:'https://github.com/adrien-neyron/CoachFlow'}],
-  asc:[{l:'Voir le site en ligne',u:'https://adrien-neyron-portfolio.vercel.app/'},{l:'Code sur GitHub',u:'https://github.com/adrien-neyron/adrien-neyron-portfolio'}]
+  asc:[{l:'Voir le site en ligne',u:'https://adrienneyronportfolio.vercel.app/'},{l:'Code sur GitHub',u:'https://github.com/adrien-neyron/adrien-neyron-portfolio'}]
 };
 const TOOLS=[
   {n:'Calculateur d\'allure',d:'Nouveau · trail avec D+ / D−',i:'chrono',a:30},

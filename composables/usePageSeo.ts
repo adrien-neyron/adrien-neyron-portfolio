@@ -4,13 +4,13 @@ interface PageSeoOptions {
   /** Titre complet de l'onglet, ex. « Les Sentiers — Projets | Adrien Neyron ». */
   title: MaybeRefOrGetter<string>;
   description?: MaybeRefOrGetter<string | undefined>;
-  /** Image de partage : URL absolue ou chemin du site. Absente → portrait par défaut. */
+  /** Image de partage : URL absolue ou chemin du site. Absente → carte de visite 1200 × 630 (public/og-default.png). */
   image?: MaybeRefOrGetter<string | undefined>;
   imageAlt?: MaybeRefOrGetter<string | undefined>;
   type?: "website" | "article";
 }
 
-const DEFAULT_IMAGE = "/profile.png";
+const DEFAULT_IMAGE = "/og-default.png";   // 1200 × 630, public/og-default.png
 const DEFAULT_DESCRIPTION =
   "Portfolio d'Adrien Neyron, développeur front-end Vue 3 / TypeScript, spécialisé accessibilité RGAA et WCAG.";
 
@@ -46,7 +46,7 @@ export function usePageSeo(opts: PageSeoOptions) {
     ogUrl: computed(() => `${siteUrl}${route.path}`),
     ogImage: image,
     ogImageAlt: computed(() => toValue(opts.imageAlt) || (hasImage.value ? title.value : "Adrien Neyron, développeur front-end")),
-    twitterCard: computed(() => (hasImage.value ? "summary_large_image" : "summary")),
+    twitterCard: "summary_large_image",
     twitterTitle: title,
     twitterDescription: description,
     twitterImage: image,

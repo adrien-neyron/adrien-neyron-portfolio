@@ -42,7 +42,7 @@ La refonte vise un rendu de très haut niveau, rapide, accessible, crédible, su
 | L6 | FIELD MODE | « Mode terrain » fait (25/11) : un réglage partagé accueil / pages ; aide clavier et renfort dans la boucle d'accueil à faire |
 | L7 | Performance de l'accueil | à faire |
 | L8 | Parcours et photos | chronologie unique et section « Ma méthode » faites (25/11) ; photos : aucune fournie pour l'instant (D5), emplacements prêts depuis /admin |
-| L9 | Sécurité et finitions (en-têtes HTTP, partage) | à faire |
+| L9 | Sécurité et finitions (en-têtes HTTP, partage) | fait (25/11) : en-têtes + CSP testés sur 12 pages, image de partage, JSON-LD, déclaration d'accessibilité ; reste Vercel (`SITE_URL`, 301) et contrôle en production — `docs/securite.md` |
 | L10 | Éditorial et lancement | à faire |
 
 ## État d'avancement et priorités
