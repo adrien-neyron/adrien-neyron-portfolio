@@ -41,7 +41,7 @@ La refonte vise un rendu de très haut niveau, rapide, accessible, crédible, su
 | L5 | Réalisations et offre de service | offre de l'atelier faite (3 offres, contact seul, sans tarif) ; gabarit des fiches fait (contexte → problème → action → résultat → besoin proche) ; rédaction des fiches projet par projet à faire |
 | L6 | FIELD MODE | « Mode terrain » fait (25/11) : un réglage partagé accueil / pages ; aide clavier et renfort dans la boucle d'accueil à faire |
 | L7 | Performance de l'accueil | à faire |
-| L8 | Parcours et photos | à faire |
+| L8 | Parcours et photos | chronologie unique et section « Ma méthode » faites (25/11) ; photos : aucune fournie pour l'instant (D5), emplacements prêts depuis /admin |
 | L9 | Sécurité et finitions (en-têtes HTTP, partage) | à faire |
 | L10 | Éditorial et lancement | à faire |
 

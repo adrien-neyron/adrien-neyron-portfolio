@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { MapPin, Download, Mail } from "lucide-vue-next";
 import { useProfileStore } from "~/stores/profile";
+import { useStagesStore } from "~/stores/stages";
 
 usePageSeo({
   title: "Le parcours — Profil | Adrien Neyron",
-  description: "Dix ans de management et de formation, puis le développement front-end : le parcours, les valeurs et la stack d'Adrien Neyron.",
+  description: "Onze ans de formation et de management, puis cinq ans de développement front-end : le parcours, la méthode, les valeurs et la stack d'Adrien Neyron.",
 });
 
 const profileStore = useProfileStore();
@@ -12,28 +13,36 @@ profileStore.fetchProfile();
 
 const hovered = ref(false);
 
-const timeline = [
-  {
-    period: "2010 – 2021",
-    title: "Éducateur sportif & Formateur",
-    description: "11 ans dans les secteurs du sport, du tourisme et du social. Animation, enseignement, conception de parcours pédagogiques pour des publics variés.",
-    icon: "🏃",
-    color: "var(--color-secondary)",
-  },
-  {
-    period: "Oct. 2021 – Déc. 2023",
-    title: "La transition numérique",
-    description: "Reconversion vers le développement web, en freelance dès octobre 2021. Formations intensives, premiers projets, découverte de Vue.js et Nuxt. La pédagogie terrain devient pédagogie code.",
-    icon: "💡",
-    color: "var(--color-highlight)",
-  },
-  {
-    period: "Déc. 2023 – Aujourd'hui",
-    title: "Développeur front-end Sport & Outdoor",
-    description: "Conception d'interfaces métier, de plateformes e-commerce et d'une plateforme LMS pour les acteurs du sport. Intégration d'outils IA. Profil hybride : développeur + formateur + passionné trail.",
-    icon: "🚀",
-    color: "var(--color-accent)",
-  },
+// Chronologie unique : les mêmes étapes que la trace de l'accueil (/admin › Étapes, repli data/stages.ts).
+const stagesStore = useStagesStore();
+await useAsyncData("about-stages", async () => {
+  await stagesStore.fetchStages();
+  return true;
+});
+const KIND_STYLE: Record<string, { icon: string; color: string }> = {
+  depart:  { icon: "🏃", color: "var(--color-secondary)" },
+  etape:   { icon: "🚀", color: "var(--color-accent)" },
+  bivouac: { icon: "💡", color: "var(--color-highlight)" },
+  final:   { icon: "🧭", color: "var(--color-accent)" },
+};
+const timeline = computed(() =>
+  [...stagesStore.stages]
+    .sort((a, b) => a.order - b.order)
+    .map((s) => ({
+      period: s.period,
+      title: s.title,
+      place: s.place,
+      description: s.summary,
+      ...(KIND_STYLE[s.kind] ?? KIND_STYLE.etape),
+    })),
+);
+
+// Méthode : quatre habitudes de travail, chacune vérifiable dans le dépôt (docs/tests.md, docs/charte-graphique.md).
+const method = [
+  { title: "Mesurer avant d'agir", description: "Lighthouse et axe-core avant et après chaque lot ; une régression de contraste fait échouer l'intégration continue." },
+  { title: "L'accessibilité dans le HTML", description: "Le contenu est toujours du HTML : la 3D reste décorative, avec une vue statique et le clavier partout." },
+  { title: "Des conventions partagées", description: "Jetons de couleur plutôt que valeurs brutes, composants réutilisables, identifiants de test stables." },
+  { title: "Documenter chaque étape", description: "Une fonctionnalité sans documentation n'est pas terminée : choix, raisons et limites sont écrits dans le dépôt." },
 ];
 
 const values = [
@@ -182,16 +191,30 @@ const skills = {
                   class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-lg z-10 border-2"
                   :style="{ borderColor: step.color, background: 'var(--color-surface)' }"
                 >
-                  {{ step.icon }}
+                  <span aria-hidden="true">{{ step.icon }}</span>
                 </div>
                 <div class="trail-card p-5 flex-1">
-                  <p class="text-xs font-mono text-[var(--color-muted)] mb-1">{{ step.period }}</p>
+                  <p v-if="step.period || step.place" class="text-xs font-mono text-[var(--color-muted)] mb-1">{{ [step.period, step.place].filter(Boolean).join(" · ") }}</p>
                   <h3 class="font-semibold text-[var(--color-text)] mb-2">{{ step.title }}</h3>
                   <p class="text-sm text-[var(--color-text)]/70 leading-relaxed">{{ step.description }}</p>
                 </div>
               </div>
             </div>
           </div>
+        </div>
+      </UiAnimatedSection>
+
+      <!-- Méthode -->
+      <UiAnimatedSection>
+        <div class="mb-16">
+          <h2 class="text-xl font-bold text-[var(--color-text)] mb-6">Ma méthode</h2>
+          <ol class="grid grid-cols-1 sm:grid-cols-2 gap-5 list-none p-0">
+            <li v-for="(m, i) in method" :key="m.title" class="trail-card p-5">
+              <p class="text-xs font-mono text-[var(--color-accent)] mb-1">0{{ i + 1 }}</p>
+              <h3 class="font-semibold text-[var(--color-text)] mb-2">{{ m.title }}</h3>
+              <p class="text-sm text-[var(--color-text)]/70 leading-relaxed">{{ m.description }}</p>
+            </li>
+          </ol>
         </div>
       </UiAnimatedSection>
 
