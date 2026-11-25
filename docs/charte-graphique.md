@@ -71,3 +71,18 @@ Le bouton « Lancer la visite guidée » n'utilise que des rôles : bouton sans 
 
 ## Historique
 - Essai du logo en `#0066FF` : abandonné, retour à l'ardoise (le jour) et au cuivre (la nuit).
+
+## Palette des pages Nuxt (lot L3, 22/11/2026)
+Source : `assets/css/main.css`. Palette de marque : Deep Forest `#202925`, Warm Paper `#F1F0E9`, Signal Orange `#D9764E`, Stone Grey `#A6AE9F`. Le Signal Orange seul ne tient pas le contraste en texte (3,0:1 sur le papier, 4,0:1 sur la surface sombre) : il est assombri en jour et éclairci en nuit.
+
+| Rôle | Jour | Nuit | Contraste mini (fond / surface / moments) |
+|---|---|---|---|
+| `--color-bg` / `--color-surface` | `#F1F0E9` / `#E5E4DA` | `#202925` / `#2A3530` | — |
+| `--color-text` | `#202925` | `#F1F0E9` | 11,7:1 jour · 11,1:1 nuit |
+| `--color-accent` | `#9E4220` | `#E0865F` | 5,0:1 jour · 4,7:1 nuit |
+| `--color-accent-text` | `#803515` | `#F9B28A` | 6,6:1 · 5,4:1 (pastille teintée) |
+| `--color-muted` | `#555E53` | `#A6AE9F` | 5,2:1 · 5,6:1 |
+| `--color-secondary` | `#33523A` | `#A3CCA0` | 5,8:1 · 4,9:1 (pastille teintée) |
+| `--color-danger` / `--color-success` | `#A32620` / `#1F6B3A` | `#F2928A` / `#8DBB8A` | ≥ 5,0:1 |
+
+Moments de la page (`data-time`) : aube `#ECEFE9/#E0E5DD`, heure dorée `#F3EBDA/#EDE4D1`, nuit (jour) `#EFE9E1/#E8E1D8` ; en nuit : `#1B2420/#242F2B`, `#24251F/#2E2F27`, `#18211E/#212C28`. Pastilles fixes `--badge-learn/pro/trail/behind` (texte blanc ≥ 4,8:1), `--badge-side-bg` + `--color-text-fixed`. Contrastes calculés par script le 22/11/2026 ; `npm run test:e2e` (baseline axe) non relancé.

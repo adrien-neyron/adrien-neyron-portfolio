@@ -3,7 +3,7 @@ import { Mail, MapPin, Send, MessageCircle } from "lucide-vue-next";
 import { useProfileStore } from "~/stores/profile";
 
 usePageSeo({
-  title: "Bivouac — Contact | Adrien Neyron",
+  title: "La prochaine cordée — Contact | Adrien Neyron",
   description: "Un projet front-end ou un audit d'accessibilité RGAA ? Décrivez votre besoin, réponse sous 48 h.",
 });
 
@@ -74,6 +74,7 @@ async function sendEmail(e: Event) {
             <MessageCircle :size="16" class="text-[var(--color-accent)]" aria-hidden="true" />
             <span class="text-xs font-mono text-[var(--color-accent)] uppercase tracking-widest">Bivouac</span>
           </div>
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-3">La prochaine cordée · Contact et collaboration</p>
           <h1 class="text-3xl sm:text-5xl font-bold text-[var(--color-text)] mb-3">
             Posez vos sacs
           </h1>
@@ -101,7 +102,7 @@ async function sendEmail(e: Event) {
                 </span>
                 {{ profileStore.profile.email }}
               </a>
-              <div class="flex items-center gap-3 text-sm text-[var(--color-text)]/60">
+              <div class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
                 <span class="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-accent)]/15 flex items-center justify-center">
                   <MapPin :size="15" class="text-[var(--color-accent)]" aria-hidden="true" />
                 </span>
@@ -129,7 +130,7 @@ async function sendEmail(e: Event) {
                 :href="profile.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-sm text-[var(--color-text)]/60 hover:text-[var(--color-accent)] transition-colors"
+                class="inline-flex items-center min-h-11 text-sm text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
               >
                 {{ profile.network }}
               </a>

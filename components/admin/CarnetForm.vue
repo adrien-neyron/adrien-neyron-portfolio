@@ -132,54 +132,54 @@ function discardAiPreview() {
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Titre *</label>
-          <input v-model="form.title" required class="admin-input" placeholder="Titre de l'article" />
+          <label for="cf-title" class="admin-label">Titre *</label>
+          <input id="cf-title" v-model="form.title" required class="admin-input" placeholder="Titre de l'article" />
         </div>
         <div>
-          <label class="admin-label">Slug *</label>
-          <input v-model="form.slug" required class="admin-input font-mono text-sm" placeholder="titre-de-larticle" />
+          <label for="cf-slug" class="admin-label">Slug *</label>
+          <input id="cf-slug" v-model="form.slug" required class="admin-input font-mono text-sm" placeholder="titre-de-larticle" />
         </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="admin-label">Catégorie *</label>
-          <select v-model="form.category" required class="admin-input">
+          <label for="cf-category" class="admin-label">Catégorie *</label>
+          <select id="cf-category" v-model="form.category" required class="admin-input">
             <option value="Trail">Trail</option>
             <option value="Dev">Dev</option>
             <option value="Coulisses">Coulisses</option>
           </select>
         </div>
         <div>
-          <label class="admin-label">Date *</label>
-          <input v-model="form.date" type="date" required class="admin-input" />
+          <label for="cf-date" class="admin-label">Date *</label>
+          <input id="cf-date" v-model="form.date" type="date" required class="admin-input" />
         </div>
       </div>
 
       <div>
-        <label class="admin-label">Accroche <span class="text-xs text-(--color-muted)">(une phrase, affichée sur la carte et l'article)</span></label>
-        <textarea v-model="form.excerpt" rows="2" class="admin-input resize-none" />
+        <label for="cf-excerpt" class="admin-label">Accroche <span class="text-xs text-(--color-muted)">(une phrase, affichée sur la carte et l'article)</span></label>
+        <textarea id="cf-excerpt" v-model="form.excerpt" rows="2" class="admin-input resize-none" />
       </div>
 
       <div>
-        <label class="admin-label">Photo de couverture</label>
-        <AdminFileUpload v-model="form.cover" accept="image/*" label="Uploader une image" />
+        <p id="cf-cover-label" class="admin-label">Photo de couverture</p>
+        <AdminFileUpload role="group" aria-labelledby="cf-cover-label" v-model="form.cover" accept="image/*" label="Uploader une image" />
       </div>
 
       <!-- Bloc données optionnel (sorties trail) -->
       <div>
-        <label class="admin-label">Données de sortie <span class="text-xs text-(--color-muted)">(optionnel — laisser vide si non pertinent)</span></label>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input v-model="form.data.elevation" class="admin-input" placeholder="D+ (ex. +2400m)" />
-          <input v-model="form.data.heartRate" class="admin-input" placeholder="FC moy. (ex. 152 bpm)" />
-          <input v-model="form.data.pace" class="admin-input" placeholder="Allure (ex. 6'20/km)" />
+        <p id="cf-data-label" class="admin-label">Données de sortie <span class="text-xs text-(--color-muted)">(optionnel — laisser vide si non pertinent)</span></p>
+        <div role="group" aria-labelledby="cf-data-label" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input v-model="form.data.elevation" aria-label="Dénivelé positif" class="admin-input" placeholder="D+ (ex. +2400m)" />
+          <input v-model="form.data.heartRate" aria-label="Fréquence cardiaque moyenne" class="admin-input" placeholder="FC moy. (ex. 152 bpm)" />
+          <input v-model="form.data.pace" aria-label="Allure" class="admin-input" placeholder="Allure (ex. 6'20/km)" />
         </div>
       </div>
 
       <!-- Contenu + assistance IA -->
       <div>
         <div class="flex items-center justify-between mb-2 flex-wrap gap-2">
-          <label class="admin-label mb-0">Contenu * <span class="text-xs text-(--color-muted)">(Markdown)</span></label>
+          <label for="cf-content" class="admin-label mb-0">Contenu * <span class="text-xs text-(--color-muted)">(Markdown)</span></label>
           <div class="flex items-center gap-2">
             <button type="button" class="ai-button" @click="toggleAi('draft')">
               <Sparkles :size="13" aria-hidden="true" />
@@ -195,12 +195,12 @@ function discardAiPreview() {
         <!-- Panneau "Générer un brouillon" -->
         <div v-if="aiOpen === 'draft'" class="ai-panel">
           <div>
-            <label class="admin-label">Sujet *</label>
-            <input v-model="draftTopic" class="admin-input" placeholder="Ex. La sortie du week-end au Mont Blanc" />
+            <label for="cf-drafttopic" class="admin-label">Sujet *</label>
+            <input id="cf-drafttopic" v-model="draftTopic" class="admin-input" placeholder="Ex. La sortie du week-end au Mont Blanc" />
           </div>
           <div>
-            <label class="admin-label">Notes / points à couvrir <span class="text-xs text-(--color-muted)">(optionnel)</span></label>
-            <textarea v-model="draftNotes" rows="3" class="admin-input resize-none" placeholder="Quelques éléments à intégrer…" />
+            <label for="cf-draftnotes" class="admin-label">Notes / points à couvrir <span class="text-xs text-(--color-muted)">(optionnel)</span></label>
+            <textarea id="cf-draftnotes" v-model="draftNotes" rows="3" class="admin-input resize-none" placeholder="Quelques éléments à intégrer…" />
           </div>
           <button type="button" class="button-accent px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50" :disabled="aiLoading" @click="generateDraft">
             <Loader2 v-if="aiLoading" :size="14" class="animate-spin" aria-hidden="true" />
@@ -212,8 +212,8 @@ function discardAiPreview() {
         <!-- Panneau "Améliorer" -->
         <div v-if="aiOpen === 'improve'" class="ai-panel">
           <div>
-            <label class="admin-label">Consigne <span class="text-xs text-(--color-muted)">(optionnel — par défaut : style, clarté, grammaire)</span></label>
-            <input v-model="improveInstruction" class="admin-input" placeholder="Ex. rends le ton plus direct, raccourcis le premier paragraphe…" />
+            <label for="cf-improveinstruction" class="admin-label">Consigne <span class="text-xs text-(--color-muted)">(optionnel — par défaut : style, clarté, grammaire)</span></label>
+            <input id="cf-improveinstruction" v-model="improveInstruction" class="admin-input" placeholder="Ex. rends le ton plus direct, raccourcis le premier paragraphe…" />
           </div>
           <button type="button" class="button-accent px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50" :disabled="aiLoading" @click="improveText">
             <Loader2 v-if="aiLoading" :size="14" class="animate-spin" aria-hidden="true" />
@@ -222,7 +222,7 @@ function discardAiPreview() {
           </button>
         </div>
 
-        <p v-if="aiError" class="text-xs mt-2" style="color: #e53e3e;">{{ aiError }}</p>
+        <p v-if="aiError" class="text-xs mt-2" style="color: var(--color-danger);">{{ aiError }}</p>
 
         <!-- Prévisualisation du résultat IA -->
         <div v-if="aiPreview" class="trail-card p-4 mt-3 space-y-2">
@@ -236,7 +236,7 @@ function discardAiPreview() {
           </div>
         </div>
 
-        <textarea v-model="form.content" rows="14" required class="admin-input resize-y font-mono text-xs mt-3" placeholder="## Un premier titre&#10;&#10;Le corps de l'article, en Markdown…" />
+        <textarea id="cf-content" v-model="form.content" rows="14" required class="admin-input resize-y font-mono text-xs mt-3" placeholder="## Un premier titre&#10;&#10;Le corps de l'article, en Markdown…" />
       </div>
 
       <!-- Submit -->

@@ -39,11 +39,11 @@ export const projects: ProjectData[] = [
     description:
       "Sprint d'accessibilité mené sur Click2SellSite (YepGarage), plateforme SaaS Vue 3 qui permet à des garages du monde entier de créer leur site de vente et d'installation de pneus. Remédiation RGAA/WCAG 2.1 AA sur des dizaines de composants existants : navigation clavier, accordéons, onglets, carrousel, formulaires multi-étapes, localisateur de garages, modales et annonceur ARIA global.",
     challenge:
-      "Rendre conforme RGAA/WCAG 2.1 AA une plateforme SaaS déjà en production, construite sur des dizaines de composants Vue 3 existants (carrousel Hooper, modales, tabs, formulaires) non pensés pour l'accessibilité — sans casser le design ni les fonctionnalités en place, sur un périmètre multi-langues (7 langues).",
+      "Click2SellSite (YepGarage) est une plateforme SaaS Vue 3 déjà en production : des garages y créent leur site de vente et de pose de pneus. Ses composants (carrousel, modales, onglets, formulaires) n'avaient pas été pensés pour l'accessibilité. Il fallait les rendre conformes RGAA / WCAG 2.1 AA sans changer le design ni casser les fonctionnalités, sur un site disponible en plusieurs langues.",
     solution:
-      "Audit puis remédiation composant par composant : refonte de la navigation clavier (pattern ARIA tablist, roving tabindex), résolution des conflits de cache v-show sur les accordéons, remplacement des <a>/<div> cliquables par des <button> sémantiques, attribut inert sur les panneaux latéraux, création d'un annonceur ARIA live global en singleton (useA11yAnnouncer), correction d'un bug de rôles ARIA implicites HTML5 sur les balises <section>/<header>/<footer>, centralisation de la logique de labels dans a11y.util.ts. Mise en place d'un garde-fou CI : eslint-plugin-vuejs-accessibility + hook Husky pre-commit, suites de tests Vitest dédiées (.a11y.spec.ts), et validation manuelle au lecteur d'écran Orca sous Linux avec cross-check Chrome/Firefox.",
+      "J'ai repris les composants un par un : navigation au clavier (onglets, accordéons), boutons sémantiques à la place des liens et blocs cliquables, panneaux latéraux rendus inertes quand ils sont fermés, annonceur ARIA global pour les changements d'état, libellés d'accessibilité centralisés dans un seul fichier.\n\nPour que ça tienne dans le temps : règles de lint d'accessibilité bloquantes à chaque commit, tests Vitest dédiés, et vérification manuelle au lecteur d'écran Orca (Linux) avec un contrôle croisé Chrome / Firefox.",
     result:
-      "Remédiation livrée sur la navbar, les accordéons, les onglets, les modales, le breadcrumb, le carrousel, le localisateur de garages et les formulaires. Gate CI automatisé pour prévenir les régressions d'accessibilité, traductions a11y déployées sur 7 langues, et documentation des conventions pour l'équipe.",
+      "Remédiation livrée sur la barre de navigation, les accordéons, les onglets, les modales, le fil d'Ariane, le carrousel, le localisateur de garages et les formulaires. Un contrôle automatique empêche désormais les régressions d'accessibilité, et les conventions sont documentées pour l'équipe.",
     technologies: ["Vue 3", "TypeScript", "RGAA / WCAG 2.1 AA", "Vitest", "ESLint (vuejs-accessibility)", "Husky", "Hooper", "i18n"],
     // Illustration : Euromaster.ro (site Click2SellSite) + score Lighthouse accessibilité 100
     cover: "/recentprojects/tyredating-cover.webp",
@@ -57,7 +57,7 @@ export const projects: ProjectData[] = [
     duration: "Mai – octobre 2026",
     category: "E-commerce",
     status: "Case study pro",
-    impact: "RGAA/WCAG 2.1 AA · gate CI a11y · tests Orca · 7 langues",
+    impact: "RGAA/WCAG 2.1 AA · gate CI a11y · tests Orca · conformité RGAA 30 → 52 % (mai–oct. 2026)",
     place: "Lyon",
     coords: { lat: 45.764, lon: 4.836 },
     startDate: "Mai 2026",
@@ -69,7 +69,6 @@ export const projects: ProjectData[] = [
       { label: "Garde-fous", detail: "Lint a11y, tests, Orca" },
     ],
     stats: [
-      { value: "7", label: "langues pour les libellés d'accessibilité" },
       { value: "1", label: "annonceur ARIA global, en singleton" },
       { value: "CI", label: "lint accessibilité bloquant à chaque commit (Husky)" },
     ],
@@ -82,11 +81,11 @@ export const projects: ProjectData[] = [
     description:
       "Plateforme de formation en ligne complète pour coachs sportifs. Parcours structuré en 6 phases et 82 leçons, système de gamification (XP, niveaux, badges, streak), dashboard apprenant, communauté, certification LinkedIn-ready et panel d'administration. Stack React 18 + Supabase déployée sur Vercel.",
     challenge:
-      "Concevoir une expérience d'apprentissage engageante qui transforme un coach débutant en professionnel certifié, tout en maintenant la motivation sur un parcours de 14 semaines.",
+      "Un coach sportif débutant a besoin d'un parcours structuré pour devenir professionnel, et de rester motivé pendant plusieurs semaines. Il fallait une expérience d'apprentissage qui donne envie de continuer.",
     solution:
-      "Architecture LMS complète avec React 18 + TypeScript + Vite. Backend Supabase (auth + BDD). Gamification progressive : XP, 5 niveaux, badges, défis hebdomadaires, classement. Leçons multi-formats (vidéo, PDF, quiz, projets réels). Certification partageable sur LinkedIn. Panel admin pour la gestion du contenu.",
+      "J'ai conçu et développé la plateforme (React 18, TypeScript, Vite, Supabase) : un parcours de 6 phases et 82 leçons (vidéo, PDF, quiz, projets réels), une gamification (points d'expérience, 5 niveaux, badges, défis hebdomadaires, classement), une certification partageable sur LinkedIn et un panneau d'administration pour gérer le contenu.",
     result:
-      "Plateforme déployée et fonctionnelle. Parcours complet de 82 leçons sur 14 semaines. Système de gamification opérationnel. Interface admin pour la gestion des présentations.",
+      "Plateforme déployée et fonctionnelle, avec le parcours complet de 82 leçons sur 14 semaines. Projet personnel : aucune mesure d'usage.",
     technologies: ["React 18", "TypeScript", "Vite", "Supabase", "shadcn/ui", "Framer Motion", "React Query", "Tailwind CSS"],
     // Illustration : accueil SportFlow dans une fenêtre sur fond topo
     cover: "/recentprojects/coachflow-cover.webp",
@@ -112,11 +111,11 @@ export const projects: ProjectData[] = [
     description:
       "Application web de recommandation personnalisée de chaussures de running et trail. Questionnaire morphologique et sportif, algo de scoring, interface swipe, authentification, liens d'affiliation multi-réseaux — déployée et en production.",
     challenge:
-      "Les coureurs peinent à choisir une chaussure adaptée parmi des centaines de modèles. Les comparateurs existants manquent de personnalisation morphologique.",
+      "Choisir une chaussure de running ou de trail parmi des centaines de modèles est difficile, et les comparateurs existants personnalisent peu selon la morphologie du coureur.",
     solution:
-      "Moteur de recommandation basé sur profil complet (morphologie, niveau, terrain, distance). Auth Supabase. Interface swipe pour affiner les préférences. Synchronisation automatique du catalogue via cron jobs. Liens affiliés Awin, CJ, Amazon.",
+      "J'ai construit un moteur de recommandation à partir d'un profil complet (morphologie, niveau, terrain, distance) : questionnaire, algorithme de scoring, interface « swipe » pour affiner les préférences, authentification Supabase, synchronisation automatique du catalogue par tâches planifiées, liens affiliés (Awin, CJ, Amazon). Stack : Nuxt 3, Vue 3, TypeScript.",
     result:
-      "Application déployée et opérationnelle. Catalogue synchronisé automatiquement. Liens affiliés actifs.",
+      "Application déployée et opérationnelle, catalogue synchronisé automatiquement, liens affiliés actifs. Projet personnel : aucune mesure d'audience.",
     technologies: ["Nuxt 3", "Vue 3", "TypeScript", "Supabase", "PostgreSQL", "Prisma", "Tailwind CSS", "Nitro"],
     // Illustration : accueil RunMatch dans une fenêtre sur fond topo
     cover: "/recentprojects/runfit-cover.webp",
@@ -141,11 +140,11 @@ export const projects: ProjectData[] = [
     description:
       "Pipeline complet de recherche d'emploi automatisée : scraping Playwright des offres, enrichissement Claude API (scoring, extraction de critères), génération de lettres de motivation personnalisées, dashboard React pour review humaine, synchronisation Airtable.",
     challenge:
-      "La recherche d'emploi manuelle est chronophage : veille quotidienne, tri des offres, rédaction de candidatures adaptées. Automatiser sans perdre la pertinence ni le contrôle humain.",
+      "La recherche d'emploi à la main prend du temps : veille quotidienne, tri des offres, lettres de motivation adaptées. L'objectif était d'automatiser sans perdre la pertinence ni le contrôle humain.",
     solution:
-      "Architecture Make.com pour l'orchestration du pipeline. Playwright pour le scraping des plateformes d'offres. Claude API pour le scoring de pertinence et la génération de lettres contextualisées. Dashboard React avec validation human-in-the-loop avant envoi. Airtable comme base de données de suivi.",
+      "J'ai orchestré le pipeline avec Make.com : collecte des offres avec Playwright, scoring de pertinence et rédaction de lettres avec l'API Claude, suivi dans Airtable, et un tableau de bord React où je valide chaque candidature avant envoi.",
     result:
-      "Pipeline opérationnel. Réduction du temps de candidature de 80%. Human-in-the-loop préserve la qualité des candidatures.",
+      "Pipeline opérationnel, projet encore en cours. Gain de temps estimé à environ 80 % par candidature (estimation personnelle, 2026, non mesurée). La validation humaine avant envoi préserve la qualité.",
     technologies: ["Make.com", "Claude API", "Playwright", "React", "Airtable", "Node.js", "TypeScript"],
     cover: "https://images.unsplash.com/photo-1595327656903-2f54e37ce09b?w=1600&q=80&auto=format&fit=crop",
     coverCredit: "I'M ZION / Unsplash",
@@ -155,7 +154,7 @@ export const projects: ProjectData[] = [
     duration: "3 semaines",
     category: "Automatisation",
     status: "En cours",
-    impact: "-80% temps de candidature · human-in-the-loop",
+    impact: "-80 % temps de candidature (estimation) · human-in-the-loop",
   },
   {
     id: "dgfip-outil-metier",
@@ -165,11 +164,11 @@ export const projects: ProjectData[] = [
     description:
       "Application métier interne déployée à la Direction Générale des Finances Publiques. Interface Vue.js 3 avec backend FastAPI, CI/CD GitLab, intégrée dans le SI existant. Résultat : -50% sur le temps de traitement des processus ciblés.",
     challenge:
-      "Des agents traitaient manuellement des processus répétitifs et chronophages de configurations techniques avec des outils vieillissants afin d'intégrer de nouveaux projets. L'enjeu : moderniser sans déstabiliser le SI en place, sur un périmètre réglementé.",
+      "Des agents de la DGFiP traitaient à la main des configurations techniques répétitives, avec des outils vieillissants, pour intégrer de nouveaux projets. Il fallait moderniser ce traitement sans déstabiliser le système d'information en place, dans un cadre réglementé.",
     solution:
-      "Développement d'une interface Vue.js 3 avec Vuex, connectée à l'API REST Gitlab ainsi qu'à une API créée avec FastAPI Python. Pipeline CI/CD GitLab pour les déploiements. Tests unitaires et d'intégration. Conception UX centrée sur les cas d'usage agents.",
+      "J'ai développé l'interface (Vue.js 3, Vuex) connectée à l'API REST de GitLab et à une API FastAPI (Python), avec un pipeline de déploiement GitLab CI/CD, des tests unitaires et d'intégration, et une interface pensée à partir des usages réels des agents.",
     result:
-      "Réduction de 50% du temps de traitement sur les processus ciblés. Application en production depuis 2 ans.",
+      "Le temps de traitement des processus ciblés a baissé de 50 %. L'application est en production depuis 2 ans.",
     technologies: ["Vue.js 3", "TypeScript", "Vuex", "FastAPI", "Python", "GitLab CI/CD", "PostgreSQL"],
     cover: "https://images.unsplash.com/photo-1680992044138-ce4864c2b962?w=1600&q=80&auto=format&fit=crop",
     coverCredit: "Tyler / Unsplash",
@@ -201,11 +200,11 @@ export const projects: ProjectData[] = [
     description:
       "Application de garde-robe numérique : on photographie ses vêtements, on les classe (type, couleur, marque, saison, événement) puis on compose et enregistre des tenues, avec des favoris. Front React Native (Expo) disponible dans Expo Go et en version web, API Express et base MongoDB Atlas, images hébergées sur Cloudinary.",
     challenge:
-      "Rendre une application mobile utilisable par n'importe qui sans installation : migration vers Expo SDK 57 (Expo Go ne prend en charge que la dernière version), adaptation de l'interface à react-native-web, et ouverture de la base de données au déploiement serverless.",
+      "L'application mobile (garde-robe numérique) ne pouvait s'essayer qu'en l'installant. Pour la rendre utilisable par n'importe qui, il fallait la faire passer à Expo SDK 57 (Expo Go ne gère que la dernière version), l'adapter au web et ouvrir la base de données à un déploiement sans serveur dédié.",
     solution:
-      "Mise à niveau d'Expo SDK 54 vers 57 (React Native 0.86, React 19) et remplacement d'expo-router, devenu incompatible avec react-navigation. Export web statique déployé sur Vercel, avec un cadre mobile de 430 px de large qui garde la mise en page de l'application sur ordinateur. API Express déployée comme fonction Vercel, connectée à MongoDB Atlas. Déploiement continu : chaque push sur GitHub redéploie le front.",
+      "J'ai migré Expo SDK 54 → 57 (React Native 0.86, React 19) et remplacé expo-router, devenu incompatible. J'ai exporté une version web statique avec un cadre mobile de 430 px, déployé l'API Express comme fonction Vercel connectée à MongoDB Atlas, et mis en place le déploiement continu (chaque push redéploie le front).",
     result:
-      "L'application est accessible en ligne depuis un navigateur, sans installation, et sur téléphone via Expo Go. Front et API sont déployés séparément sur Vercel.",
+      "L'application s'ouvre dans un navigateur sans installation, et sur téléphone via Expo Go. Front et API sont déployés séparément sur Vercel.",
     technologies: ["React Native", "Expo SDK 57", "Node.js", "Express", "MongoDB Atlas", "Mongoose", "Cloudinary", "Vercel"],
     image: { light: "/projectsoon.png", dark: "/projectsoon.png" },
     link: "https://dressmeup-frontend.vercel.app",

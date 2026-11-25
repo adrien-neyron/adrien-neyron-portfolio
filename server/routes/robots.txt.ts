@@ -3,7 +3,7 @@
  * passage au domaine propre, le sitemap annoncé suive sans toucher au code.
  */
 export default defineEventHandler((event) => {
-  const site = (process.env.SITE_URL || "https://adrien-neyron-portfolio.vercel.app").replace(/\/$/, "");
+  const site = (process.env.SITE_URL || "https://adrienneyronportfolio.vercel.app").replace(/\/$/, "");
   setHeader(event, "Content-Type", "text/plain; charset=utf-8");
   setHeader(event, "Cache-Control", "public, s-maxage=3600");
   return [

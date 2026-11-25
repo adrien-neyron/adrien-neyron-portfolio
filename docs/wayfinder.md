@@ -92,3 +92,7 @@ Revue design : « ligne fine, marqueur circulaire terracotta, petite capsule num
 - Libellé vertical `.wcur` : hors carte, seul le nom de l'étape (la capsule porte le numéro) ; sur la carte, « 03 / 05 » inchangé. Au survol, le repère courant de la liste `.wl.on` s'efface (la capsule en tient lieu).
 - La barre reste décorative (`aria-hidden`) : la capsule est un raccourci souris du menu « Étapes », pas un contrôle (non focalisable).
 Vérifié : `npm test`, captures jour et nuit (L'atelier, survol, clic → étape 03, carte).
+
+## Test du 22/11/2026
+
+Le test e2e « Tab : le viseur entoure l'élément qui a vraiment le focus » comptait comme « texte visible » le texte masqué (`.sr-only`) ajouté aux liens sociaux de `ContactsAccess.vue`. Il ignore désormais `.sr-only` et `[aria-hidden]`, comme `visibleText()` de `utils/wayfinder.ts` : le comportement du viseur n'a pas changé.

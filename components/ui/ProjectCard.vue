@@ -53,7 +53,7 @@ const headingTag = computed(() => `h${props.headingLevel ?? 3}`);
 const statusClass: Record<string, string> = {
   "En production":  "bg-green-500/15 text-green-800 dark:text-green-400",
   "En cours":       "bg-yellow-500/15 text-yellow-800 dark:text-yellow-400",
-  "Case study pro": "bg-blue-500/15 text-blue-700 dark:text-blue-400",
+  "Case study pro": "bg-blue-500/15 text-blue-700 dark:text-blue-300",
 };
 
 const { difficultyLabel, difficultyClass } = useDifficultyBadge();

@@ -1509,6 +1509,8 @@ html.loop-on #head2 .eq-a h2{font-size:min(clamp(24px,2.5vw,36px),6cqi);white-sp
 html.loop-on .svc-note{margin:0 0 14px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--fg);opacity:.86}
 html.loop-on .svc{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-shadow:none}
 html.loop-on .svc-i{position:relative;display:flex;flex-direction:column;padding:12px 14px 12px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:12px;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html.loop-on .svc-i:last-child:nth-child(odd){grid-column:1/-1}
+html.loop-on .svc-cta{margin:12px 0 0}
 html.loop-on .svc-n{font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--acc-text)}
 html.loop-on .svc-t{margin:6px 0 6px;font:italic 500 19px/1.15 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
 html.loop-on .svc-d{margin:0 0 10px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:var(--fg)}

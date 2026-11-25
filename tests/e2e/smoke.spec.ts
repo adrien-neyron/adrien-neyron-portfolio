@@ -4,11 +4,11 @@ import { watchErrors, gotoReady } from './helpers'
 /** Chaque page publique répond, a un titre, un h1 unique, la langue, et ne produit aucune erreur JS. */
 const PAGES: { path: string; title: RegExp }[] = [
   { path: '/', title: /Adri|Neyron/i },
-  { path: '/about', title: /Randonneur/ },
+  { path: '/about', title: /Le parcours/ },
   { path: '/projects', title: /Projets/i },
   { path: '/carnet', title: /Carnet/i },
   { path: '/ai-tools', title: /Outils développés/ },
-  { path: '/contact', title: /Bivouac/ },
+  { path: '/contact', title: /La prochaine cordée/ },
   { path: '/outils/allure-denivele', title: /Calculateur d'allure/ },
 ]
 

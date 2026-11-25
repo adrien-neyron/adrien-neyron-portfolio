@@ -844,3 +844,9 @@ Constat d'Adri : trois pluies différentes se succédaient. (1) Sur la stèle, f
 - Au ralenti, les gouttes lointaines (au-delà des larmes 3D, plus de 70 unités) restent des points, comme au début, au lieu de s'allonger en traits.
 - Étape 4 (`dropInit`, `stepDrops`) : larmes (profil tourné : demi-sphère et pointe), eau brillante (`MeshPhongMaterial`, reflets des lumières de la scène), chute ×0,3, à peine étirées, taille ×2 ; le ralenti sous la souris reste.
 Vérifié : captures de nuit sur la stèle, pendant la formation de la flaque et à l'arrivée des chaussures (1440 × 900), sans erreur JS ; `npm test` 278/278. Non vérifié : de jour, appareil modeste.
+
+### Offre de l'atelier réécrite (lot L5, 22/11/2026)
+
+Les quatre domaines génériques sont remplacés par **trois offres** (`data/loopServices.ts`, `loop.html`, test `loopServices.test.ts`) : remédiation de composants Vue 3 / Nuxt (correctifs + tests de non-régression) ; garde-fou continu (axe, Playwright en CI) et formation d'équipe ; pré-audit technique de composants ou parcours, **explicitement pas un audit RGAA officiel** (pas de certification d'auditeur). Aucun tarif affiché (testé : ni « € » ni « HT ») ; seule action : le lien « Parler de votre besoin » → `/contact` (`.svc-cta`). `cleanServices` accepte 3 offres au plus ; la 3e carte occupe toute la ligne (`.svc-i:last-child:nth-child(odd)`). Titre : « Ce que je peux faire pour votre équipe ».
+
+**À faire dans /admin › Profil** : les champs `loopServicesTitle`, `loopServicesNote`, `loopServices` saisis en base remplacent ces textes ; les vider ou les mettre à jour. **Non vérifié** : rendu visuel (grille, jour/nuit, mobile), à contrôler dans un navigateur.

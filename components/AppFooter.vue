@@ -21,12 +21,12 @@ const FOOTER_LINKS = [
       </div>
 
       <!-- Liens rapides -->
-      <nav aria-label="Navigation pied de page" class="flex flex-wrap justify-center gap-x-5 gap-y-1">
+      <nav aria-label="Navigation pied de page" class="flex flex-wrap justify-center gap-x-4 gap-y-0">
         <NuxtLink
           v-for="link in FOOTER_LINKS"
           :key="link.path"
           :to="link.path"
-          class="text-xs text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
+          class="inline-flex items-center min-h-11 px-1 text-xs text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
         >
           {{ link.label }}
         </NuxtLink>

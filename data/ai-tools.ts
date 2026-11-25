@@ -25,7 +25,7 @@ export const aiTools: AiTool[] = [
       "Analyse et synthèse de documents volumineux",
       "Génération de contenu SEO pour sites e-commerce",
     ],
-    businessValue: "Réduit de 70% le temps de production de contenu écrit.",
+    businessValue: "Accélère la production de contenu écrit.",
     icon: "🤖",
   },
   {
@@ -90,7 +90,7 @@ export const aiTools: AiTool[] = [
       "Génération de mockups pour présentations clients",
       "Illustrations thématiques sport/outdoor",
     ],
-    businessValue: "Réduit les coûts d'illustration de 80% tout en produisant des visuels uniques.",
+    businessValue: "Limite les coûts d'illustration tout en produisant des visuels uniques.",
     icon: "🎨",
   },
   {

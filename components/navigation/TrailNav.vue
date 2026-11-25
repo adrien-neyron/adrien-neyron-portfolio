@@ -48,6 +48,7 @@ onUnmounted(() => { panel.value = null; });
   <!-- Gestionnaire audio invisible -->
   <BackgroundMusic />
 
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Échap ferme le panneau ; tout ce qui est interactif dedans est un lien ou un bouton natif -->
   <header role="banner" class="nav-header" @keydown="onKey">
     <div class="nav-inner">
       <NuxtLink to="/" class="brand" aria-label="Cordée, retour à l'accueil">
@@ -77,6 +78,7 @@ onUnmounted(() => { panel.value = null; });
     <div v-if="panel" class="nav-backdrop" aria-hidden="true" @click="close(false)" />
 
     <Transition name="drop">
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- idem : Échap ferme le panneau -->
       <nav v-if="panel === 'menu'" id="site-menu" ref="menuEl" aria-label="Plan du site" class="panel" @keydown="onKey">
         <div class="panel-head">
           <span class="panel-eyebrow">Parcours</span>
@@ -105,6 +107,7 @@ onUnmounted(() => { panel.value = null; });
     </Transition>
 
     <Transition name="drop">
+      <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- idem : Échap ferme le panneau -->
       <section v-if="panel === 'tools'" id="site-tools" ref="toolsEl" aria-label="Outils" class="panel" @keydown="onKey">
         <div class="panel-head">
           <span class="panel-eyebrow">Outils</span>

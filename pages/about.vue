@@ -3,7 +3,7 @@ import { MapPin, Download, Mail } from "lucide-vue-next";
 import { useProfileStore } from "~/stores/profile";
 
 usePageSeo({
-  title: "Le Randonneur — À propos | Adrien Neyron",
+  title: "Le parcours — Profil | Adrien Neyron",
   description: "Dix ans de management et de formation, puis le développement front-end : le parcours, les valeurs et la stack d'Adrien Neyron.",
 });
 
@@ -16,19 +16,19 @@ const timeline = [
   {
     period: "2010 – 2021",
     title: "Éducateur sportif & Formateur",
-    description: "10 ans dans les secteurs du sport, du tourisme et du social. Animation, enseignement, conception de parcours pédagogiques pour des publics variés.",
+    description: "11 ans dans les secteurs du sport, du tourisme et du social. Animation, enseignement, conception de parcours pédagogiques pour des publics variés.",
     icon: "🏃",
     color: "var(--color-secondary)",
   },
   {
-    period: "2021 – 2023",
+    period: "Oct. 2021 – Déc. 2023",
     title: "La transition numérique",
-    description: "Reconversion vers le développement web. Formations intensives, premiers projets freelance, découverte de Vue.js et Nuxt. La pédagogie terrain devient pédagogie code.",
+    description: "Reconversion vers le développement web, en freelance dès octobre 2021. Formations intensives, premiers projets, découverte de Vue.js et Nuxt. La pédagogie terrain devient pédagogie code.",
     icon: "💡",
     color: "var(--color-highlight)",
   },
   {
-    period: "2023 – Aujourd'hui",
+    period: "Déc. 2023 – Aujourd'hui",
     title: "Développeur front-end Sport & Outdoor",
     description: "Conception d'interfaces métier, de plateformes e-commerce et d'une plateforme LMS pour les acteurs du sport. Intégration d'outils IA. Profil hybride : développeur + formateur + passionné trail.",
     icon: "🚀",
@@ -71,6 +71,7 @@ const skills = {
       <UiAnimatedSection>
         <div class="flex flex-col md:flex-row gap-10 items-center mb-16">
           <!-- Photo interactive -->
+          <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events -- le survol n'est qu'un confort : le clic, l'Entrée et l'Espace font la même chose (aria-pressed) -->
           <button
             type="button"
             class="relative w-56 h-56 shrink-0 cursor-pointer block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]"
@@ -106,6 +107,7 @@ const skills = {
           <!-- Identité -->
           <div>
             <span class="text-xs font-mono text-[var(--color-accent)] uppercase tracking-widest">Le Randonneur</span>
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-(--color-accent) mb-3">Le parcours · Expérience et profil</p>
             <h1 class="text-3xl sm:text-5xl font-bold text-[var(--color-text)] mt-2 mb-3">
               Adrien Neyron
             </h1>

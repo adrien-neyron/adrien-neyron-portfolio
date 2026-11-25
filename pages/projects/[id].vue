@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Fiche topo d'un sentier (projet) — refonte « L'ascension ».
- * Départ (description) → Passages délicats (challenge) → Itinéraire (solution)
- * → Arrivée (result + stats). Données : store projets (Mongo + repli statique).
+ * Gabarit lot L5 (22/11/2026) : contexte (description) → problème (challenge) → action (solution)
+ * → résultat (result + stats) → « pour votre besoin » (fin de fiche). Le vocabulaire du sentier reste dans les surtitres. Données : store projets (Mongo + repli statique).
  * Mise en page du 30/10/2026 : en-tête en deux colonnes (texte + visuel en couleur), liens d'action dès le haut,
  * sentier vertical qui relie les étapes de la fiche, appel au contact en fin de page.
  */
@@ -80,10 +80,10 @@ const facts = computed(() => {
 
 // Chapitres : seulement les sections réellement présentes sur la fiche
 const sections = computed(() => [
-  { id: "depart",     label: "Départ — le contexte", title: "Le point de départ",         show: true },
-  { id: "passages",   label: "Passages délicats",    title: "Les difficultés du terrain", show: !!project.value?.challenge },
-  { id: "itineraire", label: "L'itinéraire choisi",  title: "Comment je suis passé",      show: !!project.value?.solution },
-  { id: "arrivee",    label: "Arrivée — résultats",  title: "Ce qui a changé",            show: true },
+  { id: "depart",     label: "Départ — le contexte", title: "Le contexte",                show: true },
+  { id: "passages",   label: "Passages délicats",    title: "Le problème", show: !!project.value?.challenge },
+  { id: "itineraire", label: "L'itinéraire choisi",  title: "Ce que j'ai fait",         show: !!project.value?.solution },
+  { id: "arrivee",    label: "Arrivée — résultats",  title: "Le résultat",                show: true },
 ].filter((s) => s.show));
 </script>
 
@@ -228,8 +228,8 @@ const sections = computed(() => [
     <section class="max-w-6xl mx-auto px-6 sm:px-12 lg:px-20 pb-14" aria-labelledby="h-fin">
       <div class="end-cta">
         <div>
-          <h2 id="h-fin" class="text-2xl sm:text-3xl text-(--color-text)">Une étape à écrire ensemble&nbsp;?</h2>
-          <p class="mt-2 text-(--color-muted) max-w-xl">Un projet similaire, un audit d'accessibilité, une mission Vue 3 : dites-moi où vous voulez aller.</p>
+          <h2 id="h-fin" class="text-2xl sm:text-3xl text-(--color-text)">Un besoin proche de celui-ci&nbsp;?</h2>
+          <p class="mt-2 text-(--color-muted) max-w-xl">Remédiation de composants Vue 3 / Nuxt, garde-fou continu et formation d'équipe, pré-audit technique : décrivez-moi votre situation, nous verrons ensemble ce qui est utile.</p>
         </div>
         <NuxtLink to="/contact" class="button-accent px-6 py-3 min-h-11 rounded-full text-sm font-semibold inline-flex items-center gap-2 shrink-0">
           Me contacter <span aria-hidden="true">→</span>

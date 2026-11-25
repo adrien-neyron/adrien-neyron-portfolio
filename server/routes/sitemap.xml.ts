@@ -13,7 +13,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export default defineEventHandler(async (event) => {
-  const site = (process.env.SITE_URL || "https://adrien-neyron-portfolio.vercel.app").replace(/\/$/, "");
+  const site = (process.env.SITE_URL || "https://adrienneyronportfolio.vercel.app").replace(/\/$/, "");
   const paths = [...STATIC_PATHS];
 
   try {
