@@ -613,6 +613,7 @@ function veilSet(p){
   const k=staticMode?0:Math.max(.4*sm(.43,.478,p),sm(.478,.486,p))*(1-sm(.555,.59,p)),t=sm(.51,.545,p);   // bruine avant le dernier cairn, pleine sous l'averse et pendant la goutte, puis s'efface quand l'étape 4 est posée ; teinte : carte → flaque entre l'impact et le raccord
   {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
+const xlineEl=document.getElementById('xline'),xmsgEl=document.getElementById('xmsg');let flipKey='',xmsgK=-1,wlC=null;
 const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
 /* Ombre du compas sur la roche (23/11/2026, demande d'Adri : « l'ombre doit être très travaillée, réaliste ; si elle quitte la roche, l'effet disparaît »).
    Elle n'est plus dessinée dans la scène 3D (des aplats bruns par-dessus la photo) mais dans un calque 2D glissé DANS la photo (.rshade, entre le
@@ -1120,9 +1121,9 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
   }
 }
 const SHOE=(()=>{
-  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},dispose(){}};
+  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},waterline(){return null},dispose(){}};
   const cv=$('#shoeCanvas');
-  const PAIR_Y=-.03,MIR_A=.36,ENTRY_H=9;let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];   // ENTRY_H : la paire part hors cadre (même sur téléphone), elle n'apparaît plus en fantôme pendant le passage 3 → 4
+  const PAIR_Y=-.03,MIR_A=.36,ENTRY_H=9;let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];const mirMats=[];   // mirMats : matériaux du reflet (survol de « Le Randonneur » : reflet plus net)   // ENTRY_H : la paire part hors cadre (même sur téléphone), elle n'apparaît plus en fantôme pendant le passage 3 → 4
   let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),RIP=[],PARTS=[],NP=320,RX=4.6,RZ=2.6;
   const ripBuf=new Float32Array(32),prevU=[0,0],ptrV=new THREE.Vector3(0,0,0),ptrT=new THREE.Vector3(0,0,0);   // uPtr : x, z du pointeur sur l'eau et force (0..1)
@@ -1562,7 +1563,7 @@ const SHOE=(()=>{
   }
   function dimMirror(m){   // reflet : matériaux propres (ceux de la chaussure ne changent pas), assombris, transparents, dessinés par-dessus l'eau
     m.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];
-      const nm=mats.map(x=>{if(x.userData.mir)return x;const c=x.clone();c.userData.mir=true;c.transparent=true;c.opacity=MIR_A;c.depthWrite=false;if(c.color)c.color.multiplyScalar(.7);
+      const nm=mats.map(x=>{if(x.userData.mir)return x;const c=x.clone();c.userData.mir=true;mirMats.push(c);c.transparent=true;c.opacity=MIR_A;c.depthWrite=false;if(c.color)c.color.multiplyScalar(.7);
         c.onBeforeCompile=sh=>{   // le reflet s'efface avec la profondeur : net au ras de l'eau, disparu 1,3 unité plus bas (une fine lame d'eau, pas un miroir)
           sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vMirY;').replace('#include <project_vertex>','#include <project_vertex>\nvMirY=(modelMatrix*vec4(transformed,1.)).y;');
           sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMirY;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(-1.3,0.,vMirY);')};
@@ -1577,7 +1578,7 @@ const SHOE=(()=>{
         [shoes,mirrors].forEach(list=>list.forEach((s,f)=>{
           while(s.children.length)s.remove(s.children[0]);
           const c=model.clone();if((f===0)===SHOE_GLB.right)c.scale.z*=-1;s.add(c)}));   // f=0 : pied gauche (côté -z)
-        mirrors.forEach(dimMirror);
+        mirMats.length=0;mirrors.forEach(dimMirror);
       }catch(e){}
     },undefined,()=>{});
   }
@@ -1610,6 +1611,8 @@ const SHOE=(()=>{
     // marqueurs « Profil » / « Carnet » (18/11/2026) : posés sur l'onde de chaque zone (x = ±2,6 dans l'eau), dans le bouton de la zone
     [[-1,'#sideL',l0,C[0]-l0],[1,'#sideR',C[0],r1-C[0]]].forEach(([sd,id,x0,bw])=>{const m=$(id+' .zmk');if(!m)return;const P=toScreen(sd*Math.min(3.3,RX*.8),0,.4),x=clamp(P[0]-x0,48,Math.max(48,bw-48));m.style.left=x.toFixed(1)+'px';m.style.top=(P[1]-top).toFixed(1)+'px'});   // un peu à l'écart de la paire (hors des semelles), jamais collé au bord de l'écran
   }
+  /* ligne d'eau (26/11/2026, « bascule du miroir ») : bord lointain de la flaque à l'écran (charnière où la carte se renverse), profondeur et largeur de la flaque */
+  function waterline(){if(!ok)return null;cam.updateMatrixWorld();const F=toScreen(0,0,-RZ),N=toScreen(0,0,RZ),L=toScreen(-RX,0,0),R=toScreen(RX,0,0);return {y:F[1],d:Math.max(20,N[1]-F[1]),w:Math.max(40,R[0]-L[0]),x:(L[0]+R[0])/2}}
   function screenToWorld(cx,cy){
     cam.updateMatrixWorld();const w=cv.clientWidth,h=cv.clientHeight;
     ray.setFromCamera(new THREE.Vector2(cx/w*2-1,-(cy/h)*2+1),cam);
@@ -1734,12 +1737,13 @@ const SHOE=(()=>{
     RIP.slice(-8).forEach((r,i)=>{ripBuf[i*4]=r.x;ripBuf[i*4+1]=r.z;ripBuf[i*4+2]=r.t;ripBuf[i*4+3]=r.a});
     {const kk=Math.min(1,dt*10);ptrV.x+=(ptrT.x-ptrV.x)*kk;ptrV.y+=(ptrT.y-ptrV.y)*kk;ptrV.z+=((reduce?0:ptrT.z)-ptrV.z)*Math.min(1,dt*6)}
     gmat.uniforms.uT.value=tNow;
-    {const tg=theme==='light'?1:0;dayK+=(tg-dayK)*Math.min(1,dt*5+(still?1:0));if(Math.abs(tg-dayK)<.005)dayK=tg;gmat.uniforms.uDay.value=dayK;hemiL.intensity=.6+.5*dayK;keyL.intensity=1.1+.4*dayK;rimL.intensity=1.5+.8*dayK;   // de jour le fond sable est très clair : la chaussure reçoit plus de lumière pour ne pas paraître sombre et plate
+    const refK=(inv[0]&&inv[0].userData.fx&&inv[0].userData.fx.hv)||0;mirMats.forEach(m=>{m.opacity=MIR_A*(1+.65*refK)});   // survol / focus de « Le Randonneur » : le reflet devient plus net (26/11/2026)
+    {const tg=theme==='light'?1:0;dayK+=(tg-dayK)*Math.min(1,dt*5+(still?1:0));if(Math.abs(tg-dayK)<.005)dayK=tg;gmat.uniforms.uDay.value=dayK;hemiL.intensity=.6+.5*dayK;keyL.intensity=1.1+.4*dayK;rimL.intensity=(1.5+.8*dayK)*(1+.35*refK);   // de jour le fond sable est très clair : la chaussure reçoit plus de lumière pour ne pas paraître sombre et plate
          // flaque de jour : eau claire, lignes de niveau et anneaux en encre
       inv.forEach(r=>{const L=dayK>.5;if(r.material.userData.L!==L){r.material.userData.L=L;r.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;r.material.color.set(L?0xB23F27:0xE26D3B);r.material.needsUpdate=true;const fx=r.userData.fx;if(fx)[fx.halo].forEach(m=>{m.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;m.material.color.set(L?0x2A6F8C:0xCFEFFF);m.material.needsUpdate=true})}})}
     inv.forEach((r,i)=>{const fx=r.userData.fx;if(!fx)return;const k=busy?0:1,L=dayK>.5,se=$(i?'#sideR':'#sideL'),hv=se&&se.matches(':hover,:focus-visible')?1:0;   // survol ou focus de la zone : le halo se renforce (retour visuel)
       fx.hv=(fx.hv||0)+(hv-(fx.hv||0))*Math.min(1,dt*8);
-      if(!reduce&&!busy){fx.nr=(fx.nr===undefined?i*1.4:fx.nr)-dt;if(fx.nr<=0){fx.nr=hv?1.1:3.4;ripple(r.position.x+(Math.random()-.5)*.4,(Math.random()-.5)*.4,hv?.42:.2)}}   // vraies ondes dans le shader d'eau (reflets du ciel qui se déforment) : au repos toutes les ~3 s, au survol / focus toutes les ~1 s, plus marquées   // halo qui respire et trois ondes décalées (≈ 3 s) ; mouvement réduit : halo fixe, une onde figée
+      if(!reduce&&!busy){fx.nr=(fx.nr===undefined?i*1.4:fx.nr)-dt;if(fx.nr<=0){const hw=hv&&i===1;fx.nr=hw?1.1:3.4;ripple(r.position.x+(Math.random()-.5)*.4,(Math.random()-.5)*.4,hw?.42:.2)}}   // vraies ondes dans le shader d'eau (reflets du ciel qui se déforment) : au repos toutes les ~3 s, au survol / focus toutes les ~1 s, plus marquées   // halo qui respire et trois ondes décalées (≈ 3 s) ; mouvement réduit : halo fixe, une onde figée
       fx.halo.material.opacity=k*((reduce?.1:.07+.04*Math.sin(tNow*1.4+i*2))*(L?1.8:1)+.1*fx.hv);   // voile d'eau translucide
       {const fv=se&&se.matches(':focus-visible')?1:0;fx.fv=(fx.fv||0)+(fv-(fx.fv||0))*Math.min(1,dt*10);const mm=fx.foc.material;
         if(mm.userData.L!==L){mm.userData.L=L;mm.blending=THREE.NormalBlending;mm.color.set(L?0x12222B:0xF2EEE6);mm.needsUpdate=true}   // encre de jour, clair de nuit : ≥ 3:1 sur l'eau
@@ -1760,7 +1764,7 @@ const SHOE=(()=>{
     if(!bdMesh){bdMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bdMesh.renderOrder=2;scene.add(bdMesh)}
     const m=bdMesh.material;if(m.map)m.map.dispose();m.map=new THREE.CanvasTexture(c);m.needsUpdate=true;
     bdMesh.position.set(s.p[0],s.p[1],s.p[2]);bdMesh.quaternion.set(s.q[0],s.q[1],s.q[2],s.q[3]);bdMesh.scale.set(s.w,s.h,1);m.opacity=s.o==null?1:s.o}
-  return {ready:()=>ok,ensure,update,resize,impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,ensure,update,resize,impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Bivouac 3D : feu de camp, montre GPS, carnet, tasse ---------- */
@@ -2214,7 +2218,7 @@ function drawPuddle(l,dt,still){
     for(let i=0;i<[70,36,0][QC.tier];i++){const rx=((i*0.618034)%1)*PW,sp=520+((i*0.271)%1)*360,yy=((((i*0.137)%1)*PH*1.3)+(paused?0:tNow)*sp)%(PH*1.2)-PH*.1;ctx.moveTo(rx,yy);ctx.lineTo(rx-5,yy+20)}
     ctx.stroke();
   }
-  {const cm=sm(.3,.92,l);SHOE.calm(cm);const pk=l>.8;$('#pAbout').classList.toggle('peek',pk);$('#pBlog').classList.toggle('peek',pk)}   // fin de scène : la pluie est presque figée et les deux cartes (Le Randonneur / Le Carnet) s'affichent d'elles-mêmes avant le passage au contact
+  {const cm=sm(.3,.92,l);SHOE.calm(cm);const pk=l>(isMobile()?.8:.22);$('#pAbout').classList.toggle('peek',pk);$('#pBlog').classList.toggle('peek',pk)}   // fin de scène : la pluie est presque figée et les deux cartes (Le Randonneur / Le Carnet) s'affichent d'elles-mêmes avant le passage au contact
   if(three){SHOE.update(l,paused?0:dt,still);drawFlights(ctx);return}
   drawWater();
   // repli 2D sans 3D : flaque, reflet de la basket, ondes, empreinte
@@ -2333,7 +2337,7 @@ function zonePoint(e){const r=pc.getBoundingClientRect();if(SHOE.ready())return 
     const [cx,cy]=zonePoint(e);stomp(side,cx,cy)});
   /* la carte (avec son bouton d'accès) reste affichée tant que la zone OU la carte est survolée / a le focus : on peut donc passer de la zone au bouton de la carte, à la souris comme au clavier */
   let off=0;const on=()=>{clearTimeout(off);c.classList.add('lit')},out=()=>{clearTimeout(off);off=setTimeout(()=>{if(!z.matches(':hover,:focus')&&!c.matches(':hover,:focus-within'))c.classList.remove('lit')},700)};
-  z.addEventListener('pointerenter',e=>{on();if(!paused&&!reduce){const [cx,cy]=zonePoint(e);ripAt(cx,cy,.3)}});
+  z.addEventListener('pointerenter',e=>{on();if(!paused&&!reduce&&side==='right'){const [cx,cy]=zonePoint(e);ripAt(cx,cy,.3)}});
   z.addEventListener('pointermove',e=>{if(!reduce&&e.pointerType==='mouse'&&SHOE.ready()){const [cx,cy]=zonePoint(e);SHOE.pointer(cx,cy,true)}});   // la flaque se déforme autour du curseur (shader)
   z.addEventListener('pointerleave',()=>SHOE.pointer(0,0,false));
   z.addEventListener('pointerleave',out);z.addEventListener('focus',on);z.addEventListener('blur',out);
@@ -2463,10 +2467,40 @@ function draw(p,dt){
      puis l'étape 4, qui est au-dessus, apparaît par-dessus en fondu linéaire (.5338 → .5372) pendant que la carte reste pleine ; la carte ne s'efface qu'ensuite,
      cachée derrière (.5372 → .5395). Avant, les deux s'échangeaient en même temps avec des courbes raides (crisp) : l'image se vidait un instant (creux sombre la nuit,
      voile clair le jour). Les textes de l'étape 4 n'arrivent que bien après (--h3k), donc pas de texte fantôme pendant ce fondu linéaire. */
-  {const mo=p<.4?trap(p,.245,.29,1,2):1-sm(.5300,.5318,p);
+  const FLIP=!staticMode&&!reduce;   // bascule du miroir (26/11/2026) ; en mouvement réduit, l'ancien fondu enchaîné
+  {const mo=p<.4?trap(p,.245,.29,1,2):FLIP?1-sm(.540,.548,p):1-sm(.5300,.5318,p);
    setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
-  setVisible(S[2],p<.6?sm(.5251,.5300,p):crisp(trap(p,.5338,.540,.77,.81)));   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
-  S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));   // le titre de l'étape 4 arrive en dernier, un temps après la basket posée
+  setVisible(S[2],p<.6?(FLIP?(p>=.521?1:0):sm(.5251,.5300,p)):crisp(trap(p,.5338,.540,.77,.81)));   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
+  S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));
+  /* Bascule du miroir (26/11/2026, demande d'Adri : « la carte et le dernier cairn se renversent dans la flaque : le haut devient le reflet, et l'étape 4
+     apparaît à l'endroit. Pas de coupe. ») La charnière est la ligne d'eau : le bord lointain de la flaque de l'étape 4 (SHOE.waterline).
+     (1) .521 → .525 : l'étape 4, déjà opaque sous la carte, monte du bas jusqu'à la ligne d'eau (masque de la carte) ; seul le sol change, les deux images coïncident.
+     (2) .525 → .535 : la carte (sa moitié au-dessus de l'eau) pivote autour de la ligne d'eau, le haut part en profondeur ; à 90° elle est sur la tranche
+         (un trait de lumière marque la surface, #xline), puis son revers se couche sous la ligne, renversé : c'est son reflet, resserré dans l'ovale de la flaque.
+     (3) .536 → .548 : le reflet s'efface dans l'eau de la flaque 3D, qui reste seule ; la basket arrive (.541).
+     Tout suit le défilement et se rejoue à l'envers ; rien en mouvement réduit ni en vue statique (fondu enchaîné). Le canvas de la carte continue d'être rendu
+     pendant la bascule : la pluie et l'onde de l'impact bougent dans le miroir. */
+  {const on=FLIP&&p>.519&&p<.549;let key='';
+   if(on){SHOE.ensure();const w=SHOE.waterline();if(w&&w.y>40&&w.y<innerHeight-20)wlC=w;
+     const W=wlC||{y:innerHeight*.62,d:innerHeight*.16,w:innerWidth*.8,x:innerWidth/2},H=W.y,vh=innerHeight;
+     const wl=sm(.521,.525,p),fk=sm(.525,.535,p),e=fk<.5?2*fk*fk:1-2*(1-fk)*(1-fk),th=180*e,back=th>90;
+     const cut=(vh+60)+(H-(vh+60))*wl;   // bord bas du masque : du bas de l'écran (rien de masqué) à la ligne d'eau
+     const u=back?clamp((th-90)/90):0,sc=1+(clamp(W.d*1.1/Math.max(1,H),.12,1)-1)*u;   // revers : l'image entière (ciel, pluie, cairn) se tasse vers la ligne d'eau pour tenir dans la profondeur de la flaque
+     const er=back?sm(.531,.535,p):0,rx=(1-er)*innerWidth*3+er*W.w*.64,ry=(1-er)*vh*3+er*H*2.2;   // et se resserre dans l'ovale (masque en coordonnées de la carte, avant le tassement)
+     const op=back?(1-.35*sm(.531,.535,p))*(1-sm(.538,.548,p)):1;   // le reflet se pose à 65 %, tient jusqu'à l'arrivée de la basket puis se fond dans l'eau 3D
+     const gl=Math.max(0,1-Math.abs(th-90)/38)*(1-sm(.536,.542,p))+.55*wl*(1-fk);   // trait de surface : à la montée de l'eau, culmine quand la carte est sur la tranche
+     key=[H|0,cut|0,th.toFixed(1),sc.toFixed(3),rx|0,ry|0,op.toFixed(3),gl.toFixed(2)].join();
+     if(key!==flipKey){flipKey=key;const st=S[1].style;
+       st.zIndex='3';st.transformOrigin=`50% ${H.toFixed(1)}px`;st.transform=th>.05?`perspective(${Math.round(vh*1.5)}px) rotateX(${th.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`:'';
+       const m=`linear-gradient(to bottom,#000 ${(cut-28).toFixed(1)}px,transparent ${cut.toFixed(1)}px),radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${W.x.toFixed(1)}px ${H.toFixed(1)}px,#000 62%,transparent 100%)`;
+       st.webkitMaskImage=st.maskImage=m;st.webkitMaskComposite='source-in';st.maskComposite='intersect';
+       if(back)st.opacity=String(Math.min(+st.opacity||1,op));
+       xlineEl.style.setProperty('--xl-y',H.toFixed(1)+'px');xlineEl.style.setProperty('--xl-k',gl.toFixed(2));xlineEl.style.setProperty('--xl-w',(W.w*1.25).toFixed(0)+'px')}
+     else if(back)S[1].style.opacity=String(Math.min(+S[1].style.opacity||1,op))}
+   if(!on&&flipKey){flipKey='';const st=S[1].style;st.zIndex=st.transform=st.transformOrigin=st.maskImage=st.webkitMaskImage=st.maskComposite=st.webkitMaskComposite='';xlineEl.style.setProperty('--xl-k','0')}}
+  /* message 03 → 04 (« Du sommet au reflet ») : apparaît une fois le reflet posé, s'efface avant le titre de l'étape 4 (--h3k .578) */
+  {const xq=staticMode?1:sm(.536,.547,p)*(1-sm(.566,.577,p)),xqk=+xq.toFixed(3);
+   if(xqk!==xmsgK){xmsgK=xqk;S[2].style.setProperty('--xq-k',String(xqk));xmsgEl.classList.toggle('on',xqk>.02)}}
   {const o4=crisp(trap(p,.78,.82,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   veilSet(p);
   // s1
@@ -3134,26 +3168,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    e.preventDefault()},{passive:false});
  addEventListener('touchend',e=>{if(ty0==null)return;const t=e.changedTouches[0],dy=t?ty0-t.clientY:0;ty0=null;if(Math.abs(dy)<40||performance.now()<gate.busy)return;go(Math.sign(dy))},{passive:true});
 }
-/* Raccord 3 → 4 en un seul geste (26/11/2026, conseil de web design validé par Adri). Dès l'impact de la goutte héroïne (XA = rainR .60), un cran de molette,
-   un glissé du doigt ou la fin d'un défilement au clavier / à la barre joue tout le raccord jusqu'à l'étape 4 (XB, juste avant l'arrivée des chaussures) en une
-   animation (cinematicTo, 1,6 s) : on ne peut plus s'arrêter au milieu du fondu, où l'œil comparerait les deux scènes. Le fondu tombe au cœur du mouvement
-   (vitesse maximale, éclaboussure et ondes encore en cours). Un geste inverse rembobine de la même façon. Aucune touche interceptée ; sous mouvement réduit,
-   cinematicTo saute directement (coupe franche) ; rien pendant la visite guidée, en vue statique, ni avec une fenêtre ou un menu ouvert. */
-{const XA=.5152,XB=.5405;let xDir=0,xUntil=0,xIdle=0,lastY=scrollY,lastDir=0,ty=null;
- const curP=()=>warp(clamp(scrollY/Math.max(1,maxScroll())));
- const off=()=>TOUR.on||staticMode||!loaded||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');
- const inX=d=>{const p=curP();return d>0?p>=XA-.0006&&p<XB-.0004:p>XA&&p<=XB+.0004};
- const xGo=d=>{const dur=d>0?1600:1200;xDir=d;xUntil=performance.now()+dur+150;cinematicTo(d>0?XB:XA-.0006,dur)};
- addEventListener('wheel',e=>{
-   if(e.ctrlKey||off())return;const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;if(!dy)return;const d=Math.sign(dy),now=performance.now();
-   if(now<xUntil){e.preventDefault();e.stopImmediatePropagation();if(d!==xDir&&Math.abs(dy)>4)xGo(d);return}   // pendant le raccord : la traîne d'inertie est absorbée, un geste inverse repart dans l'autre sens
-   if(!inX(d))return;e.preventDefault();e.stopImmediatePropagation();xGo(d)},{capture:true,passive:false});
- addEventListener('touchstart',e=>{ty=(e.touches.length===1&&!off())?e.touches[0].clientY:null},{passive:true});
- addEventListener('touchmove',e=>{if(ty==null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)<6)return;const d=Math.sign(dy),now=performance.now();
-   if(now<xUntil){e.preventDefault();return}if(inX(d)){e.preventDefault();ty=null;xGo(d)}},{passive:false});
- addEventListener('scroll',()=>{const y=scrollY;if(y!==lastY){lastDir=Math.sign(y-lastY);lastY=y}clearTimeout(xIdle);   // filet : clavier, barre de défilement, geste interrompu → le raccord se termine dans le sens du dernier mouvement
-   xIdle=setTimeout(()=>{if(off()||cine||performance.now()<xUntil)return;const p=curP();if(p>XA+.0002&&p<XB-.0002)xGo(lastDir<0?-1:1)},160)},{passive:true});
-}
+/* Raccord 3 → 4 : plus d'animation en un geste (26/11/2026, brief « Du sommet au reflet ») ; la transition suit exactement le défilement, se rejoue à l'envers et ne bloque jamais le scroll. */
 /* ---------- Parcours guidé : « Commencer l'expédition » déroule toute la boucle, avec un temps de lecture à chaque étape ---------- */
 const tourEl=$('#tour'),tourLbl=$('#tourLbl'),tPause=$('#tPause'),tSkip=$('#tSkip'),tStop=$('#tStop'),tPauseIc=$('#tPauseIc');
 const TOUR={on:false,paused:false,hold:0,i:0,pts:[],phase:'dwell',t:0,dw:0,y0:0,y1:0,dur:1,raf:0,last:0,hide:0};

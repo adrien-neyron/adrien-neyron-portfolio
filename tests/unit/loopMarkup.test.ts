@@ -208,9 +208,17 @@ describe('étape 4 : deux portes visibles sur la flaque', () => {
     expect(markup).toMatch(/id="sideL" aria-label="[^"]*profil[^"]*"><span class="zmk" aria-hidden="true"><i><\/i><b>Profil<\/b><\/span><\/button>/)
     expect(markup).toMatch(/id="sideR" aria-label="[^"]*Carnet[^"]*"><span class="zmk" aria-hidden="true"><i><\/i><b>Carnet<\/b><\/span><\/button>/)
   })
-  it('cartes : bouton en tête, texte court, 11 ans + 5 ans', () => {
-    expect(markup).toContain('<h3>Le Randonneur</h3><button type="button" class="route" data-side="left">')
-    expect(markup).toContain('<p>11 ans de formation et de management, puis 5 ans de code.</p>')
+  it('cartes : bouton juste après le titre (ordre du focus), nom accessible complet, textes du brief 03 → 04 (26/11/2026)', () => {
+    expect(markup).toContain('<h3>Le Randonneur</h3><button type="button" class="route" data-side="left"><span class="sr-only">Ouvrir le profil : Le Randonneur</span>')
+    expect(markup).toContain('<h3>Le Carnet</h3><button type="button" class="route" data-side="right"><span class="sr-only">Ouvrir le carnet : Le Carnet</span>')
+    expect(markup).toContain('<p>Mon parcours, mes expériences et mes valeurs.</p>')
+    expect(markup).toContain('<p>Mes aventures, mes découvertes et mes réflexions.</p>')
+    expect(markup).toMatch(/<svg class="pc-ico" aria-hidden="true" focusable="false"/)
+  })
+  it('message de transition 03 → 04 en HTML (lu, non interactif) et trait de surface décoratif (bascule du miroir)', () => {
+    expect(markup).toContain('<p class="xmsg" id="xmsg"><span class="xm-l">03 → 04 · Des réalisations à la rencontre</span>')
+    expect(markup).toContain('Le parcours raconte comment je suis devenu celui qui les construit.')
+    expect(markup).toContain('<div class="xline decor" id="xline" aria-hidden="true"></div>')
   })
 })
 

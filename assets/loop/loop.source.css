@@ -14,8 +14,8 @@
 :root,:root[data-theme="dark"]{--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}}
 :root[data-theme="light"]{--brand:#27465C;--brand-hover:#16303F;--brand-fill:#F2EEE6;--brand-halo:rgba(252,247,238,.9);--sep:#27465C;--underline:#27465C;--focus:#1B1712;--ft:235,195,156;--needle-1:#C9602F;--needle-2:#9E4220;--needle-3:#34496A;--needle-4:#1C2B45;--needle-pivot:#B07A4A;--muted:#435862}
-:root,:root[data-theme="dark"]{--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
-:root[data-theme="light"]{--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#70200F;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
+:root,:root[data-theme="dark"]{--xline:#AFC3D6;--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
+:root[data-theme="light"]{--xline:#FFFDF8;--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#70200F;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
 /* (ci-dessus) Bouton principal (CTA) et voile de profondeur de l'accueil : rôles propres, même cuivre profond dans les deux thèmes (le bouton est opaque) */
 /* Halo du menu (Étapes | Projets | Outils) : il doit se fondre dans ce qui est derrière l'en-tête. Partout c'est --bg, sauf au bivouac où le haut de l'écran est le ciel (--sky4-top) alors que --bg y passe au sable : sans ça, le halo dessinait un contour beige autour des lettres sur le ciel bleu (jour). --hdr-k = opacité de la scène du bivouac, posée par loop.js. */
 header.top{--hdr-halo:color-mix(in srgb,var(--sky4-top) calc(var(--hdr-k,0) * 100%),var(--bg))}
@@ -1646,3 +1646,34 @@ html.at-hero:not(.wf-nav) .altrail .rcap,html:not(.loop-live) .altrail .rcap{poi
 @media (prefers-reduced-motion:reduce){.dial-go .dg-ring,.dial-go .dg-l{transition:none}.dial-go.fire .dg-ring,.dial-go.fire .dg-r2{animation:none;opacity:.75;transform:none}}
 body.static .dial-go{display:none}
 @media (prefers-reduced-motion:reduce){.svc-i{transition:border-color .2s,background-color .2s}.svc-i:hover,.svc-i:focus-within{transform:none}.svc-i:hover .svc-x>summary::after,.svc-i:focus-within .svc-x>summary::after{transform:none}}
+
+/* « Du sommet au reflet » : transition 03 → 04 (26/11/2026). Bascule du miroir : la carte pivote sur la ligne d'eau et devient le reflet de la flaque (trait de surface .xline), message temporaire,
+   cartes de l'étape 4 (icône, titre serif, phrase, bouton rond). Valeurs posées par loop.js (--xl-y, --xl-k, --xl-w, --xq-k), pilotées par le défilement. */
+.xline{position:absolute;left:50%;top:var(--xl-y,62%);width:min(100%,var(--xl-w,80%));height:2px;margin-top:-1px;z-index:4;pointer-events:none;transform:translateX(-50%);opacity:var(--xl-k,0);background:linear-gradient(90deg,transparent,var(--xline) 22%,var(--xline) 78%,transparent);box-shadow:0 0 14px 2px color-mix(in srgb,var(--xline) 55%,transparent)}
+.xmsg{position:absolute;left:50%;top:clamp(110px,24vh,240px);width:min(640px,calc(100% - 32px));margin:0;transform:translate(-50%,calc((1 - var(--xq-k,0)) * 14px));opacity:var(--xq-k,0);visibility:hidden;pointer-events:none;text-align:left;isolation:isolate}
+.xmsg.on{visibility:visible}
+.xmsg::before{content:"";position:absolute;inset:-36px -80px;z-index:-1;background:radial-gradient(closest-side,rgba(5,8,17,.62),rgba(5,8,17,0))}
+.xmsg .xm-l{display:block;margin-bottom:12px;font:600 12.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--exp-meta)}
+.xmsg .xm-q{display:block;font:italic 500 clamp(22px,2.6vw,34px)/1.28 var(--serif);color:var(--exp-ink);text-shadow:0 1px 14px rgba(5,8,17,.8)}
+:root[data-theme="light"] .xmsg::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--hero-top) 90%,transparent),transparent)}
+:root[data-theme="light"] .xmsg .xm-q{text-shadow:none}
+@media (max-width:899px){.xmsg{top:clamp(96px,20vh,180px)}.xmsg .xm-q{font-size:clamp(20px,5.6vw,26px)}}
+@media (prefers-reduced-motion:reduce){.xline{display:none}.xmsg{transform:translateX(-50%)}}
+body.static .xline{display:none}
+body.static #s3 .xmsg{position:relative;left:auto;top:auto;width:auto;transform:none;opacity:1;visibility:visible;grid-column:1/-1;margin:0 0 clamp(8px,2vw,16px)}
+body.static #s3 .xmsg::before{display:none}
+body.static #s3 .xmsg .xm-q{color:var(--fg);text-shadow:none;font-size:clamp(20px,2.4vw,28px)}
+body.static #s3 .xmsg .xm-l{color:var(--acc-text)}
+/* cartes : icône, titre, phrase, bouton rond (l'ordre du DOM reste titre → bouton → phrase : le bouton est le seul élément focalisable) */
+#s3 .pcard{display:flex;flex-direction:column;align-items:center;text-align:center}
+#s3 .pcard .pc-ico{order:0;color:var(--exp-cta);margin-bottom:8px}
+#s3 .pcard h3{order:1;padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 50% 100%/0 1px no-repeat;transition:background-size .35s ease}
+#s3 .pcard p{order:2;margin-top:6px}
+#s3 .pcard .route{order:3;width:44px;height:44px;min-height:44px;margin-top:14px;padding:0;border-radius:50%;color:var(--exp-cta);background:transparent;border:1.5px solid var(--exp-cta);transition:background-color .25s,color .25s}
+#s3 .pcard .route:hover,#s3 .pcard .route:focus-visible{color:var(--exp-cta-ink);background:var(--exp-cta);border-color:var(--exp-cta)}
+#s3 .pcard .route .rt-a{transition:transform .25s}
+#s3 .pcard:is(.lit,:hover,:focus-within) h3{background-size:100% 1px}
+#s3 .pcard:is(.lit,:hover,:focus-within) p{color:var(--exp-ink)}
+#s3 .pcard:is(.lit,:hover,:focus-within) .route .rt-a{transform:translateX(2px)}
+@media (prefers-reduced-motion:reduce){#s3 .pcard h3,#s3 .pcard .route,#s3 .pcard .route .rt-a{transition:none}#s3 .pcard:is(.lit,:hover,:focus-within) .route .rt-a{transform:none}}
+body.static #s3 .pcard{align-items:flex-start;text-align:left}
