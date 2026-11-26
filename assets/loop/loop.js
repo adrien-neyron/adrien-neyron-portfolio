@@ -600,7 +600,7 @@ function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
 const FOOT=4.23,PITCH=3.1*Math.PI/180,MNX=110,MNZ=64,MU0=1.35;
 const lensEl=document.getElementById('lens');let lensK=-1;
 /* voile de pluie (.veil, loop.source.css) : motifs de bruine et de grain dessinés une fois au canvas (masques, la couleur vient des jetons) ; opacité et teinte suivent le défilement */
-let veilK=-1,veilT=-1;
+let veilK=-1,veilT=-1,veilSk=-1;
 function veilInit(){
   try{const r=document.createElement('canvas');r.width=r.height=256;const x=r.getContext('2d');x.lineCap='round';
     for(let i=0;i<46;i++){const px=Math.random()*256,py=Math.random()*256,l=24;x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;   // bruine homogène : même longueur, même épaisseur, même opacité
@@ -612,6 +612,7 @@ function veilSet(p){
   if(veilK<0)veilInit();
   const k=staticMode?0:Math.max(.4*sm(.43,.478,p),sm(.478,.486,p))*(1-sm(.555,.59,p)),t=sm(.51,.545,p);   // bruine avant le dernier cairn, pleine sous l'averse et pendant la goutte, puis s'efface quand l'étape 4 est posée ; teinte : carte → flaque entre l'impact et le raccord
   {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
+  const sk=staticMode?0:+sm(.50,.5338,p).toFixed(3);if(sk!==veilSk){veilSk=sk;root.style.setProperty('--veil-sk',String(sk))}   // ciel de la nuit qui monte avant le raccord 3 → 4 (P0, 26/11/2026)
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
 const xlineEl=document.getElementById('xline'),xmsgEl=document.getElementById('xmsg');let flipKey='',xmsgK=-1,wlC=null;
 const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
@@ -4006,10 +4007,10 @@ function rig(p,dt,snap,intro=0){
   if(rainR>0&&!reduce&&!staticMode){   // pluie sur le dernier cairn : zoom avant sur la stèle mouillée, puis zoom arrière très haut, la flaque apparaît en fondu (draw)
     const end=blocks.find(x=>x.t>=1);
     if(end){const zo=0;   // plus de recul vers le haut : la séquence se termine sur le cadrage exact de l'étape 4 (raccord, heroStep)
-      heroW=heroStep(rainR,end,v1,v2);document.getElementById('s2').classList.toggle('hero',rainR>HERO_A[0]);   // pendant la séquence : fiche et lien du bas masqués (cinématique sans interface)
+      heroW=heroStep(rainR,end,v1,v2);document.getElementById('s2').classList.toggle('hero',rainR>HERO_A[0]);document.getElementById('s2').classList.toggle('hhd',rainR>HERO_A[0]-.08);   // pendant la séquence : fiche et lien du bas masqués (cinématique sans interface)
       let ex=v1.x-end.pos.x,ez=v1.z-end.pos.z;const el=Math.hypot(ex,ez)||1;ex/=el;ez/=el;   // on garde l'axe de vue
       if(zo>0){v3.set(end.pos.x+ex*34,end.base+175,end.pos.z+ez*34);v1.lerp(v3,zo);v3.set(end.pos.x,end.base+2.5,end.pos.z);v2.lerp(v3,zo)}}}
-  else{heroW=0;heroHide();document.getElementById('s2').classList.remove('hero')}
+  else{heroW=0;heroHide();document.getElementById('s2').classList.remove('hero');document.getElementById('s2').classList.remove('hhd')}
   {const u=mat.uniforms,fk=blk&&STOPS[aw].proj?mw:0;if(blk)u.uF.value.set(blk.pos.x,blk.pos.z);u.uFk.value+=(fk-u.uFk.value)*(snap?1:1-Math.exp(-dt*4))}   // relief de l'étape : s'allume à l'arrêt, s'éteint en repartant   // téléphone : à l'arrêt, la caméra vise exactement le bloc (centré, jamais rogné sur le côté)
   const k=snap||heroW>.02?1:1-Math.exp(-dt*9);   // pendant la goutte héroïne, la caméra colle au cadrage (le défilement est déjà lissé)   // caméra réactive : elle rejoint le cadrage de l'étape en ≈ 0,1 s
   if(intro>.001){
