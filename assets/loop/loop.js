@@ -1664,7 +1664,7 @@ const SHOE=(()=>{
     contactG.position.set(pair.position.x,.012,pair.position.z);contactG.rotation.y=pair.rotation.y;
   }
   /* --- gouttelettes en suspension (InstancedMesh) : près du centre d'une zone cible, le temps de la goutte ralentit de façon exponentielle (easeOutExpo sur la distance) ; le curseur proche la soulève très lentement et la fait onduler. Coupé sous prefers-reduced-motion. --- */
-  const ND=[130,90,50][QC.tier],ZR=2.6,dummy=new THREE.Object3D(),DROPS=[],NSP=[44,32,20][QC.tier],SPL=[];let dropMesh=null,splMesh=null,splMat=null,splI=0;
+  const ND=[80,56,32][QC.tier],ZR=2.6,dummy=new THREE.Object3D(),DROPS=[],NSP=[44,32,20][QC.tier],SPL=[];let dropMesh=null,splMesh=null,splMat=null,splI=0;
   function dropInit(){
     /* larmes d'eau, comme les gouttes du début de la séquence (24/11/2026, demande d'Adri) : forme de larme (bas rond, pointe en haut), eau brillante
        (reflets des lumières de la scène), chute lente ; avant : petites sphères 6 × 4 d'une couleur unie, étirées en traits */
@@ -2208,8 +2208,8 @@ function drawPuddle(l,dt,still){
   }
   $('#pAbout').classList.toggle('on',l>.1);
   $('#pBlog').classList.toggle('on',l>.1);
-  // pluie fine
-  if(!reduce){
+  // pluie fine en traits 2D : seulement sans 3D (repli) ; avec la 3D, la pluie est faite des larmes (une seule pluie, 25/11/2026)
+  if(!reduce&&!three){
     ctx.strokeStyle='rgba(210,228,240,.15)';ctx.lineWidth=1;ctx.beginPath();
     for(let i=0;i<[70,36,0][QC.tier];i++){const rx=((i*0.618034)%1)*PW,sp=520+((i*0.271)%1)*360,yy=((((i*0.137)%1)*PH*1.3)+(paused?0:tNow)*sp)%(PH*1.2)-PH*.1;ctx.moveTo(rx,yy);ctx.lineTo(rx-5,yy+20)}
     ctx.stroke();
@@ -2464,7 +2464,7 @@ function draw(p,dt){
      cachée derrière (.5372 → .5395). Avant, les deux s'échangeaient en même temps avec des courbes raides (crisp) : l'image se vidait un instant (creux sombre la nuit,
      voile clair le jour). Les textes de l'étape 4 n'arrivent que bien après (--h3k), donc pas de texte fantôme pendant ce fondu linéaire. */
   {const mo=p<.4?trap(p,.245,.29,1,2):1-sm(.5372,.5395,p);
-   setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(1-mo).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
+   setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
   setVisible(S[2],p<.6?sm(.5251,.5345,p):crisp(trap(p,.5338,.540,.77,.81)));   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
   S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));   // le titre de l'étape 4 arrive en dernier, un temps après la basket posée
   {const o4=crisp(trap(p,.78,.82,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
@@ -3571,7 +3571,7 @@ let rainR=0;const RAIN={on:false,drops:null,splash:[],n:240,acc:0,wet:-1,filled:
    (e) .90 → 1 raccord : même image que l'étape 4, où la même stèle floue reste en fond (SHOE.backdrop).
    Tout est dans un groupe G posé au point d'impact, son axe -z tourné vers la stèle (HERO_YAW de biais) : la stèle est derrière la flaque.
    Mouvement réduit et vue statique : rien (rig ne l'appelle pas) ; l'étape 4 garde la stèle floue en fond si la carte a été chargée. */
-const HERO_A=[.12,.30],HERO_B=[.30,.60],HERO_C=[.60,.68],HERO_D=[.68,.90],HERO_R=.12,HERO_MS=.6,HERO_SR=40,HERO_YAW=.15,HERO_Z=.55,HERO_BO=.6,HERO_TOP=8,HERO_FALL_S=16,HERO_FAR=[110,140,170,200];
+const HERO_A=[.12,.30],HERO_B=[.30,.60],HERO_C=[.60,.68],HERO_D=[.62,.76],HERO_R=.12,HERO_MS=.6,HERO_SR=40,HERO_YAW=.15,HERO_Z=.55,HERO_BO=1,HERO_TOP=8,HERO_FALL_S=16,HERO_FAR=[110,140,170,200];
 const PUD={rx:4.6,rz:2.6,cam:[[2.6,2.1,10.6],36],camN:[[2.0,2.4,16.5],44],ty:1.2};   // scène de la flaque (SHOE) : ovale et caméra de repos (écran large / étroit)
 let HERO=null,heroFov=0,heroD=0;
 const hh=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};   // hasard fixe : la couronne est irrégulière mais identique à chaque visite
@@ -3734,7 +3734,7 @@ function heroStep(r,end,camP,camT){
   {const gu=H.gMat.uniforms;gu.uRp.value=inC?lerp(.04,ax*1.15,ease(clamp((r-HERO_C[0])/.3))):0;gu.uRa.value=inC?(1-sm(.15,1,clamp((r-HERO_C[0])/.3)))*(L?.8:1):0}
   {const gu=H.gMat.uniforms,w0=.9*ease(sm(HERO_C[0]+.01,HERO_C[1],r));gu.uK.value=sm(HERO_B[0],HERO_B[1]-.1,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1],r);
    gu.uWa.value.set(lerp(w0,ax,ud)*.985,lerp(w0,az,ud)*.985);
-   gu.uSpk.value=(L?.12:.75)*sm(.4,1,ud);gu.uSand.value.setHex(L?0xDCD3C4:0x13171E);gu.uDamp.value.setHex(L?0xA8A094:0x0C0F14);gu.uWater.value.setHex(L?0xA4B9C2:0x1B1E28);gu.uSky.value.setHex(L?0xD2DEE3:0x30344A)}   // teintes mesurées sur l'image de l'étape 4 (sable, rive mouillée, eau) : le passage 3 → 4 ne change plus de couleur   // nuit : eau sombre et sable bleu nuit, comme la flaque de l'étape 4
+   gu.uSpk.value=(L?.12:.22)*sm(.4,1,ud);gu.uSand.value.setHex(L?0xDCD3C4:0x13171E);gu.uDamp.value.setHex(L?0xA8A094:0x0C0F14);gu.uWater.value.setHex(L?0xA4B9C2:0x1B1E28);gu.uSky.value.setHex(L?0xD2DEE3:0x1E2130)}   /* nuit : reflet de ciel et point de lumière atténués (25/11/2026) : l'eau de la carte est sombre comme la flaque de l'étape 4 au raccord */   // teintes mesurées sur l'image de l'étape 4 (sable, rive mouillée, eau) : le passage 3 → 4 ne change plus de couleur   // nuit : eau sombre et sable bleu nuit, comme la flaque de l'étape 4
   // mise au point sur la flaque : la stèle nette s'efface sous son image floue (heroD agit sur les matières du cairn, dans update)
   heroD=ud;{const b=H.blur;b.visible=!!b.material.map&&ud>0;b.material.opacity=ud*HERO_BO}
   // caméra : elle recule depuis la stèle jusqu'à la goutte en gardant la stèle dans l'axe (elle rapetisse au loin) et zoome (a), suit la chute en descendant (b),
@@ -3796,14 +3796,14 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
     top.roughness=side.roughness=rock.roughness=lerp(.95,.38,w);top.color.setScalar(lerp(1,.66,w));side.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w));rock.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w))}}
   if(reduce)return;
   if(!RAIN.on){if(r<=0&&dz<=0&&hv<=0)return;rainInit()}
-  const D=RAIN.drops,rate=r>0?lerp(120,150,sm(0,.3,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.9,1,r)):Math.max(dz>0?lerp(10,240,Math.pow(dz,1.6)):0,hv*120);   // dernier cairn : averse (≈ 17 × la bruine des cairns précédents), sans creux au début de la séquence   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
+  const D=RAIN.drops,rate=r>0?lerp(120,150,sm(0,.3,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.76,.91,r)):Math.max(dz>0?lerp(10,240,Math.pow(dz,1.6)):0,hv*120);   // dernier cairn : averse (≈ 17 × la bruine des cairns précédents), sans creux au début de la séquence   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
   const W3=RAIN.water;{const W=W3;W.uTint.value.setHex(L?0xA9D0E0:0x8FC8DE);W.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);W.uRimK.value=L?1:0;W.uA.value=L?.92:.8}
   const ts=heroTS(r),hk=HERO&&r>HERO_A[0]?(r>=HERO_C[0]?.92:.4):0,tdt=dt*ts;   // ts : ralenti (goutte héroïne) ; hk : part des gouttes autour d'elle
   if(hk>0&&!RAIN.filled){RAIN.filled=true;RAIN.vol=true;let n=0;for(const d of D.p){if(!d.on&&n<190){rainSpawn(d,bk,1);n++}}RAIN.vol=false}   // au début du ralenti, l'air autour de la goutte est déjà plein de pluie (la caméra est encore loin : rien n'apparaît sous ses yeux)
   else if(hk===0)RAIN.filled=false;
   RAIN.acc+=rate*tdt;
   if(HERO&&hk>0&&r<HERO_C[0]){RAIN.vacc=(RAIN.vacc||0)+dt*18;for(const d of D.p){if(RAIN.vacc<1)break;if(!d.on){RAIN.vol=true;rainSpawn(d,bk,1);RAIN.vol=false;RAIN.vacc-=1}}RAIN.vacc=Math.min(RAIN.vacc,3)}else RAIN.vacc=0;   // ralenti : apport continu (en temps réel, ≈ 30 / s) de gouttes autour de la goutte héroïne, sinon l'air se vidait en quelques secondes pendant qu'elle descend
-  const kS=0,M=RL.mid;W3.uK.value=1-kS;if(RAIN.dmat){RAIN.dmat.color.setHex(L?0x2A6F8C:0xCFEFFF);RAIN.dmat.opacity=L?.8:.6}let k=0,km=0;   // kS : pleine vitesse → traits nets ; ralenti → gouttes 3D rondes   /* toujours des larmes 3D, même à pleine vitesse (une seule pluie sur tous les écrans) */
+  const kS=0,M=RL.mid;W3.uK.value=1-kS;if(RAIN.dmat){RAIN.dmat.color.setHex(L?0x2A6F8C:0xCFEFFF);RAIN.dmat.emissive.setHex(L?0x163F50:0x3A4850);RAIN.dmat.opacity=(L?.8:.6)*(r>0?1-sm(.76,.91,r):1)}let k=0,km=0;   // kS : pleine vitesse → traits nets ; ralenti → gouttes 3D rondes   /* toujours des larmes 3D, même à pleine vitesse (une seule pluie sur tous les écrans) */
   for(const d of D.p){
     if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk,hk)}
     if(!d.on)continue;
@@ -3815,7 +3815,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
   RAIN.acc=Math.min(RAIN.acc,4);D.im.count=k;D.im.instanceMatrix.needsUpdate=true;rlEnd(M,km);
   {const rs=renderer.getSize(new THREE.Vector2());[RV.far,RL.mid,RV.near].forEach(q=>q.m.uniforms.uRes.value.copy(rs));
    RV.far.m.uniforms.uC.value.setHex(L?0x55707F:0xB8D0DC);M.m.uniforms.uC.value.setHex(L?0x27465C:0xCFE8F2);RV.near.m.uniforms.uC.value.setHex(L?0x46657A:0xDDEEF6);
-   rvStep(r>0?1-sm(.9,1,r):Math.max(dz,hv),tdt,ts,L)}   // volume de pluie : intensité de la bruine de l'avant-dernier cairn jusqu'à l'averse, puis s'éteint au raccord avec l'étape 4
+   rvStep(r>0?1-sm(.76,.91,r):Math.max(dz,hv),tdt,ts,L)}   // volume de pluie : intensité de la bruine de l'avant-dernier cairn jusqu'à l'averse, puis s'éteint au raccord avec l'étape 4
   RL.crowns.forEach(c=>{if(c.userData.t<0)return;c.userData.t+=tdt/.34;if(c.userData.t>=1){c.userData.t=-1;c.visible=false;return}crownFrame(c,c.userData.t*12);c.quaternion.copy(cam.quaternion)});
   RAIN.splash.forEach(s=>{if(s.userData.t<0)return;s.userData.t+=tdt/.45;const u=s.userData.t;
     if(u>=1){s.userData.t=-1;s.visible=false;return}
@@ -3925,7 +3925,8 @@ function rvStep(k,tdt,ts,L){
     const len=Math.max(.05,P[o+3]*ts*.032*clamp(d/24,.5,3));   // longueur proportionnelle à la distance : même longueur de trait à l'écran, de près comme de loin
     if(kS<.99&&d<10)continue;   // ralenti : pas de grosse larme collée à la caméra (pluie homogène, 24/11/2026)
     const near3=kS<.99&&d<70;
-    if(near3){const o3=RV.o;o3.position.set(P[o],P[o+1],P[o+2]);const sz=.8+.5*P[o+4],q=Math.min(ts,1);o3.scale.set(sz*lerp(1,.75,q),sz*lerp(1,2.2,q),sz*lerp(1,.75,q));o3.updateMatrix();RV.im.setMatrixAt(ki++,o3.matrix)}
+    if(near3){const o3=RV.o;o3.position.set(P[o],P[o+1],P[o+2]);const sz=(.8+.5*P[o+4])*.6,q=Math.min(ts,1);o3.scale.set(sz*lerp(1,.75,q),sz*lerp(1,2.2,q),sz*lerp(1,.75,q));o3.updateMatrix();RV.im.setMatrixAt(ki++,o3.matrix)}
+    if(!near3)continue;   /* plus de points lointains : en perspective, ils s'accumulaient en une bande à l'horizon (25/11/2026) ; seules les larmes, à la taille de celles de l'étape 4 */
     const ka=near3?kS:1;if(ka<=.01)continue;
     if(d<6)continue;   // plus de grosses gouttes floues au premier plan (RV.near) : elles faisaient les longues traînées claires
     rlPut(RV.far,kf++,P[o],P[o+1],P[o+2],kS<.99?.05:len,1.3*sw,fogA*P[o+4]*sa*ka)}   /* au ralenti, les gouttes lointaines (au-delà des larmes 3D) restent des points, comme au début de la séquence */   // même finesse et même opacité partout (plus de variation avec la profondeur)
@@ -4008,7 +4009,7 @@ function rig(p,dt,snap,intro=0){
    const top=aw===0&&intro>.5;if(ball.userData.top!==top){ball.userData.top=top;ball.children.forEach(m=>{m.material.depthTest=!top;m.renderOrder=top?11:4})}}   // pendant la vue de dessus du Départ (plongée), l'aiguille passe devant la pierre gravée, comme sur le cadran ; une fois la caméra inclinée (18/11/2026), la pierre et sa gravure repassent devant
   /* Le fil se dessine au fil de l'avancée, sans point qui se déplace : le triangle n'existe qu'au Départ (relais de l'aiguille du cadran pendant la plongée),
      il s'atténue (NEEDLE_OUT → NEEDLE_SUB) dès que la trace avance mais reste en tête du faisceau jusqu'au dernier cairn ; la lueur part alors du départ et s'arrête à l'abscisse atteinte (tt), sans trou sous l'aiguille. */
-  const nv=lerp(1,NEEDLE_SUB,sm(NEEDLE_OUT[0],NEEDLE_OUT[1],t));ball.visible=true;ball.children.forEach(m=>{m.material.opacity=nv});
+  const nv=lerp(1,NEEDLE_SUB,sm(NEEDLE_OUT[0],NEEDLE_OUT[1],t))*(1-sm(.05,.15,rainR));ball.visible=nv>.01;   /* la flèche s'efface dès le début de la séquence de la goutte (25/11/2026) : le cairn arrive sans elle au raccord avec l'étape 4 */ball.children.forEach(m=>{m.material.opacity=nv});
   const tg0=tB,hB=tB,hT=tt;   // tant que le triangle est là, la lueur s'arrête à sa base et rien n'est dessiné dessous
   // tronçon visible : du cairn où l'on est (ou que l'on vient de quitter) au suivant ; à la dernière étape, de l'avant-dernier cairn au bout. Il glisse en douceur d'un tronçon au suivant
   {const L=curve.getLength(),eps=12/L;let k=0;for(let i=0;i<NS;i++)if(STOPS[i].t<=tt+eps)k=i;
@@ -4016,7 +4017,7 @@ function rig(p,dt,snap,intro=0){
    trWin[0]+=(v0-trWin[0])*kk;trWin[1]+=(v1-trWin[1])*kk;}
   FATS.forEach(m=>{const glow=m.uniforms.uMode.value>.5;m.uniforms.uT.value=tg0;m.uniforms.uH0.value=hB;m.uniforms.uH1.value=hT;m.uniforms.uTime.value=reduce?0:tNow;m.uniforms.uV0.value=glow?0:trWin[0];m.uniforms.uV1.value=trWin[1];m.uniforms.uVF.value=6/curve.getLength()});   // le fil parcouru reste dessiné depuis le départ (uV0 = 0) ; le câble mat ne montre que le tronçon jusqu'au prochain cairn   // uT : avancement du pulse, lié au défilement (param(p)) à chaque image
   curT=t;parcAlt=altAt(t);
-  if(pulse){const L=theme==='light',col=L?0xB23F27:0xF59A5C,show=intro<.1&&!staticMode,mid=curve.getPointAt(clamp((tB+tt)/2)),R=ball.userData.n*.42;
+  if(pulse){const L=theme==='light',col=L?0xB23F27:0xF59A5C,show=intro<.1&&!staticMode&&rainR<.05,mid=curve.getPointAt(clamp((tB+tt)/2)),R=ball.userData.n*.42;
     pulse.forEach((m,i)=>{m.material.color.setHex(col);m.visible=show;if(!show)return;m.position.set(mid.x,mid.y-.6,mid.z);
       if(reduce){m.scale.setScalar(R*(i?0:1.6)||.001);m.material.opacity=i?0:.5}
       else{const ph=((tNow/1.6)+i*.5)%1;m.scale.setScalar(R*(1+1.1*ph));m.material.opacity=.6*(1-ph)*(1-ph)}});
