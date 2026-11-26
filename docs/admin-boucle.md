@@ -888,3 +888,9 @@ Revue d'Adri (« fluide, très propre, digne d'un Awwwards ») : la pluie change
 - **Eau** : la nuit, reflet de ciel et point de lumière de l'ovale atténués (`uSky` `#1E2130`, `uSpk` .22) : l'eau de la carte est sombre comme la flaque de l'étape 4.
 - **Bandeau ALT** : arrive après le raccord (`--hudk`, p .545 → .565), pour ne pas ajouter un mouvement pendant le fondu.
 Vérifié : captures de p .481 à .548, jour et nuit (cadrage, stèle et ciel identiques au début du fondu ; seuls le relief du sable et la forme de la flaque se transforment) ; tests verts. Non vérifié : à vitesse réelle sur un vrai écran (les captures sont des images fixes).
+
+### Raccord 3 → 4 : une seule pluie pendant le fondu (26/11/2026)
+Revue d'Adri : le ralentissement de la pluie de l'étape 4 sous la souris entrait en conflit avec la pluie de l'étape 3, et les gouttes n'avaient pas la même couleur.
+- **Ralentissement au curseur** (`stepDrops`) : son poids est multiplié par `entryK²` (arrivée des chaussures, p .541 → .575). Pendant le fondu avec la carte, les gouttes de l'étape 4 tombent au même rythme que celles de la carte ; l'interaction arrive ensuite, progressivement.
+- **Couleur** : l'éclairage de l'étape 4 est plus fort que celui de la carte ; la teinte de base des larmes y est donc plus sombre (jour `#1F536A` + émissif `#0A2430`, nuit `#7A909E` + `#12181C`, opacité .8 / .6 comme la carte). Mesure à l'écran (médiane des pixels de gouttes) : jour carte (103, 153, 174) / étape 4 (108, 163, 183) ; nuit (104, 120, 133) / (110, 116, 128).
+Vérifié : captures jour et nuit avec la souris au centre pendant le fondu, tests verts. Non vérifié : à vitesse réelle.

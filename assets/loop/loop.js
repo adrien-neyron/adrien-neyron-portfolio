@@ -1690,9 +1690,9 @@ const SHOE=(()=>{
     if(!dropMesh)return;
     if(reduce){dropMesh.count=0;splMesh.count=0;return}
     dt=Math.min(dt,.05);const k=busy?0:1;
-    dropMesh.material.color.set(dayK>.5?0x2A6F8C:0xCFEFFF);dropMesh.material.opacity=.6+.2*dayK;
+    {const D=dayK>.5;dropMesh.material.color.set(D?0x1F536A:0x7A909E);dropMesh.material.emissive.set(D?0x0A2430:0x12181C);dropMesh.material.opacity=D?.8:.6}   /* teinte calée sur les larmes de la carte (RAIN.dmat) telles qu'elles apparaissent à l'écran : l'éclairage de l'étape 4 est plus fort, la couleur de base est donc plus sombre (26/11/2026) */
     {const kk=Math.min(1,dt*10);curV.x+=(curT.x-curV.x)*kk;curV.y+=(curT.y-curV.y)*kk;curV.z+=(curT.z-curV.z)*Math.min(1,dt*9)}
-    const cs=Math.max(0,curV.z);let n=0;
+    const cs=Math.max(0,curV.z)*entryK*entryK;let n=0;   /* le ralentissement au curseur n'arrive qu'avec les chaussures (entryK) : pendant le fondu avec la carte, la pluie tombe comme celle de la carte (26/11/2026) */
     // ralentissement GLOBAL : plus le curseur approche d'une zone cible (±2,6), plus toute la pluie ralentit (courbe exponentielle sur la distance au centre de la zone la plus proche)
     const dz=Math.min(Math.hypot(curV.x-2.6,curV.y),Math.hypot(curV.x+2.6,curV.y)),gz=cs*Math.exp(-dz*dz/(2*7*7)),G=(1-.8*gz)*(1-.12*cs)*(1-.9*calmK);   // toutes les gouttes : bulle de 9 u autour du curseur (couvre toute la flaque), ralentissement global de 20 % dès que le curseur est sur la scène, jusqu'à ~16 % du débit sur une zone
     for(const d of DROPS){
