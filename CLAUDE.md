@@ -220,6 +220,9 @@ The right rail `.altrail` (logic unchanged: position, two-level map, keyboard) n
 ### One rain everywhere (25/11/2026)
 Rain falls only on the last cairn (no drizzle on the penultimate one since 25/11/2026, `dz = 0`), lighter (×0.45 volume, half the stele rate), and through step 4 it is always teardrops; decorative drops use the step-4 teardrop (`decoTearGeo` + `MeshPhongMaterial`, `RAIN.dgeo`/`RAIN.dmat`) while the hero drop keeps the refractive water material (`rvStep`/`rainStep`: `kS = 0`, dots beyond 70 units, stretch ≤ ×2.2), only the speed changes (`heroTS` after impact = .3; step 4 drops are lathe teardrops in `MeshPhongMaterial`, fall ×0.3). The CSS veil drizzle streaks (`.veil i::before`) are hidden. Don't reintroduce streaks. Details: `docs/admin-boucle.md`.
 
+### 3 → 4 hand-off in one gesture (26/11/2026)
+From the hero-drop impact (p .5152) to step 4 alone (p .5405), one wheel notch / swipe plays the whole hand-off (`cinematicTo`, 1.6 s forward, 1.2 s back; inertia absorbed, reverse gesture turns back); a scroll that stops inside (keyboard, scrollbar) is completed after 160 ms in the last direction. The cross-fade is tight and sits mid-animation (step 4 .5251 → .5300, map .5300 → .5318, map sky and rain `rainR` .76 → .84). No key intercepted; off during the tour, static view, open dialog/menu; instant cut under reduced motion. Details: `docs/admin-boucle.md`.
+
 ### Dial centre = guided-tour trigger (23/11/2026)
 The dial centre (`.dial-go`, built next to the N E S O zones, placed by `placeHot`) is a second trigger of the **existing** guided tour: nothing on hover (cursor only, 23/11/2026); click = two expanding waves + « Visite guidée » label then `startTour()` (same as `#cta`). Mouse/touch shortcut (`aria-hidden`, not tabbable; keyboard equivalent = `#cta`), hidden during the tour and in static view. Don't build a second navigation. Details: `docs/ecran-accueil-corde.md`.
 

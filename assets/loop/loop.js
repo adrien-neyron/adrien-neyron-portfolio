@@ -2463,9 +2463,9 @@ function draw(p,dt){
      puis l'étape 4, qui est au-dessus, apparaît par-dessus en fondu linéaire (.5338 → .5372) pendant que la carte reste pleine ; la carte ne s'efface qu'ensuite,
      cachée derrière (.5372 → .5395). Avant, les deux s'échangeaient en même temps avec des courbes raides (crisp) : l'image se vidait un instant (creux sombre la nuit,
      voile clair le jour). Les textes de l'étape 4 n'arrivent que bien après (--h3k), donc pas de texte fantôme pendant ce fondu linéaire. */
-  {const mo=p<.4?trap(p,.245,.29,1,2):1-sm(.5372,.5395,p);
+  {const mo=p<.4?trap(p,.245,.29,1,2):1-sm(.5300,.5318,p);
    setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
-  setVisible(S[2],p<.6?sm(.5251,.5345,p):crisp(trap(p,.5338,.540,.77,.81)));   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
+  setVisible(S[2],p<.6?sm(.5251,.5300,p):crisp(trap(p,.5338,.540,.77,.81)));   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
   S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));   // le titre de l'étape 4 arrive en dernier, un temps après la basket posée
   {const o4=crisp(trap(p,.78,.82,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   veilSet(p);
@@ -3134,6 +3134,26 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    e.preventDefault()},{passive:false});
  addEventListener('touchend',e=>{if(ty0==null)return;const t=e.changedTouches[0],dy=t?ty0-t.clientY:0;ty0=null;if(Math.abs(dy)<40||performance.now()<gate.busy)return;go(Math.sign(dy))},{passive:true});
 }
+/* Raccord 3 → 4 en un seul geste (26/11/2026, conseil de web design validé par Adri). Dès l'impact de la goutte héroïne (XA = rainR .60), un cran de molette,
+   un glissé du doigt ou la fin d'un défilement au clavier / à la barre joue tout le raccord jusqu'à l'étape 4 (XB, juste avant l'arrivée des chaussures) en une
+   animation (cinematicTo, 1,6 s) : on ne peut plus s'arrêter au milieu du fondu, où l'œil comparerait les deux scènes. Le fondu tombe au cœur du mouvement
+   (vitesse maximale, éclaboussure et ondes encore en cours). Un geste inverse rembobine de la même façon. Aucune touche interceptée ; sous mouvement réduit,
+   cinematicTo saute directement (coupe franche) ; rien pendant la visite guidée, en vue statique, ni avec une fenêtre ou un menu ouvert. */
+{const XA=.5152,XB=.5405;let xDir=0,xUntil=0,xIdle=0,lastY=scrollY,lastDir=0,ty=null;
+ const curP=()=>warp(clamp(scrollY/Math.max(1,maxScroll())));
+ const off=()=>TOUR.on||staticMode||!loaded||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');
+ const inX=d=>{const p=curP();return d>0?p>=XA-.0006&&p<XB-.0004:p>XA&&p<=XB+.0004};
+ const xGo=d=>{const dur=d>0?1600:1200;xDir=d;xUntil=performance.now()+dur+150;cinematicTo(d>0?XB:XA-.0006,dur)};
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey||off())return;const dy=e.deltaMode===1?e.deltaY*16:e.deltaY;if(!dy)return;const d=Math.sign(dy),now=performance.now();
+   if(now<xUntil){e.preventDefault();e.stopImmediatePropagation();if(d!==xDir&&Math.abs(dy)>4)xGo(d);return}   // pendant le raccord : la traîne d'inertie est absorbée, un geste inverse repart dans l'autre sens
+   if(!inX(d))return;e.preventDefault();e.stopImmediatePropagation();xGo(d)},{capture:true,passive:false});
+ addEventListener('touchstart',e=>{ty=(e.touches.length===1&&!off())?e.touches[0].clientY:null},{passive:true});
+ addEventListener('touchmove',e=>{if(ty==null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)<6)return;const d=Math.sign(dy),now=performance.now();
+   if(now<xUntil){e.preventDefault();return}if(inX(d)){e.preventDefault();ty=null;xGo(d)}},{passive:false});
+ addEventListener('scroll',()=>{const y=scrollY;if(y!==lastY){lastDir=Math.sign(y-lastY);lastY=y}clearTimeout(xIdle);   // filet : clavier, barre de défilement, geste interrompu → le raccord se termine dans le sens du dernier mouvement
+   xIdle=setTimeout(()=>{if(off()||cine||performance.now()<xUntil)return;const p=curP();if(p>XA+.0002&&p<XB-.0002)xGo(lastDir<0?-1:1)},160)},{passive:true});
+}
 /* ---------- Parcours guidé : « Commencer l'expédition » déroule toute la boucle, avec un temps de lecture à chaque étape ---------- */
 const tourEl=$('#tour'),tourLbl=$('#tourLbl'),tPause=$('#tPause'),tSkip=$('#tSkip'),tStop=$('#tStop'),tPauseIc=$('#tPauseIc');
 const TOUR={on:false,paused:false,hold:0,i:0,pts:[],phase:'dwell',t:0,dw:0,y0:0,y1:0,dur:1,raf:0,last:0,hide:0};
@@ -3796,14 +3816,14 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
     top.roughness=side.roughness=rock.roughness=lerp(.95,.38,w);top.color.setScalar(lerp(1,.66,w));side.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w));rock.color.setHex(0x9A9387).multiplyScalar(lerp(1,.68,w))}}
   if(reduce)return;
   if(!RAIN.on){if(r<=0&&dz<=0&&hv<=0)return;rainInit()}
-  const D=RAIN.drops,rate=r>0?lerp(120,150,sm(0,.3,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.76,.91,r)):Math.max(dz>0?lerp(10,240,Math.pow(dz,1.6)):0,hv*120);   // dernier cairn : averse (≈ 17 × la bruine des cairns précédents), sans creux au début de la séquence   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
+  const D=RAIN.drops,rate=r>0?lerp(120,150,sm(0,.3,r))*(1+1.5*sm(HERO_C[0],HERO_C[0]+.04,r))*(1-sm(.76,.84,r)):Math.max(dz>0?lerp(10,240,Math.pow(dz,1.6)):0,hv*120);   // dernier cairn : averse (≈ 17 × la bruine des cairns précédents), sans creux au début de la séquence   // dz : bruine (14 gouttes / s au plus) avant le dernier cairn   // bruine à l'arrêt, averse pendant le zoom
   const W3=RAIN.water;{const W=W3;W.uTint.value.setHex(L?0xA9D0E0:0x8FC8DE);W.uSky.value.setHex(L?0xFFFFFF:0xDDEBF2);W.uRimK.value=L?1:0;W.uA.value=L?.92:.8}
   const ts=heroTS(r),hk=HERO&&r>HERO_A[0]?(r>=HERO_C[0]?.92:.4):0,tdt=dt*ts;   // ts : ralenti (goutte héroïne) ; hk : part des gouttes autour d'elle
   if(hk>0&&!RAIN.filled){RAIN.filled=true;RAIN.vol=true;let n=0;for(const d of D.p){if(!d.on&&n<190){rainSpawn(d,bk,1);n++}}RAIN.vol=false}   // au début du ralenti, l'air autour de la goutte est déjà plein de pluie (la caméra est encore loin : rien n'apparaît sous ses yeux)
   else if(hk===0)RAIN.filled=false;
   RAIN.acc+=rate*tdt;
   if(HERO&&hk>0&&r<HERO_C[0]){RAIN.vacc=(RAIN.vacc||0)+dt*18;for(const d of D.p){if(RAIN.vacc<1)break;if(!d.on){RAIN.vol=true;rainSpawn(d,bk,1);RAIN.vol=false;RAIN.vacc-=1}}RAIN.vacc=Math.min(RAIN.vacc,3)}else RAIN.vacc=0;   // ralenti : apport continu (en temps réel, ≈ 30 / s) de gouttes autour de la goutte héroïne, sinon l'air se vidait en quelques secondes pendant qu'elle descend
-  const kS=0,M=RL.mid;W3.uK.value=1-kS;if(RAIN.dmat){RAIN.dmat.color.setHex(L?0x2A6F8C:0xCFEFFF);RAIN.dmat.emissive.setHex(L?0x163F50:0x3A4850);RAIN.dmat.opacity=(L?.8:.6)*(r>0?1-sm(.76,.91,r):1)}let k=0,km=0;   // kS : pleine vitesse → traits nets ; ralenti → gouttes 3D rondes   /* toujours des larmes 3D, même à pleine vitesse (une seule pluie sur tous les écrans) */
+  const kS=0,M=RL.mid;W3.uK.value=1-kS;if(RAIN.dmat){RAIN.dmat.color.setHex(L?0x2A6F8C:0xCFEFFF);RAIN.dmat.emissive.setHex(L?0x163F50:0x3A4850);RAIN.dmat.opacity=(L?.8:.6)*(r>0?1-sm(.76,.84,r):1)}let k=0,km=0;   // kS : pleine vitesse → traits nets ; ralenti → gouttes 3D rondes   /* toujours des larmes 3D, même à pleine vitesse (une seule pluie sur tous les écrans) */
   for(const d of D.p){
     if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk,hk)}
     if(!d.on)continue;
@@ -3815,7 +3835,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
   RAIN.acc=Math.min(RAIN.acc,4);D.im.count=k;D.im.instanceMatrix.needsUpdate=true;rlEnd(M,km);
   {const rs=renderer.getSize(new THREE.Vector2());[RV.far,RL.mid,RV.near].forEach(q=>q.m.uniforms.uRes.value.copy(rs));
    RV.far.m.uniforms.uC.value.setHex(L?0x55707F:0xB8D0DC);M.m.uniforms.uC.value.setHex(L?0x27465C:0xCFE8F2);RV.near.m.uniforms.uC.value.setHex(L?0x46657A:0xDDEEF6);
-   rvStep(r>0?1-sm(.76,.91,r):Math.max(dz,hv),tdt,ts,L)}   // volume de pluie : intensité de la bruine de l'avant-dernier cairn jusqu'à l'averse, puis s'éteint au raccord avec l'étape 4
+   rvStep(r>0?1-sm(.76,.84,r):Math.max(dz,hv),tdt,ts,L)}   // volume de pluie : intensité de la bruine de l'avant-dernier cairn jusqu'à l'averse, puis s'éteint au raccord avec l'étape 4
   RL.crowns.forEach(c=>{if(c.userData.t<0)return;c.userData.t+=tdt/.34;if(c.userData.t>=1){c.userData.t=-1;c.visible=false;return}crownFrame(c,c.userData.t*12);c.quaternion.copy(cam.quaternion)});
   RAIN.splash.forEach(s=>{if(s.userData.t<0)return;s.userData.t+=tdt/.45;const u=s.userData.t;
     if(u>=1){s.userData.t=-1;s.visible=false;return}
@@ -4079,7 +4099,7 @@ function updateSky(p){
   if(mat)mat.uniforms.uGlow.value=1+g*.5;
   /* raccord 3 → 4 invisible (25/11/2026, demande d'Adri) : pendant que l'onde de la goutte s'élargit en flaque (rainR .64 → .90, juste avant le raccord),
      le ciel de la carte s'efface et laisse voir le fond uni #hback (--hero-top), qui est exactement le ciel de l'étape 4 : au raccord, les deux ciels sont identiques. */
-  {const o=(1-sm(.64,.9,rainR)).toFixed(3);if(sky.style.opacity!==o)sky.style.opacity=o}
+  {const o=(1-sm(.64,.84,rainR)).toFixed(3);if(sky.style.opacity!==o)sky.style.opacity=o}
 }
 
 /* ---------- Interface : étapes, métriques, étiquettes holographiques ---------- */
