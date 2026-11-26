@@ -612,7 +612,7 @@ function veilSet(p){
   if(veilK<0)veilInit();
   const k=staticMode?0:Math.max(.4*sm(.43,.478,p),sm(.478,.486,p))*(1-sm(.555,.59,p)),t=sm(.51,.545,p);   // bruine avant le dernier cairn, pleine sous l'averse et pendant la goutte, puis s'efface quand l'étape 4 est posée ; teinte : carte → flaque entre l'impact et le raccord
   {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
-  const sk=staticMode?0:+sm(.50,.5338,p).toFixed(3);if(sk!==veilSk){veilSk=sk;root.style.setProperty('--veil-sk',String(sk))}   // ciel de la nuit qui monte avant le raccord 3 → 4 (P0, 26/11/2026)
+  const sk=staticMode?0:+ease(sm(.484,.5338,p)).toFixed(3);if(sk!==veilSk){veilSk=sk;root.style.setProperty('--veil-sk',String(sk))}   // ciel de la nuit qui monte avant le raccord 3 → 4 (P0, 26/11/2026)
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
 const xlineEl=document.getElementById('xline'),xmsgEl=document.getElementById('xmsg');let flipKey='',xmsgK=-1,wlC=null;
 const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
