@@ -331,6 +331,9 @@ Step 4 (on top) fades in linearly over the map (p .5338 → .5372) while the map
 ### Refractive drops, copper rim, parallax, breathing contours (19/11/2026)
 During the hero sequence the scene is rendered a second time without drops at half resolution (`refractPass`); the hero drop and slow-motion drops refract it (inverted lens, slight chromatic dispersion, `REFR_GLSL`). Stones get a thin copper Fresnel rim (`stoneRim`, not the engraved face). Mouse micro-parallax orbits the camera around the hero drop. Contour lines breathe slightly (`uBr`, never during the dial dive). Rail ticks thinner. All off under reduced motion. Details: `docs/admin-boucle.md`.
 
+### Transition 3 → 4, passes P0/P1 (26/11/2026)
+Ciel progressif avant le raccord (`.veil::before`, `--veil-sky` / `--veil-sk`), titre masqué avant la chute (`#s2.hhd`), couronne d'éclaboussure plus grande et épaisse (`crown2`, `spl.scale` 1,35, 28 gouttelettes). Trapèze clair à p ≈ .634–.641 non résolu. Détails : `docs/admin-boucle.md`.
+
 ### One drop design (19/11/2026)
 All slow-motion drops share the hero teardrop shape (`tearGeo`) and the hero water material (refraction, Fresnel, highlight); the rain volume renders its drops within 70 units as instanced teardrops (`RV.im`) during slow motion, streaks otherwise. Details: `docs/admin-boucle.md`.
 

@@ -3675,13 +3675,15 @@ function heroInit(end){
   for(let v=0;v<CV;v++)for(let u=0;u<CU;u++){const a=v*(CU+1)+u,b=a+1,c=a+CU+1,d=c+1;ci.push(a,c,b,b,c,d)}
   cg.setAttribute('position',new THREE.BufferAttribute(cp,3));cg.setIndex(ci);
   const crown=new THREE.Mesh(cg,cMat);crown.renderOrder=13;crown.frustumCulled=false;spl.add(crown);
+  /* P1 (26/11/2026) : épaisseur — second voile, un peu plus étroit et plus haut, sur la même géométrie : le bord de la couronne a une lèvre, pas une feuille de papier */
+  const crown2=new THREE.Mesh(cg,cMat);crown2.scale.set(.9,1.04,.9);crown2.renderOrder=13;crown2.frustumCulled=false;spl.add(crown2);spl.scale.setScalar(1.35);
   const JN=24,jProf=[];for(let k=0;k<=JN;k++)jProf.push(new THREE.Vector2(0,0));
   const jet=new THREE.Mesh(new THREE.LatheGeometry(jProf,24),sMat);jet.renderOrder=13;jet.frustumCulled=false;spl.add(jet);
   const jDrop=new THREE.Mesh(tearGeo(.045,.3),sMat);jDrop.renderOrder=13;spl.add(jDrop);
-  const NSD=16,sDrops=new THREE.InstancedMesh(tearGeo(.1,.35),sMat,NSD);sDrops.visible=false;   // matière posée à la première utilisation (heroSplash) : celle des gouttes de pluie, toujours visiblesDrops.renderOrder=13;sDrops.frustumCulled=false;spl.add(sDrops);
+  const NSD=28,sDrops=new THREE.InstancedMesh(tearGeo(.1,.35),sMat,NSD);sDrops.visible=false;   // matière posée à la première utilisation (heroSplash) : celle des gouttes de pluie, toujours visiblesDrops.renderOrder=13;sDrops.frustumCulled=false;spl.add(sDrops);
   const SPK=Array.from({length:14},(_,i)=>({a:i/14*Math.PI*2+(hh(i+20)-.5)*.3,h:.6+.6*hh(i+30)}));   // pointes du bord (fixes : même éclaboussure à chaque visite)
   const SD=Array.from({length:NSD},(_,i)=>({k:i%14,v:1.6+1.2*hh(i+60),u:.35+.5*hh(i+70),t0:.18+.12*hh(i+80),s:.7+.6*hh(i+90)}));
-  const splash={spl,crown,cg,cp,CU,CV,jet,jProf,JN,jDrop,sDrops,SPK,SD,sMat,cMat,o:new THREE.Object3D()};
+  const splash={spl,crown,crown2,cg,cp,CU,CV,jet,jProf,JN,jDrop,sDrops,SPK,SD,sMat,cMat,o:new THREE.Object3D()};
   // la stèle floue (mise au point sur la flaque) : un plan face à la caméra finale, à la profondeur de la stèle, avec son image floue (heroShot)
   const blur=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,depthTest:false,opacity:0}));blur.renderOrder=11.5;blur.visible=false;G.add(blur);
   HERO={G,drop,dMat,glint,splash,ground,gMat,wMat,blur,end,gx,gy,gz,fx,fz,rx,rz,top:HERO_TOP,shot:null}}
@@ -3690,7 +3692,7 @@ function heroTrace(k){const L=theme==='light';FATS.forEach(m=>{const o=m.userDat
 function heroSplash(S,t){
   S.spl.visible=t>=0;if(t<0)return;
   // couronne : lame qui monte et s'évase (0 → .5), retombe (.5 → .8) ; bord découpé en pointes ; s'efface en retombant
-  {const life=t<.8?1:0;S.crown.visible=life>0;if(life){const ri=.06+.42*Math.sqrt(Math.min(t/.8,1)),hm=.34*Math.sin(Math.PI*Math.min(1,t/.8)),P=S.cp;
+  {const life=t<.8?1:0;S.crown.visible=S.crown2.visible=life>0;if(life){const ri=.06+.42*Math.sqrt(Math.min(t/.8,1)),hm=.34*Math.sin(Math.PI*Math.min(1,t/.8)),P=S.cp;
     for(let v=0;v<=S.CV;v++)for(let u=0;u<=S.CU;u++){const a=u/S.CU*Math.PI*2,vv=v/S.CV;let sp=0;for(const k of S.SPK){const da=Math.atan2(Math.sin(a-k.a),Math.cos(a-k.a));sp+=k.h*Math.exp(-da*da*220)}
       const hy=hm*(vv+.55*vv*vv*vv*sp*(1-sm(.3,.6,t))),rr=ri*(1+.55*Math.pow(vv,1.6))+.01*Math.sin(a*9)*vv,o=(v*(S.CU+1)+u)*3;
       P[o]=Math.cos(a)*rr;P[o+1]=hy;P[o+2]=Math.sin(a)*rr}
