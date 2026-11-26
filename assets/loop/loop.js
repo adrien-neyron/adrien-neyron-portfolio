@@ -2468,7 +2468,7 @@ function draw(p,dt){
      puis l'étape 4, qui est au-dessus, apparaît par-dessus en fondu linéaire (.5338 → .5372) pendant que la carte reste pleine ; la carte ne s'efface qu'ensuite,
      cachée derrière (.5372 → .5395). Avant, les deux s'échangeaient en même temps avec des courbes raides (crisp) : l'image se vidait un instant (creux sombre la nuit,
      voile clair le jour). Les textes de l'étape 4 n'arrivent que bien après (--h3k), donc pas de texte fantôme pendant ce fondu linéaire. */
-  const FLIP=!staticMode&&!reduce;   // bascule du miroir (26/11/2026) ; en mouvement réduit, l'ancien fondu enchaîné
+  const FLIP=false;   // bascule du miroir retirée le 26/11/2026 (demande d'Adri) : retour au fondu enchaîné ; remettre `!staticMode&&!reduce` pour la rétablir ;   // bascule du miroir (26/11/2026) ; en mouvement réduit, l'ancien fondu enchaîné
   {const mo=p<.4?trap(p,.245,.29,1,2):FLIP?1-sm(.540,.548,p):1-sm(.5300,.5318,p);
    setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
   setVisible(S[2],p<.6?(FLIP?(p>=.521?1:0):sm(.5251,.5300,p)):crisp(trap(p,.5338,.540,.77,.81)));   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
