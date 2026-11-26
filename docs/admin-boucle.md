@@ -927,3 +927,5 @@ Audit rendu image par image (luminosité du bandeau haut, 13 captures de p .545 
 - **Vérifié** : nuit uniquement, Chrome avec rendu logiciel, 289 tests unitaires. **Non vérifié** : mode jour, e2e/axe, Lighthouse, mouvement réduit.
 
 - **Bascule du miroir retirée (26/11/2026, demande d'Adri)** : `FLIP = false` dans `update()` (`assets/loop/loop.js`) : retour au fondu enchaîné 3 → 4 (celui de « mouvement réduit »), sans rotation 3D du calque de la carte ni trapèze. Le code de la bascule reste en place ; `FLIP = !staticMode && !reduce` la rétablit.
+
+- **Éclaboussure 3D retirée (26/11/2026, « pas naturelle »)** : `HERO_SPLASH = false` (`assets/loop/loop.js`) : à l'impact, plus de couronne, de gouttelettes ni de jet ; la goutte laisse l'ovale d'eau et ses ondes (shader). Le code reste en place ; `HERO_SPLASH = true` le rétablit (la couronne agrandie du lot P1 est alors de retour).

@@ -3689,6 +3689,7 @@ function heroInit(end){
   HERO={G,drop,dMat,glint,splash,ground,gMat,wMat,blur,end,gx,gy,gz,fx,fz,rx,rz,top:HERO_TOP,shot:null}}
 function heroTrace(k){const L=theme==='light';FATS.forEach(m=>{const o=m.userData.o;if(o)m.uniforms.uAlpha.value=(L?o.al:o.a)*k})}   // la trace GPS s'efface pendant la séquence : en reculant au ras de la carte, la caméra la survolait (grand trait au premier plan)
 /* éclaboussure de l'impact, pour t ∈ [0, 1] (t < 0 : rien) */
+const HERO_SPLASH=false;
 function heroSplash(S,t){
   S.spl.visible=t>=0;if(t<0)return;
   // couronne : lame qui monte et s'évase (0 → .5), retombe (.5 → .8) ; bord découpé en pointes ; s'efface en retombant
@@ -3768,7 +3769,7 @@ function heroStep(r,end,camP,camT){
   // impact
   const uc=clamp((r-HERO_C[0])/(HERO_C[1]-HERO_C[0])),ud=ease(sm(HERO_D[0],HERO_D[1],r)),inC=r>=HERO_C[0];
   const ax=HERO_MS*PUD.rx,az=HERO_MS*PUD.rz,st=clamp((r-HERO_C[0])/(.80-HERO_C[0]));   // st : temps de l'éclaboussure (impact → .80)
-  heroSplash(H.splash,inC&&st<1?st:-1);
+  heroSplash(H.splash,HERO_SPLASH&&inC&&st<1?st:-1);   // éclaboussure 3D retirée le 26/11/2026 (« pas naturelle », Adri) : la goutte tombe dans l'eau et ne laisse que les ondes ; HERO_SPLASH = true la rétablit
   {const gu=H.gMat.uniforms;gu.uRp.value=inC?lerp(.04,ax*1.15,ease(clamp((r-HERO_C[0])/.3))):0;gu.uRa.value=inC?(1-sm(.15,1,clamp((r-HERO_C[0])/.3)))*(L?.8:1):0}
   {const gu=H.gMat.uniforms,w0=.9*ease(sm(HERO_C[0]+.01,HERO_C[1],r));gu.uK.value=sm(HERO_B[0],HERO_B[1]-.1,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1],r);
    gu.uWa.value.set(lerp(w0,ax,ud)*.985,lerp(w0,az,ud)*.985);

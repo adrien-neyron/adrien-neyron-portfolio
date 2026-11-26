@@ -334,6 +334,8 @@ During the hero sequence the scene is rendered a second time without drops at ha
 ### Transition 3 → 4, passes P0/P1 (26/11/2026)
 Ciel progressif avant le raccord (`.veil::before`, `--veil-sky` / `--veil-sk`), titre masqué avant la chute (`#s2.hhd`), couronne d'éclaboussure plus grande et épaisse (`crown2`, `spl.scale` 1,35, 28 gouttelettes). Bascule du miroir **retirée** (`FLIP = false` dans `loop.js`, fondu enchaîné à la place ; la rétablir = `FLIP = !staticMode && !reduce`). Détails : `docs/admin-boucle.md`.
 
+Éclaboussure 3D de l'impact **retirée** le 26/11/2026 (`HERO_SPLASH = false` dans `loop.js` ; ondes de l'eau conservées).
+
 ### One drop design (19/11/2026)
 All slow-motion drops share the hero teardrop shape (`tearGeo`) and the hero water material (refraction, Fresnel, highlight); the rain volume renders its drops within 70 units as instanced teardrops (`RV.im`) during slow motion, streaks otherwise. Details: `docs/admin-boucle.md`.
 
