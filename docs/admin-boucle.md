@@ -954,3 +954,27 @@ Demandes d'Adri : « la goutte solitaire doit directement se jeter dans la flaqu
 - **Goutte lisible en s'éloignant** : la jumelle prend peu à peu la couleur des larmes de la flaque (`uFlat` → `uRain`, mêmes teintes que `dropMesh` ; jour .78, nuit .45, selon le recul), avec un liseré ardoise renforcé de jour. Avant, sa réfraction d'un ciel clair la rendait invisible une fois petite.
 
 **Vérifié** (Chromium, 1440 × 900 jour et nuit, 390 × 844, mouvement réduit) : captures p .497 → .545 (gros plan sans sol, raccord, recul sur le sable de l'étape 4, chute, ondes dans la flaque), aucune erreur console, tests 290/290. **Non vérifié** : chute et impact en défilement réel continu (les captures sautent d'un point à l'autre), son de l'impact, trackpad et écran tactile réels, Lighthouse. 
+
+### 04 → 05 : le reflet de l'aiguille devient le chemin (27/11/2026)
+
+Mise en scène proposée : l'aiguille du compas reste le fil conducteur mais change de rôle. En 04 elle se reflète dans la flaque et indique une direction ; au passage, la flaque se calme, l'aiguille pivote et son reflet devient un trait lumineux qui sort de l'eau ; en 05, ce trait devient le chemin qui monte vers un cairn.
+
+- **Reflet de l'aiguille (SHOE, `buildPath` / `stepPath`)** : losange à plat à l'avant gauche de la flaque (`NP0`), nord cuivre / sud ardoise (`NDL_C`, mêmes couleurs que l'aiguille du compas et que son reflet dans la goutte), légèrement troublé par l'eau. Présent pendant toute l'étape 4, discret (opacité .5 nuit / .62 jour), sous la paire.
+- **Transition (`x45 = sm(.735, .79, p)`, passé par `SHOE.toPath`)** : la flaque se calme (plus d'ondes au repos ni de gouttes `rainRipple`, pluie effacée, reflet net), les deux cartes se retirent (plus de `peek` ; elles restent au survol / focus), l'aiguille pivote lentement vers l'arrière gauche (`TRD`), puis un trait part de sa pointe nord et s'allonge sur 38 unités jusqu'à l'horizon (ruban sur le sol, hauteur lissée de la berge et des dunes, sans le grain fin qui le faisait zigzaguer).
+- **Fondu 04 → 05** : le bivouac (au-dessus, z 3) arrive pendant que l'étape 4 reste pleine (`#s4` .785 → .81, `#s3` s'efface .798 → .815). Avant : `#s3` .77 → .81 et `#s4` .78 → .82, d'où un creux sombre au milieu. Vue statique et mouvement réduit : anciennes fenêtres.
+- **Chemin et cairn (CAMP, `buildPath` / `stepPath`)** : ruban lumineux du premier plan gauche jusqu'à une butte de sable derrière le foyer (`MND`), en passant entre les pierres, puis un cairn de cinq pierres (mêmes pierres et granite que le foyer) avec un halo discret. Il se dessine à l'arrivée (l 0 → .28), puis s'atténue (× .6) pour laisser la place au formulaire. Couleurs `NDL_C` (cuivre de nuit, cuivre foncé de jour), mélange normal dans les deux thèmes.
+- **Mouvement réduit / vue statique** : pas d'animation ; reflet fixe dans la flaque, chemin déjà tracé au bivouac.
+- **Rien de retiré** : pluie, paire, reflets, stèle floue, feu, montre, gamelle, bûches inchangés.
+
+**Vérifié** (Chromium) : 1440 × 900 nuit et jour (p .70 → .88 : reflet, calme, pivot, trait, fondu, chemin et cairn), 390 × 844 nuit, mouvement réduit ; aucune erreur console ; 290/290 tests.
+**Non vérifié** : défilement continu réel, vrai téléphone, Lighthouse. **Limites** : sur téléphone, les cartes de l'étape 4 restent affichées (règle mobile existante) et cachent la plus grande partie du trait ; le trait de 04 et le chemin de 05 ne se superposent pas exactement à l'écran (deux scènes, deux caméras), le raccord se fait par la direction (arrière gauche) et le fondu.
+
+### Fermer la boucle : l'aiguille reprend le cap de départ (27/11/2026)
+
+À la fin de l'étape 05, quand le compas revient (zoom arrière p .95 → 1, avant le retour en haut de page), l'aiguille ne s'arrête plus simplement au nord : elle **part de la direction du chemin** (315° NO, `CAP_FROM`, la direction du trait 04 → 05) et **revient à sa position de départ, 000° N** (`updateCompass` : cible `CAP_FROM × (1 − ease(sm(.974, .989, p)))`, même ressort que d'habitude, donc un léger dépassement avant de se caler). La lecture du cadran défile en direct (« 347° NNO » → « 000° N »).
+
+- **Cap retrouvé** (p ≥ .989) : le bas du cadran repasse de « 05 LA PROCHAINE CORDÉE » à « 01 LE CAP » (l'écran qu'on retrouve après le retour en haut), une onde cuivre unique part du centre du cadran (`drawWarp`, pilotée par le défilement, `NDL_C`), et le texte de fin `#hint` dit « Retour au cap de départ » puis « Cap retrouvé · la boucle se referme » (avant : « Encore un pas : la boucle se referme »).
+- Le pointeur ne reprend l'aiguille qu'une fois le cap retrouvé (p > .992).
+- **Mouvement réduit** : pas de balayage ni d'onde (aiguille au nord, comme avant). Vue statique : inchangée (« Recommencer l'aventure »).
+
+**Vérifié** (Chromium) : 1440 × 900 nuit et jour (p .965 → .994), 390 × 844, mouvement réduit ; aucune erreur console ; 290/290 tests. **Non vérifié** : défilement continu réel, vrai téléphone. **Limite existante** : sur téléphone, le texte de fin `#hint` chevauche la ligne « ALT · heure · météo » (déjà le cas avec l'ancien texte, plus long).

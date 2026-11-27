@@ -470,6 +470,19 @@ body.horspiste header.top,body.horspiste footer.perma{opacity:.2;transition:opac
 .bivtext{left:auto;right:4vw;top:15%;transform:none;width:min(430px,calc(100% - 28px));text-align:left;padding:20px 24px 18px;background:linear-gradient(160deg,rgba(40,30,28,.55),rgba(12,17,28,.72));border:1px solid rgba(226,140,80,.45);border-radius:22px;box-shadow:0 0 0 1px rgba(255,190,130,.06) inset,0 0 40px rgba(226,109,59,.16),0 24px 60px rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);max-height:82vh;max-height:82svh;overflow:auto}
 .bivtext h2{font-size:clamp(30px,3.8vw,44px);color:#FFF1DD;line-height:1.1}
 .cnt-links{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 14px}
+/* « Posons le sac. Écrivons la suite. » (27/11/2026) : deux accès seulement (un projet → /contact, une cordée → liens directs et formulaire, repliés derrière le bouton), puis une ligne rassurante */
+.bivtext .biv-2{display:block}
+.biv-acc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.biv-card{padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.biv-card h3{margin:0;font:600 12.5px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc-text)}
+.bivtext .biv-card p{margin:6px 0 10px;font-size:14.5px;line-height:1.5;color:var(--fg)}
+.biv-go{display:inline-block;min-height:44px;padding:11px 0;line-height:1.55;border:0;background:none;color:var(--fg);font:600 14px 'JetBrains Mono',ui-monospace,monospace;text-decoration:underline;text-decoration-color:var(--acc-text);text-underline-offset:5px;cursor:pointer;text-align:left}
+.biv-go:hover,.biv-go:focus-visible{color:var(--acc-text)}
+.biv-note span{white-space:nowrap}
+.biv-more[hidden]{display:none}
+@media (min-width:900px){body:not(.static) .bivtext:has(#bivMore:not([hidden])){max-height:calc(100vh - 15vh - 96px);max-height:calc(100svh - 15svh - 96px);overflow-y:auto;overscroll-behavior:contain}}   /* formulaire déplié : la carte défile seule au lieu de passer sous le pied de page */
+.bivtext .biv-note{margin-top:14px;font:500 12.5px/1.5 'JetBrains Mono',ui-monospace,monospace;color:var(--fg);opacity:.85}
+@media (max-width:420px){.biv-acc{grid-template-columns:1fr}}
 .cnt{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(226,140,80,.8);background:rgba(226,109,59,.08);color:var(--fg);font:600 14px 'JetBrains Mono',ui-monospace,monospace;cursor:pointer}
 .cnt:hover,.cnt:focus-visible{background:var(--acc);color:#050811}
 .cnt-form .fld{position:relative;margin-top:10px}
