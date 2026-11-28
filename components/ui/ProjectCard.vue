@@ -83,7 +83,7 @@ const { difficultyLabel, difficultyClass } = useDifficultyBadge();
       <!-- Difficulty badge -->
       <span
         v-if="difficulty"
-        :class="['absolute z-[2] top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full', difficultyClass(difficulty)]"
+        :class="['absolute z-[2] top-3 right-3 text-[12px] font-bold px-2.5 py-1 rounded-full', difficultyClass(difficulty)]"
       >
         {{ difficultyLabel(difficulty) }}
       </span>
@@ -96,7 +96,7 @@ const { difficultyLabel, difficultyClass } = useDifficultyBadge();
           <component :is="headingTag" class="font-bold text-[var(--color-text)] text-base leading-snug">{{ title }}</component>
           <span
             v-if="status"
-            :class="['text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0', statusClass[status]]"
+            :class="['text-[12px] font-semibold px-2 py-0.5 rounded-full shrink-0', statusClass[status]]"
           >
             {{ status }}
           </span>
@@ -131,7 +131,7 @@ const { difficultyLabel, difficultyClass } = useDifficultyBadge();
         />
         <span
           v-if="technologies.length > 4"
-          class="text-[10px] px-2 py-0.5 rounded-full bg-[var(--color-surface)] text-[var(--color-muted)]"
+          class="text-[12px] px-2 py-0.5 rounded-full bg-[var(--color-surface)] text-[var(--color-muted)]"
         >
           +{{ technologies.length - 4 }}
         </span>

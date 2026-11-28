@@ -66,3 +66,21 @@ Mesure (conteneur Linux, serveur local sans compression, Lighthouse mobile, 3 pa
 Reste : le calcul du relief (≈ 110 ms réels) s'exécute encore d'un bloc au repos ; le découper en tranches si le TBT de la production le justifie. Poids du GLB (872 Ko, chargé à l'étape 4) inchangé, Draco toujours exclu (voir CLAUDE.md).
 
 Règle : toute régression de plus de 5 points de performance sur une page entre deux mesures est analysée avant publication (rapport HTML, onglet « Opportunités »).
+
+## Charge GPU : DPR plafonné, un seul canvas actif (27/11/2026)
+
+Constat (audit) : 10 canvas, plusieurs en pleine résolution × 2. Inventaire mesuré (Chromium, 1440 × 900, écran × 2, avant → après) :
+
+| Canvas | Rôle | Avant | Après |
+|---|---|---|---|
+| `compassCanvas`, `parcCanvas`, `shoeCanvas`, `campCanvas` | scènes 3D | DPR 1,5 (déjà plafonné), tampon gardé en mémoire après la scène | DPR 1,5 ; **1 × 1 px** quand la scène est cachée depuis 1,5 s |
+| `aurora` | aurore WebGL du hero | dessinée 60 fois/s, alors qu'elle est entièrement cachée derrière la photo opaque (et `display:none` de jour) | dessinée seulement quand elle se voit (photo en fondu, nuit) ; 2 × 2 px hors du hero |
+| `rshade` | ombre du compas | DPR 1,5 | **DPR 1** ; 1 × 1 hors du hero |
+| `hrelief` (`utils/heroRelief.ts`) | relief de la photo au curseur | DPR 1,25 | **DPR 1** |
+| `puddleCanvas` | surcouche 2D de la flaque | DPR 1,5, effacée 60 fois/s | **DPR 1**, effacée seulement quand une traînée de clic existe ; 1 × 1 hors de l'étape 4 |
+| `waterCanvas` | eau 2D de repli | 1008 × 630 même avec la 3D | 2 × 2 quand la 3D est là (repli inchangé) |
+| `warp` | halo de l'aiguille, fin de boucle | 0,7 × | inchangé (ne dessine que dans ses fenêtres) |
+
+Mécanisme (`loop.js`, « Mémoire GPU ») : `gpuSleep(i)` dans `draw()` ; une scène cachée depuis plus de `GPU_IDLE` (1 500 ms) appelle `GPU_SLEEP[i]` (tampons à 1 × 1 : `renderer.setSize(1, 1, false)`, canvas 2D à 1 px) ; elle est redimensionnée (`GPU_WAKE[i]` : `PARC/SHOE/CAMP.resize()`, compas, aurore, flaque) avant son premier rendu au retour. Un redimensionnement de fenêtre (`sizeThree`) remet tout à taille réelle, puis les scènes cachées se rendorment. Les contextes WebGL ne sont pas détruits (pas de recompilation des shaders au retour, donc pas d'à-coup). Effets plafonnés à DPR 1, scène 3D à 1,5 (palier qualité 0 ; 1 et 0,75 aux paliers suivants).
+
+Résultat (Chromium headless sur ce Mac, ANGLE, écran × 2) : **un seul canvas dessine à la fois** dans chaque scène ; hero, L'atelier et carte ≈ 60 fps ; étape 4 ≈ 56 fps (41 au premier passage, pendant le chargement du modèle de chaussure) ; bivouac ≈ 54 fps (le plus lourd : ≈ 100 appels de dessin par image). Aller-retour hero → bivouac → hero : chaque scène se réveille correctement, aucune erreur console. **Non vérifié** : un vrai portable milieu de gamme (Intel / AMD intégré) ni Lighthouse ; le bivouac reste à optimiser si les 60 fps n'y tiennent pas (fusion des pierres en une seule géométrie, moins de particules).

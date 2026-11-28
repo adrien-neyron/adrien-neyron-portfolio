@@ -109,7 +109,7 @@ export function initHeroRelief(): Cleanup {
   let lastMove = 0
 
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 1.25)
+    const dpr = 1   // effet décoratif : DPR 1 (27/11/2026, charge GPU)
     const w = Math.max(2, Math.round(host!.clientWidth * dpr)), h = Math.max(2, Math.round(host!.clientHeight * dpr))
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h }
     gl!.viewport(0, 0, w, h)

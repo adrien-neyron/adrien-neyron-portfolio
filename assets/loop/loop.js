@@ -43,6 +43,8 @@ const QC={tier:0,base:0};
   QC.tier=QC.base=t;
 })();
 const QDPR=()=>[1.5,1,.75][QC.tier];
+/* Mémoire GPU (27/11/2026) : une scène quittée depuis plus de GPU_IDLE ms réduit ses canvas à 1 × 1 (tampons libérés) ; elle reprend sa taille juste avant son premier rendu au retour. */
+const GPU_IDLE=1500,gpuOff=[0,0,0,0],gpuZz=[false,false,false,false];
 
 /* ---------- État ---------- */
 let charte='expe';try{charte=localStorage.getItem('asc-charte')||'expe'}catch(e){}
@@ -55,7 +57,7 @@ let prefStatic=false;try{prefStatic=localStorage.getItem('asc-static')==='1'}cat
 let prefField=false;try{prefField=localStorage.getItem('field-mode')==='1'}catch(e){}
 let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic||prefField, paused=false, loaded=false;
 let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaque (étape 4)
-let tNow=0, pS=0, last=performance.now(), loadT0=performance.now();
+let tNow=0, pS=0, pRate=9, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
 let mx=0,my=0,sapMat=null,domeMat=null,domeMesh=null;const caseMats=[],caseLights=[];let hkMove=0;   // part du glissement du compas vers la gauche (« L'atelier », grand écran) : zones du cadran et ombres s'éteignent avec lui   // métaux du compas : reflets atténués la nuit (applyDialTheme)
@@ -620,7 +622,7 @@ function veilSet(p){
   {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
   const sk=staticMode?0:+ease(sm(.484,.5338,p)).toFixed(3);if(sk!==veilSk){veilSk=sk;root.style.setProperty('--veil-sk',String(sk))}   // ciel de la nuit qui monte avant le raccord 3 → 4 (P0, 26/11/2026)
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
-const xlineEl=document.getElementById('xline'),xmsgEl=document.getElementById('xmsg');let flipKey='',xmsgK=-1,wlC=null,hLink=null,x45=0;   // hLink : dernier lien goutte / caméra de la carte (PARC.heroLink), gardé après la disparition de la carte
+const xlineEl=document.getElementById('xline'),xmsgEl=document.getElementById('xmsg'),dmsgEl=document.getElementById('dmsg');let dmsgK=-1;let flipKey='',xmsgK=-1,wlC=null,hLink=null,x45=0;   // hLink : dernier lien goutte / caméra de la carte (PARC.heroLink), gardé après la disparition de la carte
 const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
 /* Ombre du compas sur la roche (23/11/2026, demande d'Adri : « l'ombre doit être très travaillée, réaliste ; si elle quitte la roche, l'effet disparaît »).
    Elle n'est plus dessinée dans la scène 3D (des aplats bruns par-dessus la photo) mais dans un calque 2D glissé DANS la photo (.rshade, entre le
@@ -644,7 +646,7 @@ function edgeIn(pt,poly){   // distance au bord du polygone si le point est deda
   return inside?d:-1}
 function shadeDraw(k){
   if(!shadeCv)return;
-  const R=hphotoEl.getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=Math.min(devicePixelRatio||1,1.5);
+  const R=hphotoEl.getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=1;   // effet : DPR 1 (27/11/2026)
   if(!W||!H)return;
   if(shadeCv.width!==Math.round(W*dpr)||shadeCv.height!==Math.round(H*dpr)){shadeCv.width=Math.round(W*dpr);shadeCv.height=Math.round(H*dpr);shadeKey=''}
   const x=shadeX,clear=()=>{if(shadeOn){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,shadeCv.width,shadeCv.height);shadeOn=false;shadeKey=''}};
@@ -862,6 +864,7 @@ function buildScenery(){
   nearMesh=new THREE.Mesh(nearGeo,nearMat);nearMesh.frustumCulled=false;nearMesh.renderOrder=3;nearMesh.visible=false;   // nappe filaire du premier plan retirée (17/11/2026), voir mtn
 }
 function sizeThree(){
+  gpuZz.fill(false);gpuOff.fill(0);   // nouvelle taille d'écran : tout est redimensionné, les scènes cachées se rendormiront
   sizeAurora();buildTopoBg();sizeWarp();PARC.resize();SHOE.resize();CAMP.resize();
   if(!THREE_OK){ return }
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
@@ -1129,7 +1132,7 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
   }
 }
 const SHOE=(()=>{
-  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},waterline(){return null},heroDrop(){},closeUp(){},toPath(){},dispose(){}};
+  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},waterline(){return null},heroDrop(){},closeUp(){},toPath(){},sleep(){},dispose(){}};
   const cv=$('#shoeCanvas');
   const PAIR_Y=-.03,MIR_A=.36,ENTRY_H=9;let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];const mirMats=[];   // mirMats : matériaux du reflet (survol de « Le Randonneur » : reflet plus net)   // ENTRY_H : la paire part hors cadre (même sur téléphone), elle n'apparaît plus en fantôme pendant le passage 3 → 4
   let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
@@ -1829,13 +1832,13 @@ const SHOE=(()=>{
     if(!bdMesh){bdMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bdMesh.renderOrder=2;scene.add(bdMesh)}
     const m=bdMesh.material;if(m.map)m.map.dispose();m.map=new THREE.CanvasTexture(c);m.needsUpdate=true;
     bdMesh.position.set(s.p[0],s.p[1],s.p[2]);bdMesh.quaternion.set(s.q[0],s.q[1],s.q[2],s.q[3]);bdMesh.scale.set(s.w,s.h,1);m.opacity=s.o==null?1:s.o}
-  return {ready:()=>ok,ensure,update,resize,impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,heroDrop,closeUp,toPath,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,heroDrop,closeUp,toPath,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Bivouac 3D : feu de camp, montre GPS, carnet, tasse ---------- */
 const OK_THREE_COLOR=()=>THREE_OK?new THREE.Color():null;
 const CAMP=(()=>{
-  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},stoke(){},setQuality(){},dispose(){}};
+  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},sleep(){},stoke(){},setQuality(){},dispose(){}};
   const cv=$('#campCanvas'),sky4=$('#sky4');
   let renderer,scene,cam,ok=false,failed=false,light,logMat,ember,flames=[],bloom,fSys,sSys,mSys,qm=1,stokeT=0,stokeV=0,wind=0,acc={f:0,s:0,m:0,u:0};
   let hemi,fillL,moonL,sunL,capM,groundM,dayC=0,fireK=1;   // jour : dayC 0 (nuit, feu allumé) → 1 (jour, feu éteint)
@@ -2156,11 +2159,11 @@ const CAMP=(()=>{
   }
   function stoke(on){stokeT=on?1:0}
   function setQuality(t){qm=[1,.6,.35][t];if(ok){renderer.setPixelRatio(Math.min(devicePixelRatio,QDPR()));resize()}}
-  return {ready:()=>ok,ensure,update,resize,stoke,setQuality,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},stoke,setQuality,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Flaque : eau en shader (reflet du ciel étoilé, ondes), pas virtuel, choix gauche / droite ---------- */
-const pc=$('#puddleCanvas'),px=pc.getContext('2d'),waterCv=$('#waterCanvas');
+const pc=$('#puddleCanvas'),px=pc.getContext('2d'),waterCv=$('#waterCanvas');let pcDirty=true;
 let PW=0,PH=0,DPR=1,gy=0,prx=0,pry=0,k=1;
 const drops=[],ripples=[],flights=[],prints=[];let lastStep=-1,waterGL=null,waterU=null,busy=false;
 const WATER_FS=`precision highp float;
@@ -2219,10 +2222,10 @@ function drawWater(){
   gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function sizePuddle(){
-  DPR=Math.min(devicePixelRatio||1,1.5);PW=pc.clientWidth;PH=pc.clientHeight;if(!PW)return;
+  DPR=1;PW=pc.clientWidth;PH=pc.clientHeight;if(!PW)return;   // surcouche 2D de la flaque : DPR 1 (27/11/2026)
   pc.width=PW*DPR;pc.height=PH*DPR;px.setTransform(DPR,0,0,DPR,0,0);
   gy=PH*(isMobile()?.76:.72);prx=Math.min(PW*.4,470);pry=prx*.2;k=clamp(PW/1200,.55,1.15);
-  const wq=.7;waterCv.width=Math.max(2,Math.round(PW*wq));waterCv.height=Math.max(2,Math.round(PH*wq));if(waterGL)waterGL.viewport(0,0,waterCv.width,waterCv.height);
+  const wq=SHOE.ready()?0:.7;waterCv.width=Math.max(2,Math.round(PW*wq));waterCv.height=Math.max(2,Math.round(PH*wq));pcDirty=true;   /* eau 2D : seulement pour le repli sans 3D */if(waterGL)waterGL.viewport(0,0,waterCv.width,waterCv.height);
   const top=gy-pry*1.5,h=pry*3;
   $('#sideL').style.cssText=`left:${PW/2-prx}px;top:${top}px;width:${prx}px;height:${h}px`;
   $('#sideR').style.cssText=`left:${PW/2}px;top:${top}px;width:${prx}px;height:${h}px`;
@@ -2291,7 +2294,7 @@ function drawFlights(ctx){
   });
 }
 function drawPuddle(l,dt,still){
-  const ctx=px;ctx.clearRect(0,0,PW,PH);
+  const ctx=px;if(!SHOE.ready()||flights.length||pcDirty){ctx.clearRect(0,0,PW,PH);pcDirty=flights.length>0}   /* avec la 3D, la surcouche 2D ne porte que les traînées des clics : effacée seulement quand il y a quelque chose à effacer (27/11/2026, charge GPU) */
   SHOE.ensure();const three=SHOE.ready();
   const dc=charte==='expe'?(theme==='dark'?'255,237,229':'255,255,255'):(theme==='dark'?'157,176,176':'47,93,107');
   const phi=l*8,fr=phi-Math.floor(phi),si=Math.floor(phi);
@@ -2488,6 +2491,21 @@ $$('#bivtext .cnt,#bivtext .biv-go,#bivtext input,#bivtext textarea,#bivtext .cn
 /* Recommencer l'aventure : accélération à travers les étoiles, faisceau sur le cadran, retour au départ */
 const warpCv=$('#warp'),wctx=warpCv.getContext('2d'),WSTARS=Array.from({length:220},()=>({a:Math.random()*6.283,r:Math.random(),s:.3+Math.random()*.7}));let warpOn=false;
 function sizeWarp(){const q=.7;warpCv.width=Math.max(2,Math.round(innerWidth*q));warpCv.height=Math.max(2,Math.round(innerHeight*q))}
+const GPU_SLEEP=[
+  ()=>{if(THREE_OK&&renderer)renderer.setSize(1,1,false);auroraCv.width=auroraCv.height=2;if(shadeCv){shadeCv.width=shadeCv.height=1}},
+  ()=>PARC.sleep(),
+  ()=>{SHOE.sleep();pc.width=pc.height=1;waterCv.width=waterCv.height=2},
+  ()=>CAMP.sleep()];
+const GPU_WAKE=[
+  ()=>{if(THREE_OK&&renderer)renderer.setSize(cv.clientWidth,cv.clientHeight,false);sizeAurora()},
+  ()=>PARC.resize(),
+  ()=>{SHOE.resize();sizePuddle()},
+  ()=>CAMP.resize()];
+function gpuSleep(i,now){
+  if(S[i].style.visibility==='visible'){gpuOff[i]=0;if(gpuZz[i]){gpuZz[i]=false;GPU_WAKE[i]()}return}
+  if(!gpuOff[i]){gpuOff[i]=now;return}
+  if(!gpuZz[i]&&now-gpuOff[i]>GPU_IDLE){gpuZz[i]=true;GPU_SLEEP[i]()}
+}
 const transW=p=>p<.5?trap(p,.20,.235,.285,.32):0;   // fenêtre de la transition : l'aiguille clignote et fait le halo ; elle démarre avec le zoom vers le cadran (zi, p .20), pas dès l'arrivée sur « S'équiper » (était .10 → .15 avant le 18/11/2026)
 const BLINK_HZ=.55;   // un éclat toutes les 1,8 s environ
 function needleBlink(t){   // éclat bref et rare (bien sous le seuil de 3 éclats par seconde) ; fixe en mouvement réduit ou en pause
@@ -2561,6 +2579,7 @@ function ghostGuard(){
 function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
   setVisible(S[0],crisp(Math.max(trap(p,-1,0,.24,.30),trap(p,.95,1,2,3))));
+  {const dk=+(staticMode||!dmsgEl?0:trap(p,.212,.226,.244,.254)*(1-sm(.03,.25,+head2.style.opacity||0))).toFixed(3);if(dk!==dmsgK){dmsgK=dk;root.style.setProperty('--dm-k',String(dk));dmsgEl.classList.toggle('on',dk>.02)}}   /* plongée : texte sur le verre (28/11/2026) */
   /* Passage 3 → 4 sans fondu visible (19/11/2026, revue d'Adri) : la caméra de la carte finit sur le cadrage exact de l'étape 4 (goutte héroïne, rainR .90 = p .5338),
      puis l'étape 4, qui est au-dessus, apparaît par-dessus en fondu linéaire (.5338 → .5372) pendant que la carte reste pleine ; la carte ne s'efface qu'ensuite,
      cachée derrière (.5372 → .5395). Avant, les deux s'échangeaient en même temps avec des courbes raides (crisp) : l'image se vidait un instant (creux sombre la nuit,
@@ -2568,7 +2587,7 @@ function draw(p,dt){
   const FLIP=false;   // bascule du miroir retirée le 26/11/2026 (demande d'Adri) : retour au fondu enchaîné ; remettre `!staticMode&&!reduce` pour la rétablir ;   // bascule du miroir (26/11/2026) ; en mouvement réduit, l'ancien fondu enchaîné
   const DRP=!staticMode&&!reduce;
      // 27/11/2026 : la goutte tombe dans la flaque de l'étape 4 ; fondu enchaîné en gros plan sur la goutte (.502 → .506), les deux gouttes coïncident (PARC.heroLink) ; mouvement réduit : ancien fondu
-  {const mo=p<.4?trap(p,.245,.29,1,2):FLIP?1-sm(.540,.548,p):DRP?1-sm(.5045,.5060,p):1-sm(.5300,.5318,p);
+  {const mo=p<.4?trap(p,.235,.28,1,2):FLIP?1-sm(.540,.548,p):DRP?1-sm(.5045,.5060,p):1-sm(.5300,.5318,p);
    setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
   setVisible(S[2],p<.6?(FLIP?(p>=.521?1:0):DRP?sm(.5020,.5045,p):sm(.5251,.5300,p)):crisp(trap(p,.5338,.540,.798,.815)));   /* 04 → 05 (27/11/2026) : l'étape 4 reste pleine sous le bivouac qui arrive au-dessus (.785 → .81), puis s'efface derrière lui ; avant .77 → .81 / .78 → .82, creux sombre au milieu */   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
   S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));
@@ -2628,7 +2647,8 @@ function draw(p,dt){
     c.li.style.transform=isMobile()?`translateY(${(1-o)*10}px)`:`scale(${.92+.08*o})`;
     c.ln.style.strokeDashoffset=1-clamp((p-(CS+i*CST))/.03);c.ln.style.opacity=o;
   });
-  if(S[0].style.visibility==='visible'){updateCompass(p,dt);drawAurora(tNow+20)}else{preEnd();NDL.w=0}   // premier écran quitté pendant le trajet de l'aiguille : on la retire, sinon elle resterait figée au centre de la carte
+  if(!staticMode){const now=performance.now();for(let i=0;i<4;i++)gpuSleep(i,now)}
+  if(S[0].style.visibility==='visible'){updateCompass(p,dt);if(auroraK>.01&&hphotoK<.99)drawAurora(tNow+20)}else{preEnd();NDL.w=0}   // premier écran quitté pendant le trajet de l'aiguille : on la retire, sinon elle resterait figée au centre de la carte
   if(THREE_OK&&group)placePush(S[0].style.visibility==='visible'?p:-1);
   // s2
   S[1].style.setProperty('--hd',(p<.5?sm(.262,.292,p):1).toFixed(3));
@@ -2727,6 +2747,18 @@ addEventListener('keydown',e=>{
 $('#railNav').addEventListener('click',()=>{if(TOUR.on)tourEnd(false)},true);   // choisir une étape reprend la main sur le parcours guidé
 $('#railNav').addEventListener('click',()=>closeMenus(null));
 $('#openSet').addEventListener('click',()=>closeMenus(null));
+/* Menu mobile (27/11/2026, < 900 px) : un seul bouton « Menu » déplie #topnav (Étapes, Projets, Outils). Échap, un clic dehors ou le focus qui sort le referment ;
+   choisir une étape, Projets, le Carnet ou Réglages aussi. À partir de 900 px, le bouton est masqué et le panneau revient à la barre habituelle. */
+const mnavBtn=$('#mnavBtn'),topnavEl=$('#topnav');
+function mnavSet(o,back){if(!mnavBtn)return;root.classList.toggle('mnav-open',o);mnavBtn.setAttribute('aria-expanded',String(o));if(!o&&back)mnavBtn.focus()}
+if(mnavBtn&&topnavEl){
+  mnavBtn.addEventListener('click',()=>mnavSet(mnavBtn.getAttribute('aria-expanded')!=='true'));
+  topnavEl.addEventListener('click',e=>{if(root.classList.contains('mnav-open')&&e.target.closest('#railNav button,.sec-nav a,.top-link,#openSet'))mnavSet(false)});
+  topnavEl.addEventListener('focusout',e=>{const n=e.relatedTarget;if(n&&!topnavEl.contains(n)&&n!==mnavBtn)mnavSet(false)});
+  addEventListener('pointerdown',e=>{if(root.classList.contains('mnav-open')&&!e.target.closest('#topnav,#mnavBtn'))mnavSet(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('mnav-open')&&!document.querySelector('dialog[open]')){e.menuHandled=true;mnavSet(false,true)}});
+  matchMedia('(min-width:900px)').addEventListener('change',m=>{if(m.matches)mnavSet(false)});
+}
 $('#brand').addEventListener('click',e=>{e.preventDefault();staticMode?scrollTo(0,0):jumpTo(.0004);$('#main').focus({preventScroll:true})});
 /* « Aller au contenu » (18/11/2026, demande d'Adri : il menait au même endroit que le logo, #main = haut de l'accueil) : il saute
    l'en-tête et va au contenu de la scène affichée, sur son titre, sans changer de scène ; le Tab suivant atterrit sur la première
@@ -3262,6 +3294,15 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    if(inScroller(e.target)){if(!scrollsInside(e.target,e.deltaY))swallow(e);return}   // bout du panneau : rien ne remonte à la trace (ni cran, ni défilement de la page)
    const r=wheelGate(gate,performance.now(),e.deltaMode===1?e.deltaY*16:e.deltaY,d=>target(d)>=0);
    if(r.type==='pass')return;swallow(e);if(r.type==='step')go(r.dir)},{capture:true,passive:false});
+ /* clavier (27/11/2026) : sur la carte, flèches, Page suivante / précédente et Espace avancent d'un cairn, comme un cran de molette ou un glissé du doigt */
+ const KEY_DIR={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1};
+ addEventListener('keydown',e=>{
+   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||blocked()||!inMap())return;
+   const t=e.target,field=t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]');if(field)return;
+   let dir=KEY_DIR[e.key]||0;if(e.key===' '){if(t&&t.closest&&t.closest('button,a,summary,[role="button"]'))return;dir=e.shiftKey?-1:1}
+   if(!dir||inScroller(t))return;
+   if(performance.now()<gate.busy){e.preventDefault();return}
+   if(target(dir)<0)return;e.preventDefault();go(dir)},{capture:true});
  addEventListener('touchstart',e=>{ty0=(e.touches.length===1&&!blocked()&&inMap())?e.touches[0].clientY:null},{passive:true});
  addEventListener('touchmove',e=>{if(ty0==null)return;const dy=ty0-e.touches[0].clientY;if(Math.abs(dy)<6)return;if(inScroller(e.target)){ty0=null;return}   // le doigt est sur la card qui déborde : elle défile seule (overscroll-behavior: contain), la trace ne bouge pas
    
@@ -3269,6 +3310,24 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    e.preventDefault()},{passive:false});
  addEventListener('touchend',e=>{if(ty0==null)return;const t=e.changedTouches[0],dy=t?ty0-t.clientY:0;ty0=null;if(Math.abs(dy)<40||performance.now()<gate.busy)return;go(Math.sign(dy))},{passive:true});
 }
+/* Aimantage doux (27/11/2026, « snapping doux sur les étapes ») : quand le défilement s'arrête (molette, clavier, doigt ou barre de défilement,
+   180 ms sans mouvement) à moins de SNAP_R × hauteur d'écran de l'étape QUI EST DEVANT (dans le sens du dernier geste), la page glisse jusqu'à elle
+   (ease-out, 300 à 650 ms). Jamais vers l'arrière : un cran de molette (100 px) ou une flèche (40 px) depuis une étape s'en éloigne librement, au lieu
+   d'y être ramené (version symétrique essayée le même jour : on ne pouvait plus quitter une étape cran par cran). Plus loin, le défilement reste libre. Étapes : le haut de l'accueil, L'atelier, chaque cairn, Le parcours, La prochaine cordée
+   (positions du menu « Étapes »). Jamais sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre ou un menu ouvert, doigt posé
+   ou bouton de souris enfoncé ; un nouveau geste reprend la main (stopCine). */
+{const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0;
+ const anchors=()=>{const a=[0,.135,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
+ const blocked=()=>reduce||staticMode||!loaded||TOUR.on||cine||touching||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open');
+ function check(){
+   if(blocked())return;const m=maxScroll(),y=scrollY;if(y>m*.97)return;   // fin de boucle : pas d'aimant, le reboucle garde la main
+   if(!sdir)return;let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
+   if(best==null||bd<2||bd>SNAP_R*innerHeight)return;
+   cinematicTo(best,Math.round(clamp(260+bd*.5,300,650)),'out')}
+ addEventListener('scroll',()=>{const y=scrollY;if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});
+ addEventListener('touchstart',()=>{touching=true},{passive:true});addEventListener('touchend',()=>{touching=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});addEventListener('touchcancel',()=>{touching=false},{passive:true});
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')held=true},{passive:true});addEventListener('pointerup',()=>{if(held){held=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)}},{passive:true});
+ addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key)&&!e.defaultPrevented)stopCine()});}
 /* Raccord 3 → 4 : plus d'animation en un geste (26/11/2026, brief « Du sommet au reflet ») ; la transition suit exactement le défilement, se rejoue à l'envers et ne bloque jamais le scroll. */
 /* ---------- Parcours guidé : « Commencer l'expédition » déroule toute la boucle, avec un temps de lecture à chaque étape ---------- */
 const tourEl=$('#tour'),tourLbl=$('#tourLbl'),tPause=$('#tPause'),tSkip=$('#tSkip'),tStop=$('#tStop'),tPauseIc=$('#tPauseIc');
@@ -4471,7 +4530,7 @@ function warmAhead(){
 function sizeIt(){if(inited)resize()}
 function setQuality(){if(inited){renderer.setPixelRatio(Math.min(devicePixelRatio,QDPR()));resize()}}
 function stopPs(){return STOPS.map(s=>({p:PC0+PCW*(s.a+s.b)/2,name:s.name}))}
-return {ensure,update,resize:sizeIt,staticView,dynamicView,setQuality,stopPs,steleShot,heroLink,topoInfo(){buildTerrain();return {heightAt:terrainAt,x0:C0.x,z0:C0.z,gy0:terrainAt(C0.x,C0.z),hx:hd.x,hz:hd.z,cstep:20*SC*EX,rfin:RFIN,kappa:KAPPA,hmin,hmax}},dispose(){if(inited)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+return {ensure,update,resize:sizeIt,sleep(){if(inited&&OK)renderer.setSize(1,1,false)},staticView,dynamicView,setQuality,stopPs,steleShot,heroLink,topoInfo(){buildTerrain();return {heightAt:terrainAt,x0:C0.x,z0:C0.z,gy0:terrainAt(C0.x,C0.z),hx:hd.x,hz:hd.z,cstep:20*SC*EX,rfin:RFIN,kappa:KAPPA,hmin,hmax}},dispose(){if(inited)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 
 })();
 
@@ -4521,7 +4580,8 @@ function frame(ts){
   if(!loaded&&ts-loadT0>=LOAD_MS)finishLoad();
   if(!staticMode){
     const pr=loaded?warp(clamp(scrollY/Math.max(1,maxScroll()))):0;
-    if(Math.abs(pr-pS)>.5)pS=pr;else pS+=(pr-pS)*(1-Math.exp(-dt*(cine?20:9)));   // pendant une transition (déjà lissée), la scène suit le défilement presque sans retard
+    pRate+=((cine?20:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
+    if(Math.abs(pr-pS)>.5)pS=pr;else pS+=(pr-pS)*(1-Math.exp(-dt*pRate));   // pendant une transition (déjà lissée), la scène suit le défilement presque sans retard
     draw(pS,dt);updateExtras(pS,pr);stepSounds(pS);
     if(soundOn&&windG&&tNow-lastWind>.3){lastWind=tNow;windG.gain.setTargetAtTime(.16*(1-.9*sm(.8,.9,pS)),actx.currentTime,.3)}
   }

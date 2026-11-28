@@ -26,7 +26,7 @@ const categoryColor: Record<string, string> = {
         </div>
       </div>
       <span
-        :class="['text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0', categoryColor[tool.category] ?? '']"
+        :class="['text-[12px] font-medium px-2 py-0.5 rounded-full shrink-0', categoryColor[tool.category] ?? '']"
       >
         {{ tool.category }}
       </span>

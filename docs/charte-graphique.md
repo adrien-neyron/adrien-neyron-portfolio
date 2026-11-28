@@ -86,3 +86,13 @@ Source : `assets/css/main.css`. Palette de marque : Deep Forest `#202925`, Warm 
 | `--color-danger` / `--color-success` | `#A32620` / `#1F6B3A` | `#F2928A` / `#8DBB8A` | ≥ 5,0:1 |
 
 Moments de la page (`data-time`) : aube `#ECEFE9/#E0E5DD`, heure dorée `#F3EBDA/#EDE4D1`, nuit (jour) `#EFE9E1/#E8E1D8` ; en nuit : `#1B2420/#242F2B`, `#24251F/#2E2F27`, `#18211E/#212C28`. Pastilles fixes `--badge-learn/pro/trail/behind` (texte blanc ≥ 4,8:1), `--badge-side-bg` + `--color-text-fixed`. Contrastes calculés par script le 22/11/2026 ; `npm run test:e2e` (baseline axe) non relancé.
+
+## Taille minimale du texte (27/11/2026)
+
+Règle : **12 px minimum** pour tout texte ; **11 px** toléré seulement pour les micro-libellés en **capitales avec interlettrage** (surtitres, badges, repères). Rien en dessous.
+
+Relevés le 27/11/2026 (audit : textes de 9 à 10,5 px) :
+- **Accueil** (`assets/loop/loop.source.css`, 25 déclarations) : badge « Offre prioritaire » (9 → 11 px), numéros et kicker des offres (`.svc-n`, `.svc-k` → 12 px), « Technologies » / repères des offres (`.svc-t`, `.svc-x > summary` → 11 px), badge et titre des infobulles (`.tip-badge`, `.tip-k` → 11 px), wordmark mobile `.brand .bn` (10,5 → 11 px), intitulé « Hors parcours » (`.menu .sec-h` → 11 px), numéros de la frise, chiffres et légendes de la carte d'étape, étiquettes et tags (`.stip i`, `.sc-stats span`, `.sc-imgs figcaption`, `#stopCard .sc-tags li`, `.sh-list .bd`, `.tlbl`, `.altrail .rcap`, `#s2 .head p.tot` → 12 px), accroche `#head1 .lede` (plancher du `clamp` 11,5 → 12 px), libellé « Visite guidée » du cadran (`.dial-go .dg-l` → 11 px). Sous 1 200 px, le badge « Offre prioritaire » garde une seule ligne (interlettrage .06em, `nowrap`).
+- **Pages** : `TechBadge` (technologies), badges de `ProjectCard` (difficulté, statut, tags), `AiToolCard`, badges et dates du Carnet, légende de photo de la fiche projet, aide de `/outils/allure-denivele`, admin (crédit photo, badges) → 12 px ; `.gps-tag`, « Hors parcours » et numéro du menu des pages (`TrailNav`), badge de source photo de l'admin → 11 px (capitales espacées) ou 12 px.
+
+**Vérifié** (Chromium) : aucun texte visible sous 11 px, ni sous 12 px hors capitales, sur l'accueil (L'atelier et la carte, 1440 × 900, 1366 × 720, 1024 × 700, 390 × 800) et sur `/projects`, `/carnet`, `/ai-tools` (390 et 1440) ; 290/290 tests, lint 0 erreur. **Non vérifié** : textes peints dans les canvas 3D (cadran, stèles, montre du bivouac), qui sont décoratifs et doublés en HTML.

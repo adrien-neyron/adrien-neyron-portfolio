@@ -96,3 +96,13 @@ Vérifié : `npm test`, captures jour et nuit (L'atelier, survol, clic → étap
 ## Test du 22/11/2026
 
 Le test e2e « Tab : le viseur entoure l'élément qui a vraiment le focus » comptait comme « texte visible » le texte masqué (`.sr-only`) ajouté aux liens sociaux de `ContactsAccess.vue`. Il ignore désormais `.sr-only` et `[aria-hidden]`, comme `visibleText()` de `utils/wayfinder.ts` : le comportement du viseur n'a pas changé.
+
+## Cibles tactiles de la frise des cairns (27/11/2026)
+
+Audit : cibles de 18 × 18 px sur la frise (WCAG 2.5.8 : 24 px minimum, 44 recommandé par la règle du projet). Cause mesurée : pendant l'apparition en cascade, chaque `li` de `.pl-stages` était réduit (`transform: scale(.4)`), ce qui ramenait le bouton de 44 px à ≈ 18 px alors qu'il restait cliquable.
+
+- **Zone cliquable** : pseudo-élément transparent `.pl-stages button::after` de 48 × 48 px centré sur le point ; le point visible ne change pas (14 px, 10 px pour le bivouac).
+- **Cascade** : l'agrandissement porte maintenant sur le seul point (propriété `scale`, qui se compose avec ses `transform` d'état : actif, survol) ; le `li` n'est plus réduit, la cible garde sa taille.
+- Tant que la ligne n'est pas déployée (`.pl-stages:not(.on)`), les points ne réagissent pas au pointeur.
+
+**Vérifié** (Chromium, 390 nuit et jour, 1440 nuit) : aucune cible interactive sous 24 px sur six positions de défilement ; chaque point répond dans un rayon de 23 px autour de son centre ; un toucher à 18 px du centre sélectionne bien le cairn ; rendu de la frise inchangé ; 290/290 tests. **Non vérifié** : vrai téléphone.

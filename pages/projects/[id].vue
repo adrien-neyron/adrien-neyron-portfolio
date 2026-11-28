@@ -155,7 +155,7 @@ const sections = computed(() => [
                 class="w-full object-cover object-top"
               />
             </div>
-            <figcaption v-if="heroKind === 'cover' && project.coverCredit" class="mt-2 font-mono text-[11px] text-(--color-muted)">
+            <figcaption v-if="heroKind === 'cover' && project.coverCredit" class="mt-2 font-mono text-[12px] text-(--color-muted)">
               Photo :
               <a v-if="project.coverCreditUrl" :href="project.coverCreditUrl" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-(--color-accent)">
                 {{ project.coverCredit }}<span class="sr-only"> (nouvelle fenêtre)</span>

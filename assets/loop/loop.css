@@ -230,7 +230,7 @@ html.loop-on .eq-tabs [role=tab][aria-selected=true]::after{content:" ]"}
 html.loop-on .eq-tabs [role=tab]:focus-visible,html.loop-on .eq-open:focus-visible{outline:2px solid var(--hud-fg);outline-offset:1px}
 html.loop-on .eq-panel{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 html.loop-on .eq-panel:focus-visible{outline:2px solid var(--hud-fg);outline-offset:4px;border-radius:6px}
-html.loop-on .eq-hud .tip-badge{display:inline-flex;align-items:center;gap:7px;margin:0 0 4px;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid var(--hud-edge);background:color-mix(in srgb,var(--hud-dot) 12%,transparent);color:var(--hud-badge);font:600 10.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
+html.loop-on .eq-hud .tip-badge{display:inline-flex;align-items:center;gap:7px;margin:0 0 4px;padding:3px 9px 3px 7px;border-radius:999px;border:1px solid var(--hud-edge);background:color-mix(in srgb,var(--hud-dot) 12%,transparent);color:var(--hud-badge);font:600 11px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
 html.loop-on .eq-hud .tip-dot{position:relative;width:6px;height:6px;border-radius:50%;background:var(--hud-dot);box-shadow:0 0 6px var(--hud-dot)}
 html.loop-on .eq-hud .tip-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--hud-dot);animation:hudPing 1.6s ease-out infinite}
 html.loop-on .eq-hud b{font:500 20px/1.25 var(--serif);color:var(--hud-fg)}
@@ -265,7 +265,7 @@ html.loop-on .tip.side-l{--tx:-100%;transform-origin:calc(100% + var(--lead)) 50
 /* Cartes du cadran, ton éditorial (23/11/2026, revue d'Adri) : surtitre (point cardinal), titre en serif italique, chapô, puis un court
    paragraphe sous un filet (l'ancien « Ex. » est retiré). Apparition progressive : la carte glisse, puis les lignes arrivent en cascade
    (classe .rv, rejouée à chaque changement de point). Mêmes jetons de couleur que l'ancien HUD : contrastes testés inchangés. */
-html.loop-on .tip .tip-k{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:var(--hud-badge);font:600 10px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
+html.loop-on .tip .tip-k{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:var(--hud-badge);font:600 11px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase}
 html.loop-on .tip .tip-k::before{content:"";width:14px;height:1px;background:currentColor;opacity:.8}
 html.loop-on .tip .tip-t{display:block;font:italic 400 22px/1.1 var(--serif);letter-spacing:-.005em;color:var(--hud-fg)}
 html.loop-on .tip .tip-l{display:block;margin-top:6px;font:500 13.5px/1.42 Inter,system-ui,sans-serif;color:var(--hud-fg)}
@@ -458,7 +458,7 @@ html.loop-on .sh-note{font:500 13px 'JetBrains Mono',monospace;color:#A63C15;mar
 html.loop-on .sh-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 html.loop-on .sh-list li{border:1px solid #CBC2AE;border-radius:14px;padding:16px;background:#EAE3D4}
 html.loop-on .sh-list .cat{font:500 12px 'JetBrains Mono',monospace;color:#A63C15}html.loop-on .sh-list h3{font-size:21px;margin:4px 0 6px}html.loop-on .sh-list p{font-size:15px;color:#3A4540}
-html.loop-on .sh-list .bd{display:inline-block;margin-top:8px;font:500 11px 'JetBrains Mono',monospace;border:1px solid #56615B;border-radius:999px;padding:1px 8px;color:#56615B}
+html.loop-on .sh-list .bd{display:inline-block;margin-top:8px;font:500 12px 'JetBrains Mono',monospace;border:1px solid #56615B;border-radius:999px;padding:1px 8px;color:#56615B}
 @media (prefers-reduced-motion:reduce){html.loop-on #mist{animation:none}}
 
 html.loop-on body.horspiste header.top,html.loop-on body.horspiste footer.perma{opacity:.2;transition:opacity .4s}
@@ -520,7 +520,7 @@ html.loop-on .tbtn:hover,html.loop-on .tbtn[aria-pressed="true"]{background:#E6F
 html.loop-on .tlbl{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);white-space:nowrap;margin:0;padding:6px 12px;border-radius:999px;background:rgba(5,8,17,.82);color:#E6F4F1;font:500 12px 'JetBrains Mono',monospace;pointer-events:none}
 html.loop-on .tlbl:empty{display:none}
 html.loop-on body.static .tour{display:none!important}
-@media (max-width:759px){html.loop-on .tour{left:4px}html.loop-on .tlbl{font-size:11px;padding:5px 10px}}
+@media (max-width:759px){html.loop-on .tour{left:4px}html.loop-on .tlbl{font-size:12px;padding:5px 10px}}
 
 /* Vue statique (animations réduites) */
 html.loop-on body.static main{height:auto}
@@ -678,7 +678,7 @@ html.loop-on .burger[aria-expanded="true"]{color:#FFE2CC}
 html.loop-on .brand{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 6px);display:flex;flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:0;color:var(--brand)}
 html.loop-on .brand .logo{width:17px;height:24px;filter:drop-shadow(0 1px 5px rgba(226,109,59,.35))}
 html.loop-on .brand .fl{display:none}
-html.loop-on .brand .bn{display:none;font:500 10.5px/1 'JetBrains Mono',ui-monospace,monospace;font-variant:normal;letter-spacing:.34em;text-indent:0;text-transform:uppercase;opacity:.9}
+html.loop-on .brand .bn{display:none;font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;font-variant:normal;letter-spacing:.34em;text-indent:0;text-transform:uppercase;opacity:.9}
 @media (min-width:640px){html.loop-on .brand .bn{display:inline}}
 html.loop-on #menuSteps,html.loop-on #menuTools,html.loop-on .menu{left:50%;right:auto;top:calc(var(--hh) - 4px);transform:translateX(-50%);animation:menuIn2 .22s ease-out}
 @keyframes menuIn2{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
@@ -693,7 +693,7 @@ html.loop-on .pl-stages button[aria-current="true"] .dot{background:#E26D3B;box-
 html.loop-on .pl-stages button:hover .dot,html.loop-on .pl-stages button:focus-visible .dot{background:rgba(226,109,59,.7)}
 html.loop-on .pl-stages .stip{position:absolute;right:34px;top:50%;display:flex;gap:10px;align-items:baseline;white-space:nowrap;opacity:0;pointer-events:none;transform:translate(6px,-50%);transition:opacity .2s,transform .2s;text-shadow:0 0 12px rgba(5,8,17,.95),0 1px 2px rgba(5,8,17,.9)}
 html.loop-on .pl-stages button:hover .stip,html.loop-on .pl-stages button:focus-visible .stip{opacity:1;transform:translate(0,-50%)}
-html.loop-on .pl-stages .stip i{font:500 11px 'JetBrains Mono',monospace;color:#E26D3B;letter-spacing:.1em}
+html.loop-on .pl-stages .stip i{font:500 12px 'JetBrains Mono',monospace;color:#E26D3B;letter-spacing:.1em}
 html.loop-on .pl-stages .stip .lb{max-width:none;font:500 12px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#E6F4F1}
 /* bloc de données du bas : sans libellés ni séparateur */
 /* textes : interligne généreux, libellés techniques qui s'effacent */
@@ -804,7 +804,7 @@ html.loop-on header.top .burger{color:var(--fg);opacity:1;text-shadow:0 0 12px c
 html.loop-on .head p.tot,html.loop-on .head .km{color:var(--fg)}
 html.loop-on #head1 .who{font-weight:600}
 /* Accroche : métier et valeur en clair, sous le titre */
-html.loop-on #head1 .lede{margin:12px auto 0;max-width:min(44ch,100%);font:400 clamp(11.5px,3.1vw,14px)/1.65 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;color:var(--fg)}
+html.loop-on #head1 .lede{margin:12px auto 0;max-width:min(44ch,100%);font:400 clamp(12px,3.1vw,14px)/1.65 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;color:var(--fg)}
 @media (max-height:700px){html.loop-on #head1 .lede{font-size:12.5px;margin-top:8px}}
 /* Bureau : le sous-texte s'étend (2 lignes au lieu de 4) et gagne en taille */
 @media (min-width:900px){html.loop-on #head1 .lede{max-width:min(72ch,100%);font-size:clamp(14px,1.2vw,16px);line-height:1.7;letter-spacing:.035em}}
@@ -985,14 +985,14 @@ html.loop-on .sc-stats{list-style:none;margin:0 0 10px;padding:0;display:flex;fl
 html.loop-on .sc-stats[hidden]{display:none}
 html.loop-on .sc-stats li{display:flex;align-items:baseline;gap:6px}
 html.loop-on .sc-stats b{white-space:nowrap;font:600 18px/1.1 'JetBrains Mono',ui-monospace,monospace;color:#F0A27A}
-html.loop-on .sc-stats span{font:500 11px/1.3 'JetBrains Mono',ui-monospace,monospace;color:#C9D4D9}
+html.loop-on .sc-stats span{font:500 12px/1.3 'JetBrains Mono',ui-monospace,monospace;color:#C9D4D9}
 html.loop-on .stop-card .sc-l{margin:0 0 12px;font:400 14px/1.5 Inter,system-ui,sans-serif;color:#D5DEE2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 html.loop-on .stop-card .sc-imgs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;grid-template-columns:1fr}
 html.loop-on .stop-card .sc-imgs.n2{grid-template-columns:1fr 1fr}
 html.loop-on .stop-card .sc-imgs.n3{grid-template-columns:repeat(3,1fr);gap:6px}
 html.loop-on .sc-imgs figure{margin:0;min-width:0}
 html.loop-on .sc-imgs img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top center;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:#0E1520}
-html.loop-on .sc-imgs figcaption{margin-top:4px;font:500 11px/1.3 'JetBrains Mono',ui-monospace,monospace;color:#C9D4D9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.loop-on .sc-imgs figcaption{margin-top:4px;font:500 12px/1.3 'JetBrains Mono',ui-monospace,monospace;color:#C9D4D9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.loop-on[data-theme="light"] .sc-imgs img{border-color:rgba(18,34,43,.22);background:#E9E2D4}
 html.loop-on[data-theme="light"] .sc-imgs figcaption{color:#435862}
 @media (max-width:899px){html.loop-on .sc-imgs img{aspect-ratio:auto;height:64px}html.loop-on .sc-imgs figcaption{display:none}html.loop-on .stop-card .sc-imgs{margin-bottom:10px}}
@@ -1039,7 +1039,7 @@ html.loop-on[data-theme="light"] .sc-more:focus-visible,html.loop-on[data-theme=
    dans /admin › Profil (loopMapEyebrow, loopMapTitle). Les courbes de niveau s'estompent dessous (textMask). */
 html.loop-on #s2 .head{left:64px;top:calc(var(--hh) + 10px);transform:none;width:auto;max-width:min(520px,calc(100% - 128px));text-align:left}
 html.loop-on #s2 .head h2{color:var(--fg)}
-html.loop-on #s2 .head p.tot{margin:8px 0 0;font-size:11.5px;letter-spacing:.1em}
+html.loop-on #s2 .head p.tot{margin:8px 0 0;font-size:12px;letter-spacing:.1em}
 /* compteur à rouleaux (loop.js odoSet) : libellés petits en gris, chiffres en gras ; chaque chiffre glisse dans sa fenêtre (1 chiffre visible) */
 html.loop-on #mapTot .lab{font:500 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 html.loop-on #mapTot .num{display:inline-flex;font:700 15px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:0;color:var(--fg);font-variant-numeric:tabular-nums}
@@ -1076,7 +1076,7 @@ html.loop-on #dlgTool.is-proj .sh-body{flex:1 1 auto;min-height:0;overflow:auto;
 html.loop-on #dlgTool.is-proj::backdrop{background:rgba(5,8,11,.62)}
 html.loop-on #dlgTool.is-proj .sh-head{padding:26px 26px 4px 34px}
 /* ligne de coordonnées : une seule ligne fine en monospace (elle passe à la ligne sur petit écran plutôt que de déborder) */
-html.loop-on #dlgTool.is-proj .eyebrow{margin:0 0 10px;font:500 11.5px/1.6 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;color:var(--brass-hi)}
+html.loop-on #dlgTool.is-proj .eyebrow{margin:0 0 10px;font:500 12px/1.6 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;color:var(--brass-hi)}
 @media (min-width:760px){html.loop-on #dlgTool.is-proj .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 html.loop-on #dlgTool.is-proj h2{color:var(--panel-ink)}
 html.loop-on #dlgTool.is-proj .sh-body{position:relative;padding:8px 34px 30px}
@@ -1125,7 +1125,7 @@ html.loop-on #stopCard .sc-pts{list-style:none;margin:0 0 16px;padding:0;display
 html.loop-on #stopCard .sc-pts li,html.loop-on[data-theme="light"] #stopCard .sc-pts li{display:block;-webkit-line-clamp:unset;overflow:visible;position:relative;padding-left:18px;font:400 14px/1.6 Inter,system-ui,sans-serif;color:var(--exp-ink)}
 html.loop-on #stopCard .sc-pts li::before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border:1.5px solid var(--exp-cta);border-radius:2px;transform:rotate(45deg);background:none}
 html.loop-on #stopCard .sc-tags{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-html.loop-on #stopCard .sc-tags li{padding:4px 10px;border:1px solid var(--exp-chip);border-radius:999px;font:500 11.5px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:var(--exp-ink);background:rgba(226,109,59,.08)}
+html.loop-on #stopCard .sc-tags li{padding:4px 10px;border:1px solid var(--exp-chip);border-radius:999px;font:500 12px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:var(--exp-ink);background:rgba(226,109,59,.08)}
 html.loop-on #stopCard .sc-acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
 html.loop-on #stopCard .sc-cta,html.loop-on #stopCard .sc-code{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;font:700 13.5px/1.2 'JetBrains Mono',ui-monospace,monospace;text-decoration:none;cursor:pointer}
 html.loop-on #stopCard .sc-cta{background:var(--exp-cta);color:var(--exp-cta-ink);border:1px solid var(--exp-cta)}
@@ -1503,11 +1503,19 @@ html.loop-on .altrail.map .wcur{display:block}   /* le « 03 / 05 L'ascension »
 html.loop-on .stop-card{right:calc(64px + 24px)}   /* le panneau d'étape s'écarte de la ligne des cairns */
 @media (max-width:899px){html.loop-on .pl-stages{--trk-gap:28px;right:calc(4px + var(--trk-gap))}html.loop-on .pl-stages .trk-h{display:none}html.loop-on .stop-card{right:70px}}
 @media (max-height:700px){html.loop-on .pl-stages .trk-h{display:none}}
+/* Cibles tactiles de la frise des cairns (27/11/2026, WCAG 2.5.8 / RGAA) : le point reste petit (14 px), la zone cliquable est un pseudo-élément
+   transparent de 48 px centré sur lui. L'apparition en cascade ne réduit plus tout l'élément (li à scale(.4) = cible de 18 px) : seul le point
+   grandit (propriété scale, qui se compose avec ses transform d'état) ; tant que la ligne n'est pas déployée (.on), les points ne sont pas cliquables. */
+html.loop-on .pl-stages button::after{content:"";position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%}
+html.loop-on .pl-stages li,html.loop-on .pl-stages.on li{transform:none}
+html.loop-on .pl-stages li .dot{scale:.4;transition:background .25s,box-shadow .25s,transform .25s,scale .15s ease-in}
+html.loop-on .pl-stages.on li .dot{scale:1;transition:background .25s,box-shadow .25s,transform .25s,scale .3s cubic-bezier(.3,1.4,.5,1) calc(.32s + var(--d,0)*.5s)}
+html.loop-on .pl-stages:not(.on) button{pointer-events:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .pl-stages,html.loop-on .pl-stages *,html.loop-on .pl-stages.on *{transition:none!important}}
 
 /* Menu « Étapes » de l'accueil, découpage du 19/11/2026 : après les cinq étapes du parcours, une entrée secondaire « 06 · Le carnet » (lien vers /carnet),
    séparée par un filet et un intitulé discret. Couleurs par les rôles (--fg, --muted, --acc-text, --focus). */
-html.loop-on .menu .sec-h{margin:10px 18px 2px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--muted) 35%,transparent);font:500 10px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+html.loop-on .menu .sec-h{margin:10px 18px 2px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--muted) 35%,transparent);font:500 11px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 html.loop-on .menu .sec-nav{list-style:none;margin:0;padding:0 8px 6px}
 html.loop-on .menu .sec-nav a{min-height:48px;padding:6px 14px 6px 12px;display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:4px;border-radius:14px;color:var(--fg);text-decoration:none}
 html.loop-on .menu .sec-nav .n{grid-row:1/3;font:500 12px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--acc-text)}
@@ -1528,10 +1536,10 @@ html.loop-on .svc{list-style:none;margin:0;padding:0;display:grid;grid-template-
 html.loop-on .svc-i{position:relative;display:flex;flex-direction:column;padding:12px 14px 12px;border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:12px;background:color-mix(in srgb,var(--bg) 58%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 html.loop-on .svc-i:last-child:nth-child(odd){grid-column:1/-1}
 html.loop-on .svc-cta{margin:12px 0 0}
-html.loop-on .svc-n{font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--acc-text)}
+html.loop-on .svc-n{font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--acc-text)}
 html.loop-on .svc-t{margin:6px 0 6px;font:italic 500 19px/1.15 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
 html.loop-on .svc-d{margin:0 0 10px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:var(--fg)}
-html.loop-on .svc-k{margin:auto 0 0;font:500 10.5px/1.45 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.03em;color:var(--muted)}
+html.loop-on .svc-k{margin:auto 0 0;font:500 12px/1.45 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.03em;color:var(--muted)}
 html.loop-on .lab-h{margin:20px 0 4px;font:600 12px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .lab-l{margin:0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--fg);opacity:.86}
 html.loop-on #head2 .eq-b .eq-more{margin-top:10px}
@@ -1552,7 +1560,7 @@ html.loop-on .svc-cta{margin:14px 0 0}
 html.loop-on #eqB[hidden],html.loop-on #eqHud[hidden],html.loop-on #eqWire[hidden],html.loop-on #tools[hidden],html.loop-on #toolLines[hidden]{display:none!important}   /* « Mes instruments » retiré (23/11/2026) : masqué même en vue statique et sans JavaScript */
 /* Offres de L'atelier (23/11/2026) : badge « Offre prioritaire » au-dessus du surtitre (ordre visuel ; dans le DOM après le h3), carte prioritaire
    à filet terracotta, bouton « Voir les prestations » (summary d'un details, ouvert en fiche par loop.js ; déplié sur place sans JavaScript). */
-html.loop-on .svc-b{order:-1;align-self:flex-start;margin:0 0 9px;padding:3px 9px;border:1px solid var(--acc-text);border-radius:999px;font:600 9.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-b{order:-1;align-self:flex-start;margin:0 0 9px;padding:3px 9px;border:1px solid var(--acc-text);border-radius:999px;font:600 11px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-prio{border-color:color-mix(in srgb,var(--acc-text) 45%,transparent)}
 /* Offres prioritaires plus distinctives (23/11/2026, revue design), même taille que les autres : filet terracotta de 2 px en haut, bordure plus
    marquée, léger voile chaud en tête de carte, badge plein (texte --bg sur --acc-text : ≥ 4,5:1 dans les deux thèmes). */
@@ -1560,7 +1568,7 @@ html.loop-on .svc-prio{overflow:hidden;border-color:color-mix(in srgb,var(--acc-
 html.loop-on .svc-prio::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--acc-text)}
 html.loop-on .svc-prio .svc-b{background:var(--acc-text);color:var(--bg)}
 html.loop-on .svc-x{margin-top:auto;pointer-events:auto}   /* le bloc .head laisse passer les clics vers la 3D : le bouton et la liste dépliée les reprennent */
-html.loop-on .svc-x>summary{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;list-style:none;cursor:pointer;font:600 10.5px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-x>summary{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:28px;list-style:none;cursor:pointer;font:600 11px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-x>summary::-webkit-details-marker{display:none}
 html.loop-on .svc-x>summary::after{content:"→";transition:transform .25s ease}
 html.loop-on .svc-x>summary::before{content:"";position:absolute;inset:-8px -10px}   /* cible de 44 px */
@@ -1572,17 +1580,18 @@ html.loop-on .svc-e{margin:8px 0 0;font:italic 400 12.5px/1.45 Inter,system-ui,s
 html.loop-on .svc-x .svc-k{margin-top:8px}
 html.loop-on .tool-ph{margin:18px 0 6px;font:600 11px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-x>summary::after{transition:none}}
-@media (max-width:999px){html.loop-on .svc-b{margin-bottom:5px;font-size:9px}html.loop-on .svc-x>summary{font-size:9.5px;min-height:24px}}
+@media (max-width:1199px){html.loop-on .svc-b{letter-spacing:.06em;padding:3px 8px;white-space:nowrap}}   /* badge « Offre prioritaire » sur une ligne quand les cartes sont étroites (texte 11 px, interlettrage réduit) */
+@media (max-width:999px){html.loop-on .svc-b{margin-bottom:5px;font-size:11px}html.loop-on .svc-x>summary{font-size:11px;min-height:24px}}
 @media (max-height:760px) and (min-width:1000px){html.loop-on .svc-d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}html.loop-on .svc-b{margin-bottom:5px}html.loop-on .svc-h{margin-bottom:6px}}   /* écran bas : la phrase-titre suffit sur la carte ; la description reste lue et s'affiche dans la fiche */
 html.loop-on .svc-i{padding:16px 20px 13px}
-html.loop-on .svc-t{margin:0 0 10px;font:600 10.5px/1.35 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-t{margin:0 0 10px;font:600 11px/1.35 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-n{display:inline;font:inherit;letter-spacing:inherit;color:inherit}
 html.loop-on .svc-h{margin:0 0 7px;font:italic 500 19px/1.2 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
 html.loop-on .svc-d{margin:0 0 12px;font-size:13px;line-height:1.5}
-html.loop-on .svc-k{padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font-size:10.5px;letter-spacing:.04em}
+html.loop-on .svc-k{padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font-size:12px;letter-spacing:.04em}
 @media (max-height:900px) and (min-height:761px){html.loop-on .svc{gap:10px 14px}html.loop-on .svc-i{padding:12px 16px 10px}html.loop-on .svc-t{margin-bottom:6px}html.loop-on .svc-h{font-size:17.5px;margin-bottom:5px}html.loop-on .svc-d{font-size:12.5px;line-height:1.45;margin-bottom:9px}html.loop-on .svc-k{padding-top:6px}}   /* palier intermédiaire (1440 × 900, 1536 × 864) */
-@media (max-height:760px){html.loop-on .svc{gap:8px 12px}html.loop-on .svc-i{padding:10px 14px 9px}html.loop-on .svc-t{margin-bottom:6px;font-size:10px}html.loop-on .svc-h{font-size:17px;margin-bottom:4px}html.loop-on .svc-d{font-size:12px;line-height:1.45;margin-bottom:8px}html.loop-on .svc-k{padding-top:6px}}   /* écran bas : la grille ne doit pas atteindre le pied de page */
-@media (max-width:999px){html.loop-on .svc{gap:8px}html.loop-on .svc-i{padding:10px 12px}html.loop-on .svc-t{margin-bottom:4px;font-size:9.5px}html.loop-on .svc-h{font-size:15px;margin-bottom:4px}html.loop-on .svc-k{padding-top:6px;border-top:0}}
+@media (max-height:760px){html.loop-on .svc{gap:8px 12px}html.loop-on .svc-i{padding:10px 14px 9px}html.loop-on .svc-t{margin-bottom:6px;font-size:11px}html.loop-on .svc-h{font-size:17px;margin-bottom:4px}html.loop-on .svc-d{font-size:12px;line-height:1.45;margin-bottom:8px}html.loop-on .svc-k{padding-top:6px}}   /* écran bas : la grille ne doit pas atteindre le pied de page */
+@media (max-width:999px){html.loop-on .svc{gap:8px}html.loop-on .svc-i{padding:10px 12px}html.loop-on .svc-t{margin-bottom:4px;font-size:11px}html.loop-on .svc-h{font-size:15px;margin-bottom:4px}html.loop-on .svc-k{padding-top:6px;border-top:0}}
 
 /* Indicateur de progression (EVOL Compas, 23/11/2026, revue design) : la barre de droite garde sa logique (position, carte à deux niveaux,
    clavier) et prend un dessin plus sobre : ligne fine, repères d'étape en petits cercles (pleins une fois passés), marqueur rond terracotta,
@@ -1595,7 +1604,7 @@ html.loop-on .altrail .tk.past{background:var(--rd);border-color:var(--rd)}
 html.loop-on .altrail .dot{width:12px;height:12px;margin:-6px 0 0 -6px}
 html.loop-on .altrail .rmk{position:absolute;inset:0;border-radius:50%;background:var(--wf-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--wf-c) 22%,transparent),0 0 10px color-mix(in srgb,var(--wf-c) 45%,transparent)}   /* terracotta du rôle --wf-c (≥ 3:1 sur les deux fonds), pas la teinte pêche de railTone */
 html.loop-on .altrail:not(.map) .wcur b{display:none}   /* hors carte, la capsule porte le numéro : le libellé vertical ne garde que le nom de l'étape (sur la carte, capsule masquée, « 03 / 05 » reste) */
-html.loop-on .altrail .rcap{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:0;height:22px;padding:0 8px;border:1px solid var(--wf-c);border-radius:999px;background:color-mix(in srgb,var(--wf-bg) 92%,transparent);color:var(--wf-fg);font:700 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto;transition:gap .2s ease,background-color .2s ease}
+html.loop-on .altrail .rcap{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:0;height:22px;padding:0 8px;border:1px solid var(--wf-c);border-radius:999px;background:color-mix(in srgb,var(--wf-bg) 92%,transparent);color:var(--wf-fg);font:700 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto;transition:gap .2s ease,background-color .2s ease}
 html.loop-on .altrail .rcap::before{content:"";position:absolute;inset:-11px -10px}   /* cible de 44 px au pointeur */
 html.loop-on .altrail .dot .rcap .rcap-a{display:block;width:0;height:12px;opacity:0;filter:none;overflow:visible;transition:width .2s ease,opacity .2s ease}   /* sélecteurs renforcés : les anciennes règles « .altrail .dot svg » (flèche-curseur) ne s'y appliquent plus */
 html.loop-on .altrail .dot .rcap svg.rcap-a path{fill:none;stroke:currentColor}
@@ -1653,7 +1662,7 @@ html.loop-on .svc-i .svc-x[open]>summary::after{transform:rotate(90deg)}
 html.loop-on .dial-go{position:absolute;z-index:3;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;visibility:hidden}
 html.loop-on .dial-go .dg-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--acc-text);opacity:0;transform:scale(.92);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
 html.loop-on .dial-go .dg-r2{display:none}
-html.loop-on .dial-go .dg-l{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-3px);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--fg);font:600 10.5px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+html.loop-on .dial-go .dg-l{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-3px);padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--fg);font:600 11px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
 html.loop-on .dial-go.fire .dg-l{opacity:1;transform:translate(-50%,0)}   /* rien au survol (23/11/2026, demande d'Adri : il ressemblait à un focus visible) ; libellé et ondes seulement au clic */
 html.loop-on .dial-go.fire .dg-ring{animation:dgWave .56s cubic-bezier(.2,.7,.2,1) both}
 html.loop-on .dial-go.fire .dg-r2{display:block;animation:dgWave .56s cubic-bezier(.2,.7,.2,1) .14s both}
@@ -1692,3 +1701,100 @@ html.loop-on #s3 .pcard:is(.lit,:hover,:focus-within) p{color:var(--exp-ink)}
 html.loop-on #s3 .pcard:is(.lit,:hover,:focus-within) .route .rt-a{transform:translateX(2px)}
 @media (prefers-reduced-motion:reduce){html.loop-on #s3 .pcard h3,html.loop-on #s3 .pcard .route,html.loop-on #s3 .pcard .route .rt-a{transition:none}html.loop-on #s3 .pcard:is(.lit,:hover,:focus-within) .route .rt-a{transform:none}}
 html.loop-on body.static #s3 .pcard{align-items:flex-start;text-align:left}
+
+/* ---------- En-tête et bande basse sur téléphone (27/11/2026, < 900 px) ----------
+   Barre minimale : logo + « Cordée » à gauche, un seul bouton « Menu » à droite qui déplie un panneau
+   (Étapes, Projets, Outils : les deux menus existants affichés ensemble, plus de disclosure interne).
+   Bande basse réservée et opaque (CV, Contact, icônes en grille), hors de laquelle restent les repères du bas. */
+html.loop-on .mnav-btn{display:none}
+@media (max-width:899px){
+  html.loop-on{--hh:calc(env(safe-area-inset-top,0px) + 60px)}
+  html.loop-on{--fb:calc(env(safe-area-inset-bottom,0px) + 64px)}   /* hauteur de la bande basse (pas un jeton de couleur : hors de :root) */
+  html.loop-on header.top{height:calc(env(safe-area-inset-top,0px) + 56px);padding:env(safe-area-inset-top,0px) 6px 0 0;align-items:center;justify-content:flex-end;pointer-events:auto;
+    background:color-mix(in srgb,var(--hdr-halo,var(--bg)) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+  html.loop-on .brand{left:8px;top:calc(env(safe-area-inset-top,0px) + 6px);padding:0 8px}
+  html.loop-on .brand .bn{display:inline}
+  html.loop-on .mnav-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;min-width:44px;padding:0 12px;border:1px solid color-mix(in srgb,var(--acc-text) 55%,transparent);border-radius:999px;background:none;color:var(--fg);
+    font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+  html.loop-on .mnav-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  html.loop-on .mnav-ic{position:relative;width:16px;height:12px}
+  html.loop-on .mnav-ic i{position:absolute;left:0;right:0;height:1.5px;border-radius:2px;background:var(--acc-text);transition:transform .2s,opacity .2s}
+  html.loop-on .mnav-ic i:nth-child(1){top:0}html.loop-on .mnav-ic i:nth-child(2){top:5.25px}html.loop-on .mnav-ic i:nth-child(3){bottom:0}
+  html.loop-on .mnav-btn[aria-expanded="true"] .mnav-ic i:nth-child(1){transform:translateY(5.25px) rotate(45deg)}
+  html.loop-on .mnav-btn[aria-expanded="true"] .mnav-ic i:nth-child(2){opacity:0}
+  html.loop-on .mnav-btn[aria-expanded="true"] .mnav-ic i:nth-child(3){transform:translateY(-5.25px) rotate(-45deg)}
+  html.loop-on:not(.loop-live) header.top>.mnav-btn{opacity:1;visibility:visible;animation:none}
+  html.loop-on .topnav{display:none}
+  html.loop-on.mnav-open .topnav{position:absolute;left:0;right:0;top:100%;height:calc(100vh - env(safe-area-inset-top,0px) - 56px - var(--fb));height:calc(100svh - env(safe-area-inset-top,0px) - 56px - var(--fb));z-index:32;display:flex;flex-direction:column;align-items:stretch;gap:0;
+    padding:8px 0 16px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-bottom:1px solid var(--line)}
+  html.loop-on.mnav-open .topnav .sep,html.loop-on.mnav-open .topnav .burger{display:none}
+  html.loop-on.mnav-open .topnav>*{animation:none!important;opacity:1}   /* l'animation d'entrée de l'en-tête (sceneIn) repartirait à chaque ouverture du panneau */
+  html.loop-on.mnav-open .topnav .hmenu{display:block}
+  html.loop-on.mnav-open #topnav #menuSteps,html.loop-on.mnav-open #topnav #menuTools{display:flex;position:static;left:auto;right:auto;top:auto;transform:none;width:auto;animation:none;box-shadow:none;border:0;background:none;padding-bottom:4px}
+  html.loop-on.mnav-open .topnav .top-link{display:flex;align-items:center;min-height:56px;margin:4px 8px;padding:0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--fg);text-shadow:none}
+  html.loop-on footer.perma{min-height:var(--fb);padding:0 12px env(safe-area-inset-bottom,0px);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+  html.loop-on footer.perma nav{display:grid;grid-template-columns:1fr 1fr 44px 44px;align-items:center;gap:8px;width:100%}
+  html.loop-on footer.perma .ico.lbl{justify-content:center;padding:0 10px}
+  html.loop-on .hud{bottom:calc(var(--fb) + 10px)}
+  html.loop-on .hint{bottom:calc(var(--fb) + 34px)}
+  html.loop-on #head1{top:calc(var(--hh) + 10px)}
+}
+@media (max-width:899px) and (prefers-reduced-motion:reduce){html.loop-on .mnav-ic i{transition:none}}
+
+/* Plongée dans le cadran (28/11/2026) : pendant le passage où le verre remplit l'écran (quasi noir la nuit, laiteux le jour), un texte HTML nomme
+   l'étape qui arrive et donne la clé de lecture de la carte. Décoratif (aria-hidden) : le titre de la carte et l'annonce de scène portent l'information. */
+html.loop-on .dmsg{position:absolute;left:50%;top:24%;z-index:6;width:min(560px,calc(100% - 32px));margin:0;text-align:center;pointer-events:none;visibility:hidden;
+  opacity:var(--dm-k,0);transform:translate(-50%,calc((1 - var(--dm-k,0)) * 12px))}
+html.loop-on .dmsg.on{visibility:visible}
+html.loop-on .dmsg .dm-l{display:block;margin-bottom:10px;font:600 12.5px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text);text-shadow:0 0 10px var(--bg),0 0 20px var(--bg)}
+html.loop-on .dmsg .dm-q{display:block;font:italic 500 clamp(24px,3vw,38px)/1.25 var(--serif);color:var(--fg);text-shadow:0 0 14px var(--bg),0 0 30px var(--bg),0 0 2px var(--bg)}
+html.loop-on .dmsg .dm-l{margin:10px 0 0}html.loop-on .dmsg{display:flex;flex-direction:column-reverse}   /* au-dessus de l'aiguille : la phrase d'abord, le repère d'étape dessous (loin du libellé peint sur le verre) */
+@media (max-width:899px){html.loop-on .dmsg{top:22%}html.loop-on .dmsg .dm-q{font-size:clamp(22px,6vw,28px)}}
+@media (prefers-reduced-motion:reduce){html.loop-on .dmsg{transform:translateX(-50%)}}
+html.loop-on body.static .dmsg{display:none}
+
+/* ---------- Préchargement signé et entrée du hero (28/11/2026, choix d'Adri : « loader court plafonné ») ----------
+   Piloté par des classes sur <html>, posées par un petit script du <head> (LoopHome.vue, clé « loop-alt ») avant le premier affichage, indépendant de
+   Vue (le bloc v-html peut être recréé pendant le démarrage) :
+   html.alt-run  : voile « Cordée » + compteur d'altitude 0 → 100 (CSS : propriété entière animée), textes du hero en attente ;
+   html.alt-out  : à 1,2 s au plus tard, ou au premier geste (clic, doigt, molette, touche) : le voile s'efface et le hero entre (masque de lignes sur le h1,
+                   surtitre, accroche, bouton en cascade) ;
+   html.alt-gone : 0,42 s après : voile retiré (display:none) ;
+   html.alt-end  : 1,4 s après : plus aucune animation (une recréation tardive du bloc ne rejoue rien) ;
+   html.alt-skip : déjà vu pendant la session, ou mouvement réduit : rien de tout cela.
+   Sans JavaScript, aucune de ces classes : rien n'est masqué. Le cadran 3D « s'allume » à son arrivée (dialOn). Décoratif (aria-hidden), ne capte aucun clic. */
+@property --al-n{syntax:'<integer>';inherits:false;initial-value:0}
+html.loop-on .alt-load{display:none}
+html.loop-on.alt-run .alt-load{position:fixed;inset:0;z-index:460;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,var(--hero-top,var(--bg)),var(--bg));color:var(--fg)}
+html.loop-on.alt-out .alt-load{animation:alOut .38s ease-in forwards}
+html.loop-on.alt-gone .alt-load,html.loop-on.alt-skip .alt-load{display:none}   /* retiré dès la fin du fondu : une recréation du bloc ne le refait pas apparaître */
+html.loop-on .alt-load .al-in{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+html.loop-on .alt-load .al-brand{margin:0;font:400 15px/1 var(--serif);font-variant:small-caps;letter-spacing:.3em;text-indent:.3em;color:var(--acc-text)}
+html.loop-on .alt-load .al-n{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+html.loop-on .alt-load .al-k,html.loop-on .alt-load .al-u{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.8}
+html.loop-on .alt-load .al-v{min-width:3ch;font-size:clamp(44px,7vw,72px);font-weight:300;line-height:1;text-align:right;counter-reset:al var(--al-n);animation:alCount 1.1s cubic-bezier(.3,.6,.2,1) forwards}
+html.loop-on .alt-load .al-v::after{content:counter(al)}
+html.loop-on.alt-out .alt-load .al-v{--al-n:100;animation:none}
+html.loop-on .alt-load .al-bar{position:relative;display:block;width:160px;height:1px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
+html.loop-on .alt-load .al-bar i{position:absolute;inset:0;background:var(--acc-text);transform-origin:0 50%;transform:scaleX(0);animation:alBar 1.1s cubic-bezier(.3,.6,.2,1) forwards}
+html.loop-on .alt-load .al-t{margin:2px 0 0;font:500 11px/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--fg);opacity:.75}
+@keyframes alCount{to{--al-n:100}}
+@keyframes alBar{to{transform:scaleX(1)}}
+@keyframes alOut{to{opacity:0;visibility:hidden}}
+/* hero en attente sous le voile, puis entrée */
+html.loop-on.alt-run:not(.alt-out) #head1 h1 .ln{clip-path:inset(0 -.2em 100% -.2em)}
+html.loop-on.alt-run:not(.alt-out) #head1 .who,html.loop-on.alt-run:not(.alt-out) #head1 .lede,html.loop-on.alt-run:not(.alt-out) #head1 .cta{opacity:0}
+html.loop-on.alt-out:not(.alt-end) #head1 h1 .ln{animation:lineIn .9s cubic-bezier(.2,.7,.2,1) .08s both}
+html.loop-on.alt-out:not(.alt-end) #head1 h1 .ln:nth-child(2){animation-delay:.22s}
+html.loop-on.alt-out:not(.alt-end) #head1 .who{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) both}
+html.loop-on.alt-out:not(.alt-end) #head1 .lede{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .42s both}
+html.loop-on.alt-out:not(.alt-end) #head1 .cta{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .56s both}
+@keyframes lineIn{from{clip-path:inset(0 -.2em 100% -.2em);transform:translateY(.55em)}to{clip-path:inset(-.35em -.2em -.35em -.2em);transform:none}}
+@keyframes heroUp{from{opacity:0;transform:translateY(10px)}}
+/* le cadran s'allume : de l'ombre à la lumière, avec un bref halo cuivré */
+html.loop-on.loop-live:not(.alt-skip) #compassCanvas{animation:dialOn 1.5s ease-out}
+@keyframes dialOn{0%{opacity:0;filter:brightness(.2) saturate(.5)}45%{opacity:1;filter:brightness(1.3) saturate(1.1) drop-shadow(0 0 22px rgba(226,109,59,.45))}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){html.loop-on.alt-run .alt-load{display:none}html.loop-on.alt-run #head1 h1 .ln,html.loop-on.alt-run #head1 .who,html.loop-on.alt-run #head1 .lede,html.loop-on.alt-run #head1 .cta{animation:none!important;clip-path:none!important;opacity:1!important}html.loop-on.loop-live #compassCanvas{animation:none}}
+html.loop-on body.static .alt-load{display:none!important}
+html.loop-on body.static #head1 h1 .ln,html.loop-on body.static #head1 .who,html.loop-on body.static #head1 .lede,html.loop-on body.static #head1 .cta{animation:none!important;clip-path:none!important;opacity:1!important}

@@ -63,7 +63,7 @@ useHead({
     { name: 'twitter:card', content: 'summary_large_image' },
   ],
   // Thème posé avant le premier affichage (pas de clignotement avant l'hydratation)
-  script: [{ key: 'loop-theme', innerHTML: "try{var cm=localStorage.getItem('color-mode');var th=cm==='dark'||cm==='light'?cm:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=th}catch(e){}" }],
+  script: [{ key: 'loop-alt', innerHTML: "(function(){var h=document.documentElement;try{if(sessionStorage.getItem('cordee-alt')){h.classList.add('alt-skip');return}sessionStorage.setItem('cordee-alt','1')}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('alt-skip');return}h.classList.add('alt-run');var d=0,ev=['pointerdown','touchstart','wheel','keydown'];function out(){if(d)return;d=1;h.classList.add('alt-out');ev.forEach(function(t){removeEventListener(t,out,true)});setTimeout(function(){h.classList.add('alt-gone')},420);setTimeout(function(){h.classList.add('alt-end')},1400)}ev.forEach(function(t){addEventListener(t,out,true)});setTimeout(out,1200)})()" }, { key: 'loop-theme', innerHTML: "try{var cm=localStorage.getItem('color-mode');var th=cm==='dark'||cm==='light'?cm:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=th}catch(e){}" }],
   // Styles de la boucle intégrés au HTML (environ 12 Ko compressés) : pas de feuille de style à attendre avant l'affichage
   style: [{ key: 'loop-css', textContent: loopCss }],
   // Police des titres (Cormorant Garamond, servie par le site) : préchargée, c'est elle qui dessine le titre du premier écran
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
   stopRelief?.()
   stopClean?.()
   stopRelief = stopClean = null
-  document.documentElement.classList.remove('loop-on', 'loop-live')
+  document.documentElement.classList.remove('loop-on', 'loop-live', 'alt-run', 'alt-out', 'alt-gone', 'alt-end')
 })
 </script>
 

@@ -169,7 +169,7 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
 .gps-tag {
   z-index: 2;                                       /* au-dessus de la photo */
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-fixed);                   /* fixe : 13:1 sur le fond ci-dessous */

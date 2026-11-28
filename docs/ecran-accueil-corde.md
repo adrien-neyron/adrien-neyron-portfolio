@@ -495,3 +495,40 @@ Vérifié (Playwright, 1440 × 900) : survol, onde au clic, visite démarrée (�
 
 ### Fond étoilé supprimé (24/11/2026)
 Demande d'Adri : le champ d'étoiles du shader plein écran (`AUR_FS`, `#aurora`, loop.js) semait des points blancs sur tout l'écran la nuit, roche comprise, pendant le premier écran, L'atelier et la plongée. Les étoiles sont retirées du shader ; l'aurore reste. Les étoiles du ciel du bivouac (`.stars`, étape 5) et celles peintes dans la photo de nuit ne sont pas concernées.
+
+## En-tête et bande basse sur téléphone (27/11/2026)
+
+Constat d'Adri : sur mobile, le menu « Étapes | Projets | Outils » et le surtitre « Adrien Neyron · Créateur d'application » étaient collés en haut, le wordmark « Cordée » disparaissait (logo seul sous 640 px) et la barre basse (CV / Contact / icônes) était serrée.
+
+Sous 900 px (`loop.source.css`, bloc « En-tête et bande basse sur téléphone » ; `loop.html` ; `loop.js`, « Menu mobile ») :
+
+- **Barre minimale** : bande de 56 px (+ zone sûre) au fond opaque flouté, filet bas ; à gauche le logo **et** le wordmark « Cordée » ; à droite un seul bouton « Menu » (`#mnavBtn`, trois traits qui deviennent une croix, 44 px, `aria-expanded`, `aria-controls="topnav"`).
+- **Panneau** : le bouton déplie `#topnav` sous la barre, en pleine largeur jusqu'à la bande basse, fond `--bg` opaque, défilement propre. Il contient les deux menus existants affichés ensemble (Parcours 01–05 + Le carnet, puis Projets, puis Instruments : Pause, Mode nuit, Son, Réglages) ; les boutons internes « Étapes » / « Outils » y sont masqués. Rien n'est dupliqué : mêmes éléments, mêmes gestionnaires.
+- **Fermeture** : Échap (focus rendu au bouton), clic hors du panneau, focus qui sort du panneau, choix d'une étape, de Projets, du Carnet ou de Réglages ; passage à ≥ 900 px. L'animation d'entrée de l'en-tête (`sceneIn`) est coupée dans le panneau (elle repartait à chaque ouverture et laissait le panneau à 30 % d'opacité).
+- **Contenu repoussé** : `--hh` = zone sûre + 60 px ; `#head1` à `--hh` + 10 px (le surtitre ne touche plus la barre).
+- **Bande basse réservée** : `--fb` = zone sûre + 64 px (posé sur `html`, ce n'est pas un jeton de couleur) ; pied de page opaque flouté avec filet haut, en grille `1fr 1fr 44px 44px` (CV, Contact, Mentions, Accessibilité ; Admin déjà masqué sous 900 px) ; la ligne « ALT · heure · météo » et le texte de fin `#hint` sont posés au-dessus de cette bande.
+- Vue statique : même bouton « Menu ». Grand écran (≥ 900 px) : inchangé.
+
+**Vérifié** (Chromium) : 360, 390 (nuit et jour) et 700 px ; ouverture au clavier, Tab entre dans le panneau, Échap referme et rend le focus, choix d'une étape referme ; 1440 px inchangé ; vue statique ; 290/290 tests. **Non vérifié** : vrai téléphone (zones sûres iOS), lecteur d'écran, Lighthouse. **Limite existante, hors de ce changement** : en vue statique sur téléphone, le titre « Ce que je peux construire pour vous » déborde (la page fait 402 px de large pour 390).
+
+## Plongée dans le cadran : plus d'écran vide (28/11/2026)
+
+Constat (audit) : entre L'atelier et la carte, le cadran remplit l'écran sur un verre quasi noir (nuit) ou laiteux (jour) sans texte lisible ; seul « 03 LES RÉALISATIONS », peint sur le verre, grossit et se dilue. Mesuré : p ≈ .225 → .265, soit ≈ 200 px de défilement sur 1440 × 900.
+
+- **Texte sur le verre** : `#dmsg` (`loop.html`, après `#xline`), « Chaque cairn du sentier est un projet. » (serif italique, `--fg`) au-dessus du repère « 02 → 03 · Les réalisations » (`--acc-text`, capitales espacées), centrés dans le haut du verre (24 % de la hauteur), loin de l'aiguille et du libellé peint. Halo `--bg` derrière les lettres : lisible sur verre noir comme sur verre laiteux. Opacité `--dm-k` = `trap(p, .212, .226, .244, .254)`, multipliée par la disparition de L'atelier (`#head2`) : jamais par-dessus les offres (sur téléphone, elles restent pendant la plongée, il n'y a donc pas d'écran vide et le texte ne s'affiche pas). Décoratif (`aria-hidden`) : le titre de la carte et l'annonce de scène portent l'information ; masqué en vue statique.
+- **Passage raccourci** : la carte commence son fondu à p .235 au lieu de .245 (fin à .28 au lieu de .29), soit ≈ 55 px de verre seul en moins.
+
+**Vérifié** (Chromium) : 1440 × 900 nuit et jour, p .215 → .265 ; 390 × 844 (texte masqué tant que L'atelier est là) ; aucune erreur console ; 290/290 tests. **Non vérifié** : contraste mesuré au pixel sur le verre (halo de fond seulement), vrai téléphone.
+
+## Préchargement signé et entrée du hero (28/11/2026)
+
+Demande : un loader signé (compteur d'altitude 0 → 100) qui masque le chargement, puis une entrée orchestrée du hero (masque de lignes sur le h1, cadran qui s'allume), au lieu d'une apparition brute. Cela revient sur la décision du 06/11/2026 (« pas d'écran d'intro ni de loader ») : choix d'Adri, **version courte et plafonnée**.
+
+- **Pilotage** : un script de 0,5 Ko dans le `<head>` (`LoopHome.vue`, clé `loop-alt`), exécuté avant le premier affichage et indépendant de Vue, pose des classes sur `<html>` : `alt-run` (voile + hero en attente) → `alt-out` à **1,2 s au plus tard** ou au premier geste (clic, doigt, molette, touche) → `alt-gone` (+ 0,42 s, voile retiré) → `alt-end` (+ 1,4 s, plus aucune animation). Déjà vu pendant la session (`sessionStorage['cordee-alt']`) ou mouvement réduit : `alt-skip`, rien de tout cela. Sans JavaScript : aucune classe, rien n'est masqué.
+- **Voile** (`#altLoad`, en tête de `loop.html`) : « Cordée » en petites capitales, compteur « Alt. 0 → 100 % » en CSS pur (propriété entière animée `--al-n`), filet de progression, « Mise en cordée ». Fond `--hero-top` → `--bg`, jetons de couleur, `aria-hidden`, ne capte aucun clic. **Le compteur mesure le temps (plafond de 1,2 s), pas le chargement réel** : la 3D démarre de toute façon après le montage (L7).
+- **Entrée** : lignes du h1 révélées par un masque (`clip-path` + montée de 0,55 em, décalage 0,14 s), surtitre, accroche et bouton en cascade (0 / 0,42 / 0,56 s) ; le cadran 3D s'allume à son arrivée (`dialOn` : de l'ombre à la lumière, bref halo cuivré).
+- **Pourquoi des classes sur `<html>`** : le bloc `v-html` de la boucle est recréé pendant le démarrage (≈ 0,6 s en production, ≈ 2 s en développement ; constat antérieur, cause non trouvée), ce qui relançait les animations CSS et faisait durer le voile 2,5 à 4 s dans la première version. Les classes survivent à cette recréation ; le voile est retiré (`display:none`) dès la fin de son fondu.
+
+**Vérifié** (Chromium, serveur de développement puis build de production local) : voile visible dès le premier affichage, retiré à 1,2 s, entrée du titre puis fin des animations à ≈ 1,8 s ; un geste à 0,4 s l'écourte ; rechargement dans la même session → pas de voile ; mouvement réduit → ni voile ni masquage ; jour, nuit, 390 × 844 ; aucune erreur console ; 290/290 tests.
+
+**Lighthouse mobile** (build de production local, 2 passes, Lighthouse 12.6.1) : sans voile (mouvement réduit forcé) 31 / 34, LCP 7,4 / 7,1 s ; avec voile 34 / 37, **LCP 16,1 / 13,0 s**. Le score ne baisse pas dans le bruit, mais **le LCP double** : le titre ne compte comme affiché qu'une fois révélé. Ces chiffres locaux sont très en dessous des 88–91 du 25/11 même sans voile (TBT 5 à 10 s) : environnement ou régression antérieure à éclaircir **avant** de mettre le voile en production (PageSpeed sur un déploiement de prévisualisation). Repli prévu si la régression se confirme : garder l'entrée orchestrée, retirer le voile (option « Entrée seule »).

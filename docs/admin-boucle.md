@@ -978,3 +978,29 @@ Mise en scène proposée : l'aiguille du compas reste le fil conducteur mais cha
 - **Mouvement réduit** : pas de balayage ni d'onde (aiguille au nord, comme avant). Vue statique : inchangée (« Recommencer l'aventure »).
 
 **Vérifié** (Chromium) : 1440 × 900 nuit et jour (p .965 → .994), 390 × 844, mouvement réduit ; aucune erreur console ; 290/290 tests. **Non vérifié** : défilement continu réel, vrai téléphone. **Limite existante** : sur téléphone, le texte de fin `#hint` chevauche la ligne « ALT · heure · météo » (déjà le cas avec l'ancien texte, plus long).
+
+### Une seule promesse : front-end + accessibilité (27/11/2026)
+
+Constat : l'onglet et les métadonnées disent « développeur front-end · Vue 3, TypeScript, accessibilité », mais le hero affichait « Créateur d'application » et L'atelier ouvrait sur « Applications métier / Automatisation / Sites web ». Décision d'Adri : une seule promesse, front-end + accessibilité ; les offres métier en second.
+
+- **Code (défauts)** : `data/loopServices.ts` (et `loop.html`, régénéré par `servicesHtml`) : 01 **Interfaces front-end Vue 3 & TypeScript** (nouvelle, remplace « Sites web & expériences digitales », mêmes exemples Hello Stay / Runfit Advisor + la mission DGFiP) et 02 **Qualité & accessibilité numérique** portent le badge « Offre prioritaire » ; 03 Applications métier et 04 Automatisation & IA suivent, sans badge (textes inchangés). Phrase d'introduction : « Mon cœur de métier : des interfaces front-end accessibles. Sur cette base, des applications métier et des automatisations pour votre activité. » Accroche du hero par défaut (`loop.html`, `data/loopTexts.ts`) : « Je développe des interfaces Vue 3 et TypeScript accessibles (RGAA, WCAG), de la maquette à la mise en production. » Le surtitre par défaut était déjà « Adrien Neyron · Développeur front-end Vue 3 · Accessibilité RGAA ».
+- **Base (/admin › Profil)** : les textes saisis l'emportent sur ces défauts. En production le 27/11/2026 : surtitre du hero « Adrien Neyron · Createur d'application », accroche « Conception d'expériences numériques… », surtitre de L'atelier « S'équiper · Les outils de développement ». Les vider (ou les retaper) dans /admin › Profil pour que la promesse soit la même partout ; les offres ne sont pas saisies en base (`services: []`), les défauts s'appliquent.
+
+**Vérifié** : L'atelier à 1366 × 720 et 390 × 800 (ordre, badges, une ligne par badge), 290/290 tests. **Non vérifié** : le hero avec les nouveaux défauts (la base de développement porte les mêmes textes saisis que la production).
+
+### Défilement : amortissement, équivalence des entrées, aimantage doux (27/11/2026)
+
+Audit : vérifier l'inertie, l'absence de sauts aux changements d'étape, l'équivalence molette / clavier / tactile, et ajouter un aimantage doux sur les étapes.
+
+**Constats (mesurés, 1440 × 900, page de 15 300 px)**
+- Lissage de la progression (`frame`) : exponentiel, indépendant de la cadence d'images, mais son taux basculait d'une image à l'autre de 9/s à 20/s au début et à la fin d'une transition animée.
+- Continuité : aucun saut de position ; la progression avance seulement plus vite dans la plongée dans le cadran (table `WK_*`, voulu depuis le 18/11/2026).
+- Carte : molette et doigt avançaient d'un cairn par geste, **le clavier non** (flèche = 40 px, on restait sur le même cairn ; Page suivante passait d'un cairn à l'autre par hasard de distance).
+- Aucune étape aimantée : on pouvait s'arrêter n'importe où.
+
+**Changements (`loop.js`)**
+- **Amortissement uniforme** : le taux `pRate` glisse vers 20/s pendant une transition et revient à 9/s en douceur (constante 6/s), plus de bascule.
+- **Clavier = molette sur la carte** : flèches haut / bas, Page précédente / suivante, Espace (Maj+Espace en arrière) avancent d'un cairn par appui, avec le même verrou (`wheelGate`, `LOCK_MS`) ; rien dans un champ, sur un bouton pour Espace, dans un panneau qui défile, ni aux deux bouts de la carte (le défilement normal reprend).
+- **Aimantage doux, directionnel** : 180 ms après l'arrêt du défilement (quelle que soit l'entrée, y compris la barre de défilement et l'inertie du doigt), si l'étape **qui est devant** (dans le sens du dernier geste) est à moins de 0,4 × la hauteur d'écran, la page glisse jusqu'à elle (ease-out, 300 à 650 ms). Étapes : haut de l'accueil, L'atelier (.135), chaque cairn, Le parcours (.67), La prochaine cordée (.845). Jamais en arrière (une version symétrique, essayée d'abord, ramenait chaque cran de molette ou chaque flèche à l'étape quittée) ; pas d'aimant dans les 3 % de fin (reboucle), sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre, un menu, doigt posé ou bouton de souris enfoncé ; un nouveau geste (molette, doigt, touche de défilement) interrompt le glissement.
+
+**Vérifié** (Chromium, `scr.mjs`) : 8 crans de molette et 8 flèches depuis L'atelier avancent librement (plus de retour forcé) ; sur la carte, molette, flèche, Page suivante et geste tactile synthétique donnent la même suite de cairns (un par geste) ; aimant : arrêt 250 px avant « Le parcours » en descendant → posé sur l'étape, 250 px après en remontant → posé, 250 px après en descendant ou 700 px avant → libre ; 290/290 tests ; aucune erreur console. **Non vérifié** : vrai pavé tactile (inertie macOS longue), vrai téléphone, lecteur d'écran (les touches fléchées ne sont interceptées que hors champs et hors panneaux défilants).

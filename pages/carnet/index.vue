@@ -98,12 +98,12 @@ function formatDate(value: string) {
               <div class="p-5 flex flex-col gap-3 flex-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span
-                    :class="['inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full', categoryClass(article.category)]"
+                    :class="['inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full', categoryClass(article.category)]"
                   >
                     <component :is="categoryIcon(article.category)" :size="11" aria-hidden="true" />
                     {{ article.category }}
                   </span>
-                  <time :datetime="article.date" class="text-[10px] text-[var(--color-muted)] font-mono">
+                  <time :datetime="article.date" class="text-[12px] text-[var(--color-muted)] font-mono">
                     {{ formatDate(article.date) }}
                   </time>
                 </div>

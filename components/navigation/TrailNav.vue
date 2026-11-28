@@ -188,10 +188,10 @@ onUnmounted(() => { panel.value = null; });
 }
 .lnk:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
 /* 06 · Le carnet : entrée secondaire, séparée du parcours par un filet et un intitulé discret */
-.sec-h { margin: 10px 16px 2px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+.sec-h { margin: 10px 16px 2px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
 .sec-list { list-style: none; margin: 0; padding: 0 8px 4px; }
 .lnk-sec { display: grid; grid-template-columns: 34px 1fr; align-items: baseline; row-gap: 2px; }
-.lnk-sec .step-n { grid-row: 1 / 3; font-family: var(--font-mono); font-size: 11px; }
+.lnk-sec .step-n { grid-row: 1 / 3; font-family: var(--font-mono); font-size: 12px; }
 .sec-m { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text); }
 .sec-l { grid-column: 2; font-size: 12px; color: var(--color-muted); }
 .lnk.is-active { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }

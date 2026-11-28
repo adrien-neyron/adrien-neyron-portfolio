@@ -297,7 +297,7 @@ function onSubmit() {
           <div class="flex flex-col gap-2 min-w-0">
             <p id="pf-cover-origin" class="text-sm text-(--color-text)">
               <span
-                class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mr-1 align-middle"
+                class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mr-1 align-middle"
                 :class="form.coverSource === 'unsplash' ? 'bg-(--color-muted)/15 text-(--color-text)' : 'bg-(--color-accent)/15 text-(--color-text)'"
               >{{ !form.cover ? "Vide" : form.coverSource === "unsplash" ? "Unsplash" : "Backoffice" }}</span>
               {{ coverOrigin }}
@@ -368,7 +368,7 @@ function onSubmit() {
                   <img :src="c.thumb" alt="" class="w-full h-full object-cover" loading="lazy" />
                 </span>
                 <span class="text-xs text-(--color-text) truncate">{{ c.alt || "Photo sans description" }}</span>
-                <span class="text-[11px] text-(--color-muted) truncate">{{ c.credit }}</span>
+                <span class="text-[12px] text-(--color-muted) truncate">{{ c.credit }}</span>
               </label>
             </div>
             <button type="button" :disabled="searching" class="mt-2 text-xs underline text-(--color-muted) hover:text-(--color-accent) min-h-11" @click="searchCovers(true)">

@@ -103,7 +103,7 @@ const resultatValide = computed(() => calc.value.valide);
             <div>
               <label for="dmoins" class="flex items-center justify-between text-xs font-medium mb-1.5 text-[var(--color-text)]/80">
                 <span>D- (m)</span>
-                <span class="text-[10px] font-normal text-[var(--color-muted)]">optionnel — sinon = D+</span>
+                <span class="text-[12px] font-normal text-[var(--color-muted)]">optionnel — sinon = D+</span>
               </label>
               <input
                 id="dmoins"

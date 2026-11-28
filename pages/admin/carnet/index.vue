@@ -124,7 +124,7 @@ onMounted(fetchArticles);
           <p class="font-medium">{{ article.title }}</p>
           <p class="text-xs font-mono mt-0.5" style="color: var(--color-muted);">{{ article.slug }}</p>
           <div class="flex items-center gap-2 mt-2">
-            <span :class="['text-[10px] font-bold px-2 py-0.5 rounded-full', categoryClass(article.category)]">{{ article.category }}</span>
+            <span :class="['text-[12px] font-bold px-2 py-0.5 rounded-full', categoryClass(article.category)]">{{ article.category }}</span>
             <span class="text-xs" style="color: var(--color-muted);">{{ formatDate(article.date) }}</span>
           </div>
 
@@ -181,7 +181,7 @@ onMounted(fetchArticles);
                 <p class="text-xs font-mono mt-0.5" style="color: var(--color-muted);">{{ article.slug }}</p>
               </td>
               <td class="px-4 py-3">
-                <span :class="['text-[10px] font-bold px-2 py-0.5 rounded-full', categoryClass(article.category)]">{{ article.category }}</span>
+                <span :class="['text-[12px] font-bold px-2 py-0.5 rounded-full', categoryClass(article.category)]">{{ article.category }}</span>
               </td>
               <td class="px-4 py-3 hidden lg:table-cell" style="color: var(--color-muted);">{{ formatDate(article.date) }}</td>
               <td class="px-4 py-3 text-right">
