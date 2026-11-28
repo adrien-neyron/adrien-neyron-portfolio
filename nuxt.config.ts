@@ -10,12 +10,8 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "fr",
       },
-      // Polices servies par le site (sous-ensemble latin) : voir les @font-face en tête de assets/css/main.css.
-      // Inter (pages du site) et JetBrains Mono (accueil : tout le texte d'interface) sont préchargées : texte du premier affichage.
-      link: [
-        { rel: "preload", href: "/fonts/inter-latin-variable.woff2", as: "font", type: "font/woff2", crossorigin: "" },
-        { rel: "preload", href: "/fonts/jetbrains-mono-latin-variable.woff2", as: "font", type: "font/woff2", crossorigin: "" },
-      ],
+      // Polices (sous-ensemble latin, font-display: swap) : assets/css/fonts.css. Seule la serif du h1 est préchargée, par mise en page :
+      // layouts/default.vue (Cordée Serif 600 droit) et components/loop/LoopHome.vue (accueil : Cordée Serif 500 italique). 28/11/2026.
     },
   },
 

@@ -33,7 +33,7 @@ Contrastes visés : texte ≥ 4,5:1, composants et focus ≥ 3:1. Les panneaux d
 
 ## Typographie
 
-Sur l'accueil, deux familles : **Cordée Serif** (Cormorant Garamond, romain et italique) pour les titres et le récit, **JetBrains Mono** pour tout le reste (interface, chiffres, cadran). Les autres pages gardent DM Serif Display, Inter et JetBrains Mono ; l'unification est une décision de la refonte. Tailles minimales : 11,5 px sur très petit écran, 12 px et plus ailleurs ; texte lisible à 200 % sans défilement horizontal.
+**Trois familles sur tout le site (28/11/2026)** : **Inter** (texte courant), **Cordée Serif** (Cormorant Garamond, 500 et 600, romain et italique : titres et récit, accueil et pages ; remplace DM Serif Display, retirée), **JetBrains Mono** (interface, chiffres, cadran). Déclarées une seule fois dans `assets/css/fonts.css` (sous-ensemble latin, `font-display: swap`). Seule la serif du h1 est préchargée : accueil 500 italique (`LoopHome.vue`), pages 600 droit (`layouts/default.vue`, h1 des pages en 600). Les chiffres de Cormorant sont elzéviriens (« 30 » ressemble à « 3o ») : le sous-ensemble ne contient pas `lnum` ; à régénérer avec `lnum` si des chiffres en serif doivent rester lisibles. Tailles minimales : 11,5 px sur très petit écran, 12 px et plus ailleurs ; texte lisible à 200 % sans défilement horizontal.
 
 ## Les scènes de l'accueil
 

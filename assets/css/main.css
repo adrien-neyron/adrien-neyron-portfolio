@@ -12,7 +12,7 @@
 /* ─── Design tokens — Trail / Camp de base ──────────────── */
 :root {
   --font-sans:  "Inter", "Helvetica Neue", sans-serif;
-  --font-title: "DM Serif Display", serif;
+  --font-title: "Cordée Serif", Georgia, serif;   /* serif unique du site (28/11/2026), voir assets/css/fonts.css */
   --font-mono:  "JetBrains Mono", monospace;
 
   /* Palette « Cordée » (22/11/2026, lot L3) : Deep Forest #202925 · Warm Paper #F1F0E9 ·
@@ -125,7 +125,8 @@ body {
   color: var(--color-text);
   background: transparent;
 }
-h1, h2, h3 { font-family: var(--font-title); }
+h1, h2, h3 { font-family: var(--font-title); font-synthesis-weight: none; }
+h1 { font-weight: 600; }   /* un seul fichier pour les h1 des pages (Cordée Serif 600), le seul préchargé */
 p { margin-block-start: 0.5em; margin-block-end: 0.5em; }
 
 /* ─── Utilitaires ────────────────────────────────────────── */

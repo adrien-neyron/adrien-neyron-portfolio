@@ -534,11 +534,11 @@ body.static .ball{transform:translate(-50%,-50%) scale(1)!important}
    (photo de bivouac fixe en body::before, fond beige de html, typographie des titres) */
 html{background-color:var(--bg)}
 html:root body::before{display:none!important;content:none!important;animation:none!important}
-html{font-synthesis-weight:none}   /* DM Serif Display n'existe qu'en graisse 400 : pas de faux gras */
+html{font-synthesis-weight:none}   /* pas de faux gras : Cordée Serif n'existe qu'en 500 et 600 */
 
 /* Inter est plus large que la police d'origine : la navigation du haut doit tenir sur un téléphone */
 
-/* Plaque de métriques : DM Serif Display est plus large ; valeurs sur une ligne, texte du résultat libre de passer à la ligne */
+/* Plaque de métriques : valeurs sur une ligne, texte du résultat libre de passer à la ligne */
 @media (max-width:759px){.bivtext{bottom:calc(env(safe-area-inset-bottom,0px) + 98px);max-height:46vh;max-height:46svh}}
 @media (max-width:759px){.bivtext textarea{height:76px;min-height:76px}.bivtext .fld{margin-top:10px}.bivtext h2{font-size:28px}.bivtext{padding:16px 16px 14px}}
 
@@ -657,13 +657,9 @@ body.static .brand .logo{animation:none}
 .pl-more:hover,.pl-more:focus-visible{background:#E26D3B;color:#050811}
 .menu a.tg{text-decoration:none}
 #adminLink::after{content:"";width:8px;height:8px;margin-right:6px;border-right:1.8px solid #E9A27F;border-top:1.8px solid #E9A27F;transform:rotate(45deg)}
-@font-face{font-family:'Cordée Serif';font-style:normal;font-weight:500;font-display:swap;size-adjust:110%;src:url(/loop/fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:'Cordée Serif';font-style:italic;font-weight:500;font-display:swap;size-adjust:110%;src:url(/loop/fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
-@font-face{font-family:'Cordée Serif';font-style:normal;font-weight:600;font-display:swap;size-adjust:110%;src:url(/loop/fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Cordée Serif';font-style:italic;font-weight:600;font-display:swap;size-adjust:110%;src:url(/loop/fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2')}
 
 /* ===== Allègement du chrome : le contenu flotte ===== */
-:root{--hh:60px;--serif:'Cordée Serif','DM Serif Display',Georgia,serif}
+:root{--hh:60px;--serif:'Cordée Serif',Georgia,serif}
 header.top{background:none;padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 0;display:flex;justify-content:center;align-items:flex-start;gap:0;pointer-events:none}
 header.top>*{pointer-events:auto}
 .topnav{display:flex;align-items:center;gap:4px}
@@ -979,7 +975,7 @@ html.hero-split #head1 .lede{margin-left:0;margin-right:0}
 .stop-card.on{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s}
 .stop-card .sc-e{margin:0 0 6px;font:500 11.5px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#FF8A57}
 .stop-card .sc-e .gps{display:block;color:#C9D4D9;letter-spacing:.04em;text-transform:none}
-.stop-card .sc-r{margin:0 0 10px;font:italic 500 clamp(19px,1.7vw,23px)/1.2 'Cordée Serif','DM Serif Display',Georgia,serif;color:#FFFFFF}   /* rôle : le nom du projet est gravé sur la stèle */
+.stop-card .sc-r{margin:0 0 10px;font:italic 500 clamp(19px,1.7vw,23px)/1.2 'Cordée Serif',Georgia,serif;color:#FFFFFF}   /* rôle : le nom du projet est gravé sur la stèle */
 .stop-card [hidden]{display:none!important}
 .sc-stats{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px}
 .sc-stats[hidden]{display:none}
@@ -1116,7 +1112,7 @@ body.static .stop-card{display:none}
   background:var(--exp-glass);color:var(--exp-ink);-webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 24px 60px rgba(2,6,23,.28),0 2px 8px rgba(2,6,23,.18)}
 #stopCard .sc-m{margin:0 44px 8px 0;font:500 12px/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--exp-meta)}
 #stopCard .sc-m:empty{display:none}
-#stopCard .sc-t{margin:0 40px 14px 0;font:italic 500 clamp(28px,2.4vw,36px)/1.08 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--exp-ink)}
+#stopCard .sc-t{margin:0 40px 14px 0;font:italic 500 clamp(28px,2.4vw,36px)/1.08 'Cordée Serif',Georgia,serif;color:var(--exp-ink)}
 #stopCard .sc-l,:root[data-theme="light"] #stopCard .sc-l{display:block;-webkit-line-clamp:unset;overflow:visible;margin:0 0 14px;font:400 15px/1.6 Inter,system-ui,sans-serif;color:var(--exp-ink)}
 #stopCard .sc-l .par{display:block}
 #stopCard .sc-l .par+.par{margin-top:.6em}   /* paragraphes du résumé saisis dans l'admin (ligne vide) */
@@ -1440,7 +1436,7 @@ body:not(.static) footer.perma .copy{visibility:hidden}
    texte court en Inter (plus de mono à grand interligne), bouton en tête, rapprochées de la flaque au lieu d'être collées au bord. */
 @media (min-width:900px){#s3 .pcard{top:34%;width:300px}#s3 .pcard.about{left:max(4vw,calc(50% - 600px))}#s3 .pcard.blog{right:max(4vw,calc(50% - 600px))}}
 #s3 .pcard{padding:16px 18px;border:1px solid var(--exp-edge);background:var(--exp-glass);color:var(--exp-ink);box-shadow:0 14px 34px rgba(60,40,20,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-#s3 .pcard h3{margin:0 0 8px;font:italic 500 24px/1.1 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--exp-ink)}
+#s3 .pcard h3{margin:0 0 8px;font:italic 500 24px/1.1 'Cordée Serif',Georgia,serif;color:var(--exp-ink)}
 #s3 .pcard p{margin:10px 0 0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--exp-muted)}
 #s3 .pcard .route{margin-top:0;color:var(--exp-cta-ink);background:var(--exp-cta);border-color:var(--exp-cta)}
 #s3 .pcard .route:hover,#s3 .pcard .route:focus-visible{background:var(--exp-cta-hover);border-color:var(--exp-cta-hover)}
@@ -1537,7 +1533,7 @@ body.static .pside .zmk{display:none}
 .svc-i:last-child:nth-child(odd){grid-column:1/-1}
 .svc-cta{margin:12px 0 0}
 .svc-n{font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--acc-text)}
-.svc-t{margin:6px 0 6px;font:italic 500 19px/1.15 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
+.svc-t{margin:6px 0 6px;font:italic 500 19px/1.15 'Cordée Serif',Georgia,serif;color:var(--fg)}
 .svc-d{margin:0 0 10px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:var(--fg)}
 .svc-k{margin:auto 0 0;font:500 12px/1.45 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.03em;color:var(--muted)}
 .lab-h{margin:20px 0 4px;font:600 12px/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
@@ -1586,7 +1582,7 @@ body.static .svc-d{position:static;width:auto;height:auto;overflow:visible;clip:
 .svc-i{padding:16px 20px 13px}
 .svc-t{margin:0 0 10px;font:600 11px/1.35 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
 .svc-n{display:inline;font:inherit;letter-spacing:inherit;color:inherit}
-.svc-h{margin:0 0 7px;font:italic 500 19px/1.2 'Cordée Serif','DM Serif Display',Georgia,serif;color:var(--fg)}
+.svc-h{margin:0 0 7px;font:italic 500 19px/1.2 'Cordée Serif',Georgia,serif;color:var(--fg)}
 .svc-d{margin:0 0 12px;font-size:13px;line-height:1.5}
 .svc-k{padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font-size:12px;letter-spacing:.04em}
 @media (max-height:900px) and (min-height:761px){.svc{gap:10px 14px}.svc-i{padding:12px 16px 10px}.svc-t{margin-bottom:6px}.svc-h{font-size:17.5px;margin-bottom:5px}.svc-d{font-size:12.5px;line-height:1.45;margin-bottom:9px}.svc-k{padding-top:6px}}   /* palier intermédiaire (1440 × 900, 1536 × 864) */

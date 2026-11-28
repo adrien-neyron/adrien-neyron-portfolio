@@ -22,7 +22,11 @@ const TIME_BY_SECTION: Array<[prefix: string, time: PageTime]> = [
 const pageTime = computed<PageTime>(() =>
   TIME_BY_SECTION.find(([prefix]) => route.path.startsWith(prefix))?.[1] ?? "day"
 );
-useHead({ htmlAttrs: { "data-time": pageTime } });
+useHead({
+  htmlAttrs: { "data-time": pageTime },
+  // seule police préchargée sur les pages : la serif du h1 (Cordée Serif 600 droit, assets/css/fonts.css), 28/11/2026
+  link: [{ rel: "preload", href: "/loop/fonts/cormorant-garamond-latin-600-normal.woff2", as: "font", type: "font/woff2", crossorigin: "" }],
+});
 
 // ─── Changement de page accessible ───────────────────────────────────────
 // Après une navigation côté client : focus sur le titre de la nouvelle page

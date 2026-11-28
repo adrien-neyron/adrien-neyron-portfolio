@@ -1951,7 +1951,7 @@ const CAMP=(()=>{
       const e=x.createLinearGradient(0,0,w,h);e.addColorStop(0,'rgba(255,210,150,.18)');e.addColorStop(.5,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,.22)');x.fillStyle=e;x.fillRect(0,0,w,h);
       for(let i=0;i<14;i++){x.strokeStyle='rgba(222,190,150,'+(.1+r0()*.2)+')';x.lineWidth=1+r0()*2;x.beginPath();const px=r0()*w,py=r0()*h;x.moveTo(px,py);x.lineTo(px+20+r0()*50,py+(r0()-.5)*30);x.stroke()}
       x.setLineDash([7,5]);x.strokeStyle='rgba(232,216,184,.75)';x.lineWidth=1.6;x.strokeRect(12,12,w-24,h-24);x.setLineDash([]);
-      x.textAlign='center';x.font='italic 400 30px "Cordée Serif", "DM Serif Display", Georgia, serif';x.fillStyle='rgba(255,230,190,.35)';x.fillText('Carnet',w/2+1,h/2+13);x.fillStyle='rgba(28,14,5,.8)';x.fillText('Carnet',w/2,h/2+12);
+      x.textAlign='center';x.font='italic 400 30px "Cordée Serif", Georgia, serif';x.fillStyle='rgba(255,230,190,.35)';x.fillText('Carnet',w/2+1,h/2+13);x.fillStyle='rgba(28,14,5,.8)';x.fillText('Carnet',w/2,h/2+12);
       x.strokeStyle='rgba(28,14,5,.7)';x.lineWidth=2;x.beginPath();x.arc(w/2,h/2-28,14,0,6.283);x.stroke();x.beginPath();x.moveTo(w/2,h/2-40);x.lineTo(w/2+4,h/2-28);x.lineTo(w/2,h/2-16);x.lineTo(w/2-4,h/2-28);x.closePath();x.stroke()},1);
     const side=new THREE.MeshStandardMaterial({color:0x4A2E1A,roughness:.85}),top=new THREE.MeshStandardMaterial({map:cover,roughness:.8});
     g.add(new THREE.Mesh(new THREE.BoxGeometry(.7,.08,.5),[side,side,top,side,side,side]));
@@ -3559,7 +3559,7 @@ function paintBlock(b){
   const TX={stone:{ink:'#0A0805',hi:'rgba(255,255,255,.35)',fill:'rgba(255,255,255,.30)'},metal:{ink:'#05080A',hi:'rgba(255,255,255,.4)',fill:'rgba(255,255,255,.30)'},leather:{ink:'#140A03',hi:'rgba(255,240,220,.4)',fill:'rgba(255,248,236,.30)'},ghost:{ink:'#FFFFFF',sh:'rgba(0,0,0,.8)',fill:'rgba(0,0,0,.28)',stage:'#FFC4A0'}}[pr.mat];
   /* gravure : étape, lieu et année en haut, nom du projet au centre, kilomètre et dénivelé cumulés, altitude, puis les technos. Le reste (rôle, résumé, chiffres, points clés) est dans le panneau d'étape #stopCard.
      La stèle est décorative (aria-hidden) : le panneau redonne ces mêmes informations aux lecteurs d'écran (#scSr). */
-  const SERIF='"Cordée Serif", "DM Serif Display", Georgia, serif',MONO='"JetBrains Mono", ui-monospace, monospace',F=sz=>'italic 600 '+sz+'px '+SERIF,cx=W/2,MW=W-96;
+  const SERIF='"Cordée Serif", Georgia, serif',MONO='"JetBrains Mono", ui-monospace, monospace',F=sz=>'italic 600 '+sz+'px '+SERIF,cx=W/2,MW=W-96;
   const engrave=(t,y,font)=>{x.font=font;x.fillStyle=TX.hi;x.fillText(t,cx+1.2,y+1.2);x.fillStyle=TX.ink;x.fillText(t,cx,y)};   // gravure : encre pleine et arête claire décalée
   const track=(t,sp)=>t.toUpperCase().split('').join(String.fromCharCode(8202).repeat(sp));   // capitales espacées (espaces fines) : la mono gravée respire
   const fitMono=(t,w,max,min)=>{let sz=max;x.font='600 '+sz+'px '+MONO;while(x.measureText(t).width>w&&sz>min){sz-=1;x.font='600 '+sz+'px '+MONO}return sz};
