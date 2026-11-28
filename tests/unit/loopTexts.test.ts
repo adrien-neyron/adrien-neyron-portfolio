@@ -11,7 +11,7 @@ describe('textes de l’accueil affichés dans /admin', () => {
     ['<h1 id="h1">', titleHtml(d.loopTitle), '</h1>'],   // une phrase par ligne (titleHtml), comme le titre saisi dans /admin
     ['<p class="lede">', d.loopLede, '</p>'],
     ['<p class="eyebrow">', d.loopToolsEyebrow, '</p>'],
-    ['<h2>', d.loopToolsTitle, '</h2>'],
+    ['<p class="eq-b-t">', d.loopToolsTitle, '</p>'],
     ['<p class="sub">', d.loopToolsLede, '</p>'],
     ['<p class="eyebrow" id="mapEyebrow">', d.loopMapEyebrow, '</p>'],
     ['<h2 id="h-map">', d.loopMapTitle, '</h2>'],

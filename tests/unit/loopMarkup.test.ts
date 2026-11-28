@@ -10,14 +10,14 @@ describe('loop.html : contrat avec les champs « Accueil » de l’admin', () =>
   // Si une de ces balises est renommée, l’admin n’agit plus sur l’accueil sans aucune erreur visible.
   it.each([
     '<p class="eyebrow who">', '<h1 id="h1">', '<p class="lede">',
-    'id="head2"', '<p class="eyebrow">', '<h2>', '<p class="sub">',
+    'id="head2"', '<p class="eyebrow">', '<p class="eq-b-t">', '<p class="sub">',
   ])('contient %s', (tag) => { expect(markup).toContain(tag) })
 
   it('a le bloc « S’équiper » (#head2) avec surtitre, titre et paragraphe', () => {
     const i = markup.indexOf('id="head2"')
     const block = markup.slice(i, markup.indexOf('<svg class="eq-wire"', i))   // bloc imbriqué depuis le 20/11/2026 (domaines, puis instruments)
     expect(block).toMatch(/<p class="eyebrow">[^<]+<\/p>/)
-    expect(block).toMatch(/<h2>[^<]+<\/h2>/)
+    expect(block).toMatch(/<p class="eq-b-t">[^<]+<\/p>/)   // titre du bloc masqué « Mes instruments » : paragraphe (28/11/2026)
     expect(block).toMatch(/<p class="sub">[^<]+<\/p>/)
   })
 })
@@ -47,7 +47,7 @@ describe('applyLoopContent', () => {
     const out = applyLoopContent(markup, { toolsHead: { eyebrow: 'Atelier X', title: 'Outils X', lede: 'Para X' } })
     const i = out.indexOf('id="head2"')
     expect(out.slice(i)).toContain('<p class="eyebrow">Atelier X</p>')
-    expect(out.slice(i)).toContain('<h2>Outils X</h2>')
+    expect(out.slice(i)).toContain('<p class="eq-b-t">Outils X</p>')
     expect(out.slice(i)).toContain('<p class="sub">Para X</p>')
     expect(out.slice(0, i)).toBe(markup.slice(0, i)) // rien avant #head2 n’a bougé
   })
@@ -56,13 +56,13 @@ describe('applyLoopContent', () => {
     const out = applyLoopContent(markup, { mapHead: { eyebrow: 'Carte X', title: 'Un <b>parcours</b>' } })
     expect(out).toContain('<p class="eyebrow" id="mapEyebrow">Carte X</p>')
     expect(out).toContain('<h2 id="h-map">Un &lt;b&gt;parcours&lt;/b&gt;</h2>')
-    expect(out).toContain('<h2>Des outils construits pour le terrain</h2>')
+    expect(out).toContain('<p class="eq-b-t">Des outils construits pour le terrain</p>')
     expect(applyLoopContent(markup, { mapHead: { eyebrow: ' ', title: '' } })).toBe(applyLoopContent(markup, null))   // vide : textes par défaut
   })
 
   it('un champ vide garde le texte par défaut du champ voisin', () => {
     const out = applyLoopContent(markup, { toolsHead: { title: 'Seul le titre' } })
-    expect(out).toContain('<h2>Seul le titre</h2>')
+    expect(out).toContain('<p class="eq-b-t">Seul le titre</p>')
     expect(out).toContain("L'atelier · Offres de service")
   })
 

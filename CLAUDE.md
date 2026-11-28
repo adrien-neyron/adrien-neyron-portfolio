@@ -371,6 +371,9 @@ No real double download: the `/_nuxt` chunks shown twice are a prefetch then a p
 ### Fonts: three families (28/11/2026)
 Inter (text), Cordée Serif = Cormorant Garamond 500/600 roman + italic (headings, home and pages; DM Serif Display removed, files trashed), JetBrains Mono (UI). All `@font-face` in `assets/css/fonts.css` (latin subset, `font-display: swap`, Cormorant `size-adjust: 110%`); `--font-title` and the home `--serif` point to it. Only the h1 serif is preloaded: home 500 italic (`LoopHome.vue`), pages 600 regular (`layouts/default.vue`; page h1 at 600). No global font preload in `nuxt.config.ts` any more. Cormorant digits are old-style (subset has no `lnum`). Details: `docs/02-direction-artistique.md`.
 
+### Heading structure (28/11/2026)
+One h1 per view; home outline = narrative (h1 cap → h2 atelier → h2 réalisations → h2 parcours → h2 prochaine cordée, contents in h3, dialogs h2). No empty heading in the HTML: `#scT` « Étape du parcours » (now an **h3** under `#h-map`), `#toolT` « Fiche », `#toolPh` « Prestations », `#dlgT` « Informations » (JS still overwrites them). The hidden « Mes instruments » block uses `p.eq-b-t` / `p.lab-h` instead of h2/h3 (`applyLoopContent` swaps `<p class="eq-b-t">`). Details: `docs/ecran-accueil-corde.md`.
+
 ### One drop design (19/11/2026)
 All slow-motion drops share the hero teardrop shape (`tearGeo`) and the hero water material (refraction, Fresnel, highlight); the rain volume renders its drops within 70 units as instanced teardrops (`RV.im`) during slow motion, streaks otherwise. Details: `docs/admin-boucle.md`.
 

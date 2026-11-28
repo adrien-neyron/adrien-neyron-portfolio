@@ -532,3 +532,15 @@ Demande : un loader signé (compteur d'altitude 0 → 100) qui masque le chargem
 **Vérifié** (Chromium, serveur de développement puis build de production local) : voile visible dès le premier affichage, retiré à 1,2 s, entrée du titre puis fin des animations à ≈ 1,8 s ; un geste à 0,4 s l'écourte ; rechargement dans la même session → pas de voile ; mouvement réduit → ni voile ni masquage ; jour, nuit, 390 × 844 ; aucune erreur console ; 290/290 tests.
 
 **Lighthouse mobile** (build de production local, 2 passes, Lighthouse 12.6.1) : sans voile (mouvement réduit forcé) 31 / 34, LCP 7,4 / 7,1 s ; avec voile 34 / 37, **LCP 16,1 / 13,0 s**. Le score ne baisse pas dans le bruit, mais **le LCP double** : le titre ne compte comme affiché qu'une fois révélé. Ces chiffres locaux sont très en dessous des 88–91 du 25/11 même sans voile (TBT 5 à 10 s) : environnement ou régression antérieure à éclaircir **avant** de mettre le voile en production (PageSpeed sur un déploiement de prévisualisation). Repli prévu si la régression se confirme : garder l'entrée orchestrée, retirer le voile (option « Entrée seule »).
+
+## Structure des titres (28/11/2026)
+
+Audit : « supprimer ou renseigner les h2 vides, un seul h1 par vue, ordre des titres cohérent avec la narration ». Relevé (accueil animé et vue statique, 9 pages, une fiche projet) : un seul h1 par vue partout, aucun saut de niveau. Corrigé sur l'accueil (`loop.html`) :
+
+- **Titres vides renseignés** : `#scT` (panneau d'étape) « Étape du parcours », `#toolT` (fiche d'offre ou de projet) « Fiche », `#toolPh` « Prestations » (et `loop.js` ne le vide plus), `#dlgT` (fenêtre Mentions / Accessibilité) « Informations ». Le JavaScript remplace ces textes à l'ouverture, comme avant.
+- **Panneau d'étape en h3** (`#scT`, était un h2) : c'est le détail d'une étape de la carte, sous « Un parcours, des projets » (h2), au même rang que les étapes de la liste.
+- **Bloc masqué « Mes instruments »** (`#eqB`, désactivé depuis le 23/11/2026) : son titre devient un paragraphe (`p.eq-b-t`, même style ; `applyLoopContent` y pose toujours le titre saisi dans /admin), « Mes instruments » aussi (`p.lab-h`) ; il n'apparaît plus dans le plan entre L'atelier et Les réalisations.
+
+Plan obtenu (vue statique) : h1 « Trouver le cap… » → h2 L'atelier (4 offres en h3) → h2 Les réalisations (étapes en h3) → h2 Le parcours (Le Randonneur, Le Carnet en h3) → h2 La prochaine cordée (Un projet, Une cordée en h3) ; puis les fenêtres (h2). Tests mis à jour (`loopMarkup`, `loopTexts`), 290/290.
+
+**Remarque hors périmètre** : la fiche `/projects/click2sellsite-accessibilite` affiche le titre « YEPGARAGE » (donnée Mongo à vérifier dans /admin › Projets).

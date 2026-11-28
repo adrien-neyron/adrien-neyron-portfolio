@@ -2365,7 +2365,7 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
   const gps=proj&&proj.gps;dlgTool.classList.toggle('is-proj',!!proj);
   // fiche projet : une seule ligne de coordonnées de parcours (étape · lieu · rôle · km · altitude · période) ; atelier : surtitre et statut séparés
   $('#toolE').innerHTML=proj?esc([f.e,gps,f.st].filter(Boolean).join(' · ')):esc(f.e);$('#toolT').textContent=title;$('#toolS').textContent=proj?'':f.st;$('#toolS').hidden=!!proj;$('#toolL').textContent=f.l;
-  {const ph=$('#toolPh');ph.textContent=f.ph||'';ph.hidden=!f.ph}   // intitulé de la liste (« Prestations » pour les offres de L'atelier), absent ailleurs
+  {const ph=$('#toolPh');ph.textContent=f.ph||'Prestations';ph.hidden=!f.ph}   /* jamais vide (28/11/2026), masqué quand la fiche n'a pas de liste */   // intitulé de la liste (« Prestations » pour les offres de L'atelier), absent ailleurs
   $('#toolP').innerHTML=(f.pts||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('#toolK').innerHTML=(f.k||[]).map((x,i)=>`<li style="--d:${i*70}ms">${esc(x)}</li>`).join('');
   // chiffres clés (3 au plus) juste sous le titre, puis la photo d'ambiance sous verre ; absents des données = rien d'affiché
   const sl=$('#toolStats');sl.innerHTML=(f.stats||[]).slice(0,3).map(x=>`<li><b>${esc(x.value)}</b> <span>${esc(x.label)}</span></li>`).join('');sl.hidden=!sl.children.length;

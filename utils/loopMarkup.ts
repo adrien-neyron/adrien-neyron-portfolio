@@ -133,7 +133,7 @@ export function applyLoopContent(markup: string, content?: LoopContentTexts | nu
     if (i >= 0) {
       let tail = html.slice(i)
       tail = swap(tail, '<p class="eyebrow">', '</p>', t.eyebrow)
-      tail = swap(tail, '<h2>', '</h2>', t.title)
+      tail = swap(tail, '<p class="eq-b-t">', '</p>', t.title)   // second temps « Mes instruments », masqué : plus un titre (28/11/2026, plan du HTML)
       tail = swap(tail, '<p class="sub">', '</p>', t.lede)
       html = html.slice(0, i) + tail
     }
