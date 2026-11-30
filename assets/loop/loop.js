@@ -624,6 +624,18 @@ function veilSet(p){
   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
 const xlineEl=document.getElementById('xline'),xmsgEl=document.getElementById('xmsg'),dmsgEl=document.getElementById('dmsg');let dmsgK=-1;let flipKey='',xmsgK=-1,wlC=null,hLink=null,x45=0;   // hLink : dernier lien goutte / caméra de la carte (PARC.heroLink), gardé après la disparition de la carte
 const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
+/* Carte de l'établi (30/11/2026) : feuille topographique dessinée une seule fois par thème (isoLines, comme le ciel du bivouac et la carte des étapes),
+   papier, quadrillage kilométrique, une trace pointillée qui file vers L'atelier. Canvas 2D fixe (aucun redessin pendant le défilement). */
+const atelierEl=document.getElementById('atelier'),atMapEl=document.getElementById('atMap');let atKey='',atTheme='';
+function atMapDraw(){
+  if(!atMapEl||atTheme===theme)return;atTheme=theme;const L=theme==='light',x=atMapEl.getContext('2d'),W=atMapEl.width,H=atMapEl.height;
+  x.clearRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,L?'#F7F1E6':'#1C2436');g.addColorStop(1,L?'#EDE3D2':'#141B2B');x.fillStyle=g;x.fillRect(0,0,W,H);   // papier
+  x.strokeStyle=L?'rgba(90,74,58,.10)':'rgba(175,195,214,.07)';x.lineWidth=1;for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*W/10,0);x.lineTo(i*W/10,H);x.stroke()}for(let j=1;j<7;j++){x.beginPath();x.moveTo(0,j*H/7);x.lineTo(W,j*H/7);x.stroke()}   // quadrillage
+  isoLines(x,W,H,[[W*.34,H*.46,1,W*.2,H*.22],[W*.78,H*.3,.7,W*.16,H*.18],[W*.62,H*.8,.5,W*.18,H*.14]],20,8,(k,n)=>((L?.16:.12)+(L?.26:.22)*k/(n-1)).toFixed(3),L?'98,70,46':'214,172,140',1.2);   // courbes de niveau
+  x.setLineDash([3,9]);x.lineCap='round';x.strokeStyle=L?'rgba(178,63,39,.75)':'rgba(238,143,94,.8)';x.lineWidth=3;x.beginPath();x.moveTo(W*.34,H*.46);x.bezierCurveTo(W*.5,H*.36,W*.62,H*.6,W*.97,H*.42);x.stroke();x.setLineDash([]);   // trace : du point du compas vers la droite, où arrive L'atelier
+  x.strokeStyle=L?'rgba(90,74,58,.35)':'rgba(214,172,140,.25)';x.lineWidth=2;x.strokeRect(14,14,W-28,H-28);   // bord de feuille
+}
 /* Ombre du compas sur la roche (23/11/2026, demande d'Adri : « l'ombre doit être très travaillée, réaliste ; si elle quitte la roche, l'effet disparaît »).
    Elle n'est plus dessinée dans la scène 3D (des aplats bruns par-dessus la photo) mais dans un calque 2D glissé DANS la photo (.rshade, entre le
    relief et les voiles), en mix-blend-mode: multiply : elle assombrit les pixels de la roche et garde leur grain, leurs fissures, leur relief.
@@ -940,13 +952,16 @@ function updateCompass(p,dt){
   const zi=sm(.2,.30,p),scl=p<.5?lerp(1,4.6,zi):lerp(4.6,1,sm(.95,1,p));
   const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):0)):0;
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
-  const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs;const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;stand.position.x=(hk*1.07-hk2)*LAY.sx/(LAY.W||1)*vis*cam.aspect;   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
+  const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.085)/.045:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;stand.position.x=(hk*1.07-hk2)*LAY.sx/(LAY.W||1)*vis*cam.aspect;   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
      // accueil large : la montre est à droite et le texte à gauche dès l'arrivée ; elle passe à gauche pour « S'équiper », puis revient au centre avant le zoom
     // le centre du cadran reste fixe pendant le zoom
   scenery.position.y=sceneryNear.position.y=sc.yD-FOOT;scenery.scale.setScalar(sc.s);
   // l'accueil se fond dans la carte : le sol et les rochers s'effacent d'abord, le massif se couche pour devenir le quadrillage de la carte (et prend sa teinte cuivre), l'aurore s'éteint en virant au cuivre
   const fG=p<.5?1-sm(.10,.24,p):sm(.96,1,p),fM=p<.5?1-sm(.20,.30,p):sm(.96,1,p),kf=p<.5?sm(.10,.28,p):0;
-  const phK=staticMode?0:(p<.5?1-sm(.18,.27,p):sm(.96,1,p)),gm=1-phK;   // photo minérale : visible sur le premier écran ET « S'équiper » (arrêt du menu à p = .155), elle s'efface juste avant la plongée vers la carte ; tant qu'elle est visible, les crêtes filaires restent retenues
+  const phK=staticMode?0:(p<.5?1-sm(.18,.27,p):sm(.96,1,p)),gm=1-phK;
+  /* Le Cap → L'Atelier (30/11/2026) : atK = présence de l'établi (table, carte topographique, lampe). La photo du rocher bascule et s'efface pendant qu'il apparaît ;
+     le compas quitte la roche, décrit un léger arc et se pose à plat sur la carte ; tout s'efface avant la plongée (p .19 → .235). Rien en vue statique. */
+  const atIn=staticMode||p>=.5?0:(LAY.sx>0?sm(.06,.115,p):sm(.035,.095,p)),atK=atIn*(1-sm(.19,.235,p)),atL=staticMode||p>=.5?0:Math.sin(Math.PI*clamp(LAY.sx>0?(p-.085)/.045:(p-.045)/.05));   // atL : levée du compas pendant sa traversée (0 posé → 1 au plus haut)   // photo minérale : visible sur le premier écran ET « S'équiper » (arrêt du menu à p = .155), elle s'efface juste avant la plongée vers la carte ; tant qu'elle est visible, les crêtes filaires restent retenues
   const calm=p<.5?lerp(theme==='light'?.28:.18,1,sm(.05,.13,p)):(theme==='light'?1:.18),fC=fM*calm*(1-.6*phK);   // premier écran (jour et nuit) : lignes du relief retenues (≈ 15-25 % d'opacité) pour laisser la montre et le texte au premier plan ; intensité pleine dès « S'équiper »   // premier écran : crêtes atténuées, la montre est en vedette ; intensité pleine dès « S'équiper »
   mtnMesh.scale.y=lerp(1,.03,kf);
   if(nearMesh){nearMesh.scale.y=lerp(1,.03,kf);nearMat.uniforms.uFade.value=fC;nearMat.uniforms.uT.value=paused?0:tNow*.4;/* ondulation de la nappe : 2,5 fois plus lente */nearMesh.visible=QC.tier<2&&fM>.01;{const W=LAY.W||1,H=LAY.H||1,r=DIAL.r>5?DIAL.r:LAY.Rs*1.15;nearMat.uniforms.uDial.value.set(((DIAL.r>5?DIAL.cx:LAY.cx)/W)*2-1,1-((DIAL.r>5?DIAL.cy:LAY.cy)/H)*2,(W/H)/((r/H)*2)*(1/ (W/H)))}}   // la nappe du premier plan se couche elle aussi en quadrillage de cartemtnMat.uniforms.uCA.value.setHex(0x8CCFE6).lerp(MAP_LINE,Math.min(1,kf*1.25));
@@ -958,7 +973,7 @@ function updateCompass(p,dt){
     scene3.fog.color.setHex(L?0xD8E0E4:0x050811)}
   {const sk=theme==='light'?+fG.toFixed(2):0;if(sk!==skyK){skyK=sk;document.documentElement.style.setProperty('--sky',String(sk))}}   // ciel du mode jour (dégradé CSS), fondu avec le sol
   {const lk=+fG.toFixed(2);if(lk!==lensK){lensK=lk;if(lensEl)lensEl.style.opacity=String(lk)}}   // voile de profondeur (flou du premier plan + vignettage) : suit le sol, s'efface pendant la plongée vers la carte
-  {const pk=+phK.toFixed(2);if(pk!==hphotoK){hphotoK=pk;if(hphotoEl)hphotoEl.style.opacity=String(pk);root.style.setProperty('--phk',String(pk))}}   // --phk : fond de secours derrière la scène (body::before), même opacité que la photo
+  {const pk=+(phK*(1-atIn)).toFixed(2);if(pk!==hphotoK){hphotoK=pk;if(hphotoEl)hphotoEl.style.opacity=String(pk);root.style.setProperty('--phk',String(pk))}}   // --phk : fond de secours derrière la scène (body::before), même opacité que la photo
   if(hphotoEl){const r=+hk2.toFixed(2);if(r!==hphotoR){hphotoR=r;hphotoEl.style.setProperty('--ph-r',String(r));hphotoEl.style.setProperty('--ph-l',String(+(1-r).toFixed(2)))}}   // voile de lisibilité : à gauche pour l'accroche, à droite pour « S'équiper » (grand écran)
   mtnMat.uniforms.uT.value=tNow;mtnMat.uniforms.uFade.value=fC;gndMat.opacity=rockMat.opacity=fG*gm;shadowMat.opacity=.85*fG*gm;scenery.visible=sceneryNear.visible=Math.max(fG,fM)>.01;
   const sw=paused?0:1;
@@ -973,8 +988,8 @@ function updateCompass(p,dt){
   /* Compas posé sur la roche de la photo (EVOL Compas, 23/11/2026, d'après l'image de référence) : tant que la photo est là (gnd), le compas
      est couché en arrière contre la pente (COMPASS_TILT), ne se balance plus (un objet posé ne flotte pas) et suit à peine la souris ;
      une ombre portée douce, plus dense au point de contact, le colle au décor. Tout revient à la pose de face avant la plongée (face → 0). */
-  const gnd=phK*face,idle=1-gnd,mk=1-.75*gnd,shK=gnd*(1-clamp(hkMove*4));   // shK : les ombres s'effacent dès que le compas quitte le rocher vers la gauche
-  group.rotation.set(-COMPASS_TILT*gnd,COMPASS_YAW*gnd,COMPASS_ROLL*gnd);   // revue du 23/11/2026 : 7° de biais et 3° de roulis, un objet posé n'est jamais parfaitement de face
+  const gnd=phK*(1-atIn)*face,idle=1-gnd,mk=1-.75*gnd,shK=gnd*(1-clamp(hkMove*4));   // shK : les ombres s'effacent dès que le compas quitte le rocher vers la gauche
+  group.rotation.set(-COMPASS_TILT*gnd-.62*atK*face,COMPASS_YAW*gnd-.08*atK*face,COMPASS_ROLL*gnd+.05*atK*face);   // sur la carte : couché dans le plan de la table vue en plongée (≈ 35°), léger biais   // revue du 23/11/2026 : 7° de biais et 3° de roulis, un objet posé n'est jamais parfaitement de face
   if(dialMesh)dialMesh.material.color.setScalar(theme==='light'?1-.09*gnd:1);   // cadran ivoire un peu moins lumineux sur la roche (MeshBasic : non éclairé)
   stand.rotation.x=(-.1*idle+Math.sin(tNow*.8)*.03*sw*idle)*face+tiltS.y*.2*face*mk+eqRot.x;
   stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*idle*(1-sm(.05,.2,pc)*.7)+tiltS.x*.6*mk+Math.sin(pc*11)*.14*idle-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
@@ -998,6 +1013,9 @@ function updateCompass(p,dt){
    if(LAY.sx&&Math.abs(DIAL.cx-lastSpx)>1){lastSpx=DIAL.cx;const sp=$('#spot');sp.style.setProperty('--spx',DIAL.cx.toFixed(0)+'px')}
    e.set(0,.38,0);c0.set(0,0,0);needle.updateWorldMatrix(true,false);needle.localToWorld(e);needle.localToWorld(c0);e.project(cam);c0.project(cam);
    NDL.tip[0]=(e.x*.5+.5)*LAY.W;NDL.tip[1]=(.5-e.y*.5)*LAY.H;NDL.piv[0]=(c0.x*.5+.5)*LAY.W;NDL.piv[1]=(.5-c0.y*.5)*LAY.H;NDL.ok=true}
+  {const k=+atK.toFixed(3),l=+(atL*atK).toFixed(3),key=k+'|'+l+'|'+Math.round(DIAL.cx)+'|'+Math.round(DIAL.cy)+'|'+Math.round(DIAL.r);   // établi : présence, levée, position du compas (ombre portée)
+   if(key!==atKey){atKey=key;if(atelierEl){const st=atelierEl.style;st.setProperty('--atk',String(k));st.setProperty('--atl',String(l));st.setProperty('--dx',Math.round(DIAL.cx)+'px');st.setProperty('--dy',Math.round(DIAL.cy)+'px');st.setProperty('--dr',Math.max(40,Math.round(DIAL.r))+'px')}if(hphotoEl)hphotoEl.style.setProperty('--atk-photo',(atK*38).toFixed(1));   /* la photo bascule en arrière en s'effaçant : le relief se couche et devient la carte */
+     if(k>.01)atMapDraw()}}
   renderer.render(scene3,cam);
   preSync();
   placeHot(p);

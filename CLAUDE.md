@@ -386,6 +386,9 @@ Home margins / paddings / gaps are multiples of 8 (2–5 px → 4 as a half-step
 ### 01 → 02 « the needle sets the heading » (30/11/2026)
 Scroll-driven, reversible: the needle leaves the mouse and turns to 090° E (side where L'atelier appears; `updateCompass`, desktop p .035 → .095, phone .02 → .07), dial shows « 02 L'ATELIER » once locked, cardinal snapping stops; back to north at p .18 → .205 (required by the dive). `--pan` slides the hero text left (staggered) and drifts the photo; `--pin` brings L'atelier in from the right element by element (CSS at the end of `loop.source.css`); desktop texts overlap (no empty moment). A stop inside the passage completes the move in the scroll direction (asymmetric zone, interruptible). Static view / reduced motion / Terrain: nothing moves. Details: `docs/ecran-accueil-corde.md`.
 
+### Le Cap → L'Atelier: the mountain becomes the workbench (30/11/2026)
+Same scroll window as « the needle sets the heading » (desktop p .06 → .115, phone .035 → .095, `atIn` / `atK` in `loop.js`): the rock photo tilts back (`rotate: x`) and fades, the decorative `#atelier` layer appears (table, copper lamp halo, topographic sheet drawn once per theme with `isoLines` in a 2D canvas `#atMap`, CSS perspective for the slightly plunging view — the 3D camera is untouched), the compass arcs up and lies down on the map (`group.rotation`, `stand.position.y`), CSS shadow follows the projected dial (`--dx/--dy/--dr`, `--atl`). Fades out p .19 → .235 before the dive; the photo does not come back. Tokens `--at-*` in both palettes. Hidden in static view / reduced motion / Terrain. Details: `docs/ecran-accueil-corde.md`.
+
 ### One drop design (19/11/2026)
 All slow-motion drops share the hero teardrop shape (`tearGeo`) and the hero water material (refraction, Fresnel, highlight); the rain volume renders its drops within 70 units as instanced teardrops (`RV.im`) during slow motion, streaks otherwise. Details: `docs/admin-boucle.md`.
 
