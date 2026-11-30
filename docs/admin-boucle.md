@@ -1004,3 +1004,20 @@ Audit : vérifier l'inertie, l'absence de sauts aux changements d'étape, l'équ
 - **Aimantage doux, directionnel** : 180 ms après l'arrêt du défilement (quelle que soit l'entrée, y compris la barre de défilement et l'inertie du doigt), si l'étape **qui est devant** (dans le sens du dernier geste) est à moins de 0,4 × la hauteur d'écran, la page glisse jusqu'à elle (ease-out, 300 à 650 ms). Étapes : haut de l'accueil, L'atelier (.135), chaque cairn, Le parcours (.67), La prochaine cordée (.845). Jamais en arrière (une version symétrique, essayée d'abord, ramenait chaque cran de molette ou chaque flèche à l'étape quittée) ; pas d'aimant dans les 3 % de fin (reboucle), sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre, un menu, doigt posé ou bouton de souris enfoncé ; un nouveau geste (molette, doigt, touche de défilement) interrompt le glissement.
 
 **Vérifié** (Chromium, `scr.mjs`) : 8 crans de molette et 8 flèches depuis L'atelier avancent librement (plus de retour forcé) ; sur la carte, molette, flèche, Page suivante et geste tactile synthétique donnent la même suite de cairns (un par geste) ; aimant : arrêt 250 px avant « Le parcours » en descendant → posé sur l'étape, 250 px après en remontant → posé, 250 px après en descendant ou 700 px avant → libre ; 290/290 tests ; aucune erreur console. **Non vérifié** : vrai pavé tactile (inertie macOS longue), vrai téléphone, lecteur d'écran (les touches fléchées ne sont interceptées que hors champs et hors panneaux défilants).
+
+
+## 03 → 04 : l'aiguille prisonnière de la goutte (30/11/2026)
+
+Demande d'Adri : après le dernier cairn, la trace se poursuit avec l'aiguille, qui se fait emprisonner par une goutte, puis tombe dans la flaque (inspiration : image « Profil Cordée · Compas dans une goutte d'eau »). Cohérence gardée : même aiguille que le cadran (nord cuivre, sud ardoise, pivot ivoire, couleurs `NDL_C` = `--needle-1` / `--needle-3`), même cuivre que la trace, même goutte héroïne, même raccord vers l'étape 4.
+
+**Déroulé** (`rainR`, piloté par le défilement, réversible) :
+1. **.12 → .14** : le triangle de la trace (`ball`) s'efface ; une aiguille en volume (`dropNeedle()`) prend le relais au bout de la trace (`curve.getPointAt(1)`).
+2. **.13 → .31** (`NDL_FLY`) : elle file en laissant un sillage cuivré lumineux (la trace continue) : grande courbe qui s'élève et s'écarte, puis spirale d'un tour un quart qui se resserre autour de la goutte (`ndlPath`, `NDL_SPLIT` = .8). La pointe nord suit le trajet. Taille constante à l'écran pendant le vol. La caméra suit à moitié l'aiguille, puis revient sur la goutte.
+3. **.28 → .31** (`NDL_CAP`) : capture. L'aiguille se fige au centre de la goutte, face à nous, avec une oscillation amortie de boussole qui cherche le nord ; la goutte frémit. Le sillage s'éteint (.31 → .37).
+4. La goutte tombe (inchangé) ; au fondu vers l'étape 4, la goutte jumelle (`SHOE.heroDrop`) porte la même aiguille (pose transmise par `heroLink().n`) jusqu'à la flaque, où l'impact existant l'efface.
+
+**Choix techniques** : l'aiguille est dessinée par-dessus la goutte (sans test de profondeur) et retirée de la passe de réfraction : la réfraction en loupe inversée la déformait en taches. Le reflet peint de l'aiguille dans la goutte (`NDL_REFL_GLSL`, 27/11) est coupé (`uNdK = 0`) puisque l'aiguille est réellement dedans. Sillage : ruban face caméra recalculé à chaque image pendant le vol seulement (240 points, resserrés vers la tête et la spirale), additif de nuit, normal de jour.
+
+**Vérifié** : captures 1440 × 900 jour et nuit et 390 × 844 nuit, de p .484 à .527 (vol, spirale, capture, chute dans la flaque) ; aucune erreur ; coût JS de l'aiguille ≈ 0,1 ms par image ; cadence comparée avec / sans aiguille (3 essais chacun) : pas d'écart au-delà du bruit de mesure du navigateur de test (12 à 56 images/s selon les essais) ; tests unitaires.
+
+**Non vérifié** : vrai téléphone (sur 390 px l'aiguille sort du cadre pendant une partie du vol), Lighthouse. Mouvement réduit et vue statique : inchangés (pas de séquence).

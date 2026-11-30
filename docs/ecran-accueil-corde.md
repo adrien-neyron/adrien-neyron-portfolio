@@ -577,3 +577,32 @@ Prolonge « l'aiguille donne le cap » (même fenêtre de défilement, mêmes ga
 **Vérifié** (Chromium, jour et nuit, 1440 × 900 et 390 × 844) : contrastes mesurés sur les pixels réels de l'établi — surtitre 4,6:1 (jour) / 6:1 et plus (nuit), titre et phrase ≥ 10:1, lien ≥ 10:1 (le jour, la table a été éclaircie après une première mesure à 4,0:1) ; aller-retour, molette, Page suivante, pavé lent, mobile, mouvement réduit, mode Terrain, visite guidée, plongée ; 43 fps pendant un aller-retour forcé (développement, sans GPU réel, comme avant) ; aucune erreur ; 290/290 tests. **Non vérifié** : vrai téléphone, vrai pavé tactile, Lighthouse.
 
 **À noter** : les intitulés des offres affichés viennent de /admin › Profil (ou de `data/loopServices.ts`) ; ils n'ont pas été modifiés. Le surtitre de L'atelier affiché en ligne (« S'équiper · Les outils de développement ») est un texte saisi dans /admin.
+
+### Photo de l'établi (30/11/2026, remplace la feuille dessinée)
+
+La feuille topographique dessinée (canvas `#atMap`, `isoLines`) et le halo de lampe sont remplacés par la photo fournie par Adri (`cordee_atelier_background_v2.webp`, image générée par IA) : `public/loop/atelier-table.webp` (1090 × 868, 139 Ko).
+- **Recadrage** (`cwebp -crop 790 0 1090 868`) : l'image d'origine avait le décor à droite (carte, carnet, tasse) ; on garde la carte et le carnet, sans miroir (le texte de la carte resterait inversé). Le carnet reste posé sur la carte : il n'a pas pu être « repoussé vers les extrémités » sans régénérer l'image.
+- **Fondus cuits dans la transparence** de l'image (droite 62 → 92 %, haut 0 → 14 %, bas 90 → 100 %, faits avec le canvas de Chromium) : un masque CSS équivalent coûtait ≈ 7 images/s pendant le passage, l'image avec alpha ne coûte rien de mesurable (≈ 39 contre 41 images/s, dans le bruit de mesure).
+- **Mise en page** : calque `.at-photo` aux proportions de l'image, plafonné à 66 % de la largeur, image calée à droite (sur écran étroit, c'est la marge de bois à gauche qui est rognée) : décor dans les ~60 % gauche, rien sous les offres, surface unie `--at-table` à droite. Le compas 3D se pose sur la carte (inclinaison ramenée à ≈ 24° : la photo est prise presque à la verticale).
+- **Nuit** : même photo, `filter: var(--at-filter)` (`brightness(.3) saturate(.8)`) ; jour : `none`.
+- **Téléphone (< 900 px)** : photo masquée, les offres couvrent l'écran avec des cartes translucides et la photo derrière gênait la lecture.
+- **Chargement** : l'image n'est demandée qu'au premier défilement (classe `.atelier.on`, posée par `loop.js`) ; rien au premier écran, rien sur téléphone, rien en vue statique ni sous mouvement réduit.
+- **Contrastes mesurés sur les pixels réels** : surtitre 4,9:1 (jour) / 8:1 (nuit), titre et phrase ≥ 13:1, lien ≥ 11:1.
+
+
+## Transition 02 → 03 : l'aiguille clignote tout du long (30/11/2026)
+
+À la demande d'Adri, l'éclat de l'aiguille (et son halo cuivré) couvre toute la transition 02 → 03 : `transW` = trap(p, .14, .16, .30, .32) dans `loop.js`, dès qu'on quitte L'atelier jusqu'à l'arrivée sur la carte (avant : seulement pendant la plongée, p .20 → .32). Rien au repos sur L'atelier (p .135). Fréquence inchangée (`BLINK_HZ` .55, un éclat toutes les 1,8 s, bien sous le seuil de 3 éclats par seconde) ; fixe sous mouvement réduit, en pause, et si `NEEDLE_BLINK = false`.
+
+Vérifié : aiguille estompée sur une capture à p .17 (éclat en cours), luminosité du cadran qui varie à p .22 et .29, stable au repos à p .135 ; aucune erreur, tests unitaires.
+
+
+## Plongée 02 → 03 : la phrase entre dans le verre (30/11/2026)
+
+Retour d'Adri : « Chaque cairn du sentier est un projet. » n'était pas lisible (posée à 24 % de la hauteur, elle chevauchait la lunette cuivrée et ses graduations).
+
+- **Texte** : « Un cairn, un projet. » Cinq mots, lisibles d'un coup d'œil pendant un mouvement, en écho au geste de la carte (un cairn = une étape = un projet). Pas de « livré » : certains projets sont personnels.
+- **Sous-titre retiré** : « 02 → 03 · Les réalisations » (le verre affiche déjà « 03 Les réalisations »).
+- **Emplacement** : dans le verre, entre le N et l'aiguille, centré sur le cadran réel (`--dmx`, `--dmy` = centre − 0,4 × rayon, `--dmr` posés par `loop.js` depuis `DIAL`), taille proportionnelle au cadran (28 à 56 px), fond uni (émail ivoire de jour, verre sombre de nuit). Affichée seulement quand le rayon du verre dépasse 150 à 210 px, pour ne jamais déborder sur la lunette.
+
+Vérifié : captures 1440 × 900 jour et nuit (p .222 à .242), contraste réel 11,9:1 de jour et 13,9:1 de nuit, aucune erreur. Non vérifié : téléphone, où la phrase n'apparaît pas (L'atelier y reste visible pendant la plongée, la condition existait déjà avant).
