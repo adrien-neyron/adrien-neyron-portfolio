@@ -20,7 +20,7 @@ const step = computed(() => NAV_STEPS.find((s) => s.scene === props.scene));
 .back-scene {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   margin-bottom: 8px; padding: 0 4px;
-  font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-14);
   color: var(--color-accent); text-decoration: none;
 }
 .back-scene strong { font-weight: 600; }

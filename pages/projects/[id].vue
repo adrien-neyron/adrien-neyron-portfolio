@@ -155,7 +155,7 @@ const sections = computed(() => [
                 class="w-full object-cover object-top"
               />
             </div>
-            <figcaption v-if="heroKind === 'cover' && project.coverCredit" class="mt-2 font-mono text-[12px] text-(--color-muted)">
+            <figcaption v-if="heroKind === 'cover' && project.coverCredit" class="mt-2 font-mono text-xs text-(--color-muted)">
               Photo :
               <a v-if="project.coverCreditUrl" :href="project.coverCreditUrl" target="_blank" rel="noopener" class="underline underline-offset-2 hover:text-(--color-accent)">
                 {{ project.coverCredit }}<span class="sr-only"> (nouvelle fenêtre)</span>
@@ -171,7 +171,7 @@ const sections = computed(() => [
     <div class="max-w-6xl mx-auto px-6 sm:px-12 lg:px-20">
       <dl class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div v-for="f in facts" :key="f.k" class="fact">
-          <dt class="font-mono text-[11px] uppercase tracking-[0.12em] text-(--color-muted)">{{ f.k }}</dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.12em] text-(--color-muted)">{{ f.k }}</dt>
           <dd class="mt-1.5 text-sm font-medium text-(--color-text) leading-snug">{{ f.v }}</dd>
         </div>
       </dl>
@@ -285,12 +285,12 @@ const sections = computed(() => [
 .chapter-n {
   position: absolute; left: -3rem; top: 0; width: 32px; height: 32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  background: var(--color-accent); color: var(--color-bg); font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
+  background: var(--color-accent); color: var(--color-bg); font-family: var(--font-mono); font-size: var(--fs-14); font-weight: 700;
   box-shadow: 0 0 0 5px var(--color-bg);
 }
-.topo-eyebrow { margin: 0; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
-.topo-h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.1; color: var(--color-text); margin: 0; }
-.topo-p { font-size: 1.05rem; line-height: 1.75; color: var(--color-text); max-width: 68ch; margin: 0; }
+.topo-eyebrow { margin: 0; font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-muted); }
+.topo-h2 { font-size: var(--fs-44); line-height: 1.1; color: var(--color-text); margin: 0; }
+.topo-p { font-size: var(--fs-16); line-height: 1.75; color: var(--color-text); max-width: 68ch; margin: 0; }
 
 .stat {
   padding: 1.1rem 1.25rem; border-radius: 0.9rem; background: var(--color-surface);
@@ -308,16 +308,16 @@ const sections = computed(() => [
 /* voisins */
 .neighbour {
   display: flex; flex-direction: column; gap: 0.35rem; text-decoration: none; padding: 1.25rem 1.5rem; border-radius: 1rem;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent); transition: border-color 0.2s, background-color 0.2s;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent); transition: border-color var(--t-ui) var(--ease),background-color var(--t-ui) var(--ease);
 }
 .neighbour:hover { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
-.neighbour-k { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-.neighbour-t { font-family: var(--font-title); font-size: clamp(1.25rem, 2.4vw, 1.8rem); line-height: 1.15; color: var(--color-text); }
+.neighbour-k { font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+.neighbour-t { font-family: var(--font-title); font-size: var(--fs-28); line-height: 1.15; color: var(--color-text); }
 .neighbour:hover .neighbour-t { color: var(--color-accent); }
 
 @media (max-width: 640px) {
   .trail { padding-left: 2.4rem; }
-  .chapter-n { left: -2.4rem; width: 28px; height: 28px; font-size: 0.75rem; }
+  .chapter-n { left: -2.4rem; width: 28px; height: 28px; font-size: var(--fs-12); }
   .trail::before { left: 13px; }
 }
 </style>

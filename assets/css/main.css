@@ -4,6 +4,29 @@
    @nuxtjs/color-mode), au lieu du réglage système par défaut de Tailwind 4. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Mouvement (28/11/2026) : `transition`, `transition-colors`… et les courbes nommées de Tailwind suivent les jetons de motion.css */
+@theme {
+  /* échelle typographique unique (assets/css/type.css) : les tailles nommées de Tailwind tombent sur ses paliers */
+  --text-xs: var(--fs-12);
+  --text-sm: var(--fs-14);
+  --text-base: var(--fs-16);
+  --text-lg: var(--fs-20);
+  --text-xl: var(--fs-20);
+  --text-2xl: var(--fs-28);
+  --text-3xl: var(--fs-28);
+  --text-4xl: var(--fs-44);
+  --text-5xl: var(--fs-44);
+  --text-6xl: var(--fs-72);
+  --text-7xl: var(--fs-72);
+  --text-8xl: var(--fs-72);
+  --text-9xl: var(--fs-72);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(.2, .7, .2, 1);
+  --ease-in: cubic-bezier(.2, .7, .2, 1);
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-in-out: cubic-bezier(.2, .7, .2, 1);
+}
+
 
 ::-moz-selection { background: var(--color-accent); color: var(--color-on-accent); }
 ::selection      { background: var(--color-accent); color: var(--color-on-accent); }
@@ -80,7 +103,7 @@ html.dark[data-time="night"] {
 }
 
 /* ─── Fond de base ──────────────────────────────────────── */
-html { background-color: var(--color-bg); transition: background-color .5s ease; }
+html { background-color: var(--color-bg); transition: background-color var(--t-scene) var(--ease); }
 
 /* ─── Background bivouac (CSS pur, zéro hydration mismatch) ─ */
 body::before {
@@ -159,7 +182,7 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
   border-radius: 1rem;
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  transition: box-shadow var(--t-ui) var(--ease),transform var(--t-ui) var(--ease);
 }
 .trail-card:hover {
   box-shadow: 0 8px 32px color-mix(in srgb, var(--color-accent) 15%, transparent);
@@ -170,7 +193,7 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
 .gps-tag {
   z-index: 2;                                       /* au-dessus de la photo */
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--fs-12);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-fixed);                   /* fixe : 13:1 sur le fond ci-dessous */
@@ -212,7 +235,7 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
   border-radius: 50%;
 }
 
-.navbar { color: var(--color-text); transition: color 0.3s ease; }
+.navbar { color: var(--color-text); transition: color var(--t-ui) var(--ease); }
 .navbar:hover { color: var(--color-highlight); }
 .navbar.active { color: var(--color-accent); }
 
@@ -298,10 +321,15 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
 html.field-mode { font-size: 112.5%; --color-muted: var(--color-text); }
 html.field-mode *, html.field-mode *::before, html.field-mode *::after {
   animation: none !important;
-  transition: none !important;
+  transition: none!important;
   scroll-behavior: auto !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 html.field-mode :focus-visible { outline: 4px solid var(--color-accent); outline-offset: 4px; }
 html.field-mode button, html.field-mode [role="button"] { min-height: 48px; }
+
+/* Appui (28/11/2026) : même retour que sur l'accueil (assets/loop/loop.source.css, « Micro-interactions de référence ») ;
+   spécificité nulle, propriété translate (se compose avec les transform Tailwind) ; rien sous mouvement réduit */
+:where(button:not(:disabled), a.rounded-full, a[class*="btn"]):active { translate: 0 1px; }
+@media (prefers-reduced-motion: reduce) { :where(button:not(:disabled), a.rounded-full, a[class*="btn"]):active { translate: none; } }

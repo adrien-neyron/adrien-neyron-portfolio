@@ -103,7 +103,7 @@ const resultatValide = computed(() => calc.value.valide);
             <div>
               <label for="dmoins" class="flex items-center justify-between text-xs font-medium mb-1.5 text-[var(--color-text)]/80">
                 <span>D- (m)</span>
-                <span class="text-[12px] font-normal text-[var(--color-muted)]">optionnel — sinon = D+</span>
+                <span class="text-xs font-normal text-[var(--color-muted)]">optionnel — sinon = D+</span>
               </label>
               <input
                 id="dmoins"
@@ -158,7 +158,7 @@ const resultatValide = computed(() => calc.value.valide);
                   type="button"
                   :aria-pressed="terrain === opt.value"
                   :class="[
-                    'px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-200',
+                    'px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-(--t-ui)',
                     terrain === opt.value
                       ? 'bg-[var(--color-accent)] text-[var(--color-bg)] border-[var(--color-accent)]'
                       : 'bg-transparent text-[var(--color-muted)] border-[var(--color-accent)]/20 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-accent)]',

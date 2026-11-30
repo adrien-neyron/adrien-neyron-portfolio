@@ -17,11 +17,11 @@ const iconMap: Record<string, unknown> = {
     <button
       aria-label="Afficher les contacts"
       :aria-expanded="open"
-      class="w-10 h-10 rounded-full shadow-lg md:hidden flex items-center justify-center transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent bg-(--color-accent) text-white hover:opacity-90"
+      class="w-10 h-10 rounded-full shadow-lg md:hidden flex items-center justify-center transition duration-(--t-ui) focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent bg-(--color-accent) text-white hover:opacity-90"
       @click="open = !open"
     >
       <span
-        class="text-xl font-light transition-transform duration-300 inline-block"
+        class="text-xl font-light transition-transform duration-(--t-ui) inline-block"
         :class="open ? 'rotate-45' : ''"
         aria-hidden="true"
       >+</span>
@@ -29,7 +29,7 @@ const iconMap: Record<string, unknown> = {
 
     <!-- Icônes sociales -->
     <div
-      class="flex flex-col items-end space-y-4 mt-4 transition-all duration-300 md:opacity-100 md:pointer-events-auto"
+      class="flex flex-col items-end space-y-4 mt-4 transition-all duration-(--t-ui) md:opacity-100 md:pointer-events-auto"
       :class="open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'"
     >
       <a

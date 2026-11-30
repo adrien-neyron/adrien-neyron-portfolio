@@ -33,12 +33,12 @@
 .wf-v {
   --wf-k: 10px;   /* taille des équerres, réduite sur un petit élément (posée par le script) */
   position: absolute; left: 0; top: 0; width: 0; height: 0;
-  opacity: 0; transition: opacity var(--wf-t) ease;
+  opacity: 0; transition: opacity var(--wf-t) var(--ease);
   filter: drop-shadow(0 0 1px var(--wf-halo)) drop-shadow(0 0 1px var(--wf-halo));
 }
 .wf-v.on { opacity: 1; }
 /* voisin proche : le viseur glisse */
-.wf-v.wf-move { transition: opacity var(--wf-t) ease, transform var(--wf-t) var(--wf-ease), width var(--wf-t) var(--wf-ease), height var(--wf-t) var(--wf-ease); }
+.wf-v.wf-move { transition: opacity var(--wf-t) var(--ease),transform var(--wf-t) var(--wf-var(--ease)),width var(--wf-t) var(--wf-var(--ease)),height var(--wf-t) var(--wf-var(--ease)); }
 .wf-c { position: absolute; width: var(--wf-k); height: var(--wf-k); border: 0 solid var(--wf-c); }
 .wf-tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; --wf-dx: -1; --wf-dy: -1; }
 .wf-tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; --wf-dx: 1; --wf-dy: -1; }
@@ -55,9 +55,9 @@
   position: absolute; left: 0; bottom: calc(100% + 7px);
   max-width: 260px; padding: 2px 7px; border: 1px solid var(--wf-c); border-radius: 4px;
   background: var(--wf-bg); color: var(--wf-fg);
-  font: 600 11px/1.5 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;
+  font: 600 var(--fs-12)/1.5 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  opacity: 0; transition: opacity var(--wf-t) ease;
+  opacity: 0; transition: opacity var(--wf-t) var(--ease);
 }
 .wf-l.on { opacity: 1; }
 .wf-l.below { bottom: auto; top: calc(100% + 7px); }
@@ -68,7 +68,7 @@ html.wf-probe *, html.wf-probe *::before, html.wf-probe *::after { pointer-event
 html.wf-probe .wf, html.wf-probe .wf * { pointer-events: none !important; }
 .wf-seg { animation: wfLife 1.8s linear forwards; }
 @keyframes wfLife { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
-.wf-in { transition: opacity var(--wf-t) ease; }
+.wf-in { transition: opacity var(--wf-t) var(--ease); }
 .wf-seg.old .wf-in { opacity: .4; }   /* le tronçon précédent s'estompe : le plus récent reste le plus lisible */
 /* points ronds (« 0 7 » + bouts ronds), chacun cerclé d'un halo couleur du fond : lisible sur la photo, la 3D, le texte clair ou foncé */
 .wf-h, .wf-p { fill: none; stroke-linecap: round; stroke-dasharray: 0 7; }
@@ -80,7 +80,7 @@ html.wf-probe .wf, html.wf-probe .wf * { pointer-events: none !important; }
 /* waypoint quitté : petit repère cerclé, posé juste à l'extérieur de l'élément */
 .wf-wp circle { fill: var(--wf-halo); stroke: var(--wf-c); stroke-width: 1.5; }
 .wf-wp .wf-wd { fill: var(--wf-c); stroke: none; }
-.wf-trail.gone { opacity: 0; transition: opacity .2s ease; }
+.wf-trail.gone { opacity: 0; transition: opacity var(--t-ui) var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
   .wf-v, .wf-v.wf-move, .wf-l { transition: none; }

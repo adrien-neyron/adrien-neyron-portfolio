@@ -7,7 +7,7 @@ const prefersReduced = useMediaQuery("(prefers-reduced-motion: reduce)");
   <div
     v-motion
     :initial="prefersReduced ? {} : { opacity: 0, y: 60, filter: 'blur(8px)' }"
-    :visible="prefersReduced ? {} : { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1000, ease: 'easeOut' } }"
+    :visible="prefersReduced ? {} : { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 750, ease: [0.2, 0.7, 0.2, 1] } }"
   >
     <slot />
   </div>

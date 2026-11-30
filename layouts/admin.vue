@@ -115,10 +115,10 @@ watch(() => route.path, () => { menuOpen.value = false; });
   gap: 0.5rem;
   padding: 0.45rem 0.75rem;
   border-radius: 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-12);
   font-weight: 500;
   color: var(--color-text);
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--t-ui) var(--ease),color var(--t-ui) var(--ease);
 }
 .admin-nav-link:hover,
 .admin-nav-link--active {
@@ -140,7 +140,7 @@ watch(() => route.path, () => { menuOpen.value = false; });
   border: 1px solid var(--color-accent);
   background-color: var(--color-surface);
   color: var(--color-text);
-  font-size: 0.85rem;
+  font-size: var(--fs-14);
 }
 @media (min-width: 640px) {
   .admin-readonly-note { margin: 2rem 2rem 0; }

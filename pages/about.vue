@@ -96,10 +96,10 @@ const skills = {
               class="w-full h-full object-contain rounded-2xl border border-[var(--color-accent)]/20"
             />
             <Transition
-              enter-active-class="transition-all duration-500 ease-in-out"
+              enter-active-class="transition-all duration-(--t-scene) ease-(--ease)"
               enter-from-class="opacity-0 scale-95"
               enter-to-class="opacity-100 scale-100"
-              leave-active-class="transition-all duration-300 ease-in"
+              leave-active-class="transition-all duration-(--t-ui) ease-(--ease)"
               leave-from-class="opacity-100 scale-100"
               leave-to-class="opacity-0 scale-95"
             >

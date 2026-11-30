@@ -95,7 +95,7 @@ const countLabel = computed(() => {
           type="button"
           :aria-pressed="activeFilter === f.value"
           :class="[
-            'px-4 py-2 min-h-11 rounded-full text-sm font-mono border transition-colors duration-200',
+            'px-4 py-2 min-h-11 rounded-full text-sm font-mono border transition-colors duration-(--t-ui)',
             activeFilter === f.value
               ? 'bg-(--color-text) text-(--color-bg) border-(--color-text)'
               : 'bg-transparent text-(--color-text) border-(--color-muted) hover:border-(--color-accent) hover:text-(--color-accent)',

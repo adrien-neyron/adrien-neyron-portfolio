@@ -419,7 +419,7 @@ async function onSubmit() {
 <style scoped>
 .admin-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--fs-12);
   font-weight: 600;
   color: var(--color-muted);
   margin-bottom: 0.25rem;
@@ -433,9 +433,9 @@ async function onSubmit() {
   border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
   background: color-mix(in srgb, var(--color-surface) 60%, transparent);
   color: var(--color-text);
-  font-size: 0.875rem;
+  font-size: var(--fs-14);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color var(--t-ui) var(--ease);
 }
 .admin-input:focus {
   border-color: var(--color-accent);
@@ -445,7 +445,7 @@ async function onSubmit() {
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  font-size: 0.875rem;
+  font-size: var(--fs-14);
   cursor: pointer;
 }
 .admin-check input {
@@ -459,38 +459,38 @@ async function onSubmit() {
   border: 1px solid var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
   color: var(--color-text);
-  font-size: 0.875rem;
+  font-size: var(--fs-14);
 }
 .sf-summary ul { margin-top: 0.25rem; padding-left: 1.25rem; list-style: disc; }
 .sf-summary a { color: var(--color-text); text-decoration: underline; }
 .sf-summary:focus { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.sf-err { margin-top: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--color-accent); }
+.sf-err { margin-top: 0.25rem; font-size: var(--fs-14); font-weight: 600; color: var(--color-accent); }
 .admin-input[aria-invalid="true"] { border-color: var(--color-accent); border-width: 2px; }
 .sf-group { border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent); border-radius: 0.75rem; padding: 1rem 1rem 1.25rem; display: grid; gap: 1rem; }
-.sf-group > legend { padding: 0 0.5rem; font-weight: 700; font-size: 0.95rem; color: var(--color-text); }
-.sf-help { font-size: 0.8125rem; color: var(--color-muted); }
-.sf-tag { display: inline-block; margin-left: 0.25rem; padding: 0 0.4rem; border: 1px solid var(--color-muted); border-radius: 0.25rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--color-muted); }
+.sf-group > legend { padding: 0 0.5rem; font-weight: 700; font-size: var(--fs-16); color: var(--color-text); }
+.sf-help { font-size: var(--fs-14); color: var(--color-muted); }
+.sf-tag { display: inline-block; margin-left: 0.25rem; padding: 0 0.4rem; border: 1px solid var(--color-muted); border-radius: 0.25rem; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.04em; text-transform: none; color: var(--color-muted); }
 .sf-map { border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent); border-radius: 0.75rem; padding: 0.75rem 1rem; }
 .sf-map > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .sf-map > summary:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .sf-map-scroll { overflow-x: auto; margin-top: 0.5rem; }
-.sf-map table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.sf-map table { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
 .sf-map th, .sf-map td { text-align: left; padding: 0.375rem 0.5rem; border-bottom: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); vertical-align: top; }
-.sf-map thead th { color: var(--color-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.sf-preview { border: 1px dashed var(--color-muted); border-radius: 0.5rem; padding: 0.75rem 1rem; display: grid; gap: 0.25rem; font-size: 0.875rem; color: var(--color-text); }
-.sf-preview-t { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); }
+.sf-map thead th { color: var(--color-muted); font-size: var(--fs-12); text-transform: uppercase; letter-spacing: 0.04em; }
+.sf-preview { border: 1px dashed var(--color-muted); border-radius: 0.5rem; padding: 0.75rem 1rem; display: grid; gap: 0.25rem; font-size: var(--fs-14); color: var(--color-text); }
+.sf-preview-t { font-size: var(--fs-12); text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted); }
 .sf-eng { text-align: center; }
-.sf-mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8125rem; }
-.sf-big { font-family: var(--font-title); font-size: 1.25rem; }
+.sf-mono { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-14); }
+.sf-big { font-family: var(--font-title); font-size: var(--fs-20); }
 .sf-img-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-start; padding: 0.75rem; border: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); border-radius: 0.5rem; }
 .sf-thumb { width: 7rem; flex: none; border-radius: 0.375rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); }
 .sf-thumb img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-.sf-btn { min-height: 44px; padding: 0 1rem; border-radius: 0.5rem; border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent); color: var(--color-accent); background: transparent; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.sf-btn { min-height: 44px; padding: 0 1rem; border-radius: 0.5rem; border: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent); color: var(--color-accent); background: transparent; font-size: var(--fs-14); font-weight: 500; cursor: pointer; }
 .sf-btn:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
 .sf-btn:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
 .sf-prev-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; }
 .sf-prev-fig { margin: 0; }
 .sf-prev-fig img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 0.375rem; border: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); }
-.sf-prev-fig figcaption { margin-top: 0.25rem; font-size: 0.75rem; color: var(--color-muted); }
+.sf-prev-fig figcaption { margin-top: 0.25rem; font-size: var(--fs-12); color: var(--color-muted); }
 .sf-sum { white-space: pre-line; }
 </style>

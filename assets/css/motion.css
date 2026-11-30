@@ -1,0 +1,12 @@
+/* ─── Mouvement : une seule courbe, deux tempos (28/11/2026) ───
+   CSS global (accueil compris, comme fonts.css) : toutes les transitions du site passent par ces jetons.
+   --ease    : courbe de référence (départ franc, arrivée douce), la même pour l'interface et les scènes ;
+   --t-ui    : boutons, liens, cartes, jalons (survol, focus, appui) : plage 180–240 ms ;
+   --t-scene : apparitions, fondus de contenu, entrées de scène : plage 600–900 ms.
+   Les animations continues (rotation, pulsation) gardent leur propre rythme. Sous prefers-reduced-motion,
+   les règles existantes coupent transitions et animations. Détails : docs/02-direction-artistique.md. */
+:root {
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-ui: 200ms;
+  --t-scene: 750ms;
+}

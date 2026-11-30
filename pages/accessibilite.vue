@@ -74,7 +74,7 @@ usePageSeo({
 </template>
 
 <style scoped>
-.legal h2 { font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin: 2.25rem 0 .75rem; }
+.legal h2 { font-size: var(--fs-20); font-weight: 700; color: var(--color-text); margin: 2.25rem 0 .75rem; }
 .legal p { color: var(--color-text); opacity: .85; line-height: 1.7; margin-bottom: .75rem; }
 .legal ul { list-style: disc; padding-left: 1.25rem; color: var(--color-text); opacity: .85; line-height: 1.7; }
 .legal li { margin-bottom: .4rem; }

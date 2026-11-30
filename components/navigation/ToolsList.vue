@@ -45,14 +45,14 @@ function toggleScene() { isPaused.value = !isPaused.value; }
 .tools { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 8px; }
 .tool {
   display: grid; grid-template-columns: 22px 1fr auto; align-items: center; column-gap: 14px; width: 100%; min-height: 48px; padding: 6px 12px;
-  border-radius: 12px; text-align: left; color: var(--color-text); font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.02em;
+  border-radius: 12px; text-align: left; color: var(--color-text); font-family: var(--font-mono); font-size: var(--fs-14); letter-spacing: 0.02em;
 }
-.field-d { margin: 0; padding: 0 12px 6px 48px; font-size: 12px; line-height: 1.4; color: var(--color-muted); }
+.field-d { margin: 0; padding: 0 12px 6px 48px; font-size: var(--fs-12); line-height: 1.4; color: var(--color-muted); }
 .tool:hover { background: color-mix(in srgb, var(--color-accent) 9%, transparent); }
 .tool svg { color: var(--color-accent); }
 /* interrupteur : l'état est porté par aria-pressed, la forme le montre aussi */
 .switch { position: relative; width: 40px; height: 22px; border-radius: 999px; border: 1.5px solid var(--color-muted); }
-.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--color-muted); transition: transform 0.2s, background 0.2s; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--color-muted); transition: transform var(--t-ui) var(--ease),background var(--t-ui) var(--ease); }
 .tool[aria-pressed="true"] .switch { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
 .tool[aria-pressed="true"] .switch::after { transform: translateX(18px); background: var(--color-accent); }
 @media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }

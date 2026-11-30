@@ -60,7 +60,7 @@ function formatDate(value: string) {
             v-for="cat in categories"
             :key="cat"
             :class="[
-              'px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-200',
+              'px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-(--t-ui)',
               activeFilter === cat
                 ? 'bg-[var(--color-accent)] text-[var(--color-bg)] border-[var(--color-accent)]'
                 : 'bg-transparent text-[var(--color-muted)] border-[var(--color-accent)]/20 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-accent)]',
@@ -91,19 +91,19 @@ function formatDate(value: string) {
                   :alt="article.title"
                   width="800"
                   height="450"
-                  class="w-full h-40 object-cover transition-transform duration-500 group-hover:scale-105"
+                  class="w-full h-40 object-cover transition-transform duration-(--t-ui) group-hover:scale-105"
                 />
               </div>
 
               <div class="p-5 flex flex-col gap-3 flex-1">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <span
-                    :class="['inline-flex items-center gap-1 text-[12px] font-bold px-2.5 py-1 rounded-full', categoryClass(article.category)]"
+                    :class="['inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full', categoryClass(article.category)]"
                   >
                     <component :is="categoryIcon(article.category)" :size="11" aria-hidden="true" />
                     {{ article.category }}
                   </span>
-                  <time :datetime="article.date" class="text-[12px] text-[var(--color-muted)] font-mono">
+                  <time :datetime="article.date" class="text-xs text-[var(--color-muted)] font-mono">
                     {{ formatDate(article.date) }}
                   </time>
                 </div>

@@ -8,7 +8,7 @@ defineProps<{
 <template>
   <span
     :class="[
-      'inline-block text-[12px] font-medium px-2.5 py-0.5 rounded-full border transition-colors',
+      'inline-block text-xs font-medium px-2.5 py-0.5 rounded-full border transition-colors',
       variant === 'featured'
         ? 'bg-[var(--color-accent)]/10 text-[var(--color-text)] border-[var(--color-accent)]/40'
         : 'bg-[var(--color-surface)] text-[var(--color-muted)] border-[var(--color-accent)]/15',

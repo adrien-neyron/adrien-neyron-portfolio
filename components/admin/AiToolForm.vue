@@ -124,7 +124,7 @@ function onSubmit() {
 <style scoped>
 .admin-label {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--fs-12);
   font-weight: 600;
   color: var(--color-muted);
   margin-bottom: 0.25rem;
@@ -138,9 +138,9 @@ function onSubmit() {
   border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
   background: color-mix(in srgb, var(--color-surface) 60%, transparent);
   color: var(--color-text);
-  font-size: 0.875rem;
+  font-size: var(--fs-14);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color var(--t-ui) var(--ease);
 }
 .admin-input:focus {
   border-color: var(--color-accent);

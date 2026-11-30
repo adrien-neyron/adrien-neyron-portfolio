@@ -374,6 +374,18 @@ Inter (text), Cordée Serif = Cormorant Garamond 500/600 roman + italic (heading
 ### Heading structure (28/11/2026)
 One h1 per view; home outline = narrative (h1 cap → h2 atelier → h2 réalisations → h2 parcours → h2 prochaine cordée, contents in h3, dialogs h2). No empty heading in the HTML: `#scT` « Étape du parcours » (now an **h3** under `#h-map`), `#toolT` « Fiche », `#toolPh` « Prestations », `#dlgT` « Informations » (JS still overwrites them). The hidden « Mes instruments » block uses `p.eq-b-t` / `p.lab-h` instead of h2/h3 (`applyLoopContent` swaps `<p class="eq-b-t">`). Details: `docs/ecran-accueil-corde.md`.
 
+### Motion tokens and micro-interactions (28/11/2026)
+`assets/css/motion.css` (global): `--ease: cubic-bezier(.2,.7,.2,1)` (the only easing), `--t-ui: 200ms` (UI 180–240), `--t-scene: 750ms` (scenes 600–900). Every `transition:` uses them (≤ 400 ms → `--t-ui`, > 400 ms → `--t-scene`; delays, `0s`, `linear`, `--wf-t` kept); Tailwind `@theme` defaults and `--ease-*` point to them. Home buttons share a `:where()` layer at the end of `loop.source.css`: same transition, **press = `translate: 0 1px`**, focus outline 3 px `--focus` when the component has none; pages: same press on buttons (`main.css`). New transitions must use the tokens. Details: `docs/02-direction-artistique.md`.
+
+### Type scale and font roles (28/11/2026)
+`assets/css/type.css` (global): scale 12 / 14 / 16 / 20 / 28 / 44 / 72 px as `--fs-12` … `--fs-72` (rem; 20–72 fluid `clamp()` 360 → 1440 px); every CSS font size and Tailwind size (`@theme` in `main.css`) maps to a step — no size outside the scale (11 px micro-labels became 12). Roles: `--sans` Inter for reading, `--serif` Cordée Serif for headings, `--mono` JetBrains Mono **only for labels, data and buttons**; the home `body` is now Inter (was mono), mono is set explicitly where needed. Details: `docs/02-direction-artistique.md`.
+
+### 8 px spacing grid and map alignment (29/11/2026)
+Home margins / paddings / gaps are multiples of 8 (2–5 px → 4 as a half-step inside pills; hairlines < 2 px and **negative margins untouched** — they are centering offsets, e.g. `-22px` for a 44 px target). Map: title block at 72 px from the top, 8 px between eyebrow, title and Km · D+; the stop card is top-aligned with the eyebrow (72 px) from 1200 px, starts below the counter (192 px) from 900 to 1199 px (no overlap), height capped above the bottom band. Pages keep Tailwind's 4 px step for now. Details: `docs/02-direction-artistique.md`.
+
+### 01 → 02 « the needle sets the heading » (30/11/2026)
+Scroll-driven, reversible: the needle leaves the mouse and turns to 090° E (side where L'atelier appears; `updateCompass`, desktop p .035 → .095, phone .02 → .07), dial shows « 02 L'ATELIER » once locked, cardinal snapping stops; back to north at p .18 → .205 (required by the dive). `--pan` slides the hero text left (staggered) and drifts the photo; `--pin` brings L'atelier in from the right element by element (CSS at the end of `loop.source.css`); desktop texts overlap (no empty moment). A stop inside the passage completes the move in the scroll direction (asymmetric zone, interruptible). Static view / reduced motion / Terrain: nothing moves. Details: `docs/ecran-accueil-corde.md`.
+
 ### One drop design (19/11/2026)
 All slow-motion drops share the hero teardrop shape (`tearGeo`) and the hero water material (refraction, Fresnel, highlight); the rain volume renders its drops within 70 units as instanced teardrops (`RV.im`) during slow motion, streaks otherwise. Details: `docs/admin-boucle.md`.
 

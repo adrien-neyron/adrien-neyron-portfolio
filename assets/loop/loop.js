@@ -107,7 +107,7 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
-let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let panKey='';let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -924,6 +924,8 @@ function updateCompass(p,dt){
       else if(tNow-ptr.t<4&&!paused)target=-Math.atan2(ptr.x-(DIAL.r>5?DIAL.cx:LAY.cx),-(ptr.y-(DIAL.r>5?DIAL.cy:LAY.cy)));
     }
   }
+  {const sp=LAY.sx>0&&!staticMode,cap=reduce||staticMode||p>=.5?0:ease(sp?sm(.035,.095,p):sm(.02,.07,p))*(1-ease(sm(.18,.205,p)));   /* 01 → 02 (30/11/2026) : l'aiguille quitte la souris et pivote vers l'est, côté où arrive L'atelier ; elle revient au nord avant la plongée (la trace de la carte part sous son pivot) */
+   if(cap>0)target=lerp(target,-Math.PI/2,cap)}
   if(aimKey&&HOT[aimKey])target=-HOT[aimKey].b*Math.PI/180;
   else if(toolAim>=0&&TOOLS[toolAim])target=-TOOLS[toolAim].a*Math.PI/180;
   if(!loaded){   // vitesse : part de celle de l'aiguille HTML (2π/1,7 s) puis monte en douceur vers celle du chargement (pas de coup d'accélérateur au relais)
@@ -934,7 +936,7 @@ function updateCompass(p,dt){
   }
   needle.rotation.z=nRot+(loaded&&!paused?Math.sin(tNow*2.1)*.018:0);
   drawReadout(((-nRot*180/Math.PI)%360+360)%360);   // lecture sans le léger tremblement de l'aiguille (sinon les chiffres clignotent)
-  {const st=p>.989?0:p>.5?4:p<CSP?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
+  {const st=p>.989?0:p>.5?4:p<(LAY.sx>0&&!staticMode?.095:.07)?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
   const zi=sm(.2,.30,p),scl=p<.5?lerp(1,4.6,zi):lerp(4.6,1,sm(.95,1,p));
   const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):0)):0;
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
@@ -2624,8 +2626,12 @@ function draw(p,dt){
   veilSet(p);
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
-  document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.075,.10,p):0):Math.max(1-sm(.04,.08,p),sm(.96,1,p));
-  head2.style.opacity=split?trap(p,.105,.125,.19,.20):trap(p,.08,.11,.24,.28);
+  document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.065,.10,p):0):Math.max(1-sm(.04,.075,p),sm(.96,1,p));
+  head2.style.opacity=split?trap(p,.09,.125,.19,.20):trap(p,.075,.105,.24,.28);
+  /* 01 → 02 « l'aiguille donne le cap » (30/11/2026) : --pan (0 premier écran → 1 L'atelier) fait glisser l'accroche vers la gauche et dériver la photo,
+     --pin fait entrer L'atelier par la droite, élément par élément (CSS, fin de loop.source.css). Suit le défilement, réversible ; rien sous mouvement réduit ni en vue statique. */
+  {const mv=!staticMode&&!reduce&&p<.5,pan=mv?(split?sm(.06,.125,p):sm(.03,.105,p)):0,pin=mv?(split?sm(.09,.125,p):sm(.075,.105,p)):1,pk=pan.toFixed(3)+'|'+pin.toFixed(3);
+   if(pk!==panKey){panKey=pk;root.style.setProperty('--pan',pan.toFixed(3));root.style.setProperty('--pin',pin.toFixed(3))}}
   /* L'atelier en deux temps (20/11/2026, demande d'Adri) : les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB) avec
      les outils reliés aux boutons de la montre ; la carte des outils, le fil et les boutons n'arrivent qu'au second temps (eqVis) */
   /* Apparition des offres (23/11/2026, revue « animations et micro-interactions ») : après la migration du compas (hkMove ≥ .95 sur grand écran)
@@ -3083,7 +3089,7 @@ function placeHot(p){
   {const on=vis1>.5&&!staticMode&&!TOUR.on&&DIAL.r>5,d=Math.max(44,DIAL.r*.42);   // centre du cadran : déclencheur de la visite guidée
    dialGo.style.left=DIAL.cx.toFixed(1)+'px';dialGo.style.top=DIAL.cy.toFixed(1)+'px';dialGo.style.width=dialGo.style.height=d.toFixed(1)+'px';
    dialGo.style.visibility=on||dialGo.classList.contains('fire')?'visible':'hidden'}
-  sectorOn=loaded&&vis1>.5&&!staticMode;if(ptrIn||sectorKey)updateSector();
+  sectorOn=loaded&&vis1>.5&&!staticMode&&(reduce||p<(LAY.sx>0?.035:.02));if(ptrIn||sectorKey)updateSector();   /* 30/11/2026 : l'aimantage aux points cardinaux s'arrête dès que l'aiguille prend le cap de L'atelier (sinon la carte « Ouest » s'ouvrait en plein passage) */
   if(!sectorOn&&(aimKey||pinnedKey||hoverKey)){pinnedKey=hoverKey=sectorKey=null;document.body.style.cursor='';refreshAim();if(hotEls.includes(document.activeElement))document.activeElement.blur()}   // étape suivante (zones masquées) : la carte se ferme toujours, même épinglée ou ouverte au clavier
   if(hintState===0&&loaded&&vis1>.95&&!staticMode){hintState=1;hotEls.find(b=>b.dataset.k==='e').classList.add('hint');hintT=setTimeout(hintGone,HINT_MS)}
 }
@@ -3321,7 +3327,10 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
  const blocked=()=>reduce||staticMode||!loaded||TOUR.on||cine||touching||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open');
  function check(){
    if(blocked())return;const m=maxScroll(),y=scrollY;if(y>m*.97)return;   // fin de boucle : pas d'aimant, le reboucle garde la main
-   if(!sdir)return;let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
+   if(!sdir)return;
+   {const pz=warp(clamp(y/Math.max(1,m))),z=LAY.sx>0?[.055,sdir>0?.125:.11]:[.03,sdir>0?.105:.10];   /* 01 → 02 (30/11/2026) : arrêté au milieu du passage (aiguille à mi-cap, L'atelier à moitié entré), on termine le mouvement dans le sens du geste */
+    if(pz>z[0]&&pz<z[1]){const tp=sdir>0?.135:0,d=Math.abs(unwarp(tp)*m-y);cinematicTo(tp,Math.round(clamp(320+d*.4,360,700)),'out');return}}
+   let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
    if(best==null||bd<2||bd>SNAP_R*innerHeight)return;
    cinematicTo(best,Math.round(clamp(260+bd*.5,300,650)),'out')}
  addEventListener('scroll',()=>{const y=scrollY;if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});

@@ -76,14 +76,14 @@ const { difficultyLabel, difficultyClass } = useDifficultyBadge();
         alt=""
         width="800"
         height="450"
-        class="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-105"
+        class="w-full h-48 object-cover transition-transform duration-(--t-ui) group-hover:scale-105"
       />
       <!-- Étiquette GPS : lieu du sentier (information aussi présente sur la fiche) -->
       <span v-if="gpsLabel" class="gps-tag absolute bottom-3 left-3">{{ gpsLabel }}</span>
       <!-- Difficulty badge -->
       <span
         v-if="difficulty"
-        :class="['absolute z-[2] top-3 right-3 text-[12px] font-bold px-2.5 py-1 rounded-full', difficultyClass(difficulty)]"
+        :class="['absolute z-[2] top-3 right-3 text-xs font-bold px-2.5 py-1 rounded-full', difficultyClass(difficulty)]"
       >
         {{ difficultyLabel(difficulty) }}
       </span>
@@ -96,12 +96,12 @@ const { difficultyLabel, difficultyClass } = useDifficultyBadge();
           <component :is="headingTag" class="font-bold text-[var(--color-text)] text-base leading-snug">{{ title }}</component>
           <span
             v-if="status"
-            :class="['text-[12px] font-semibold px-2 py-0.5 rounded-full shrink-0', statusClass[status]]"
+            :class="['text-xs font-semibold px-2 py-0.5 rounded-full shrink-0', statusClass[status]]"
           >
             {{ status }}
           </span>
         </div>
-        <p v-if="stage" class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--color-muted)] mt-1">{{ stage }}</p>
+        <p v-if="stage" class="font-mono text-xs uppercase tracking-[0.08em] text-[var(--color-muted)] mt-1">{{ stage }}</p>
         <p class="text-xs font-medium text-[var(--color-accent)] mt-0.5">{{ role }}</p>
         <p v-if="tagline" class="text-xs text-[var(--color-muted)] italic mt-1">{{ tagline }}</p>
       </div>
@@ -131,7 +131,7 @@ const { difficultyLabel, difficultyClass } = useDifficultyBadge();
         />
         <span
           v-if="technologies.length > 4"
-          class="text-[12px] px-2 py-0.5 rounded-full bg-[var(--color-surface)] text-[var(--color-muted)]"
+          class="text-xs px-2 py-0.5 rounded-full bg-[var(--color-surface)] text-[var(--color-muted)]"
         >
           +{{ technologies.length - 4 }}
         </span>

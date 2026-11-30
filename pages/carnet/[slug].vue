@@ -134,20 +134,20 @@ const renderedContent = computed(() => {
    (assets/css/main.css) plutôt que sur un plugin Tailwind Typography. */
 .carnet-prose :deep(h2) {
   font-family: var(--font-title);
-  font-size: 1.5rem;
+  font-size: var(--fs-28);
   color: var(--color-text);
   margin-top: 2.5rem;
   margin-bottom: 1rem;
 }
 .carnet-prose :deep(h3) {
   font-family: var(--font-title);
-  font-size: 1.2rem;
+  font-size: var(--fs-20);
   color: var(--color-text);
   margin-top: 2rem;
   margin-bottom: 0.75rem;
 }
 .carnet-prose :deep(p) {
-  font-size: 0.95rem;
+  font-size: var(--fs-16);
   line-height: 1.75;
   color: color-mix(in srgb, var(--color-text) 85%, transparent);
   margin-bottom: 1.25rem;
@@ -156,7 +156,7 @@ const renderedContent = computed(() => {
 .carnet-prose :deep(ol) {
   margin: 0 0 1.25rem 1.25rem;
   color: color-mix(in srgb, var(--color-text) 85%, transparent);
-  font-size: 0.95rem;
+  font-size: var(--fs-16);
   line-height: 1.75;
 }
 .carnet-prose :deep(ul) { list-style: disc; }

@@ -257,5 +257,5 @@ onMounted(fetchStages);
 /* Repère de dépose : trait épais (pas la couleur seule) au-dessus ou au-dessous de la ligne visée */
 .stage-row.is-drop { box-shadow: 0 4px 0 0 var(--color-accent); }
 .stage-row.is-drop.is-before { box-shadow: 0 -4px 0 0 var(--color-accent); }
-@media (prefers-reduced-motion: no-preference) { .stage-row { transition: box-shadow 0.15s, opacity 0.15s; } }
+@media (prefers-reduced-motion: no-preference) { .stage-row { transition: box-shadow var(--t-ui) var(--ease),opacity var(--t-ui) var(--ease); } }
 </style>

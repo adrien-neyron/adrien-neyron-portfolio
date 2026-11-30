@@ -74,8 +74,8 @@ usePageSeo({
 </template>
 
 <style scoped>
-.legal h2 { font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin: 2.25rem 0 .75rem; }
-.legal h3 { font-size: 1rem; font-weight: 600; color: var(--color-text); margin: 1.25rem 0 .4rem; }
+.legal h2 { font-size: var(--fs-20); font-weight: 700; color: var(--color-text); margin: 2.25rem 0 .75rem; }
+.legal h3 { font-size: var(--fs-16); font-weight: 600; color: var(--color-text); margin: 1.25rem 0 .4rem; }
 .legal p { color: var(--color-text); opacity: .85; line-height: 1.7; margin-bottom: .75rem; }
 .legal a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
 </style>
