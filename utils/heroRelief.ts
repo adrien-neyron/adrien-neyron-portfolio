@@ -158,7 +158,16 @@ export function initHeroRelief(): Cleanup {
     kick()
   }
   function off() { m.ts = 0; kick() }
-  const idle = setInterval(() => { if (m.ts && performance.now() - lastMove > 2500) off() }, 800)   // curseur immobile : la lumière s'éteint doucement
+  /* 01/12/2026 (fluidité) : photo cachée (on a quitté le premier écran) → le canvas est retiré (.on) puis réduit à 1 × 1 (mémoire GPU libérée) ;
+     photo de retour → il est redessiné à sa taille puis réaffiché. La photo CSS dessous est identique au repos : rien ne se voit. */
+  let released = false
+  const idle = setInterval(() => {
+    if (m.ts && performance.now() - lastMove > 2500) off()   // curseur immobile : la lumière s'éteint doucement
+    if (!ready || dead || raf) return
+    const vis = photoVisible()
+    if (!vis && !released) { released = true; cv.classList.remove('on'); setTimeout(() => { if (released) { cv.width = cv.height = 1 } }, 800) }
+    else if (vis && released) { released = false; draw(); cv.classList.add('on') }
+  }, 800)
 
   function load() {
     const u = url(host!)

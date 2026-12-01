@@ -117,6 +117,11 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
+/* Taille des éléments en cache (01/12/2026, fluidité) : lire clientWidth / clientHeight à chaque image, entre deux écritures de styles, forçait un recalcul
+   complet de la mise en page (≈ 10 % du temps pendant le défilement). sz(el) lit une fois puis suit la taille par ResizeObserver. Les fonctions de
+   redimensionnement gardent leur lecture directe (elles s'exécutent avant que l'observateur ne se mette à jour). */
+const SZ=new WeakMap(),SZRO=typeof ResizeObserver!=='undefined'?new ResizeObserver(es=>{for(const e of es){const r=e.contentRect;SZ.set(e.target,[r.width,r.height])}}):null;
+function sz(el){let v=SZ.get(el);if(!v){v=[el.clientWidth,el.clientHeight];if(SZRO){SZ.set(el,v);SZRO.observe(el)}}return v}
 let poutKey='',panKey='',mapCardOK=true,mapArrK=1,bivArr=false,lastP45=0;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
@@ -343,6 +348,7 @@ function setCompassQuality(){if(renderer)renderer.setPixelRatio(Math.min(deviceP
 function applyQuality(){
   document.body.dataset.q=String(QC.tier);
   setCompassQuality();PARC.setQuality();SHOE.setQuality(QC.tier);CAMP.setQuality(QC.tier);sizeAurora();
+  try{for(let i=0;i<4;i++)if(gpuZz[i])GPU_SLEEP[i]()}catch(e){}   // 01/12/2026 : setQuality redimensionnait aussi les scènes en veille (carte cachée revenue à 1440 × 900)
 }
 function sizeAurora(){
   const q=[.6,.4,.3][QC.tier];
@@ -657,6 +663,7 @@ function edgeIn(pt,poly){   // distance au bord du polygone si le point est deda
   return inside?d:-1}
 function shadeDraw(k){
   if(!shadeCv)return;
+  if(k<.01||staticMode){if(shadeOn){shadeX.setTransform(1,0,0,1,0,0);shadeX.clearRect(0,0,shadeCv.width,shadeCv.height);shadeOn=false;shadeKey=''}if(shadeCv.width>1){shadeCv.width=shadeCv.height=1;shadeKey=''}return}   /* 01/12/2026 (fluidité) : ombre éteinte (partout sauf au premier écran) : plus de lecture de mise en page à chaque image, canvas libéré (retaillé au retour) */
   const R=hphotoEl.getBoundingClientRect(),W=Math.round(R.width),H=Math.round(R.height),dpr=1;   // effet : DPR 1 (27/11/2026)
   if(!W||!H)return;
   if(shadeCv.width!==Math.round(W*dpr)||shadeCv.height!==Math.round(H*dpr)){shadeCv.width=Math.round(W*dpr);shadeCv.height=Math.round(H*dpr);shadeKey=''}
@@ -1494,11 +1501,11 @@ const SHOE=(()=>{
   const closeP=new THREE.Vector3(1.83,2.7,4.83),closeQ=new THREE.Quaternion(),cq=new THREE.Quaternion();let closeK=1,closeFov=18,closeY=1.2;
   function closeUp(k,L,y){closeK=clamp(k);closeY=y>0?y:1.2;if(L){closeP.fromArray(L.p);closeQ.fromArray(L.q);closeFov=L.fov}}
   const mxx=()=>reduce?0:mx,myy=()=>reduce?0:my;
-  function toScreen(x,y,z){tmpV.set(x,y,z).project(cam);return [(tmpV.x*.5+.5)*cv.clientWidth,(-tmpV.y*.5+.5)*cv.clientHeight]}
+  function toScreen(x,y,z){tmpV.set(x,y,z).project(cam);return [(tmpV.x*.5+.5)*sz(cv)[0],(-tmpV.y*.5+.5)*sz(cv)[1]]}
   /* zones tactiles : moitié gauche et moitié droite de la flaque */
   function layoutZones(){}   // zones de la flaque retirées le 01/12/2026 (gardée vide : appelée par la boucle)
   /* ligne d'eau (26/11/2026, « bascule du miroir ») : bord lointain de la flaque à l'écran (charnière où la carte se renverse), profondeur et largeur de la flaque */
-  function horizon(D){if(!ok)return null;cam.updateMatrixWorld();cam.getWorldDirection(tmpV);tmpV.y=0;if(tmpV.lengthSq()<1e-6)return null;tmpV.normalize();tmpV.set(cam.position.x+tmpV.x*D,0,cam.position.z+tmpV.z*D).project(cam);return (-tmpV.y*.5+.5)*cv.clientHeight}   // évaporation (01/12/2026) : ligne d'horizon du sol à l'écran
+  function horizon(D){if(!ok)return null;cam.updateMatrixWorld();cam.getWorldDirection(tmpV);tmpV.y=0;if(tmpV.lengthSq()<1e-6)return null;tmpV.normalize();tmpV.set(cam.position.x+tmpV.x*D,0,cam.position.z+tmpV.z*D).project(cam);return (-tmpV.y*.5+.5)*sz(cv)[1]}   // évaporation (01/12/2026) : ligne d'horizon du sol à l'écran
   function waterline(){if(!ok)return null;cam.updateMatrixWorld();const F=toScreen(0,0,-RZ),N=toScreen(0,0,RZ),L=toScreen(-RX,0,0),R=toScreen(RX,0,0);return {y:F[1],d:Math.max(20,N[1]-F[1]),w:Math.max(40,R[0]-L[0]),x:(L[0]+R[0])/2}}
   /* goutte jumelle (27/11/2026) : la goutte héroïne de la carte continue ici et tombe au centre de la flaque. Même géométrie, même shader et mêmes valeurs
      que la goutte de la carte (PARC.heroLink), posée au même endroit ramené à l'échelle de la flaque : au fondu, elles coïncident. La réfraction voit le fond
@@ -1520,7 +1527,7 @@ const SHOE=(()=>{
     if(hPrev>.02&&y>=0&&y<=.02&&!reduce)impact(0,0,1.25);
     hPrev=y}
   function screenToWorld(cx,cy){
-    cam.updateMatrixWorld();const w=cv.clientWidth,h=cv.clientHeight;
+    cam.updateMatrixWorld();const w=sz(cv)[0],h=sz(cv)[1];
     ray.setFromCamera(new THREE.Vector2(cx/w*2-1,-(cy/h)*2+1),cam);
     const pt=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,pt))return null;
     const q=Math.hypot(pt.x/RX,pt.z/RZ);if(q>.92){pt.x*=.92/q;pt.z*=.92/q}return pt;
@@ -2048,7 +2055,7 @@ const CAMP=(()=>{
   }
   function ensure(){if(ok||failed)return;try{init();resize();setQuality(QC.tier)}catch(e){failed=true;ok=false;console.warn('[boucle] scène 3D indisponible :',e&&e.message)}}
   const _hz=new THREE.Vector3();
-  function horizon(D){if(!ok)return null;cam.updateMatrixWorld();cam.getWorldDirection(_hz);_hz.y=0;if(_hz.lengthSq()<1e-6)return null;_hz.normalize();_hz.set(cam.position.x+_hz.x*D,0,cam.position.z+_hz.z*D).project(cam);return (-_hz.y*.5+.5)*cv.clientHeight}
+  function horizon(D){if(!ok)return null;cam.updateMatrixWorld();cam.getWorldDirection(_hz);_hz.y=0;if(_hz.lengthSq()<1e-6)return null;_hz.normalize();_hz.set(cam.position.x+_hz.x*D,0,cam.position.z+_hz.z*D).project(cam);return (-_hz.y*.5+.5)*sz(cv)[1]}
   function resize(){
     if(!ok)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     renderer.setSize(w,h,false);cam.aspect=w/h;
@@ -2223,7 +2230,7 @@ function drawFlights(ctx){
 }
 function drawPuddle(l,dt,still){
   const ctx=px;if(!SHOE.ready()||flights.length||pcDirty){ctx.clearRect(0,0,PW,PH);pcDirty=flights.length>0}   /* avec la 3D, la surcouche 2D ne porte que les traînées des clics : effacée seulement quand il y a quelque chose à effacer (27/11/2026, charge GPU) */
-  SHOE.ensure();const three=SHOE.ready();
+  SHOE.ensure();const three=SHOE.ready();if(three&&waterCv.width>2){waterCv.width=waterCv.height=2}   // 01/12/2026 : l'eau 2D de repli, dimensionnée avant le chargement de la 3D, est libérée dès que la flaque 3D est prête
   const dc=charte==='expe'?(theme==='dark'?'255,237,229':'255,255,255'):(theme==='dark'?'157,176,176':'47,93,107');
   const phi=l*8,fr=phi-Math.floor(phi),si=Math.floor(phi);
   const x=shoeX(l);lastL=l;
@@ -2531,7 +2538,7 @@ const EVAP=(()=>{
   const cv=[$('#evap3'),$('#evap4')].map(c=>c?{c,x:c.getContext('2d'),w:0,h:0,on:false}:null);
   let ridge=null,rKey='',spr=null,sKey='',mxS=0,acc=0,accP=0;const P=[],PMAX=220;
   const seed=s0=>{let s=s0;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
-  function fit(o){const w=o.c.clientWidth,h=o.c.clientHeight;if(o.w!==w||o.h!==h){o.w=w;o.h=h;o.c.width=Math.max(1,w);o.c.height=Math.max(1,h)}}
+  function fit(o){const w=sz(o.c)[0],h=sz(o.c)[1];if(o.w!==w||o.h!==h){o.w=w;o.h=h;o.c.width=Math.max(1,w);o.c.height=Math.max(1,h)}}
   function buildRidge(w,L){
     /* forêt de sapins : posée sur des collines (relief lent), sapins fins et irréguliers (4 étages de branches tombantes), bosquets et clairières ; deux
        rangées (la plus lointaine plus pâle, noyée dans la brume) ; les sources de vapeur sont choisies dans quelques bosquets (colonnes) */
@@ -3096,7 +3103,7 @@ const _pv=THREE_OK?new THREE.Vector3():null,_pw=THREE_OK?new THREE.Vector3():nul
 function placeHot(p){
   if(aimKey){const D=57.3,ry=clamp(stand.rotation.y*D*.6,-16,16),rx=clamp(-stand.rotation.x*D*.6,-12,12);   // infobulle holographique : elle pivote avec le cadran (orientation atténuée pour rester lisible) ; le reflet suit la souris
     tip.style.setProperty('--ry',ry.toFixed(1)+'deg');tip.style.setProperty('--rx',rx.toFixed(1)+'deg');tip.style.setProperty('--sx',(50+tiltS.x*40).toFixed(1)+'%')}
-  const w=cv.clientWidth,h=cv.clientHeight,vis1=loaded?(p<.5?(1-sm(CSP-.02,CSP,p))*(1-clamp(hkMove*8)):sm(.98,1,p)):0;   // (23/11/2026) et dès que le compas glisse vers la gauche : plus de carte des points cardinaux pendant le déplacement   // les zones du cadran ne sont plus disponibles dès que les boutons du boîtier apparaissent
+  const w=sz(cv)[0],h=sz(cv)[1],vis1=loaded?(p<.5?(1-sm(CSP-.02,CSP,p))*(1-clamp(hkMove*8)):sm(.98,1,p)):0;   // (23/11/2026) et dès que le compas glisse vers la gauche : plus de carte des points cardinaux pendant le déplacement   // les zones du cadran ne sont plus disponibles dès que les boutons du boîtier apparaissent
   stand.updateMatrixWorld(true);
   hotEls.forEach(b=>{
     const H=HOT[b.dataset.k];
@@ -3211,7 +3218,8 @@ function cardReveal(i,dt){
   return REV[i];
 }
 function placePush(p){
-  const w=cv.clientWidth,h=cv.clientHeight,vis=loaded?eqVis(p):0;
+  if(!ATELIER_TOOLS){if(!placePush.off){placePush.off=true;pushEls.forEach(b=>{b.style.opacity='0';b.style.visibility='hidden'});if(eqWire)eqWire.style.opacity='0'}return}   // 01/12/2026 : étape « Mes instruments » retirée, plus de calcul à chaque image
+  const w=sz(cv)[0],h=sz(cv)[1],vis=loaded?eqVis(p):0;
   stand.updateMatrixWorld(true);
   const pts=[];
   pushEls.forEach((b,i)=>{
@@ -4278,7 +4286,7 @@ const CAIRN_NEXT=.5;   // opacité du cairn suivant (et du précédent, le temps
 const STOP_ZOOM=[1.2,1.2],STOP_D=[70/STOP_ZOOM[0],80/STOP_ZOOM[1]],STOP_H=[26/STOP_ZOOM[0],26/STOP_ZOOM[1]],STOP_SIDE=.35,STOP_LOW=-9/STOP_ZOOM[1];   // 18/11/2026 : caméra 1,2 × plus proche (même angle) : avec la perspective, la stèle paraît ≈ 1,5 × plus grande (mesuré) et devient le seul point focal ; à 1,5 × elle sortait de l'écran sur grand écran   // cadrage aux arrêts : recul [grand écran, téléphone], hauteur, décalage latéral (part du recul) pour la carte de droite, visée plus basse sur téléphone (carte en bas)
 let mWave=null,mWaveStop=-1,stopW=0,curT=0,activeStop=0,hoverIdx=-1,pinnedIdx=-1,focusIdx=-1,ptrIdx=-1,ptr={x:0,y:0,in:false};
 function onPlane(q,o,y){   // point de l'écran (px) -> point du plan horizontal de hauteur y, vu par la caméra de la carte
-  cam.updateMatrixWorld();o.set(q[0]/cv.clientWidth*2-1,1-q[1]/cv.clientHeight*2,.5).unproject(cam).sub(cam.position);return o.multiplyScalar((y-cam.position.y)/o.y).add(cam.position)}
+  cam.updateMatrixWorld();o.set(q[0]/sz(cv)[0]*2-1,1-q[1]/sz(cv)[1]*2,.5).unproject(cam).sub(cam.position);return o.multiplyScalar((y-cam.position.y)/o.y).add(cam.position)}
 const fA=OK?{p:new THREE.Vector3(),t:new THREE.Vector3()}:null,fB=OK?{p:new THREE.Vector3(),t:new THREE.Vector3()}:null,STOP_ARC=18;   // STOP_ARC : hauteur de l'arc entre deux arrêts
 function frameOf(i,o){   // cadrage d'arrêt de l'étape i (position, visée) ; false si l'étape n'a pas de cairn
   const blk=blocks.find(x=>x.stopIdx===i);if(!blk)return false;
@@ -4318,7 +4326,7 @@ function rig(p,dt,snap,intro=0){
   const k=snap||heroW>.02?1:1-Math.exp(-dt*9);   // pendant la goutte héroïne, la caméra colle au cadrage (le défilement est déjà lissé)   // caméra réactive : elle rejoint le cadrage de l'étape en ≈ 0,1 s
   if(intro>.001){
     // début : vue de dessus à hauteur fixe (KAPPA x rayon), centrée sous le cadran ; le champ de vision est celui qui donne au sol la taille du cadran : les courbes de la carte recouvrent celles du verre
-    const e=ease(intro),ok=DIAL.r>5,w=cv.clientWidth,h=cv.clientHeight,hT=KAPPA*RFIN,sP=ok?.98*DIAL.r/RFIN:(h/2)/(hT*Math.tan(baseFov()*Math.PI/360));   // 0,98 : écart d'échelle mesuré entre le disque du cadran et ses courbes
+    const e=ease(intro),ok=DIAL.r>5,w=sz(cv)[0],h=sz(cv)[1],hT=KAPPA*RFIN,sP=ok?.98*DIAL.r/RFIN:(h/2)/(hT*Math.tan(baseFov()*Math.PI/360));   // 0,98 : écart d'échelle mesuré entre le disque du cadran et ses courbes
     const fovT=2*Math.atan((h/2)/(sP*hT))*180/Math.PI;
     const ox=(ok?DIAL.cx:w/2)-w/2,oy=(ok?DIAL.cy:h/2)-h/2,rx=-hd.z,rz=hd.x;
     const tx=C0.x-rx*(ox/sP)+hd.x*(oy/sP),tz=C0.z-rz*(ox/sP)+hd.z*(oy/sP),gy=terrainAt(C0.x,C0.z);
@@ -4564,7 +4572,7 @@ function updateUi(p){
 }
 const _v=OK?new THREE.Vector3():null;
 function placeHolos(){
-  if(!OK)return;const w=cv.clientWidth,h=cv.clientHeight;
+  if(!OK)return;const w=sz(cv)[0],h=sz(cv)[1];
   holos.forEach(el=>{
     if(!el.classList.contains('on'))return;
     const bk=blocks.find(b=>b.stopIdx===+el.dataset.i);if(!bk)return;
@@ -4575,7 +4583,7 @@ function placeHolos(){
 }
 function pick(){
   if(!OK||!ptr.in||!blocks.length){ptrIdx=-1;return}
-  const w=cv.clientWidth,h=cv.clientHeight;
+  const w=sz(cv)[0],h=sz(cv)[1];
   cam.updateMatrixWorld();scene.updateMatrixWorld();
   ray.setFromCamera(new THREE.Vector2(ptr.x/w*2-1,-(ptr.y/h)*2+1),cam);
   const hit=ray.intersectObjects(blocks.filter(b=>b.vis>.1).map(b=>b.mesh),false)[0];   // un cairn masqué ne réagit pas au survol
@@ -4607,6 +4615,7 @@ function ensure(){if(inited||!OK)return;inited=true;initScene();resize();camPos.
 let first=true,lastT=0;
 const s2Head=document.querySelector('#s2 .head'),topHdr=document.querySelector('header.top');
 function textMask(){   // courbes estompées sous le texte (le surtitre, le titre et les km de la scène ; la bande du menu)
+  {const now=performance.now();if(now-(textMask.t||0)<150)return;textMask.t=now}   // 01/12/2026 (fluidité) : trois lectures de mise en page par image → au plus une fois toutes les 150 ms (les rectangles bougent peu)
   const u=mat.uniforms,d=renderer.getPixelRatio(),cr=renderer.domElement.getBoundingClientRect(),H=cr.height*d;u.uFbH.value=H;u.uFe.value=48*d;
   if(s2Head){textMask.r=textMask.r||document.createRange();textMask.r.selectNodeContents(s2Head);const r=textMask.r.getBoundingClientRect(),pad=10;u.uMask.value.set((r.left-cr.left-pad)*d,H-(r.bottom-cr.top+pad)*d,(r.right-cr.left+pad)*d,H-(r.top-cr.top-pad)*d)}   // étendue réelle des lignes de texte (les blocs, eux, prennent toute la largeur)
   u.uHdr.value=topHdr?Math.max(0,(topHdr.getBoundingClientRect().bottom-cr.top)*d):0;

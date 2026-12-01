@@ -97,3 +97,27 @@ Audit : « supprimer les doubles requêtes de chunks et d'image hero (preload/pr
 ## Polices : trois familles, une seule préchargée (28/11/2026)
 
 Avant (mesuré en production) : deux serifs (Cormorant « Cordée Serif » sur l'accueil, DM Serif Display sur les pages, avec un faux gras : h1 en 700 alors que seul le fichier 400 existait), Inter et JetBrains Mono préchargées sur toutes les pages, pas la serif du h1 (sauf l'accueil). Après : Inter + Cordée Serif + JetBrains Mono partout, déclarées une fois (`assets/css/fonts.css`, sous-ensemble latin, `swap`) ; préchargement de la seule serif du h1 (accueil 500 italique, pages 600 droit) ; DM Serif Display retirée (2 fichiers, 34 Ko). Build de production local : chaque fichier téléchargé une fois ; accueil 5 fichiers (Cormorant 500 i / 500 / 600 i, Inter, Mono), `/carnet` et `/contact` 3 fichiers, `/projects` 5. Le fichier Cormorant 600 droit ne sert qu'aux pages (non téléchargé sur l'accueil).
+
+## Fluidité 3D : mesure et corrections (01/12/2026)
+
+Constat rapporté : 10 canvas simultanés, plusieurs en pleine résolution × 2, ≈ 34 fps au repos. **Mesuré** (Chrome, Apple M1, 1440 × 900, facteur d'écran 2, serveur de développement ; trois mesures de 2 s au repos par étape après 8 s de stabilisation, plus un défilement continu du haut en bas à la molette ; profil CPU) :
+
+| | Avant | Après |
+|---|---|---|
+| Repos, 01 le cap | 42–53 fps (à-coups) | 60 fps |
+| Repos, 02 à 05 | 47–60 fps | 60 fps |
+| Défilement continu | 39 fps, 120 images > 33 ms sur 546 | 46 fps, 109 sur 643 |
+| Lectures de mise en page pendant le défilement | ≈ 1,7 s sur 15 s profilées | ≈ 0,5 s |
+
+**Déjà en place** (vérifié) : DPR plafonné à 1,5 pour la 3D (`QDPR`), effets 2D en DPR 1 ; un seul canvas 3D actif par étape, les scènes cachées depuis 1,5 s réduites à 1 × 1 (`gpuSleep`). Les 12 canvas présents sont surtout en veille ou à leur taille par défaut (300 × 150, jamais initialisés). Les 34 fps correspondaient à L'atelier juste après l'arrivée (entrée des cartes, premier chargement de la photo de la table).
+
+**Corrigé** :
+- `placePush` (boutons du compas de « Mes instruments », étape désactivée) écrivait des styles et relisait la mise en page à chaque image : ≈ 13 % du temps de défilement ; arrêt immédiat quand `ATELIER_TOOLS` est faux ;
+- tailles des canvas lues une fois puis suivies par `ResizeObserver` (`sz(el)`) dans les fonctions appelées à chaque image (`placeHot`, `placeHolos`, `rig`, `pick`, `onPlane`, `toScreen`, `horizon`, `screenToWorld`, `waterline`, `fit` de l'évaporation) : 20 lectures forcées en moins par image ; les fonctions de redimensionnement gardent leur lecture directe ;
+- `shadeDraw` (ombre du compas) ne lit plus la mise en page quand l'ombre est éteinte (partout sauf au premier écran) et libère son canvas ;
+- `textMask` (courbes estompées sous le titre de la carte) : trois lectures par image → au plus une toutes les 150 ms ;
+- **veille annulée par la qualité adaptative** : `applyQuality` redimensionnait aussi les scènes en veille (la carte cachée revenait à 1440 × 900) ; elles sont remises en veille aussitôt ;
+- relief de la photo (`utils/heroRelief.ts`) : quand la photo est cachée, le canvas est retiré puis réduit à 1 × 1, redessiné au retour ;
+- eau 2D de repli (`waterCanvas`) : libérée dès que la flaque 3D est prête (elle gardait 1008 × 630).
+
+**Reste** (non traité) : les à-coups du défilement viennent surtout de la compilation des shaders et de l'envoi des textures à la première apparition d'une scène (`getProgramInfoLog`, `texImage2D`) ; piste : précompiler la scène suivante pendant les temps morts (`renderer.compile`). Non mesuré : un laptop moyen réel (la mesure est faite sur M1), le build de production (le serveur de développement est plus lent), un téléphone.
