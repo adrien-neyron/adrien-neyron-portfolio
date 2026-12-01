@@ -692,3 +692,7 @@ Question d'Adri : « je ne suis pas sûr que les micro-interactions au survol ai
 | Navigation d'étape | Le point et l'étiquette du cairn s'allument ; la barre de droite montre les noms | Inchangé ; **non fait** : aperçu de la ligne de parcours qui progresse jusqu'au cairn survolé |
 
 Vérifié : styles calculés au survol (offre : élévation et bordure cuivre ; image : × 1,04 ; curseur flèche sur le bouton d'offre), captures du cairn avant / pendant le survol et de la carte d'offre survolée, 290 tests unitaires. Non vérifié : Safari (masque de la bordure animée, `@property`), écran tactile (pas de survol : rien ne change), sensation à la souris sur ta machine.
+
+## Pied de page : « Back-office (démo) » (01/12/2026)
+
+L'icône clé du pied de page de l'accueil (`.ft-admin`, lien vers `/admin`) s'appelle désormais « Back-office (démo) » au lieu de « Admin » : infobulle (`data-tip`) et nom accessible (`.sr-only`) dans `assets/loop/loop.html`. Le mot « démo » dit au visiteur qu'il peut consulter le back-office en lecture seule (voir `docs/admin-lecture-seule.md`). Les pages n'ont pas de bouton admin visible (`AdminNavButton.vue` n'est utilisé nulle part). Le libellé étant plus long, l'infobulle de cette icône s'ouvre vers la gauche, alignée sur son bord droit (`footer.perma .ico.ft-admin::after`) : dès l'étape 2, le pied de page glisse à droite et l'infobulle centrée sortait de l'écran. Vérifié à 1440 px aux étapes 1, 2 et 4 : l'infobulle reste entière (de 1254 à 1416 px sur 1440).

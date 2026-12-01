@@ -712,6 +712,7 @@ html.loop-on footer.perma .ico{position:relative;justify-content:center;padding:
 html.loop-on footer.perma .ico:hover,html.loop-on footer.perma .ico:focus-visible{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 html.loop-on footer.perma .ico::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translate(-50%,4px);padding:4px 8px;border-radius:6px;background:var(--card);color:var(--fg);font:500 var(--fs-12) 'JetBrains Mono',ui-monospace,monospace;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--t-ui) var(--ease),transform var(--t-ui) var(--ease)}
 html.loop-on footer.perma .ico:hover::after,html.loop-on footer.perma .ico:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+html.loop-on footer.perma .ico.ft-admin::after{left:auto;right:0;transform:translate(0,4px)}html.loop-on footer.perma .ico.ft-admin:hover::after,html.loop-on footer.perma .ico.ft-admin:focus-visible::after{transform:none}   /* 01/12/2026 : « Back-office (démo) » est long et l'icône est au bord droit : l'infobulle s'ouvre vers la gauche (elle était coupée par le bord de l'écran) */
 @media (prefers-reduced-motion:reduce){html.loop-on footer.perma .ico::after{transition:none}}
 
 /* Étapes de la carte : les points sont posés SUR la barre de progression (même axe, même hauteur) ; la pastille de progression les parcourt */

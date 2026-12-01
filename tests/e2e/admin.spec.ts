@@ -7,7 +7,7 @@ test.describe('Admin : visite en lecture seule', () => {
     test(`${path} sans session s'affiche en lecture seule`, async ({ page }) => {
       await page.goto(path)
       // pas de networkidle : sans base en e2e, les listes finissent en erreur après plusieurs secondes
-      await expect(page.getByText('Visite en lecture seule.')).toBeVisible()
+      await expect(page.getByText('Mode démo, lecture seule.')).toBeVisible()
       await expect(page).toHaveURL(new RegExp(`${path}$`))
       await expect(page.getByRole('button', { name: /Enregistrer|Importer|Supprimer/ })).toHaveCount(0)
       await expect(page.getByRole('link', { name: /Nouve(au|l|lle)/ })).toHaveCount(0)

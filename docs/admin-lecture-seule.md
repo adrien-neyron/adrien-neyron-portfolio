@@ -17,7 +17,7 @@
 
 | Écran | Visiteur | Admin |
 |---|---|---|
-| Toutes les pages | bandeau « Visite en lecture seule » | — |
+| Toutes les pages | bandeau « Mode démo, lecture seule » | — |
 | Listes (Projets, Carnet, Outils IA) | lien « Consulter » (cible 44 px) | Modifier / Supprimer / Importer / Nouveau |
 | Fiche (`…/[id]/edit`) | titre « Consulter … », formulaire désactivé | « Modifier … », formulaire actif |
 | Profil | formulaire désactivé | formulaire actif |
@@ -36,3 +36,14 @@ Chaque `components/admin/*Form.vue` accepte `readonly`. Le contenu est envelopp�
 ## Dette d'accessibilité connue (antérieure, admin jamais audité tant qu'il était privé)
 
 Relevée par axe le 2026-10-14, à traiter dans une branche dédiée : pas de `<title>` propre aux pages admin, (corrigé le 22/11/2026 : `<label>` reliés à leurs champs dans tous les formulaires `components/admin/*Form.vue`), contraste du lien actif de la barre latérale (clair) et des encadrés d'erreur rouges (couleur brute `red`), bouton de `/admin/login` en sombre.
+
+## Bandeau « Mode démo, lecture seule » (01/12/2026)
+
+Le bandeau des visiteurs (`layouts/admin.vue`, `section` nommée par son titre `#demo-title`) remplace « Visite en lecture seule ». Il dit au client ce qu'il regarde et quoi tester :
+
+> **Mode démo, lecture seule.** Vous parcourez le back-office qui fait vivre ce site : tout se consulte, rien ne se modifie.
+> À regarder : l'accessibilité des formulaires. Tout se parcourt au clavier (Tab, Maj+Tab, Entrée), avec un focus toujours visible ; chaque champ a une étiquette reliée, lue par les lecteurs d'écran. Critères RGAA travaillés ici : 11.1 et 11.2 (étiquettes des champs), 11.5 et 11.6 (champs regroupés et légendés), 7.5 (messages d'envoi annoncés), 10.7 (focus visible).
+
+Règle : ne citer que des critères réellement travaillés dans le code (vérifié le 01/12/2026 : 30 `<label for>` dans `ProjectForm.vue`, 8 `role="group"` et 15 `<legend>` dans les formulaires admin, `role="status"` / `role="alert"` dans `FileUpload.vue`, `:focus-visible` global dans `main.css`) ; jamais « conforme » (aucun audit certifié). Si un critère change, mettre à jour le bandeau. Vouvoiement : le bandeau s'adresse au client.
+
+Vérifié : rendu 1440 px (jour) et 390 px (nuit), contraste du texte élevé dans les deux thèmes (texte `--color-text` sur le fond du bandeau), aucune erreur ; test e2e `admin.spec.ts` mis à jour sur le nouveau texte. Non vérifié : e2e relancés (nécessitent `npm run build`), lecteur d'écran réel.

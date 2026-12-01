@@ -96,13 +96,20 @@ watch(() => route.path, () => { menuOpen.value = false; });
     <!-- Contenu -->
     <main class="flex-1 overflow-auto">
       <!-- Visiteur : tout se consulte, rien ne se modifie (le serveur refuse de toute façon). -->
-      <p v-if="!isAdmin" class="admin-readonly-note">
-        <Eye :size="16" aria-hidden="true" class="shrink-0" />
-        <span>
-          <strong>Visite en lecture seule.</strong>
-          Tu parcours le camp de base tel que je l'utilise pour faire vivre le site : aucune modification n'est possible.
-        </span>
-      </p>
+      <!-- Bandeau démo (01/12/2026) : dit au client ce qu'il regarde et quoi tester. Ne citer que des critères RGAA réellement travaillés dans le code
+           (étiquettes reliées, groupes légendés, messages annoncés, focus visible) ; jamais « conforme » : aucun audit certifié. -->
+      <section v-if="!isAdmin" class="admin-readonly-note" aria-labelledby="demo-title">
+        <Eye :size="16" aria-hidden="true" class="shrink-0 mt-0.5" />
+        <div>
+          <p><strong id="demo-title">Mode démo, lecture seule.</strong>
+            Vous parcourez le back-office qui fait vivre ce site : tout se consulte, rien ne se modifie.</p>
+          <p class="mt-1">
+            À regarder : l'accessibilité des formulaires. Tout se parcourt au clavier (Tab, Maj+Tab, Entrée), avec un focus toujours visible ;
+            chaque champ a une étiquette reliée, lue par les lecteurs d'écran. Critères RGAA travaillés ici : 11.1 et 11.2 (étiquettes des champs),
+            11.5 et 11.6 (champs regroupés et légendés), 7.5 (messages d'envoi annoncés), 10.7 (focus visible).
+          </p>
+        </div>
+      </section>
       <slot />
     </main>
   </div>
