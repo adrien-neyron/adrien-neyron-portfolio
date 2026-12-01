@@ -1454,7 +1454,18 @@ html.loop-on[data-theme="light"] #s3 .pwrap .head::before{inset:-48px -120px -40
 html.loop-on[data-theme="light"] #s3 .pwrap .head .eyebrow{color:var(--exp-meta)}
 
 /* Transition 3 → 4 (19/11/2026) : le titre de l'étape 4 arrive en dernier, un temps après la basket posée (--h3k posé par loop.js) */
-html.loop-on #s3 .pwrap .head{opacity:var(--h3k,1)}
+html.loop-on #s3 .pwrap .head{opacity:calc(var(--h3k,1) * (1 - var(--x4o,0)));translate:0 calc(var(--x4o,0) * -24px)}
+/* 04 → 05 cinématique (01/12/2026) : --x4o (0 → 1, p .735 → .765) libère la scène avant le milieu du passage : le titre monte et s'efface, les deux cartes
+   glissent vers l'extérieur (Le Randonneur à gauche, Le Carnet à droite) en s'effaçant (filter : opacity a déjà sa transition de classe). Mouvement réduit / vue statique : 0. */
+html.loop-on .pcard.about{translate:calc(var(--x4o,0) * -56px) 0;filter:opacity(calc(1 - var(--x4o,0)))}
+html.loop-on .pcard.blog{translate:calc(var(--x4o,0) * 56px) 0;filter:opacity(calc(1 - var(--x4o,0)))}
+html.loop-on body.static .pcard{translate:none;filter:none}
+/* carte « Posons le sac. Écrivons la suite. » : se pose (--bv-y, courbe .22, 1, .36, 1 appliquée au défilement par loop.js) */
+html.loop-on .bivtext{translate:0 var(--bv-y,0px)}
+html.loop-on body.static .bivtext{translate:none}
+/* mouvement réduit : 04 → 05 en fondu enchaîné court (300 ms) à la place du travelling */
+@media (prefers-reduced-motion:reduce){html.loop-on body:not(.static) #s3,html.loop-on body:not(.static) #s4{transition:opacity .3s var(--ease),visibility .3s}}
+html.loop-on .altrail .rcap #railCapN{display:inline-block}
 
 /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
    La garde « fantôme » le rend inert sous 35 % d'opacité. */

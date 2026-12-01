@@ -117,7 +117,7 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
-let poutKey='',panKey='',mapCardOK=true;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let poutKey='',panKey='',mapCardOK=true,bivArr=false,lastP45=0;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -1241,9 +1241,9 @@ const SHOE=(()=>{
       d[i]=d[i+1]=h*255;d[i+2]=n*255;d[i+3]=255}
     const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t}
   /* relief : une texture de hauteur tuilable (canal R = hauteur, B = grain), lue par le vertex shader (déplacement du plan subdivisé) et par le fragment shader (normales, masque de rugosité de la flaque). ht(p) : relief large (tuile de 45 u) ; shoreD(p) : distance elliptique au centre de la flaque, rivage rendu irrégulier par le même relief. */
-  const GCOM=`uniform sampler2D uH;uniform float uAmp;
+  const GCOM=`uniform sampler2D uH;uniform float uAmp,uDry;
   float ht(vec2 p){return texture2D(uH,p*.022).r;}
-  float shoreD(vec2 p){return length(p/vec2(4.6,2.6))+(ht(p*1.9+vec2(3.1,7.7))-.5)*.3;}`;
+  float shoreD(vec2 p){return length(p/vec2(4.6,2.6))*(1.+1.8*uDry)+(ht(p*1.9+vec2(3.1,7.7))-.5)*.3;}`;   /* uDry (04 → 05, 01/12/2026) : la flaque se rétracte (le rivage se resserre, le sable reprend sa place) */
   const GVS=`varying vec3 vW;`+GCOM+`
   void main(){
     vec4 w=modelMatrix*vec4(position,1.);vec2 p=w.xz;
@@ -1363,7 +1363,7 @@ const SHOE=(()=>{
     const key=new THREE.DirectionalLight(0xFFE6D2,1.1);key.position.set(5,3.5,4);scene.add(key);keyL=key;
     rimL=new THREE.DirectionalLight(0xFFC27A,1.5);rimL.position.set(6,5.5,-2.5);scene.add(rimL);   // contre-jour doré venant du haut à droite : liseré de lumière sur l'empeigne, le talon et la semelle   // clé chaude de droite : la tige brune et la semelle claire prennent un liseré cuivré
     const env=makeEnvS();
-    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{uTopo:{value:0},uRed:{value:reduce?1:0},uTrail:{value:trailBuf},uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
+    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{uDry:{value:0},uTopo:{value:0},uRed:{value:reduce?1:0},uTrail:{value:trailBuf},uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
       vertexShader:GVS,fragmentShader:GFS});
     const SEG=[200,128,64][QC.tier]||128;   // plan subdivisé : le vertex shader le déplace (relief), moins de segments sur les petits appareils
     const gm=new THREE.Mesh(new THREE.PlaneGeometry(90,90,SEG,SEG),gmat);gm.rotation.x=-Math.PI/2;gm.renderOrder=1;scene.add(gm);
@@ -1472,7 +1472,8 @@ const SHOE=(()=>{
   function placeCam(dt){
     const b=cam.userData.base||[2.6,2.1,10.6];
     sway.x+=(mxx()-sway.x)*(1-Math.exp(-dt*4));sway.y+=(myy()-sway.y)*(1-Math.exp(-dt*4));
-    cam.position.set(b[0]+sway.x*.7,b[1]+sway.y*.3,b[2]);cam.lookAt(0,1.2,0);
+    {const kx=reduce?0:ease(sm(.22,1,xK));   /* 04 → 05 : travelling en rase-motte au-dessus de la flaque, vers le chemin (arrière gauche) ; le regard descend vers l'horizon du chemin */
+     cam.position.set(lerp(b[0],-.6,kx)+sway.x*.7*(1-kx),lerp(b[1],.85,kx)+sway.y*.3*(1-kx),lerp(b[2],b[2]*.45,kx));cam.lookAt(lerp(0,-1.6,kx),lerp(1.2,.45,kx),lerp(0,-7,kx))}
     if(dt>0&&(closeK<1||cam.fov!==cam.userData.fov)){   // recul depuis la goutte (27/11/2026) : jamais pendant resize (dt = 0), les zones restent calculées sur le cadrage de repos
       const k=closeK,fv=cam.userData.fov||36,rp=cam.position.clone();
       cam.position.lerpVectors(closeP,rp,k);   // le regard suit la goutte qui tombe, puis rejoint le centre de la flaque ; au départ, exactement l'orientation de la caméra de la carte
@@ -1595,7 +1596,7 @@ const SHOE=(()=>{
       else{const t=(u-.5)/.5;xo=.45-.9*t}
       s.position.x=xo+(f?.35:-.35);s.position.y=lift;s.rotation.z=pitch;
       const m=mirrors[f];m.position.set(s.position.x,-lift,s.position.z);m.rotation.z=-pitch;   // dans mirG (paire en miroir par rapport à l'eau)
-      {const c=contacts[f],k=1-Math.min(1,lift/1.45);c.position.set(s.position.x+.15,0,s.position.z);c.scale.setScalar(1+lift*.45);c.material.opacity=(dayK>.5?.55:.65)*k*k*entryK*entryK}
+      {const c=contacts[f],k=1-Math.min(1,lift/1.45);c.position.set(s.position.x+.15,0,s.position.z);c.scale.setScalar(1+lift*.45);c.material.opacity=(dayK>.5?.55:.65)*k*k*entryK*entryK*(1-liftK)}
       if(!still&&dt>0){
         const pu=prevU[f];
         if(pu<.5&&u>=.5&&u-pu<.3){impact(pair.position.x+s.position.x+.6,s.position.z,1)}
@@ -1672,11 +1673,19 @@ const SHOE=(()=>{
     pGeo.attributes.position.needsUpdate=true;pGeo.attributes.size.needsUpdate=true;pGeo.attributes.alpha.needsUpdate=true;
     stepDrops(dt);
   }
+  /* 04 → 05 cinématique (01/12/2026) : la foulée s'achève, la paire s'élève et sort du cadre par le haut ; au départ, une dernière onde concentrique part du centre
+     de la flaque, qui se rétracte (uDry) pendant que le reflet de l'aiguille devient le chemin. Piloté par xK (défilement, réversible) ; rien sous mouvement réduit. */
+  let liftK=0,liftPrev=0;
   function update(l,dt,still){
     if(!ok)return;
+    liftK=reduce?0:Math.pow(sm(.16,.62,xK),1.6);pair.position.y+=liftK*ENTRY_H*1.3;
+    if(!reduce&&dt>0&&liftPrev<.02&&liftK>=.02){ripple(0,0,1.4);ripple(0,0,.8);RIP[RIP.length-1].t=-.25}   /* une onde concentrique seulement (pas de gerbe ni de son : la foulée s'achève, elle ne frappe pas) */liftPrev=liftK;
+    gmat.uniforms.uDry.value=reduce?0:sm(.3,.9,xK);
     pose(l,dt,still);stepSim(dt);placeCam(dt);
+    if(mirG&&liftK>.3)mirG.visible=false;   /* la paire quitte le cadre : son reflet (semelles claires) restait dans l'eau comme une tache blanche */
     pair.updateMatrixWorld(true);
     shoes.forEach((s,i)=>{const L=s.userData.lamp;if(!L)return;tmpV.set(L.p[0],L.p[1],L.p[2]);s.localToWorld(tmpV);lampP[i].copy(tmpV);lampL[i].position.copy(tmpV);s.getWorldQuaternion(tmpQ);lampD[i].set(L.d[0],L.d[1],L.d[2]).applyQuaternion(tmpQ).normalize()});
+    if(liftK>0)lampP.forEach(v=>{v.y+=liftK*40});   /* 04 → 05 : la paire s'élève, ses lampes ne doivent plus éclairer l'eau (le cône s'élargissait en une grande tache blanche de nuit) : faisceau éloigné, éteint par l'atténuation */
     ripBuf.fill(0);for(let i=0;i<8;i++)ripBuf[i*4+2]=-1;
     RIP.slice(-8).forEach((r,i)=>{ripBuf[i*4]=r.x;ripBuf[i*4+1]=r.z;ripBuf[i*4+2]=r.t;ripBuf[i*4+3]=r.a});
     {const kk=Math.min(1,dt*10);ptrV.x+=(ptrT.x-ptrV.x)*kk;ptrV.y+=(ptrT.y-ptrV.y)*kk;ptrV.z+=((reduce?0:ptrT.z)-ptrV.z)*Math.min(1,dt*6)}
@@ -1781,8 +1790,20 @@ const CAMP=(()=>{
     x.textAlign='center';x.fillStyle='rgba(180,230,210,.8)';x.font='500 22px "JetBrains Mono", monospace';x.fillText('ALT',128,186);
     x.fillStyle='#F5EBDD';x.font='700 48px "JetBrains Mono", monospace';x.fillText('277 m',128,232);
   },1);
+  /* écran de la montre (01/12/2026) : à l'arrivée, la courbe de dénivelé verte se trace comme si l'activité venait d'être mise en pause, puis « ARRÊT ENREGISTRÉ » */
+  let wScr=null,wK=-1;
+  function watchDraw(k){if(!wScr)return;const q=Math.round(k*40)/40;if(q===wK)return;wK=q;const x=wScr.image.getContext('2d'),w=256,h=256;
+    x.fillStyle='#07150F';x.fillRect(0,0,w,h);
+    x.strokeStyle='rgba(120,230,190,.18)';x.lineWidth=1;for(let k2=1;k2<6;k2++){x.beginPath();for(let a=0;a<=60;a++){const th=a/60*6.283,rr=16*k2*(1+.12*Math.sin(3*th+k2*.5));a?x.lineTo(150+rr*Math.cos(th)*1.1,80+rr*Math.sin(th)*.8):x.moveTo(150+rr*Math.cos(th)*1.1,80+rr*Math.sin(th)*.8)}x.closePath();x.stroke()}
+    x.strokeStyle='#E8864A';x.lineWidth=4;x.lineJoin='round';x.beginPath();[[46,128],[70,108],[96,118],[120,88],[150,96],[176,64],[206,58]].forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke();
+    const P=[];for(let i=0;i<=48;i++){const t=i/48;P.push([34+188*t,198-(.5+.5*Math.sin(t*5.2-1.2))*26-t*18-6*Math.sin(t*17)])}
+    const n=Math.max(1,Math.round(q*48));x.fillStyle='rgba(76,214,140,.18)';x.beginPath();x.moveTo(P[0][0],204);for(let i=0;i<=n;i++)x.lineTo(P[i][0],P[i][1]);x.lineTo(P[n][0],204);x.fill();
+    x.strokeStyle='#5CE08F';x.lineWidth=3;x.beginPath();for(let i=0;i<=n;i++)i?x.lineTo(P[i][0],P[i][1]):x.moveTo(P[i][0],P[i][1]);x.stroke();
+    x.fillStyle='#F5EBDD';x.beginPath();x.arc(P[n][0],P[n][1],5,0,6.283);x.fill();
+    x.textAlign='center';x.globalAlpha=sm(.85,1,q);x.fillStyle='#F5EBDD';x.font='700 19px "JetBrains Mono", monospace';x.fillText('ARRÊT ENREGISTRÉ',128,232);x.globalAlpha=1;
+    wScr.needsUpdate=true}
   function buildWatchGps(env){   // montre GPS posée à plat, écran rétroéclairé
-    const g=new THREE.Group(),scr=watchScreen();
+    const g=new THREE.Group(),scr=watchScreen();wScr=scr;wK=-1;watchDraw(1);
     const body=new THREE.Mesh(new THREE.CylinderGeometry(.5,.52,.22,48),new THREE.MeshStandardMaterial({color:0x23272C,roughness:.42,metalness:.65,envMap:env,envMapIntensity:1}));body.position.y=.03;g.add(body);   // boîtier de 0,22 (21 % du diamètre) : épaisseur d'une montre GPS
     const bez=new THREE.Mesh(new THREE.TorusGeometry(.47,.045,10,48),new THREE.MeshStandardMaterial({color:0xA9B1B8,roughness:.3,metalness:.9,envMap:env,envMapIntensity:1.3}));bez.rotation.x=Math.PI/2;bez.position.y=.145;g.add(bez);
     const gl=new THREE.Mesh(new THREE.CircleGeometry(.43,48),new THREE.MeshStandardMaterial({map:scr,emissive:0xFFFFFF,emissiveMap:scr,emissiveIntensity:.85,roughness:.12,metalness:0}));gl.rotation.x=-Math.PI/2;gl.position.y=.143;g.add(gl);
@@ -1924,7 +1945,7 @@ const CAMP=(()=>{
   }
   function simulate(dt){
     const st=stokeV;
-    acc.f+=dt*(70+130*st)*Math.max(.55,qm)*fireK;acc.s+=dt*(14+42*st)*qm*fireK;acc.m+=dt*7*qm*(.45+.55*fireK);acc.u+=dt*9*qm;   // feu éteint (jour) : plus de flammes ni d'étincelles, un mince filet de fumée reste
+    acc.f+=dt*(70+130*st)*Math.max(.55,qm)*fireK;acc.s+=dt*(14+42*st)*qm*fireK;acc.m+=dt*7*qm*(.45+.55*fireK);acc.u+=dt*9*qm*steamK;   // feu éteint (jour) : plus de flammes ni d'étincelles, un mince filet de fumée reste
     while(acc.f>=1){acc.f--;emit(fSys,p=>{const a=Math.random()*6.283,r=Math.random()*.2;p.x=Math.cos(a)*r;p.z=Math.sin(a)*r;p.y=.14;p.vx=(Math.random()-.5)*.4+wind*.3;p.vy=(.9+Math.random()*.9)*(1+.5*st);p.vz=(Math.random()-.5)*.4;p.life=.6+Math.random()*.6;p.s0=(.45+Math.random()*.4)*(1+.35*st);p.id=Math.random()*50})}
     while(acc.s>=1){acc.s--;emit(sSys,p=>{p.x=(Math.random()-.5)*.3;p.z=(Math.random()-.5)*.3;p.y=.3;p.vx=(Math.random()-.5)*.6+wind*.7;p.vy=2.2+Math.random()*3.4+st;p.vz=(Math.random()-.5)*.6;p.life=2.4+Math.random()*2.2;p.s0=.045+Math.random()*.07;p.id=Math.random()*50})}
     while(acc.m>=1){acc.m--;emit(mSys,p=>{p.x=(Math.random()-.5)*.25;p.z=(Math.random()-.5)*.25;p.y=.9;p.vx=wind*.15;p.vy=.45+Math.random()*.3;p.vz=0;p.life=3+Math.random();p.s0=.3;p.grow=1}) }
@@ -1960,6 +1981,12 @@ const CAMP=(()=>{
     const e=still||reduce?1:ease(clamp(l/.28));u.uLen.value=e;u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
     if(cairnGlow)cairnGlow.material.opacity=(L?.12:.45)*sm(.85,1,e)*(1-.5*sm(.32,.6,still||reduce?1:l));
   }
+  /* 04 → 05 cinématique (01/12/2026) : le décor se compose à l'approche, par plans : gros blocs au fond (0), pile de bûches (1), foyer (2), dalle et tasse (3),
+     montre au premier plan (4) ; chaque objet sort du sable en grandissant (.72 → 1), décalé selon son plan. Piloté par l (défilement) ; complet en vue statique et mouvement réduit. */
+  const COMP=[],COMP_T=[[0,.16],[.04,.2],[.08,.24],[.14,.3],[.18,.34]];
+  function compose(o,lv){COMP.push({o,lv,y:o.position.y,s:o.scale.clone()})}
+  function composeStep(l,still){for(const c of COMP){const w=COMP_T[c.lv],e=still||reduce?1:1-Math.pow(1-sm(w[0],w[1],l),3),k=.72+.28*e;c.o.scale.copy(c.s).multiplyScalar(k);c.o.position.y=c.y-(1-e)*.45*c.s.y;c.o.visible=e>.01}}
+  let steamK=1;
   const MUG=[.78,.03,1.22],MUGS=1.5;   // gamelle agrandie et avancée : premier plan, bien lisible
   function init(){
     renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,QDPR()));renderer.setClearColor(0x000000,0);
@@ -1975,20 +2002,20 @@ const CAMP=(()=>{
     // pierres : granite alpin (grains, fissures, lichen) sur des pierres cassées aux arêtes usées, ombre peinte à la base
     const gt=makeGraniteTex(),rmat=new THREE.MeshStandardMaterial({color:0x948D86,map:gt.map,bumpMap:gt.bump,bumpScale:.25,roughnessMap:gt.rough,roughness:1,metalness:0,vertexColors:true});
     const RG=[11,12,13,14].map(s=>rockGeom(s,48,32));   // 4 formes partagées, version légère (1 600 sommets chacune)
-    const stone=(k,r,x,z,ry,sy=1,sz=1)=>{const s=r/1.5,m=new THREE.Mesh(RG[k%4],rmat);m.scale.set(s,s*sy,s*sz);m.position.set(x,.17*s*sy,z);m.rotation.y=ry;scene.add(m)};   // base de la forme à -0,21 : légèrement enterrée
-    for(let i=0;i<10;i++){const a=i/10*6.283+.2,r=.82+hash(i,3)*.12;stone(i,.2+hash(i,7)*.12,Math.cos(a)*r,Math.sin(a)*r,i*1.7,.7)}   // cercle du foyer
-    [[-2.6,-1.6,.8],[2.8,-2.2,1.1],[-4.2,-3,1.4],[4.4,-1,.9],[0.4,-3.6,1.2],[-1.2,-2.6,.6]].forEach(([x,z,r],i)=>stone(i+2,r,x,z,i*1.3,.8));
-    stone(3,.55,1.4,.95,.4,.35,.8);   // dalle plate (pour la tasse)
+    const stone=(k,r,x,z,ry,sy=1,sz=1)=>{const s=r/1.5,m=new THREE.Mesh(RG[k%4],rmat);m.scale.set(s,s*sy,s*sz);m.position.set(x,.17*s*sy,z);m.rotation.y=ry;scene.add(m);return m};   // base de la forme à -0,21 : légèrement enterrée
+    for(let i=0;i<10;i++){const a=i/10*6.283+.2,r=.82+hash(i,3)*.12;compose(stone(i,.2+hash(i,7)*.12,Math.cos(a)*r,Math.sin(a)*r,i*1.7,.7),2)}   // cercle du foyer
+    [[-2.6,-1.6,.8],[2.8,-2.2,1.1],[-4.2,-3,1.4],[4.4,-1,.9],[0.4,-3.6,1.2],[-1.2,-2.6,.6]].forEach(([x,z,r],i)=>compose(stone(i+2,r,x,z,i*1.3,.8),0));
+    compose(stone(3,.55,1.4,.95,.4,.35,.8),3);   // dalle plate (pour la tasse)
     const ctx_=charTex(false);logMat=new THREE.MeshStandardMaterial({color:0x8A7A6E,map:ctx_,bumpMap:ctx_,bumpScale:.06,roughness:1,emissive:0xFF5A10,emissiveMap:charTex(true),emissiveIntensity:.8});const capMat=new THREE.MeshStandardMaterial({color:0x4A3B2E,map:ringTex(),roughness:1,emissive:0x7A2A08,emissiveIntensity:.35});capM=capMat;
-    for(let i=0;i<5;i++){const lg=new THREE.Mesh(logGeo(1.05,.085,i+1),[logMat,capMat,capMat]);lg.rotation.z=Math.PI/2+(i%2?.12:-.1);lg.rotation.y=i*1.26+.4;lg.position.set(0,.1+(i>2?.11:0),0);scene.add(lg)}
+    for(let i=0;i<5;i++){const lg=new THREE.Mesh(logGeo(1.05,.085,i+1),[logMat,capMat,capMat]);lg.rotation.z=Math.PI/2+(i%2?.12:-.1);lg.rotation.y=i*1.26+.4;lg.position.set(0,.1+(i>2?.11:0),0);scene.add(lg);compose(lg,2)}
     const gr=document.createElement('canvas');gr.width=gr.height=128;{const x=gr.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,150,60,.95)');g.addColorStop(.5,'rgba(220,70,20,.5)');g.addColorStop(1,'rgba(120,20,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
     ember=new THREE.Mesh(new THREE.CircleGeometry(.6,32),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gr),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));ember.rotation.x=-Math.PI/2;ember.position.y=.03;scene.add(ember);
     bloom=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.5,fog:false}));bloom.scale.set(4.2,4.2,1);bloom.position.set(0,.75,.15);bloom.renderOrder=1;scene.add(bloom);   // halo de bloom autour du cœur de la flamme (additif, sans post-traitement)
-    const lgs=buildLogs();lgs.position.set(2.9,0,-.55);lgs.rotation.y=.55;scene.add(lgs);
+    const lgs=buildLogs();lgs.position.set(2.9,0,-.55);lgs.rotation.y=.55;scene.add(lgs);compose(lgs,1);
     flames=[buildFlame(0,1),buildFlame(2.7,.78)];flames[1].position.set(.1,.05,.08);flames.forEach(f=>{f.position.y+=.1;scene.add(f)});
     sky4.style.setProperty('--topo',topoBg());
-    const wtc=buildWatchGps(env);wtc.scale.setScalar(.46);wtc.rotation.y=-1.15;wtc.position.set(-.3,.07,1.6);scene.add(wtc);
-    const mg=buildMug(env);mg.scale.setScalar(MUGS);mg.position.set(MUG[0],MUG[1],MUG[2]);scene.add(mg);
+    const wtc=buildWatchGps(env);wtc.scale.setScalar(.46);wtc.rotation.y=-1.15;wtc.position.set(-.3,.07,1.6);scene.add(wtc);compose(wtc,4);
+    const mg=buildMug(env);mg.scale.setScalar(MUGS);mg.position.set(MUG[0],MUG[1],MUG[2]);scene.add(mg);compose(mg,3);
     buildPath(rmat,RG);
     fSys=mkSys(200,FFS,THREE.AdditiveBlending);sSys=mkSys(260,SFS,THREE.AdditiveBlending);mSys=mkSys(110,MFS,THREE.NormalBlending);
     [mSys,fSys,sSys].forEach((q,i)=>{q.pts.renderOrder=3+i;scene.add(q.pts)});
@@ -2009,7 +2036,8 @@ const CAMP=(()=>{
     const d=reduce||still?0:dt,t=tNow;
     stokeV+=(stokeT-stokeV)*(1-Math.exp(-dt*5));
     wind+=(((reduce?0:mx)*1.5)-wind)*(1-Math.exp(-dt*3));
-    const b=cam.userData.b,e=ease(clamp(l*1.6));
+    composeStep(l,still);steamK=reduce||still?1:sm(.3,.45,l);watchDraw(reduce||still?1:sm(.3,.5,l));   // vapeur de la tasse : une fois la caméra posée (marque la pause) ; montre : l'activité vient d'être mise en pause
+    const b=cam.userData.b,e=reduce?1:ease(clamp(l*1.6));   // mouvement réduit : pas de travelling (cadrage final)
     cam.position.set(lerp(b.x0,b.x1,e)+(reduce?0:mx)*.35,lerp(b.y0,b.y1,e)+(reduce?0:-my)*.12,lerp(b.z0,b.z1,e));cam.lookAt(b.tx,b.ty,0);
     light.intensity=reduce?2.6:2.3+.7*Math.sin(t*23)+.5*Math.sin(t*37+1.3)+.3*Math.sin(t*61)+1.4*stokeV;
     light.position.set(Math.sin(t*5)*.06,.65+.05*Math.sin(t*11),Math.cos(t*4)*.06);
@@ -2189,7 +2217,7 @@ function drawPuddle(l,dt,still){
     for(let i=0;i<[70,36,0][QC.tier];i++){const rx=((i*0.618034)%1)*PW,sp=520+((i*0.271)%1)*360,yy=((((i*0.137)%1)*PH*1.3)+(paused?0:tNow)*sp)%(PH*1.2)-PH*.1;ctx.moveTo(rx,yy);ctx.lineTo(rx-5,yy+20)}
     ctx.stroke();
   }
-  {const cm=sm(.3,.92,l);SHOE.calm(cm);const pk=l>(isMobile()?.8:.22)&&x45<.12;$('#pAbout').classList.toggle('peek',pk);$('#pBlog').classList.toggle('peek',pk)}   // fin de scène : la pluie est presque figée et les deux cartes (Le Randonneur / Le Carnet) s'affichent d'elles-mêmes avant le passage au contact
+  {const cm=sm(.3,.92,l);SHOE.calm(cm);const pk=l>(isMobile()?.8:.22)&&x45<.5;$('#pAbout').classList.toggle('peek',pk);$('#pBlog').classList.toggle('peek',pk)}   // fin de scène : la pluie est presque figée et les deux cartes (Le Randonneur / Le Carnet) s'affichent d'elles-mêmes avant le passage au contact
   if(three){SHOE.update(l,paused?0:dt,still);drawFlights(ctx);return}
   drawWater();
   // repli 2D sans 3D : flaque, reflet de la basket, ondes, empreinte
@@ -2308,8 +2336,12 @@ function zonePoint(e){const r=pc.getBoundingClientRect();if(SHOE.ready())return 
 
 /* ---------- Bivouac ---------- */
 const ball=$('#ball'),bivtext=$('#bivtext'),stars=$('#stars'),tent=$('#tent'),restartBtn=$('#restart');
+/* courbe cubic-bezier(.22, 1, .36, 1) appliquée au défilement (résolution de x par Newton) */
+const BEZ_POSE=(()=>{const X1=.22,Y1=1,X2=.36,Y2=1,cx=3*X1,bx=3*(X2-X1)-cx,ax=1-cx-bx,cy=3*Y1,by=3*(Y2-Y1)-cy,ay=1-cy-by;
+  return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<6;i++){const f=((ax*t+bx)*t+cx)*t-x,dv=(3*ax*t+2*bx)*t+cx;if(Math.abs(dv)<1e-6)break;t-=f/dv}return((ay*t+by)*t+cy)*t}})();
 function updateBivouac(p){
-  const o=trap(p,.82,.85,.93,.955);
+  const o=trap(p,.825,.85,.93,.955);   /* 04 → 05 (01/12/2026) : la carte n'arrive qu'une fois le campement cadré, et se pose : 28 px, courbe (.22, 1, .36, 1), sans rebond */
+  bivtext.style.setProperty('--bv-y',staticMode||reduce||p>.9?'0px':((1-BEZ_POSE(sm(.825,.85,p)))*28).toFixed(1)+'px');
   bivtext.style.opacity=o;bivtext.style.visibility=o<.02?'hidden':'visible';bivtext.style.pointerEvents=o<.3?'none':'auto';
   const ro=trap(p,.895,.92,.955,.975);
   restartBtn.style.opacity=ro;restartBtn.style.visibility=ro<.02?'hidden':'visible';
@@ -2457,7 +2489,7 @@ function draw(p,dt){
      // 27/11/2026 : la goutte tombe dans la flaque de l'étape 4 ; fondu enchaîné en gros plan sur la goutte (.502 → .506), les deux gouttes coïncident (PARC.heroLink) ; mouvement réduit : ancien fondu
   {const mo=p<.4?trap(p,.235,.28,1,2):FLIP?1-sm(.540,.548,p):DRP?1-sm(.5045,.5060,p):1-sm(.5300,.5318,p);
    setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
-  setVisible(S[2],p<.6?(FLIP?(p>=.521?1:0):DRP?sm(.5020,.5045,p):sm(.5251,.5300,p)):crisp(trap(p,.5338,.540,.798,.815)));   /* 04 → 05 (27/11/2026) : l'étape 4 reste pleine sous le bivouac qui arrive au-dessus (.785 → .81), puis s'efface derrière lui ; avant .77 → .81 / .78 → .82, creux sombre au milieu */   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
+  setVisible(S[2],p<.6?(FLIP?(p>=.521?1:0):DRP?sm(.5020,.5045,p):sm(.5251,.5300,p)):(reduce&&!staticMode?(p<.80?1:0):crisp(trap(p,.5338,.540,.798,.815))));   /* 04 → 05 (27/11/2026) : l'étape 4 reste pleine sous le bivouac qui arrive au-dessus (.785 → .81), puis s'efface derrière lui ; avant .77 → .81 / .78 → .82, creux sombre au milieu */   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
   S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.576,.60,p)).toFixed(3));
   /* Bascule du miroir (26/11/2026, demande d'Adri : « la carte et le dernier cairn se renversent dans la flaque : le haut devient le reflet, et l'étape 4
      apparaît à l'endroit. Pas de coupe. ») La charnière est la ligne d'eau : le bord lointain de la flaque de l'étape 4 (SHOE.waterline).
@@ -2491,7 +2523,8 @@ function draw(p,dt){
      se jouaient ensemble : la chaussure passait derrière le voile clair du texte et paraissait fantôme ; la flaque restait seule et vide vers .53. Le message entre par le bas et sort par le haut (--xq-y). */
   {const xi=sm(.524,.534,p),xo=sm(.548,.556,p),xq=staticMode?1:xi*(1-xo),xqk=+xq.toFixed(3);S[2].style.setProperty('--xq-y',staticMode||reduce?'0px':((1-xi)*14-xo*22).toFixed(1)+'px');
    if(xqk!==xmsgK){xmsgK=xqk;S[2].style.setProperty('--xq-k',String(xqk));xmsgEl.classList.toggle('on',xqk>.02)}}
-  {const o4=staticMode||reduce?crisp(trap(p,.78,.82,.97,.985)):crisp(trap(p,.785,.81,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
+  {const o4=staticMode?crisp(trap(p,.78,.82,.97,.985)):reduce?(p>=.80?1:0)*(1-sm(.97,.985,p)):crisp(trap(p,.785,.81,.97,.985));   /* mouvement réduit (01/12/2026) : bascule nette à p .80, adoucie par un fondu CSS de 300 ms (body.rm-x) */
+  {const a=p>=.83&&p<.95;if(a&&!bivArr&&lastP45<.83&&p-lastP45<.05)watchBeep();bivArr=a;lastP45=p}setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   veilSet(p);
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
@@ -2533,7 +2566,7 @@ function draw(p,dt){
   if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062),p<.478?sm(.42,.47,p):0)}   // dernier argument : bruine qui commence bien avant le dernier cairn (19/11/2026)
   // s3
   if(S[2].style.visibility==='visible'&&!staticMode&&PARC.steleShot){const sh=PARC.steleShot();if(sh&&sh.key!==shoeBd){shoeBd=sh.key;SHOE.backdrop(sh.c,sh.s)}}   // étape 4 : la stèle floue reste en fond (même image que la fin de la goutte héroïne)
-  if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.548,.577,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
+  if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);S[2].style.setProperty('--x4o',(staticMode||reduce?0:sm(.735,.765,p)).toFixed(3));SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.548,.577,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
   // s4
   if(S[3].style.visibility==='visible'){updateBivouac(p);CAMP.ensure();CAMP.update(clamp((p-.78)/.14),dt)}
   drawWarp(p);
@@ -2797,7 +2830,7 @@ function railMark(i){
   $('#railNum').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   $('#railName').textContent=nm?nm.textContent.trim():'';
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
-  {const cn=$('#railCapN');if(cn)cn.textContent=String(i+1).padStart(2,'0');rail.querySelectorAll('.tk').forEach((t,j)=>t.classList.toggle('past',j<i));rail.classList.toggle('last',i>=n-1)}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
+  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */rail.querySelectorAll('.tk').forEach((t,j)=>t.classList.toggle('past',j<i));rail.classList.toggle('last',i>=n-1)}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
   rail.classList.toggle('map',i===2);   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
 const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null;
@@ -2831,6 +2864,9 @@ function setSound(on){
   if(on){if(!actx)initAudio();actx.resume()}
   if(windG)windG.gain.setTargetAtTime(on?.16*(1-.9*sm(.8,.9,pS)):0,actx.currentTime,.4);
 }
+function watchBeep(){   /* 04 → 05 (01/12/2026) : arrivée au bivouac, son activé seulement : deux bips très doux de montre GPS (« arrêt enregistré ») */
+  if(!soundOn||!actx)return;const t=actx.currentTime;
+  [0,.14].forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.type='sine';os.frequency.value=1760;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.035,t+o+.01);g.gain.exponentialRampToValueAtTime(.0005,t+o+.09);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.1)})}
 function splashSound(){   // pas dans l'eau : bruit feutré qui s'assombrit, avec un petit « plop » grave
   if(!soundOn||!actx)return;
   const t=actx.currentTime,src=actx.createBufferSource();src.buffer=whiteBuf;

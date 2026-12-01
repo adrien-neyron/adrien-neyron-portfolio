@@ -1168,3 +1168,31 @@ Maintenant, trois temps :
 Mouvement réduit et vue statique : inchangés. Point ouvert : la chaussure du haut paraît pâle pendant sa descente, à travers la brume du ciel (calque `.veil`) ; non modifié.
 
 Vérifié : captures de jour 1440 × 900 de p .522 à .60 ; aucune erreur ; 290 tests unitaires. Non vérifié : nuit, téléphone, sensation à vraie vitesse.
+
+## 04 → 05 : « le moment où l'on s'arrête de marcher » (01/12/2026)
+
+Brief d'Adri (creative web designer) : pas de simple fondu, une continuité spatiale et sensorielle entre la foulée sous la pluie et l'arrêt au bivouac. Tout suit le défilement et se rejoue à l'envers ; vue statique inchangée.
+
+**1. L'interface libère la scène (p .735 → .765).** `--x4o` sur `#s3` : le titre monte et s'efface ; « Le Randonneur » glisse vers la gauche et « Le Carnet » vers la droite en s'effaçant (`filter: opacity()`, car `opacity` porte déjà la transition de la classe `.on`). La classe `peek` reste jusqu'à `x45` = .5 pour ne pas lancer un second fondu.
+
+**2. La foulée s'achève.** Dans `SHOE.update` : `liftK` = sm(.16, .62, xK)^1,6. La paire s'élève et sort du cadre par le haut ; au départ, une dernière onde concentrique part du centre de la flaque (deux `ripple`, sans gerbe ni son : la foulée ne frappe pas). Les ombres de contact s'effacent. Le reflet de la paire (`mirG`) est masqué une fois la paire levée : ses semelles claires laissaient une tache blanche dans l'eau de nuit. Les faisceaux des lampes sont éloignés.
+
+**3. La flaque s'évapore** pendant que le reflet de l'aiguille devient le chemin lumineux (existant) : uniforme `uDry` dans `GCOM`, le rivage `shoreD` se resserre (jusqu'à × 2,8), le sable reprend sa place (sm(.3, .9, xK)).
+
+**4. Travelling en rase-motte.** `placeCam` : la caméra avance et descend au-dessus de la flaque vers le chemin (arrière gauche), le regard descend vers l'horizon du chemin (`kx` = ease(sm(.22, 1, xK))). La pluie s'arrête à xK .3, soit vers le milieu du passage (existant).
+
+**5. Le bivouac se compose par plans** (`compose` / `composeStep` dans `CAMP`, fenêtres `COMP_T`) : gros blocs du fond (l 0 → .16), pile de bûches (.04 → .2), foyer et bûches (.08 → .24), dalle et tasse (.14 → .3), montre au premier plan (.18 → .34). Chaque objet sort du sable en grandissant (.72 → 1, ralenti cubique). Le fondu entre les deux scènes (p .785 → .81) reste, mais il se fait maintenant pendant un mouvement : la scène se vide et la caméra avance, puis le camp se compose.
+
+**6. La pause.** La vapeur de la tasse (existante) ne démarre qu'une fois la caméra posée (`steamK` = sm(.3, .45, l)). Sur l'écran de la montre (`watchDraw`, canvas redessiné par paliers de 1/40), une courbe de dénivelé verte se trace à l'arrivée (l .3 → .5), puis « ARRÊT ENREGISTRÉ » apparaît. Le tracé orange de l'écran est conservé.
+
+**7. La carte « Posons le sac. Écrivons la suite. »** n'arrive qu'une fois le campement cadré (p .825 → .85). Elle se pose de 28 px avec la courbe cubic-bezier(.22, 1, .36, 1) appliquée au défilement (`BEZ_POSE`, `--bv-y`), sans rebond.
+
+**8. Indicateur latéral.** Le numéro de la capsule (`#railCapN`) roule à chaque changement d'étape : vers le haut en avançant, vers le bas en reculant, 260 ms. Rien sous mouvement réduit.
+
+**9. Son** (seulement si le son est activé) : deux bips très doux de montre GPS à l'arrivée au bivouac (`watchBeep`, p ≥ .83 en avançant). Le vent s'atténuait déjà vers le bivouac.
+
+**10. Mouvement réduit** (vue animée) : bascule nette à p .80, adoucie par un fondu CSS de 300 ms sur `#s3` et `#s4` ; la caméra du bivouac est directement à son cadrage final ; ni envol, ni travelling, ni flaque qui s'évapore, ni composition.
+
+Non fait : lumière plus chaude et ciel qui s'ouvre (palette du bivouac inchangée), fondu sonore pluie → silence, onde qui se transforme en relief topographique (l'onde part, la flaque se rétracte en sable).
+
+Vérifié : captures jour et nuit 1440 × 900 de p .70 à .86, gros plan de l'écran de la montre, aucune erreur, 290 tests unitaires. Non vérifié : le son (bips), le mode mouvement réduit en vue animée (le navigateur de test passe en vue statique), le téléphone, la cadence, la sensation à vraie vitesse.
