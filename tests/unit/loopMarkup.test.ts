@@ -63,7 +63,7 @@ describe('applyLoopContent', () => {
   it('un champ vide garde le texte par défaut du champ voisin', () => {
     const out = applyLoopContent(markup, { toolsHead: { title: 'Seul le titre' } })
     expect(out).toContain('<p class="eq-b-t">Seul le titre</p>')
-    expect(out).toContain("L'atelier · Offres de service")
+    expect(out).toContain("L'ATELIER · PRESTATIONS")
   })
 
   it('échappe le HTML saisi (pas d’injection)', () => {

@@ -1241,3 +1241,7 @@ Brief « effets fluides et shader » : de la retenue, trois zones narratives seu
 Rien sous mouvement réduit.
 
 Vérifié : captures jour et nuit de la flaque avant et après un passage du curseur (ondes concentriques visibles à droite de la paire), de l'arrivée sur la carte et du bivouac ; aucune erreur WebGL ni JavaScript ; 290 tests unitaires. Non vérifié : l'onde de la carte et les impulsions du chemin sont trop discrètes pour être jugées sur des images fixes ; coût en images par seconde (simulation ≈ 9 000 cellules, jusqu'à 3 pas par image, et 37 Ko de texture envoyés à chaque image) ; téléphone (pas de curseur : seules la pluie et les pas agitent l'eau).
+
+## Sur-titre de L'atelier : « L'ATELIER · PRESTATIONS » (01/12/2026)
+
+Demande d'Adri : le sur-titre de l'étape 02 reprend le nom de l'onglet latéral « L'ATELIER ». Il valait « S'EQUIPER · LES OUTILS DE DEVELOPPEMENT » (ancien nom de l'étape, saisi dans /admin › Profil, champ `loopToolsEyebrow`). Modifié en base le même jour, et texte par défaut aligné (`assets/loop/loop.html`, `data/loopTexts.ts`, test `loopMarkup.test.ts`). Saisi en capitales, comme l'onglet.
