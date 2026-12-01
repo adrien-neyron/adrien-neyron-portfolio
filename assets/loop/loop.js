@@ -117,7 +117,7 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
-let poutKey='',panKey='',mapCardOK=true,bivArr=false,lastP45=0;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let poutKey='',panKey='',mapCardOK=true,mapArrK=1,bivArr=false,lastP45=0;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -1255,7 +1255,7 @@ const SHOE=(()=>{
     w.y+=uAmp*bank*(.42+(ht(p)-.5)*1.25+(texture2D(uH,p*.07).r-.5)*.5);
     vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
   const GFS=`precision highp float;
-  uniform float uT,uDay,uTopo,uRed;uniform vec3 uPtr;uniform vec4 uRip[8];uniform vec4 uTrail[6];uniform vec3 uLP0,uLD0,uLP1,uLD1;varying vec3 vW;`+GCOM+`
+  uniform float uT,uDay,uTopo,uRed,uFlK;uniform sampler2D uFl;uniform vec2 uFlS;uniform vec3 uPtr;uniform vec4 uRip[8];uniform vec4 uTrail[6];uniform vec3 uLP0,uLD0,uLP1,uLD1;varying vec3 vW;`+GCOM+`
   float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
   float caust(vec2 p){   // réseau de caustiques : lignes claires qui ondulent lentement à la surface de l'eau
@@ -1296,7 +1296,11 @@ const SHOE=(()=>{
       g+=normalize(d+vec2(1e-4))*cos(ph)*env*.55;
     }
     {vec2 dp=p-uPtr.xy;float dl=length(dp);float ph=dl*13.-uT*5.5;   // le pointeur déforme l'eau : onde circulaire douce autour du curseur, qui s'éteint avec la distance
-      float e=exp(-dl*1.5)*uPtr.z;g+=normalize(dp+vec2(1e-4))*cos(ph)*e*.5;hh+=sin(ph)*e*.5;}
+      float e=exp(-dl*1.5)*uPtr.z*(1.-.6*uFlK);g+=normalize(dp+vec2(1e-4))*cos(ph)*e*.5;hh+=sin(ph)*e*.5;}
+    /* surface d'eau simulée (01/12/2026) : hauteur uFl (équation des ondes, 128 × 72, calculée en JS) → pente et hauteur ajoutées aux ondes ; les reflets du ciel et les caustiques la suivent */
+    if(uFlK>0.){vec2 fu=p/uFlS*.5+.5;if(fu.x>0.&&fu.x<1.&&fu.y>0.&&fu.y<1.){vec2 tx=vec2(1./128.,1./72.);float h0=texture2D(uFl,fu).r-.5;
+      float hx=texture2D(uFl,fu+vec2(tx.x,0.)).r-texture2D(uFl,fu-vec2(tx.x,0.)).r,hz=texture2D(uFl,fu+vec2(0.,tx.y)).r-texture2D(uFl,fu-vec2(0.,tx.y)).r;
+      g+=vec2(hx,hz)*uFlK*4.6;hh+=h0*uFlK*3.;}}
     g+=(vec2(vn(p*3.+uT*.2),vn(p*3.-uT*.17))-.5)*.03;
     vec3 N=normalize(vec3(-g.x,1.,-g.y));
     vec3 R=reflect(-V,N);R.y=abs(R.y);
@@ -1367,7 +1371,7 @@ const SHOE=(()=>{
     const key=new THREE.DirectionalLight(0xFFE6D2,1.1);key.position.set(5,3.5,4);scene.add(key);keyL=key;
     rimL=new THREE.DirectionalLight(0xFFC27A,1.5);rimL.position.set(6,5.5,-2.5);scene.add(rimL);   // contre-jour doré venant du haut à droite : liseré de lumière sur l'empeigne, le talon et la semelle   // clé chaude de droite : la tige brune et la semelle claire prennent un liseré cuivré
     const env=makeEnvS();
-    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{uDry:{value:0},uTopo:{value:0},uRed:{value:reduce?1:0},uTrail:{value:trailBuf},uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
+    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{uFl:{value:fluidTex()},uFlS:{value:new THREE.Vector2(FLX,FLZ)},uFlK:{value:reduce?0:1},uDry:{value:0},uTopo:{value:0},uRed:{value:reduce?1:0},uTrail:{value:trailBuf},uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
       vertexShader:GVS,fragmentShader:GFS});
     const SEG=[200,128,64][QC.tier]||128;   // plan subdivisé : le vertex shader le déplace (relief), moins de segments sur les petits appareils
     const gm=new THREE.Mesh(new THREE.PlaneGeometry(90,90,SEG,SEG),gmat);gm.rotation.x=-Math.PI/2;gm.renderOrder=1;scene.add(gm);
@@ -1532,7 +1536,7 @@ const SHOE=(()=>{
   function rippleScreen(cx,cy,a){const p=screenToWorld(cx,cy);if(p)ripple(p.x,p.z,a)}
   function pointer(cx,cy,on){if(!ok)return;if(!on){ptrT.z=0;return}const p=screenToWorld(cx,cy);if(!p){ptrT.z=0;return}ptrT.set(p.x,p.z,1)}   // curseur sur la flaque : l'eau se déforme autour
   const curT=new THREE.Vector3(),curV=new THREE.Vector3(),trailBuf=Array.from({length:6},()=>new THREE.Vector4(0,0,0,0)),TRAIL=[];let trailAcc=0;   // traînée lumineuse des courbes de niveau (6 dernières positions du curseur sur le sol)   // curseur libre sur le sol (x, z, force), sans limite à la flaque : pilote le temps des gouttes
-  function cursor(cx,cy,on){if(!ok)return;if(!on){curT.z=0;return}const r=cv.getBoundingClientRect();if(!r.width)return;cam.updateMatrixWorld();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),cam);const pt=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,pt)||Math.hypot(pt.x,pt.z)>16){curT.z=0;return}curT.set(pt.x,pt.z,1)}
+  function cursor(cx,cy,on){if(!ok)return;if(!on){curT.z=0;ptrT.z=0;return}const r=cv.getBoundingClientRect();if(!r.width)return;cam.updateMatrixWorld();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),cam);const pt=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,pt)||Math.hypot(pt.x,pt.z)>16){curT.z=0;ptrT.z=0;return}curT.set(pt.x,pt.z,1);if(Math.hypot(pt.x/RX,pt.z/RZ)<.95)ptrT.set(pt.x,pt.z,1);else ptrT.z=0}   /* 01/12/2026 : SHOE.pointer n'est plus appelé (zones retirées) ; le curseur sur l'eau passe par ici : onde autour du curseur et sillage de la flaque fluide */
   let calmK=0;function calm(c){calmK=c}   // défilement dans la scène (0 → 1) : plus on avance vers le contact, plus la pluie ralentit
   /* 04 → 05 « le reflet devient le chemin » (27/11/2026) : l'aiguille du compas se reflète à l'avant de la flaque (losange cuivre / ardoise, comme NDL_C) ;
      au passage vers le bivouac (xK 0 → 1) la flaque se calme (plus d'ondes ni de pluie), l'aiguille pivote lentement vers l'arrière gauche, puis son reflet
@@ -1590,7 +1594,7 @@ const SHOE=(()=>{
     p.vx=side*sp+(Math.random()-.5)*1.4;p.vz=(Math.random()-.5)*3;p.vy=3.2+Math.random()*4.4;
     p.life=1.7;p.size=.05+Math.random()*.1;p.id=Math.random()*50;
   }
-  function impact(x,z,amp){ripple(x,z,amp);ripple(x,z,amp*.6);RIP[RIP.length-1].t=-.12;burst(x,z,amp);splashSound();haptic(12)}
+  function impact(x,z,amp){fluidDrop(x,z,.7*amp,2.4);ripple(x,z,amp);ripple(x,z,amp*.6);RIP[RIP.length-1].t=-.12;burst(x,z,amp);splashSound();haptic(12)}
   function impactScreen(cx,cy,amp){const p=screenToWorld(cx,cy);if(p)impact(p.x,p.z,amp)}
   /* --- pas : deux pieds en alternance, pilotés par le défilement --- */
   function pose(l,dt,still){
@@ -1653,7 +1657,7 @@ const SHOE=(()=>{
       const cd=Math.hypot(d.x-curV.x,d.zz-curV.y,(d.y-.8)*.35),ts=1-cs*(1-(.025+.975*easeOutExpo(Math.min(1,cd/14)))),pr=cs*Math.exp(-cd*cd/2.4);
       const tg=ts*G;d.y-=d.v*tg*dt*.3;d.age+=dt;   // chute lente (×0,3) : des larmes visibles, comme au début de la séquence
       d.y+=.3*pr*dt;d.x+=Math.sin(tNow*.8+d.id)*.18*pr*dt;d.zz+=Math.cos(tNow*.65+d.id*1.7)*.18*pr*dt;   // élévation et dérive organique près du curseur
-      if(d.y<=0){if(Math.hypot(d.x/RX,d.zz/RZ)<.95){const q=SPL[splI++%NSP];q.x=d.x;q.z=d.zz;q.t=0;if(Math.random()<.4)ripple(d.x,d.zz,.2)}dropSpawn(d,false);continue}   // impact : anneau + onde d'eau
+      if(d.y<=0){if(Math.hypot(d.x/RX,d.zz/RZ)<.95){const q=SPL[splI++%NSP];q.x=d.x;q.z=d.zz;q.t=0;if(Math.random()<.4)ripple(d.x,d.zz,.2);fluidDrop(d.x,d.zz,.1,1)}dropSpawn(d,false);continue}   // impact : anneau + onde d'eau
 
       if(d.age>20){dropSpawn(d,false);continue}
       const sq=1+tg*.6,sz=d.r*k*2;   // larme à peine étirée en chute, ronde quand le temps se fige (plus de trait) ; taille proche des larmes du début de la séquence
@@ -1665,6 +1669,21 @@ const SHOE=(()=>{
         dummy.position.set(q.x,.045,q.z);dummy.scale.set(sc,1,sc);dummy.updateMatrix();splMesh.setMatrixAt(m,dummy.matrix);lf.array[m++]=q.t}
       splMesh.count=m;splMesh.instanceMatrix.needsUpdate=true;lf.needsUpdate=true}
   }
+  /* Flaque fluide (01/12/2026, brief « effets fluides et shader, uniquement aux bons endroits » : la flaque est LE moment où l'on découvre l'effet).
+     Hauteur de l'eau sur une grille 128 × 72 couvrant la flaque, équation des ondes (60 pas / s, amortissement ,986), envoyée au shader du sol (uFl).
+     Le curseur laisse un sillage (gouttes le long de son trajet, selon sa vitesse) ; les gouttes de pluie, les pas et les impacts y font des ronds ;
+     les ondes se propagent, rebondissent et s'entrecroisent. Rien sous mouvement réduit (uFlK = 0). */
+  const FLW=128,FLH=72,FLX=RX*1.12,FLZ=RZ*1.15;let flA=new Float32Array(FLW*FLH),flB=new Float32Array(FLW*FLH),flTex=null,flAcc=0,flPrev=null;
+  function fluidTex(){const d=new Uint8Array(FLW*FLH*4);for(let i=0;i<FLW*FLH;i++){d[i*4]=128;d[i*4+3]=255}flTex=new THREE.DataTexture(d,FLW,FLH,THREE.RGBAFormat);flTex.magFilter=flTex.minFilter=THREE.LinearFilter;flTex.needsUpdate=true;return flTex}
+  function fluidDrop(x,z,amp,rad){
+    if(reduce||!flTex)return;const cx=(x/FLX*.5+.5)*(FLW-1),cz=(z/FLZ*.5+.5)*(FLH-1),R=Math.max(.8,rad),R2=R*R;
+    for(let j=Math.max(1,Math.floor(cz-R*2));j<=Math.min(FLH-2,Math.ceil(cz+R*2));j++)for(let i=Math.max(1,Math.floor(cx-R*2));i<=Math.min(FLW-2,Math.ceil(cx+R*2));i++){const q=((i-cx)*(i-cx)+(j-cz)*(j-cz))/R2;if(q<4)flA[j*FLW+i]-=amp*Math.exp(-q*1.5)}}
+  function fluidStep(dt){
+    if(reduce||!flTex)return;
+    if(ptrT.z>0){const x=ptrT.x,z=ptrT.y;if(flPrev){const dx=x-flPrev[0],dz=z-flPrev[1],d=Math.hypot(dx,dz);if(d>.015){const n=Math.min(10,Math.ceil(d/.1)),a=Math.min(.55,d*1.8)/n;for(let k=1;k<=n;k++)fluidDrop(flPrev[0]+dx*k/n,flPrev[1]+dz*k/n,a,1.5)}}flPrev=[x,z]}else flPrev=null;   // sillage du curseur
+    flAcc+=Math.min(dt,.1);let n=0;
+    while(flAcc>=1/60&&n<3){flAcc-=1/60;n++;for(let j=1;j<FLH-1;j++){const o=j*FLW;for(let i=1;i<FLW-1;i++){const k=o+i;flB[k]=((flA[k-1]+flA[k+1]+flA[k-FLW]+flA[k+FLW])*.5-flB[k])*.986}}const t=flA;flA=flB;flB=t}
+    if(n){const d=flTex.image.data;for(let k=0;k<FLW*FLH;k++){const v=128+flA[k]*90;d[k*4]=v<0?0:v>255?255:v}flTex.needsUpdate=true}}
   function stepSim(dt){
     for(let i=RIP.length-1;i>=0;i--){RIP[i].t+=dt;if(RIP[i].t>2.6)RIP.splice(i,1)}
     let k=0;
@@ -1684,9 +1703,9 @@ const SHOE=(()=>{
   function update(l,dt,still){
     if(!ok)return;
     liftK=reduce?0:Math.pow(sm(.16,.62,xK),1.6);pair.position.y+=liftK*ENTRY_H*1.3;
-    if(!reduce&&dt>0&&liftPrev<.02&&liftK>=.02){ripple(0,0,1.4);ripple(0,0,.8);RIP[RIP.length-1].t=-.25}   /* une onde concentrique seulement (pas de gerbe ni de son : la foulée s'achève, elle ne frappe pas) */liftPrev=liftK;
+    if(!reduce&&dt>0&&liftPrev<.02&&liftK>=.02){ripple(0,0,1.4);ripple(0,0,.8);RIP[RIP.length-1].t=-.25;fluidDrop(0,0,1.1,3.2)}   /* une onde concentrique seulement (pas de gerbe ni de son : la foulée s'achève, elle ne frappe pas) */liftPrev=liftK;
     gmat.uniforms.uDry.value=reduce?0:sm(.3,.9,xK);
-    pose(l,dt,still);stepSim(dt);placeCam(dt);
+    pose(l,dt,still);stepSim(dt);fluidStep(still?0:dt);placeCam(dt);
     if(mirG&&liftK>.3)mirG.visible=false;   /* la paire quitte le cadre : son reflet (semelles claires) restait dans l'eau comme une tache blanche */
     pair.updateMatrixWorld(true);
     shoes.forEach((s,i)=>{const L=s.userData.lamp;if(!L)return;tmpV.set(L.p[0],L.p[1],L.p[2]);s.localToWorld(tmpV);lampP[i].copy(tmpV);lampL[i].position.copy(tmpV);s.getWorldQuaternion(tmpQ);lampD[i].set(L.d[0],L.d[1],L.d[2]).applyQuaternion(tmpQ).normalize()});
@@ -1972,9 +1991,9 @@ const CAMP=(()=>{
       [-1,1].forEach(sd=>{const x=P[i].x+nx*w*sd,z=P[i].z+nz*w*sd;pos.push(x,Math.max(.014,mndY(x,z)+.02),z);uv.push(sd<0?0:1,i/N);aS.push(i/N)});
       if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aS',new THREE.Float32BufferAttribute(aS,1));g.setIndex(idx);
-    pathM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:{value:new THREE.Color(NDL_C.dN)},uLen:{value:0},uA:{value:1},uGl:{value:1}},
+    pathM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:{value:new THREE.Color(NDL_C.dN)},uLen:{value:0},uA:{value:1},uGl:{value:1},uFt:{value:0},uFw:{value:0}},
       vertexShader:'attribute float aS;varying float vS;varying vec2 vU;void main(){vS=aS;vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform vec3 uC;uniform float uLen,uA,uGl;varying float vS;varying vec2 vU;void main(){float x=abs(vU.x-.5)*2.;float core=smoothstep(.24,.06,x);float glow=pow(1.-x,2.)*.4*uGl;float head=smoothstep(uLen,uLen-.06,vS);float spark=exp(-pow((vS-uLen)*40.,2.))*(1.-step(.995,uLen));gl_FragColor=vec4(min(vec3(1.),uC*(1.+core*.4*uGl)),min(1.,((core+glow)*head+spark*.9)*uA));}'});
+      fragmentShader:'uniform vec3 uC;uniform float uLen,uA,uGl,uFt,uFw;varying float vS;varying vec2 vU;void main(){float x=abs(vU.x-.5)*2.;float core=smoothstep(.24,.06,x);float glow=pow(1.-x,2.)*.4*uGl;float head=smoothstep(uLen,uLen-.06,vS);float spark=exp(-pow((vS-uLen)*40.,2.))*(1.-step(.995,uLen));float fl=uFw*exp(-pow((fract(vS*2.2-uFt)-.5)*6.,2.))*head;gl_FragColor=vec4(min(vec3(1.),uC*(1.+core*.4*uGl+fl*.8)),min(1.,((core+glow)*head+spark*.9+fl*(core*.5+glow))*uA));}'});
     const pm=new THREE.Mesh(g,pathM);pm.renderOrder=1;scene.add(pm);
     cairnG=new THREE.Group();const CX=-1.72,CZ=-6.75,top=mndY(CX,CZ);cairnG.position.set(CX,top-.05,CZ);scene.add(cairnG);   // cairn : cinq pierres empilées, de plus en plus petites, légèrement décalées
     let y=0;[[.72,.8],[.6,.85],[.48,.9],[.38,.95],[.27,1]].forEach(([r,sy],i)=>{const s=r/1.5,m=new THREE.Mesh(RG[(i+1)%4],rmat);m.scale.set(s,s*sy,s);y+=.17*s*sy*(i?1.6:1);m.position.set((i%2?.04:-.03),y,(i%2?-.03:.02));m.rotation.y=i*1.9;cairnG.add(m);y+=.17*s*sy*1.4});
@@ -1983,7 +2002,7 @@ const CAMP=(()=>{
   function stepPath(l,still){
     if(!pathM)return;const L=dayC>.5,u=pathM.uniforms;
     if(u.uC.value.userData!==L){u.uC.value.userData=L;u.uC.value.setHex(L?NDL_C.lN:NDL_C.dN);u.uGl.value=L?.5:1}
-    const e=still||reduce?1:ease(clamp(l/.28));u.uLen.value=e;u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
+    const e=still||reduce?1:ease(clamp(l/.28));u.uLen.value=e;u.uFt.value=reduce?0:tNow*.16;u.uFw.value=reduce||still?0:(L?.55:1)*sm(.3,.5,l);   /* 01/12/2026 : une fois le chemin dessiné, des impulsions de lumière le parcourent vers le cairn (la prochaine étape), lentement */u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
     if(cairnGlow)cairnGlow.material.opacity=(L?.12:.45)*sm(.85,1,e)*(1-.5*sm(.32,.6,still||reduce?1:l));
   }
   /* 04 → 05 cinématique (01/12/2026) : le décor se compose à l'approche, par plans : gros blocs au fond (0), pile de bûches (1), foyer (2), dalle et tasse (3),
@@ -2665,7 +2684,7 @@ function draw(p,dt){
   if(THREE_OK&&group)placePush(S[0].style.visibility==='visible'?p:-1);
   // s2
   S[1].style.setProperty('--hd',(p<.5?sm(.262,.292,p):1).toFixed(3));
-  mapCardOK=staticMode||reduce||p>=.288;   /* 02 → 03 cinématique (01/12/2026) : arrivée sur la carte par couches : la stèle avec la plongée, puis le titre et la frise (--hd .262 → .292), puis la fiche du Départ (p .288, sa cascade .rev) ; avant, les trois apparaissaient dans le même fondu (p .26) */
+  mapCardOK=staticMode||reduce||p>=.288;mapArrK=staticMode||reduce||p>=.5?1:sm(.262,.31,p);   /* 02 → 03 cinématique (01/12/2026) : arrivée sur la carte par couches : la stèle avec la plongée, puis le titre et la frise (--hd .262 → .292), puis la fiche du Départ (p .288, sa cascade .rev) ; avant, les trois apparaissaient dans le même fondu (p .26) */
   if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062),p<.478?sm(.42,.47,p):0)}   // dernier argument : bruine qui commence bien avant le dernier cairn (19/11/2026)
   // s3
   if(S[2].style.visibility==='visible'&&!staticMode&&PARC.steleShot){const sh=PARC.steleShot();if(sh&&sh.key!==shoeBd){shoeBd=sh.key;SHOE.backdrop(sh.c,sh.s)}}   // étape 4 : la stèle floue reste en fond (même image que la fin de la goutte héroïne)
@@ -3626,8 +3645,8 @@ function initScene(){
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i;pos.setY(k,H[k]);pos.setX(k,bx0+i*cell);pos.setZ(k,bz0+j*cell)}
   mat=new THREE.ShaderMaterial({
     extensions:{derivatives:true},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{uLineK:{value:1},uT:{value:0},uBr:{value:0},uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
-    vertexShader:'varying float vH;varying vec3 vW;varying vec3 vView;void main(){vH=position.y;vW=position;vec4 mv=modelViewMatrix*vec4(position,1.);vView=mv.xyz;gl_Position=projectionMatrix*mv;}',
+    uniforms:{uWv:{value:new THREE.Vector4(0,0,0,0)},uWw:{value:RFAR*.07},uLineK:{value:1},uT:{value:0},uBr:{value:0},uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
+    vertexShader:'uniform vec4 uWv;uniform float uWw;varying float vH;varying vec3 vW;varying vec3 vView;void main(){vec3 q=position;float d=length(q.xz-uWv.xy);q.y+=uWv.w*exp(-pow((d-uWv.z)/uWw,2.));vH=q.y;vW=q;vec4 mv=modelViewMatrix*vec4(q,1.);vView=mv.xyz;gl_Position=projectionMatrix*mv;}',   /* uWv : onde de relief (centre x z, front, amplitude), 01/12/2026 */
     fragmentShader:`precision highp float;
       uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe,uLineK,uT,uBr;uniform vec2 uC,uF;uniform vec4 uMask;
       varying float vH;varying vec3 vW;varying vec3 vView;
@@ -4259,7 +4278,7 @@ const nT=OK?new THREE.Vector3():null,nP=OK?new THREE.Vector3():null,nQ=OK?new TH
 const trWin=[0,1];   // tronçon de trace affiché [début, fin], en abscisse t
 const CAIRN_NEXT=.5;   // opacité du cairn suivant (et du précédent, le temps de le quitter) ; les autres cairns sont masqués
 const STOP_ZOOM=[1.2,1.2],STOP_D=[70/STOP_ZOOM[0],80/STOP_ZOOM[1]],STOP_H=[26/STOP_ZOOM[0],26/STOP_ZOOM[1]],STOP_SIDE=.35,STOP_LOW=-9/STOP_ZOOM[1];   // 18/11/2026 : caméra 1,2 × plus proche (même angle) : avec la perspective, la stèle paraît ≈ 1,5 × plus grande (mesuré) et devient le seul point focal ; à 1,5 × elle sortait de l'écran sur grand écran   // cadrage aux arrêts : recul [grand écran, téléphone], hauteur, décalage latéral (part du recul) pour la carte de droite, visée plus basse sur téléphone (carte en bas)
-let stopW=0,curT=0,activeStop=0,hoverIdx=-1,pinnedIdx=-1,focusIdx=-1,ptrIdx=-1,ptr={x:0,y:0,in:false};
+let mWave=null,mWaveStop=-1,stopW=0,curT=0,activeStop=0,hoverIdx=-1,pinnedIdx=-1,focusIdx=-1,ptrIdx=-1,ptr={x:0,y:0,in:false};
 function onPlane(q,o,y){   // point de l'écran (px) -> point du plan horizontal de hauteur y, vu par la caméra de la carte
   cam.updateMatrixWorld();o.set(q[0]/cv.clientWidth*2-1,1-q[1]/cv.clientHeight*2,.5).unproject(cam).sub(cam.position);return o.multiplyScalar((y-cam.position.y)/o.y).add(cam.position)}
 const fA=OK?{p:new THREE.Vector3(),t:new THREE.Vector3()}:null,fB=OK?{p:new THREE.Vector3(),t:new THREE.Vector3()}:null,STOP_ARC=18;   // STOP_ARC : hauteur de l'arc entre deux arrêts
@@ -4275,6 +4294,7 @@ function rig(p,dt,snap,intro=0){
   let aw=0,bd=9;for(let i=0;i<NS;i++){const d=Math.abs(p-(STOPS[i].a+STOPS[i].b)/2);if(d<bd){bd=d;aw=i}}
   const mw=stopWeight(aw,p);activeStop=aw;stopW=mw;
   const pt=curve.getPointAt(clamp(t)),a=curve.getPointAt(clamp(t-.05)),b=curve.getPointAt(clamp(t+.05));
+  if(mw>.9&&aw!==mWaveStop&&mapArrK>=1){mWaveStop=aw;mWave={x:pt.x,z:pt.z,t:tNow}}   // arrivée sur un cairn : une onde de relief très douce part de lui
   let dx=b.x-a.x,dz=b.z-a.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
   const blk=blocks.find(x=>x.stopIdx===aw);
   if(rake&&blk)rakeFor(blk);   // lumière rasante sur la stèle affichée
@@ -4599,6 +4619,10 @@ function stormK(l){const nS=STOPS.length;if(nS<2)return 0;let i2=nS-2;while(i2>0
   const c2=(STOPS[i2].a+STOPS[i2].b)/2,c1=(STOPS[nS-1].a+STOPS[nS-1].b)/2;return sm(c2-.05,c2,l)*lerp(.45,1,sm(c2,c1,l))}
 function update(l,dt,intro,rain=0,drizzle=0){
   if(!inited)return;
+  /* Étape 03 (01/12/2026) : déformation très légère du terrain pendant les transitions : à l'arrivée de la plongée (p .262 → .31) une onde de relief part
+     du départ de la trace et traverse la carte ; à chaque arrivée sur un cairn, une onde plus faible part de lui (≈ 4 s). Les courbes de niveau la suivent. Rien sous mouvement réduit. */
+  {const u=mat.uniforms.uWv.value,cs=mat.uniforms.cstep.value;if(reduce||staticMode)u.w=0;else if(mapArrK<1){const p0=curve.getPointAt(0);u.set(p0.x,p0.z,mapArrK*RFAR*1.15,cs*.9*sm(0,.12,mapArrK)*(1-sm(.7,1,mapArrK)))}
+   else if(mWave){const age=tNow-mWave.t;u.set(mWave.x,mWave.z,age*RFAR*.3,age>4.5?0:cs*.45*Math.exp(-age*.8)*sm(0,.15,age))}else u.w=0}
   mat.uniforms.uT.value=tNow;mat.uniforms.uBr.value=reduce||staticMode||paused?0:.08*sm(.05,.15,l);   // respiration des courbes : jamais pendant la plongée (raccord exact avec le verre du cadran), ni en mouvement réduit
   mat.uniforms.uLineK.value=1-sm(.35,.95,rain);   // sous la pluie du dernier cairn, les courbes de niveau pâlissent au lieu de disparaître d'un coup
   textMask();

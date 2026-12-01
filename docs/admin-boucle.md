@@ -1223,3 +1223,21 @@ Les particules sont rangées par rapport à l'horizon : les deux calques montren
 **Réglages faits après captures** : sapins d'abord trop réguliers (palissade), puis trop fins (aiguilles) ; vapeur d'abord en boules, puis trop opaque après quelques secondes (taille plafonnée, opacité réduite, plus de volutes).
 
 Vérifié : captures jour et nuit 1440 × 900 (étape 4 et bivouac, après 1,3 s et après 6 s d'arrêt), aucune erreur, 290 tests unitaires. Non vérifié : coût en images par seconde, téléphone, sensation à vraie vitesse.
+
+## Effets fluides et shader, uniquement aux bons endroits (01/12/2026)
+
+Brief « effets fluides et shader » : de la retenue, trois zones narratives seulement, et la flaque comme moment où l'on découvre vraiment l'effet fluide.
+
+**Étape 04 : la flaque fluide.** La surface de l'eau est simulée : une grille de hauteurs de 128 × 72 cellules couvre la flaque (`FLW`, `FLH`, `FLX` = RX × 1,12, `FLZ` = RZ × 1,15). L'équation des ondes est calculée en JavaScript (`fluidStep`, 60 pas par seconde, amortissement ,986), puis envoyée au shader du sol (`uFl`, `DataTexture`). Pente et hauteur s'ajoutent aux ondes existantes : les reflets du ciel et les caustiques suivent la surface.
+- Ce qui la fait bouger (`fluidDrop`) : le sillage du curseur (des gouttes le long de son trajet, selon sa vitesse), les gouttes de pluie, les pas et impacts, et la dernière onde du passage 04 → 05.
+- **Correction trouvée en route** : `SHOE.pointer` n'était plus appelé depuis le retrait des zones de la flaque. L'onde autour du curseur (`uPtr`), qui existait déjà, ne se déclenchait donc jamais. `SHOE.cursor` (toujours branché) renseigne désormais `ptrT` quand le curseur est sur l'eau.
+
+**Étape 03 : la carte.** Déformation très légère du terrain dans le vertex shader (`uWv`, largeur `uWw` = RFAR × ,07), suivie par les courbes de niveau :
+- à l'arrivée de la plongée (p .262 → .31, `mapArrK` posé dans `draw`), une crête de relief part du départ de la trace et traverse la carte ;
+- à chaque arrivée sur un cairn (`mWave`, dans `rig`, quand `stopW` dépasse ,9), une onde plus faible part de lui (≈ 4 s).
+
+**Étape 05 : le bivouac.** Une fois le chemin dessiné, des impulsions de lumière le parcourent lentement vers le cairn, la prochaine étape (`pathM`, `uFt` / `uFw`).
+
+Rien sous mouvement réduit.
+
+Vérifié : captures jour et nuit de la flaque avant et après un passage du curseur (ondes concentriques visibles à droite de la paire), de l'arrivée sur la carte et du bivouac ; aucune erreur WebGL ni JavaScript ; 290 tests unitaires. Non vérifié : l'onde de la carte et les impulsions du chemin sont trop discrètes pour être jugées sur des images fixes ; coût en images par seconde (simulation ≈ 9 000 cellules, jusqu'à 3 pas par image, et 37 Ko de texture envoyés à chaque image) ; téléphone (pas de curseur : seules la pluie et les pas agitent l'eau).
