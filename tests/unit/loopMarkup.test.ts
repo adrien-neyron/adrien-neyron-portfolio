@@ -228,8 +228,8 @@ describe('transition 3 → 4 : la pluie raccorde la carte et la flaque', () => {
   it('bruine avant le dernier cairn, courbes qui pâlissent, basket qui descend, titre en dernier ; rien en mouvement réduit', () => {
     expect(js).toContain('p<.478?sm(.42,.47,p):0')
     expect(js).toContain('mat.uniforms.uLineK.value=1-sm(.35,.95,rain)')
-    expect(js).toContain('SHOE.entry(staticMode||reduce?1:sm(.541,.575,p))')
-    expect(js).toContain("S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3))")
+    expect(js).toContain('SHOE.entry(staticMode||reduce?1:sm(.548,.577,p))')
+    expect(js).toContain("S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.576,.60,p)).toFixed(3))")
     expect(js).toContain('if(!reduce){if(entryPrev<=0&&k>0)ripple(0,0,1.25);if(entryPrev<.97&&k>=.97)impact(.3,0,1.1)}')
   })
 })

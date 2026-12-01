@@ -1521,7 +1521,7 @@ const SHOE=(()=>{
   function entry(k){
     if(!ok)return;
     if(!reduce){if(entryPrev<=0&&k>0)ripple(0,0,1.25);if(entryPrev<.97&&k>=.97)impact(.3,0,1.1)}
-    entryPrev=k;entryK=k;pair.position.y=PAIR_Y+(1-ease(k))*ENTRY_H;
+    entryPrev=k;entryK=k;pair.position.y=PAIR_Y+Math.pow(1-k,2.2)*ENTRY_H;   /* 01/12/2026 : arrivée qui entre vite dans le cadre puis ralentit pour se poser (avant : ease in-out, la paire restait hors cadre au début et laissait la flaque seule) */
     {const v=k>0||closeK>=1;pair.visible=v;if(mirG)mirG.visible=v}}   /* gros plan sur la goutte (27/11/2026) : la paire, qui attend au-dessus du cadre avant son entrée, passait devant la caméra */
   function rippleScreen(cx,cy,a){const p=screenToWorld(cx,cy);if(p)ripple(p.x,p.z,a)}
   function pointer(cx,cy,on){if(!ok)return;if(!on){ptrT.z=0;return}const p=screenToWorld(cx,cy);if(!p){ptrT.z=0;return}ptrT.set(p.x,p.z,1)}   // curseur sur la flaque : l'eau se déforme autour
@@ -2458,7 +2458,7 @@ function draw(p,dt){
   {const mo=p<.4?trap(p,.235,.28,1,2):FLIP?1-sm(.540,.548,p):DRP?1-sm(.5045,.5060,p):1-sm(.5300,.5318,p);
    setVisible(S[1],p<.4?crisp(mo):mo);document.documentElement.style.setProperty('--hudk',(p<.4?1-mo:sm(.545,.565,p)).toFixed(3));railTone(mo)}   // altitude, scène et lieu en bas à gauche : masqués dans l'expérience de la trace
   setVisible(S[2],p<.6?(FLIP?(p>=.521?1:0):DRP?sm(.5020,.5045,p):sm(.5251,.5300,p)):crisp(trap(p,.5338,.540,.798,.815)));   /* 04 → 05 (27/11/2026) : l'étape 4 reste pleine sous le bivouac qui arrive au-dessus (.785 → .81), puis s'efface derrière lui ; avant .77 → .81 / .78 → .82, creux sombre au milieu */   /* sol 3 → 4 (25/11/2026) : fondu enchaîné long et doux, pendant la fin de l'élargissement de l'onde (rainR .76 → .91) ; les ciels étant identiques, seul le sol se transforme (sable plat → sable en relief, ovale → flaque) */   // même fenêtre que la carte : l'anneau de la goutte passe directement à la flaque   // la flaque arrive en fondu pendant le zoom arrière au-dessus du dernier cairn sous la pluie (fondu plus long depuis le 19/11/2026 : le sable prend le relais des courbes qui pâlissent)
-  S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.578,.6,p)).toFixed(3));
+  S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.576,.60,p)).toFixed(3));
   /* Bascule du miroir (26/11/2026, demande d'Adri : « la carte et le dernier cairn se renversent dans la flaque : le haut devient le reflet, et l'étape 4
      apparaît à l'endroit. Pas de coupe. ») La charnière est la ligne d'eau : le bord lointain de la flaque de l'étape 4 (SHOE.waterline).
      (1) .521 → .525 : l'étape 4, déjà opaque sous la carte, monte du bas jusqu'à la ligne d'eau (masque de la carte) ; seul le sol change, les deux images coïncident.
@@ -2486,7 +2486,10 @@ function draw(p,dt){
      else if(back)S[1].style.opacity=String(Math.min(+S[1].style.opacity||1,op))}
    if(!on&&flipKey){flipKey='';const st=S[1].style;st.zIndex=st.transform=st.transformOrigin=st.maskImage=st.webkitMaskImage=st.maskComposite=st.webkitMaskComposite='';xlineEl.style.setProperty('--xl-k','0')}}
   /* message 03 → 04 (« Du sommet au reflet ») : apparaît une fois le reflet posé, s'efface avant le titre de l'étape 4 (--h3k .578) */
-  {const xq=staticMode?1:sm(.536,.547,p)*(1-sm(.566,.577,p)),xqk=+xq.toFixed(3);
+  /* 03 → 04 cinématique (01/12/2026) : trois temps qui ne se chevauchent plus : (1) le message sur la flaque calme, juste après le zoom arrière (.524 → .556),
+     (2) la paire descend pendant que le message monte et s'efface (.548 → .577), (3) le titre de l'étape 4 (.576 → .60). Avant, le message (.536 → .577) et la descente (.541 → .575)
+     se jouaient ensemble : la chaussure passait derrière le voile clair du texte et paraissait fantôme ; la flaque restait seule et vide vers .53. Le message entre par le bas et sort par le haut (--xq-y). */
+  {const xi=sm(.524,.534,p),xo=sm(.548,.556,p),xq=staticMode?1:xi*(1-xo),xqk=+xq.toFixed(3);S[2].style.setProperty('--xq-y',staticMode||reduce?'0px':((1-xi)*14-xo*22).toFixed(1)+'px');
    if(xqk!==xmsgK){xmsgK=xqk;S[2].style.setProperty('--xq-k',String(xqk));xmsgEl.classList.toggle('on',xqk>.02)}}
   {const o4=staticMode||reduce?crisp(trap(p,.78,.82,.97,.985)):crisp(trap(p,.785,.81,.97,.985));setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   veilSet(p);
@@ -2530,7 +2533,7 @@ function draw(p,dt){
   if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062),p<.478?sm(.42,.47,p):0)}   // dernier argument : bruine qui commence bien avant le dernier cairn (19/11/2026)
   // s3
   if(S[2].style.visibility==='visible'&&!staticMode&&PARC.steleShot){const sh=PARC.steleShot();if(sh&&sh.key!==shoeBd){shoeBd=sh.key;SHOE.backdrop(sh.c,sh.s)}}   // étape 4 : la stèle floue reste en fond (même image que la fin de la goutte héroïne)
-  if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.541,.575,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
+  if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.548,.577,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
   // s4
   if(S[3].style.visibility==='visible'){updateBivouac(p);CAMP.ensure();CAMP.update(clamp((p-.78)/.14),dt)}
   drawWarp(p);

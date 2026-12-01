@@ -1153,3 +1153,18 @@ Demande d'Adri : le reflet de l'aiguille doit être plus « shader » et tourner
 **Rotation** (`stepPath`, passage 04 → 05, piloté par le défilement et réversible) : l'aiguille fait deux tours complets en ralentissant (k .10 → .40), puis oscille comme une boussole et se fixe sur le cap du chemin (k .36 → .52). Le cercle reste pendant la rotation, comme repère, puis s'efface (k .46 → .60). Le trait lumineux vers le bivouac part une fois l'aiguille stabilisée (k .50 → .58). En mouvement réduit : simple pivot, comme avant.
 
 Vérifié : captures 1440 × 900 de nuit et de jour, au repos et pendant la rotation (aiguille dans son cercle, puis le trait) ; aucune erreur ; tests unitaires. Non vérifié : la sensation de rotation en défilement continu (images fixes seulement), vrai téléphone.
+
+## 03 → 04 : scroll cinématique, mise en séquence (01/12/2026)
+
+Brief « Le scroll cinématique » appliqué à la fin du passage 03 → 04 (après le gros plan sur la goutte et le zoom arrière, inchangés).
+
+Avant : le message « 03 → 04 · Des réalisations à la rencontre » (p .536 → .577) et la descente des chaussures (p .541 → .575) se jouaient en même temps. La chaussure passait derrière le voile clair du texte et paraissait fantôme ; vers p .53, la flaque restait seule et vide.
+
+Maintenant, trois temps :
+1. **Le message** sur la flaque calme, juste après le zoom arrière (p .524 → .556). Il entre par le bas et sort par le haut (`--xq-y`, posée dans `draw` de `loop.js` ; sans elle, la règle CSS garde l'ancien glissement).
+2. **La paire descend** pendant que le message monte et s'efface (`SHOE.entry`, p .548 → .577). Nouvelle courbe `(1 − k)^2,2` : elle entre vite dans le cadre puis ralentit pour se poser (avant : accélération puis freinage, la paire restait longtemps hors cadre).
+3. **Le titre de l'étape 4** (`--h3k`, p .576 → .60).
+
+Mouvement réduit et vue statique : inchangés. Point ouvert : la chaussure du haut paraît pâle pendant sa descente, à travers la brume du ciel (calque `.veil`) ; non modifié.
+
+Vérifié : captures de jour 1440 × 900 de p .522 à .60 ; aucune erreur ; 290 tests unitaires. Non vérifié : nuit, téléphone, sensation à vraie vitesse.
