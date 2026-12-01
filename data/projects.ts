@@ -33,21 +33,21 @@ export interface ProjectData {
 export const projects: ProjectData[] = [
   {
     id: "click2sellsite-accessibilite",
-    title: "Click2SellSite — Sprint Accessibilité",
+    title: "YepGarage — Sprint Accessibilité",
     tagline: "Remédiation RGAA/WCAG 2.1 AA à grande échelle sur un SaaS Vue 3 multi-marques",
     role: "Développeur Front-End (mission ESN — Amiltone)",
     description:
-      "Sprint d'accessibilité mené sur Click2SellSite (YepGarage), plateforme SaaS Vue 3 qui permet à des garages du monde entier de créer leur site de vente et d'installation de pneus. Remédiation RGAA/WCAG 2.1 AA sur des dizaines de composants existants : navigation clavier, accordéons, onglets, carrousel, formulaires multi-étapes, localisateur de garages, modales et annonceur ARIA global.",
+      "Sprint d'accessibilité mené chez Tyredating sur YepGarage, plateforme SaaS Vue 3 qui permet à des garages du monde entier de créer leur site de vente et d'installation de pneus. Remédiation RGAA/WCAG 2.1 AA sur des dizaines de composants existants : navigation clavier, accordéons, onglets, carrousel, formulaires multi-étapes, localisateur de garages, modales et annonceur ARIA global.",
     challenge:
-      "Click2SellSite (YepGarage) est une plateforme SaaS Vue 3 déjà en production : des garages y créent leur site de vente et de pose de pneus. Ses composants (carrousel, modales, onglets, formulaires) n'avaient pas été pensés pour l'accessibilité. Il fallait les rendre conformes RGAA / WCAG 2.1 AA sans changer le design ni casser les fonctionnalités, sur un site disponible en plusieurs langues.",
+      "YepGarage est une plateforme SaaS Vue 3 déjà en production : des garages y créent leur site de vente et de pose de pneus. Ses composants (carrousel, modales, onglets, formulaires) n'avaient pas été pensés pour l'accessibilité. Il fallait les rendre conformes RGAA / WCAG 2.1 AA sans changer le design ni casser les fonctionnalités, sur un site disponible en plusieurs langues.",
     solution:
       "J'ai repris les composants un par un : navigation au clavier (onglets, accordéons), boutons sémantiques à la place des liens et blocs cliquables, panneaux latéraux rendus inertes quand ils sont fermés, annonceur ARIA global pour les changements d'état, libellés d'accessibilité centralisés dans un seul fichier.\n\nPour que ça tienne dans le temps : règles de lint d'accessibilité bloquantes à chaque commit, tests Vitest dédiés, et vérification manuelle au lecteur d'écran Orca (Linux) avec un contrôle croisé Chrome / Firefox.",
     result:
       "Remédiation livrée sur la barre de navigation, les accordéons, les onglets, les modales, le fil d'Ariane, le carrousel, le localisateur de garages et les formulaires. Un contrôle automatique empêche désormais les régressions d'accessibilité, et les conventions sont documentées pour l'équipe.",
     technologies: ["Vue 3", "TypeScript", "RGAA / WCAG 2.1 AA", "Vitest", "ESLint (vuejs-accessibility)", "Husky", "Hooper", "i18n"],
-    // Illustration : Euromaster.ro (site Click2SellSite) + score Lighthouse accessibilité 100
+    // Illustration : Euromaster.ro (site YepGarage) + score Lighthouse accessibilité 100
     cover: "/recentprojects/tyredating-cover.webp",
-    coverCredit: "Capture d'Euromaster.ro (Click2SellSite)",
+    coverCredit: "Capture d'Euromaster.ro (YepGarage)",
     coverCreditUrl: "https://www.euromaster.ro/",
     image: {
       light: "/projectsoon.png",

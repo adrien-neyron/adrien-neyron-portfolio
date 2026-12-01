@@ -37,7 +37,7 @@ export const stages: Stage[] = [
   },
   {
     key: "etape-03", order: 4, kind: "etape",
-    period: "Mai – Oct. 2026", title: "Mission Tyredating / YepGarage", place: "Lyon",
+    period: "Mai – Oct. 2026", title: "Mission Tyredating · YepGarage", place: "Lyon",
     summary: "Accessibilité RGAA / WCAG d'une plateforme de sites pour garagistes.",
     figure: "30 → 52 %", figureLabel: "de conformité RGAA de la plateforme · 100+ sites corrigés (mai–oct. 2026)",
     projects: ["click2sellsite-accessibilite"],
