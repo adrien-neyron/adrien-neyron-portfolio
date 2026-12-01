@@ -1249,3 +1249,9 @@ Demande d'Adri : le sur-titre de l'étape 02 reprend le nom de l'onglet latéral
 ## L'atelier : plus de badge « Offre prioritaire » (01/12/2026)
 
 Demande d'Adri : l'intitulé « Offre prioritaire » est retiré des prestations : badge des cartes (`servicesHtml` dans `utils/loopMarkup.ts`, HTML par défaut de `loop.html`) et statut de la fiche « Voir les prestations » (`loop.js`). Les offres cochées gardent seulement leur mise en avant visuelle (`svc-prio` : liseré cuivre en haut, bordure plus marquée). Dans /admin › Profil, la case s'appelle « Offre mise en avant (liseré cuivre sur la carte) ». Test `loopServices.test.ts` mis à jour. Les règles CSS `.svc-b` ne servent plus (gardées, sans effet).
+
+## « Voir les prestations » : noms accessibles (01/12/2026)
+
+Question d'Adri : les quatre liens « Voir les prestations → » seraient annoncés pareil (WCAG 2.4.4). Vérifié avec l'arbre d'accessibilité de Chrome (CDP `Accessibility.getFullAXTree`), en production et en local : **les noms sont déjà distincts**, grâce au complément `.sr-only` de chaque `<summary>` (`servicesHtml`) : « Voir les prestations : Interfaces front-end Vue 3 & TypeScript », « … : Qualité & accessibilité numérique », « … : Applications métier », « … : Automatisation & IA ». Pas d'`aria-label` ajouté : il dupliquerait ce nom, et un `aria-label` doit de toute façon reprendre le texte visible (WCAG 2.5.3).
+
+Défaut réel trouvé et corrigé : la flèche décorative (`.svc-x>summary::after`, `content:"→"`) entrait dans le nom (« … TypeScript → », lu « flèche droite » par certains lecteurs d'écran). Elle a maintenant un texte alternatif vide (`content:"→" / ""`, la première déclaration reste en repli pour les navigateurs anciens). Vérifié en local : noms sans flèche. Non vérifié : VoiceOver / NVDA réels, Safari (syntaxe prise en charge depuis Safari 17.4).

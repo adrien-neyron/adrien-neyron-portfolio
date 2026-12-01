@@ -1567,7 +1567,7 @@ html.loop-on .svc-prio .svc-b{background:var(--acc-text);color:var(--bg)}
 html.loop-on .svc-x{margin-top:auto;pointer-events:auto}   /* le bloc .head laisse passer les clics vers la 3D : le bouton et la liste dépliée les reprennent */
 html.loop-on .svc-x>summary{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:28px;list-style:none;cursor:pointer;font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-x>summary::-webkit-details-marker{display:none}
-html.loop-on .svc-x>summary::after{content:"→";transition:transform var(--t-ui) var(--ease)}
+html.loop-on .svc-x>summary::after{content:"→";content:"→" / "";transition:transform var(--t-ui) var(--ease)}   /* 01/12/2026 : flèche décorative, texte alternatif vide : elle n'entre plus dans le nom lu (« Voir les prestations : <offre> ») */
 html.loop-on .svc-x>summary::before{content:"";position:absolute;inset:-8px -10px}   /* cible de 44 px */
 html.loop-on .svc-x>summary:hover::after{transform:translateX(3px)}
 html.loop-on .svc-x>summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
