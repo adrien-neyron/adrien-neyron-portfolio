@@ -117,7 +117,7 @@ Objectif : intégrer l'accueil « boucle infinie » sur la route /boucle, sans m
 
 ## Chaussure — rapprochement de la photo (patch 0061, après 0060)
 
-- Fichier : `assets/loop/loop.js`, fonction `buildShoe` (palette `COL`, profils `Hh`, `Wx`, `rockF`, `topM`, `tipF`).
+- Fichier : `assets/loop/loop.js`, fonction `buildShoe` (palette `COL`, profils `Hh`, `Wx`, `rockF`, `topM`, `tipF`). **Supprimée le 01/12/2026** (seul le modèle GLB reste, voir `docs/admin-boucle.md`).
 - `topM` inclut le rétrécissement des extrémités ; la tige part de `topM - .09` (recouvrement) ; `loftS` n'applique plus de rétrécissement propre.
 - Texture d'alvéoles : canevas 1040×200, motif hexagonal R = 5,2, points de rayon 1,9 estompés au-dessus de v ≈ .30–.44 ; `bumpMap` + `bumpScale .5`.
 - Lumières de la scène chaussure (`init()`) : clé `0xFFE6D2`, point cuivre intensité 0,3.

@@ -415,9 +415,6 @@ html.loop-on .veil::after{inset:-128px 0 0 -128px;background:var(--veil-grainc);
 html.loop-on body.static .veil{display:none}
 html.loop-on #mist{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 22% at 28% 72%,rgba(200,225,215,.11),transparent 70%),radial-gradient(ellipse 70% 20% at 76% 62%,rgba(200,225,215,.08),transparent 70%),radial-gradient(ellipse 80% 18% at 50% 84%,rgba(200,225,215,.09),transparent 70%);animation:mist 20s ease-in-out infinite alternate}
 @keyframes mist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
-html.loop-on .pside{position:absolute;z-index:3;background:transparent;border:0;padding:0;cursor:pointer}
-html.loop-on .pside:focus-visible{outline:2px solid var(--acc);outline-offset:-4px;border-radius:50%}
-html.loop-on .pside.ring3d:focus-visible{outline:none}   /* flaque 3D prête : le focus clavier est un anneau d'eau irrégulier dessiné dans la scène (trait net, ≥ 3:1) ; sans 3D, le contour ci-dessus reste */
 /* Plus de consigne affichée : les ondes d'eau invitent, tout le côté de la flaque est cliquable. Au focus clavier, la carte de la zone (.pcard.lit) apparaît à sa place : c'est le libellé visible. */
 html.loop-on .pcard.lit{border-color:var(--acc);pointer-events:auto}   /* .pwrap ne capte rien : la carte affichée (avec son bouton d'accès) redevient cliquable */   /* « lit » et non « hot » : .hot est déjà la classe des points d'interaction de la boussole */
 /* Avec une souris, chaque carte n'apparaît qu'au survol (ou au focus clavier) de sa moitié de flaque ;
@@ -1285,7 +1282,7 @@ html.loop-on body.static .pl-list ul.lk a{display:inline-block;min-height:0;padd
    les boutons des cartes font le même travail. La consigne « posez le pied » ne vaut plus ici. */
 html.loop-on body.static #s3{padding:var(--pad) var(--gut) var(--band3)}
 html.loop-on body.static #s3 canvas{top:auto;bottom:0;height:var(--band3);-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 86%,transparent)}
-html.loop-on body.static #mist,html.loop-on body.static .pside,html.loop-on body.static #s3 .head .sub{display:none}
+html.loop-on body.static #mist,html.loop-on body.static #s3 .head .sub{display:none}
 html.loop-on body.static #s3 .pwrap{position:relative;inset:auto;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;pointer-events:auto}
 @media (min-width:700px){html.loop-on body.static #s3 .pwrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 html.loop-on body.static #s3 .head{grid-column:1/-1;margin-bottom:clamp(8px,2vw,16px)}
@@ -1446,16 +1443,6 @@ html.loop-on body.static #s3 .pcard{box-shadow:none;-webkit-backdrop-filter:none
 
 /* Marqueurs des deux zones de la flaque (18/11/2026) : un petit anneau d'eau et son étiquette, posés sur l'onde de la zone (loop.js layoutZones).
    Au repos l'anneau respire ; au survol ou au focus de la zone, il s'élargit et l'étiquette s'affirme. Décoratifs (aria-hidden) : le nom du bouton porte l'information. */
-html.loop-on .pside .zmk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-html.loop-on .pside .zmk i{position:relative;width:30px;height:12px;border:1.5px solid color-mix(in srgb,var(--wf-c) 85%,transparent);border-radius:50%}
-html.loop-on .pside .zmk i::after{content:"";position:absolute;inset:-1.5px;border:1.5px solid var(--wf-c);border-radius:50%;opacity:0;animation:zmkRip 2.4s ease-out infinite}
-html.loop-on .pside .zmk b{padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--wf-bg) 88%,transparent);color:var(--wf-fg);font:600 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.12);transition:transform var(--wf-t,.18s) var(--ease),background-color var(--wf-t,.18s) var(--ease)}
-html.loop-on #sideR .zmk i::after{animation-delay:1.2s}
-@keyframes zmkRip{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
-html.loop-on .pside:hover .zmk i,html.loop-on .pside:focus-visible .zmk i{border-color:var(--wf-c);transform:scale(1.35);transition:transform var(--wf-t,.18s) var(--ease)}
-html.loop-on .pside:hover .zmk b,html.loop-on .pside:focus-visible .zmk b{transform:translateY(-2px);background:var(--wf-bg)}
-@media (prefers-reduced-motion:reduce){html.loop-on .pside .zmk i::after{animation:none}html.loop-on .pside .zmk i,html.loop-on .pside .zmk b{transition:none}}
-html.loop-on body.static .pside .zmk{display:none}
 
 /* Titre de l'étape 4, jour (18/11/2026, revue d'Adri) : le halo en --bg (blanc froid, ombre de texte triple + voile) dessinait un contour grisâtre
    sur le ciel pêche. Plus d'ombre de texte ; un voile local très doux dans la couleur chaude du ciel (--hero-top), plus large et sans bord.
@@ -1466,7 +1453,6 @@ html.loop-on[data-theme="light"] #s3 .pwrap .head .eyebrow{color:var(--exp-meta)
 
 /* Transition 3 → 4 (19/11/2026) : le titre de l'étape 4 arrive en dernier, un temps après la basket posée (--h3k posé par loop.js) */
 html.loop-on #s3 .pwrap .head{opacity:var(--h3k,1)}
-html.loop-on #s3 .pside .zmk{opacity:var(--h3k,1)}   /* passage 3 → 4 sans fondu visible : les repères « Profil » / « Carnet » arrivent avec le titre, pas pendant le raccord (19/11/2026) */
 
 /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
    La garde « fantôme » le rend inert sous 35 % d'opacité. */

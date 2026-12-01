@@ -1100,3 +1100,56 @@ Retour d'Adri (capture) : une colonne dense de gouttes au milieu de l'écran pen
 Mesures (couverture moyenne de l'écran, du repos sur le dernier cairn à la capture) : avant, de 8 à 24 % selon le moment ; après, de 15 à 24 %. Cadence comparée avec / sans l'ajout de gouttes (3 essais) : 18–23 contre 15–19 images/s, pas de coût mesurable (la séquence est lourde dans le navigateur de test dans les deux cas).
 
 Non vérifié : à l'œil sur une vraie machine, vrai téléphone.
+
+## Étape 4 : plus de cercles dans la flaque, reflet d'eau refait (01/12/2026)
+
+Demande d'Adri : enlever les cercles et les liens qui vont avec dans la flaque ; retravailler le rendu du reflet.
+
+**Retiré** : les deux zones cliquables de la flaque (`#sideL`, `#sideR`), leurs repères « Profil » / « Carnet » (`.zmk`, anneau orange pulsant), les anneaux 3D d'invitation et de focus, les ondes périodiques qu'elles lançaient dans l'eau, les règles CSS `.pside`, et le placement des zones (`layoutZones`, gardée vide car appelée par la boucle). Les cartes « Le Randonneur » et « Le Carnet » et leurs boutons sont désormais le seul accès (même geste : un pas dans l'eau puis la fiche). La phrase réservée aux lecteurs d'écran du titre décrit les deux cartes.
+
+**Reflet** (`dimMirror`, shader du reflet) :
+- **Dans l'eau seulement** : le reflet est découpé là où le regard traverse la surface (intersection du rayon caméra → point reflété avec le plan de l'eau), et fondu au bord de la flaque. Avant, il débordait sur le sable au premier plan.
+- **Profondeur** : net au contact de la semelle, il s'estompe sur 2,6 unités.
+- **Couleur d'eau** : désaturé de 25 % et teinté par l'eau (plus sombre et plus marqué de nuit).
+- **Ondulation** : de légers plis qui bougent, plus marqués loin du contact ; figés en mouvement réduit.
+- Opacité .62 (était .36).
+
+Vérifié : captures 1440 × 900 jour et nuit, 390 × 844 nuit (plus de cercles, reflet contenu dans l'eau) ; aucune erreur ; tests unitaires (le test de balisage vérifie maintenant l'absence des zones). Non vérifié : à l'œil en mouvement, vrai téléphone, parcours clavier complet de l'étape 4 au lecteur d'écran.
+
+## Étape 4 : reflet de l'aiguille dans la flaque, courbes de niveau lumineuses (01/12/2026)
+
+Demande d'Adri (image de référence générée) : le reflet de l'aiguille doit être bien dans la flaque ; ajouter des courbes de niveau électroluminescentes, douces, cohérentes avec la palette sable / eau, sous les cartes, respectant le mouvement réduit.
+
+**Reflet de l'aiguille** : déplacé franchement dans l'eau (avant gauche, `NP0` = [−1,35 ; 1,05]), élargi (vu en rasant, sa largeur était écrasée en un trait), plus présent (opacité .9 de jour, .8 de nuit), entouré d'un cercle fin (`ndlRing`, ivoire de nuit, encre brune de jour) qui s'efface quand l'aiguille pivote vers le bivouac. Le trait lumineux du passage 04 → 05 part toujours de sa pointe.
+
+**Courbes de niveau** (shader du sol, option A du brief : isolignes procédurales) :
+- champ d'altitude = rivage de la flaque × 1,6 + relief × 1,1 : les courbes s'enroulent autour de l'eau puis suivent les dunes ;
+- trait anti-crénelé quelle que soit la résolution (`fwidth`), uniquement sur le sable, estompé au loin ;
+- au repos : trait discret couleur d'encre de carte ;
+- au curseur : la lueur suit la souris et sa traînée (6 dernières positions au sol, une toutes les 70 ms, qui s'éteignent en ≈ 0,4 s) ; cœur fin blanc chaud / ambre et halo léger, pulsation douce ; dosage plus faible de jour pour ne pas brûler le sable clair ;
+- mouvement réduit : pas de lueur ni de pulsation (le curseur n'est pas suivi) ; vue statique : rien (pas de 3D) ;
+- performance : pas de tampon de rendu ni de bloom (halo calculé dans le shader), une boucle de 6 itérations par pixel du sol.
+
+Choix par rapport au brief : la traînée utilise 6 points plutôt qu'un tampon ping-pong (plus léger) ; pas de bloom de post-traitement.
+
+Vérifié : captures 1440 × 900 jour et nuit, au repos et après un balayage de souris sur le sable ; aucune erreur ; tests unitaires. Non vérifié : cadence sur une vraie machine et sur téléphone (sur tactile, pas de curseur : seules les courbes discrètes s'affichent), rendu à l'œil en mouvement.
+
+
+## Étape 4 : suppression de la chaussure dessinée par le code (01/12/2026)
+
+Demande d'Adri : une chaussure apparaissait avant le modèle 3D, puis se transformait en lui. C'était la chaussure construite par le code (`buildShoe`, géométrie procédurale grise et bleu marine), affichée le temps que `public/models/trail-shoe.glb` (≈ 890 Ko) se charge, puis remplacée.
+
+- `buildShoe` est supprimée (163 lignes). Les deux pieds sont désormais des conteneurs vides (échelle .72 conservée pour le cadrage), remplis par le modèle GLB dès son chargement (`loadModel`, inchangé). Reflet, ombres de contact, marche et lampes sont inchangés.
+- Conséquence : tant que le modèle n'est pas chargé, aucune chaussure n'est visible ; si le fichier est absent ou illisible, l'étape 4 n'a pas de chaussure (plus de chaussure de secours).
+
+Vérifié : captures 1440 × 900 jour et nuit (paire du modèle GLB, reflet) ; aucune erreur ; tests unitaires. Non vérifié : connexion lente (moment où la chaussure apparaît), vrai téléphone.
+
+## Étape 4 : reflet de l'aiguille « plus shader » et rotation avant le nouveau cap (01/12/2026)
+
+Demande d'Adri : le reflet de l'aiguille doit être plus « shader » et tourner avant d'indiquer la nouvelle direction.
+
+**Rendu** (shader de `ndlMesh`) : l'aiguille est lue à travers l'eau. La houle et des plis concentriques la déforment, plus fort quand l'eau bouge (`uW`) et pendant la rotation (`uSp`). Ses bords sont adoucis, avec un léger irisé (chaque canal lu un peu décalé). Un reflet de lumière glisse le long de l'aiguille, et l'intensité respire avec les plis. Image fixe en mouvement réduit.
+
+**Rotation** (`stepPath`, passage 04 → 05, piloté par le défilement et réversible) : l'aiguille fait deux tours complets en ralentissant (k .10 → .40), puis oscille comme une boussole et se fixe sur le cap du chemin (k .36 → .52). Le cercle reste pendant la rotation, comme repère, puis s'efface (k .46 → .60). Le trait lumineux vers le bivouac part une fois l'aiguille stabilisée (k .50 → .58). En mouvement réduit : simple pivot, comme avant.
+
+Vérifié : captures 1440 × 900 de nuit et de jour, au repos et pendant la rotation (aiguille dans son cercle, puis le trait) ; aucune erreur ; tests unitaires. Non vérifié : la sensation de rotation en défilement continu (images fixes seulement), vrai téléphone.

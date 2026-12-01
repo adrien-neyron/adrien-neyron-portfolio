@@ -203,10 +203,11 @@ describe('finitions de la carte des étapes', () => {
   })
 })
 
-describe('étape 4 : deux portes visibles sur la flaque', () => {
-  it('marqueurs « Profil » / « Carnet » dans les boutons des zones, décoratifs, le nom du bouton contient l’étiquette', () => {
-    expect(markup).toMatch(/id="sideL" aria-label="[^"]*profil[^"]*"><span class="zmk" aria-hidden="true"><i><\/i><b>Profil<\/b><\/span><\/button>/)
-    expect(markup).toMatch(/id="sideR" aria-label="[^"]*Carnet[^"]*"><span class="zmk" aria-hidden="true"><i><\/i><b>Carnet<\/b><\/span><\/button>/)
+describe('étape 4 : les cartes sont les seules portes de la flaque', () => {
+  it('plus de zones ni de cercles « Profil » / « Carnet » dans l’eau (01/12/2026)', () => {
+    expect(markup).not.toContain('id="sideL"')
+    expect(markup).not.toContain('id="sideR"')
+    expect(markup).not.toContain('class="zmk"')
   })
   it('cartes : bouton juste après le titre (ordre du focus), nom accessible complet, textes du brief 03 → 04 (26/11/2026)', () => {
     expect(markup).toContain('<h3>Le Randonneur</h3><button type="button" class="route" data-side="left"><span class="sr-only">Ouvrir le profil : Le Randonneur</span>')

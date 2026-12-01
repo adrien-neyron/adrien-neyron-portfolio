@@ -1,6 +1,6 @@
 /* L'ascension : accueil en boucle infinie (portage du prototype).
  * Usage : const loop = initLoop(THREE, { GLTFLoader }); … loop.destroy() au démontage de la page.
- * GLTFLoader (facultatif) : charge le modèle 3D de la chaussure (SHOE_GLB) ; sans lui, la chaussure procédurale reste affichée.
+ * GLTFLoader (facultatif) : charge le modèle 3D de la chaussure (SHOE_GLB) ; sans lui, pas de chaussure à l'étape 4 (la chaussure dessinée par le code a été supprimée le 01/12/2026).
  * Prérequis : le balisage de loop.html est déjà dans le DOM, loop.css est chargée, three@0.128.0. */
 import {projects as SITE_PROJECTS} from '~/data/projects';
 import {createWheelGate,wheelGate,STEP_MS,LOCK_MS} from '~/utils/wheelStep';
@@ -1153,7 +1153,7 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
 const SHOE=(()=>{
   if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},waterline(){return null},heroDrop(){},closeUp(){},toPath(){},sleep(){},dispose(){}};
   const cv=$('#shoeCanvas');
-  const PAIR_Y=-.03,MIR_A=.36,ENTRY_H=9;let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];const mirMats=[];   // mirMats : matériaux du reflet (survol de « Le Randonneur » : reflet plus net)   // ENTRY_H : la paire part hors cadre (même sur téléphone), elle n'apparaît plus en fantôme pendant le passage 3 → 4
+  const PAIR_Y=-.03,MIR_A=.62,ENTRY_H=9;const MIR_U={uMirT:{value:0},uMirC:{value:new THREE.Color(0x3E5566)},uMirK:{value:.35}};   /* reflet : temps (ondulation), teinte et part de teinte de l'eau (jour / nuit) */let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];const mirMats=[];   // mirMats : matériaux du reflet (survol de « Le Randonneur » : reflet plus net)   // ENTRY_H : la paire part hors cadre (même sur téléphone), elle n'apparaît plus en fantôme pendant le passage 3 → 4
   let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
   const pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),RIP=[],PARTS=[],NP=320,RX=4.6,RZ=2.6;
   const ripBuf=new Float32Array(32),prevU=[0,0],ptrV=new THREE.Vector3(0,0,0),ptrT=new THREE.Vector3(0,0,0);   // uPtr : x, z du pointeur sur l'eau et force (0..1)
@@ -1224,169 +1224,6 @@ const SHOE=(()=>{
     for(let k=0;k<14000;k++){const v=rn()>.5?255:0;x.fillStyle='rgba('+v+','+v+','+v+','+(.015+rn()*.035)+')';x.fillRect(rn()*W,rn()*H,1,1)}
     return c;
   }
-  function buildShoe(env){
-    const g=new THREE.Group();
-    const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-    const XN=-2.46,XP=2.47,PW=.64,NXs=110,NT=34;
-    const COL={upper:0xC9CFD0,mid:0xBDBFBA,out:0x16304F,trim:0x17181B,tpu:0x34373C,lace:0x1E1F22,inside:0x1C1712};
-    /* --- profils (unités de la scène : 4,9 de long, y vers le haut, bout vers +x) --- */
-    const rockF=x=>{const a=sm(.7,2.45,x),b=sm(-1.7,-2.45,x);return .38*a*a+.3*b*b};   // dessous en banane : pointe et talon relevés
-    const botM=x=>.13+rockF(x),thk=x=>.55+.05*sm(-1.2,1.2,x)-.06*sm(1.7,2.47,x)+.03*sm(-1.4,-2.2,x),topM=x=>botM(x)+thk(x)*(.35+.65*endF(x));   // mousse épaisse mais plus sèche, qui s'affine vers la pointe
-    const HhA=x=>1.1*(1.0-.04*sm(-2.05,-1.4,x)-.02*sm(-1.4,-.5,x)-.2*sm(-.5,1.3,x)-.13*sm(1.3,2.3,x)-.06*sm(2.2,2.47,x));   // hauteur de la tige au-dessus de la mousse : basse, le col du talon reste sous le haut de la languette
-    const Wx=x=>{let w=.51+.05*sm(-2.4,-1.6,x)+.1*sm(-.3,1.0,x)-.035*Math.exp(-Math.pow((x+.3)/.6,2));   // tige plus étroite, au plus près du pied
-      if(x>1.6){const q=(x-1.6)/(XP-1.6);w*=Math.pow(Math.max(.03,1-Math.pow(q,1.9)),.6)}
-      if(x<-2.1){const q=(-2.1-x)/.36;w*=Math.sqrt(Math.max(.04,1-q*q))}return w};
-    const WS=x=>{let w=.69+.06*sm(-2.4,-1.6,x)+.1*sm(-.4,1.0,x)-.05*Math.exp(-Math.pow((x+.2)/.6,2));
-      if(x>1.7){const q=(x-1.7)/.77;w*=Math.pow(Math.max(.03,1-Math.pow(q,1.45)),.85)}
-      if(x<-2.12){const q=(-2.12-x)/.34;w*=Math.sqrt(Math.max(.03,1-q*q))}return w};
-    const endF=x=>Math.min(1,Math.sqrt(Math.max(0,(x+2.46)/.3)),Math.sqrt(Math.max(0,(2.47-x)/.3)));
-    // du haut de la languette à la pointe, la ligne du dessus descend sans cesse (le rocker relève la semelle à l'avant : la tige doit s'abaisser d'autant)
-    const baseU=x=>topM(x)-.09*(1-.5*endF(x)),Y0=baseU(-.9)+HhA(-.9),lineT=x=>{const u=Math.min(1,Math.max(0,(x+.9)/3.37));return Y0-.19*u-.36*u*u};
-    const Hh=x=>{const k=sm(-1.1,-.7,x);return HhA(x)*(1-k)+Math.max(.2,lineT(x)-baseU(x))*k};
-    const tipF=x=>Math.min(1,.62+.38*Math.sqrt(Math.max(0,(XP+.01-x)/.45)),.62+.38*Math.sqrt(Math.max(0,(x-XN+.01)/.35)));   // la tige se ferme en pointe au bout et au talon
-    const sec=(x,t)=>{const c=Math.cos(t),s=Math.sin(t);return [x,topM(x)-.09*(1-.5*endF(x))+Hh(x)*tipF(x)*Math.pow(Math.abs(s),PW),-Wx(x)*Math.sign(c)*Math.pow(Math.abs(c),PW)]};
-    const ysf=(x,z)=>{const W=Wx(x),q=Math.min(.995,Math.pow(Math.abs(z)/W,1/PW));return topM(x)-.09*(1-.5*endF(x))+Hh(x)*tipF(x)*Math.pow(Math.sqrt(1-q*q),PW)};
-    /* --- languette séparée : naît sous la fenêtre de laçage, remplit l'avant de l'ouverture et dépasse nettement le col ;
-           ses bords restent à plat, glissés sous les flancs et le col --- */
-    const TX0=-.2,TX1=-1.0,TA=.5,TH=.36,TPW=.62;
-    const tCap=u=>u>.82?Math.sqrt(Math.max(0,1-Math.pow((u-.82)/.18,2.4))):1,tH=u=>TH*sm(.3,.92,u)*tCap(u),tA=u=>TA*Math.pow(tCap(u),.55),tFl=z=>sm(.86,.62,Math.abs(z)/TA);
-    const tLift=(x,z)=>{if(x>TX0||x<TX1)return 0;const u=(x-TX0)/(TX1-TX0),wa=tA(u);if(Math.abs(z)>=wa)return 0;const cs=Math.pow(Math.abs(z)/wa,1/TPW);return tH(u)*Math.pow(Math.sqrt(1-cs*cs),TPW)*tFl(z)};
-    const P=(x,z,o)=>new THREE.Vector3(x,ysf(x,z)+tLift(x,z)+(o||0),z),P0=(x,z,o)=>new THREE.Vector3(x,ysf(x,z)+(o||0),z);   // P : sur la languette, P0 : sur la tige
-    /* --- tige : coupes transversales, col ouvert, bout arrondi ; ombre peinte (couleur des sommets) au raccord avec la semelle --- */
-    const loft=planar=>{
-      const pos=[],uv=[],idx=[],cl=[],ro=NT+1;
-      for(let i=0;i<=NXs;i++){const x=XN+(XP-XN)*i/NXs;let arc=0,prev=null;
-        const shut=i===0||i===NXs?0:1;   // coupes extrêmes ramenées sur l'axe : le talon et la pointe sont fermés
-        for(let j=0;j<=NT;j++){const p=sec(x,Math.PI*j/NT);p[2]*=shut;pos.push(p[0],p[1],p[2]);if(prev)arc+=Math.hypot(p[1]-prev[1],p[2]-prev[2]);prev=p;uv.push(planar?p[0]:x*2.4,planar?p[1]:arc*2.4);
-          const f=(p[1]-topM(x))/Math.max(.2,Hh(x)),a=.56+.44*sm(0,.34,f);cl.push(a,a,a)}}
-      for(let i=0;i<NXs;i++){const xm=XN+(XP-XN)*(i+.5)/NXs;for(let j=0;j<NT;j++){
-        if(xm>-2.05&&xm<-.5&&j>=7&&j<NT-7)continue;   // ouverture du col, jusqu'à la gorge du laçage
-        const a=i*ro+j,b=a+1,c=a+ro,d=c+1;idx.push(a,b,c,b,d,c)}}
-      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));geo.setIndex(idx);geo.computeVertexNormals();return geo};
-    const WV=weaveCanvases(),wTex=new THREE.CanvasTexture(WV.col);wTex.wrapS=wTex.wrapT=THREE.RepeatWrapping;wTex.anisotropy=8;
-    const wNrm=heightNormalTex(WV.rel,1.6,1,1);
-    const upperMat=new THREE.MeshStandardMaterial({map:wTex,normalMap:wNrm,normalScale:new THREE.Vector2(.35,.35),vertexColors:true,color:COL.upper,roughness:.84,metalness:0,envMap:env,envMapIntensity:.5});
-    g.add(new THREE.Mesh(loft(false),upperMat));
-    g.add(new THREE.Mesh(loft(false),new THREE.MeshStandardMaterial({color:COL.inside,roughness:1,metalness:0,side:THREE.BackSide})));   // intérieur du col
-    const surf=(x,t,off)=>{const p=sec(x,t),yc=topM(x)+Hh(x)*.32,v=new THREE.Vector3(0,p[1]-yc,p[2]);v.normalize();return new THREE.Vector3(p[0],p[1],p[2]).addScaledVector(v,off||0)};
-    /* --- fenêtre de languette en nid d'abeille, bandes de passants en TPU, laçage rapide --- */
-    const WX0=-.45,WX1=1.38,pa=x=>{const u=(x-WX0)/(WX1-WX0);return .33*(1-.3*u)*Math.pow(Math.max(0,1-Math.pow(u,6)),.5)};
-    const NL=6,xs=i=>-.34+i*.29,ez=x=>pa(x)+.09,lz=x=>pa(x)+.05;   // ez : bande de passants, lz : sommet des boucles textiles (où passe le lacet)
-    /* --- graphismes de flanc (projection plane x,y, donc des deux côtés) : renforts thermocollés autour des passants, alvéoles discrètes dans le tricot,
-           contrefort de talon et pare-pierres en TPU --- */
-    const OVW=1040,OVH=480,X=u=>(u+2.6)*200,Y=v=>(2.4-v)*200;
-    const ovC=document.createElement('canvas'),ovR=document.createElement('canvas');ovC.width=ovR.width=OVW;ovC.height=ovR.height=OVH;
-    {
-      const c=ovC.getContext('2d'),r=ovR.getContext('2d');r.fillStyle='#000';r.fillRect(0,0,OVW,OVH);
-      let sd=3;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
-      const sideY=x=>sec(x,Math.PI*.24)[1];   // hauteur du flanc juste sous la bande de passants
-      // alvéoles du tricot (motif hexagonal repris de l'avant-pied, fin et intégré)
-      const R=.075,hh=R*Math.sqrt(3);
-      for(let k=0;k<60;k++)for(let row=0;row<14;row++){const cx=-1.85+k*1.5*R,cy=topM(cx)+.14+row*hh+(k%2?hh/2:0);if(cx>2.05||cy>sideY(cx)-.08)continue;
-        const a=.24*sm(-1.9,-.9,cx)*sm(2.1,1.3,cx)*(.55+.45*rn());if(a<.02)continue;c.beginPath();for(let i=0;i<6;i++){const q=Math.PI/3*i;c.lineTo(X(cx+R*.86*Math.cos(q)),Y(cy+R*.86*Math.sin(q)))}c.closePath();
-        c.strokeStyle='rgba(118,108,84,'+a+')';c.lineWidth=1.6;c.stroke();if(rn()<.18){c.fillStyle='rgba(120,112,90,'+a*.5+')';c.fill()}}
-      const poly=(pts,fill,edge)=>{for(const [cx,f,e,lw] of [[c,fill,edge,2.2],[r,'#fff','#888',3]]){cx.beginPath();pts.forEach(([u,v],i)=>i?cx.lineTo(X(u),Y(v)):cx.moveTo(X(u),Y(v)));cx.closePath();cx.fillStyle=f;cx.fill();cx.strokeStyle=e;cx.lineWidth=lw;cx.stroke()}};
-      // renforts : bandes sombres qui partent des passants et s'évasent vers la semelle en filant vers l'avant
-      for(let i=0;i<NL;i++){const x=xs(i),yt=ysf(x,ez(x))+.012,L=.2+.05*Math.sin(i*1.7),dx=.07+.02*(i%2);   // ailettes courtes et anguleuses sous chaque passant
-        poly([[x-.055,yt],[x+.05,yt],[x+dx+.03,yt-L*.75],[x+dx-.02,yt-L],[x-.01,yt-L*.55]],'rgba(36,38,41,.93)','rgba(96,99,104,.95)')}
-      // contrefort de talon (TPU sombre)
-      {const pts=[];for(let k=0;k<=12;k++){const u=-2.5+.95*k/12;pts.push([u,topM(u)+.03])}for(let k=12;k>=0;k--){const u=-2.5+.95*k/12;pts.push([u,topM(u)+.05+.42*Math.pow(sm(-1.55,-2.45,u),.8)])}
-        poly(pts,'rgba(34,36,39,.9)','rgba(92,95,100,.9)')}
-      // pare-pierres à la pointe
-      {const pts=[];for(let k=0;k<=10;k++){const u=1.85+.7*k/10;pts.push([u,topM(u)+.02])}for(let k=10;k>=0;k--){const u=1.85+.7*k/10;pts.push([u,topM(u)+.16+.05*sm(1.85,2.3,u)])}poly(pts,'rgba(34,36,39,.88)','rgba(92,95,100,.9)')}
-    }
-    const ovT=new THREE.CanvasTexture(ovC),ovB=new THREE.CanvasTexture(ovR);[ovT,ovB].forEach(t=>{t.anisotropy=8;t.repeat.set(1/5.2,1/2.4);t.offset.set(.5,0)});
-    g.add(new THREE.Mesh(loft(true),new THREE.MeshStandardMaterial({map:ovT,bumpMap:ovB,bumpScale:.012,transparent:true,roughness:.6,metalness:0,envMap:env,envMapIntensity:.6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,depthWrite:false})));
-    const grain=evaTex(),tpuM=new THREE.MeshStandardMaterial({color:COL.tpu,roughness:.5,metalness:0,envMap:env,envMapIntensity:.7,bumpMap:grain,bumpScale:.006});
-    {
-      const HC=honeyCanvases(),hT=new THREE.CanvasTexture(HC.col);hT.wrapS=hT.wrapT=THREE.RepeatWrapping;hT.anisotropy=8;
-      const NX=48,NZ=12,pos=[],uv=[],idx=[];
-      for(let i=0;i<=NX;i++){const x=WX0+(WX1-WX0)*i/NX,a=Math.max(.002,pa(x));for(let j=0;j<=NZ;j++){const z=a*(2*j/NZ-1);const p=P0(x,z,.014-.02*Math.pow(Math.abs(z)/a,2));pos.push(p.x,p.y,p.z);uv.push(x*3.6,z*3.6)}}
-      for(let i=0;i<NX;i++)for(let j=0;j<NZ;j++){const q=i*(NZ+1)+j;idx.push(q,q+1,q+NZ+1,q+1,q+NZ+2,q+NZ+1)}
-      const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));wg.setIndex(idx);wg.computeVertexNormals();
-      g.add(new THREE.Mesh(wg,new THREE.MeshStandardMaterial({map:hT,normalMap:heightNormalTex(HC.rel,3,1,1),normalScale:new THREE.Vector2(1,1),color:0xffffff,roughness:.9,metalness:0,side:THREE.DoubleSide})));
-      [-1,1].forEach(sd=>{   // bandes de passants : ruban de TPU thermocollé, plat, posé sur la tige
-        const N=60,pos=[],uv=[],idx=[];for(let i=0;i<=N;i++){const x=WX0+.05+(WX1-WX0-.05)*i/N,e=ez(Math.min(x,WX1-.2)),fade=Math.max(.05,Math.min(1,(WX1+.02-x)/.25,(x-WX0-.05)/.14));   // effilée aux deux bouts
-          for(let j=0;j<=3;j++){const z=sd*(e+(j/3-.5)*.06*fade),p=P0(x,z,.012+.006*Math.sin(Math.PI*j/3));pos.push(p.x,p.y,p.z);uv.push(x*3,j/3)}}
-        for(let i=0;i<N;i++)for(let j=0;j<3;j++){const a=i*4+j;idx.push(a,a+4,a+1,a+1,a+4,a+5)}
-        const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));bg.setIndex(idx);bg.computeVertexNormals();
-        const m=tpuM.clone();m.side=THREE.DoubleSide;g.add(new THREE.Mesh(bg,m))});
-    }
-    /* --- languette : panneau tricoté, liseré noir au bord haut --- */
-    {
-      const NS=34,NA=30,pos=[],uv=[],idx=[],cl=[];
-      for(let i=0;i<=NS;i++){const u=i/NS,x=TX0+(TX1-TX0)*u,wa=tA(u),h=tH(u);
-        for(let a=0;a<=NA;a++){const ph=a/NA*Math.PI*2,cs=Math.cos(ph),sn=Math.sin(ph),z=wa*Math.sign(cs)*Math.pow(Math.abs(cs),TPW),yS=ysf(x,z);pos.push(x,sn>=0?yS-.012+h*Math.pow(sn,TPW)*tFl(z):yS-.04,z);uv.push(x*2.4,z*2.4);const k=sn>=0?1:.12;cl.push(k,k,k)}}
-      for(let i=0;i<NS;i++)for(let a=0;a<NA;a++){const q=i*(NA+1)+a;idx.push(q,q+1,q+NA+1,q+1,q+NA+2,q+NA+1)}
-      const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));tg.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));tg.setIndex(idx);tg.computeVertexNormals();
-      const tm=upperMat.clone();   // dessous foncé comme la doublure, vu par l'ouverture
-     tm.color=new THREE.Color(0xE6DCC2);tm.side=THREE.DoubleSide;g.add(new THREE.Mesh(tg,tm));
-      const u=.93,x=TX0+(TX1-TX0)*u,wa=tA(u),h=tH(u),pts=[];   // liseré : suit la section de la languette près de son bord haut
-      for(let a=0;a<=24;a++){const ph=a/24*Math.PI,cs=Math.cos(ph),sn=Math.sin(ph),z=wa*Math.sign(cs)*Math.pow(Math.abs(cs),TPW)*.98;pts.push(new THREE.Vector3(x,ysf(x,z)+h*Math.pow(sn,TPW)*tFl(z)+.006,z))}
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.02,8,false),new THREE.MeshStandardMaterial({color:COL.trim,roughness:.9,metalness:0,bumpMap:grain,bumpScale:.01})));
-    }
-    /* --- laçage rapide : boucles textiles, lacet fin croisé, bloqueur plastique noir en haut de la languette --- */
-    {
-      const loopM=new THREE.MeshStandardMaterial({color:COL.trim,roughness:.95,metalness:0,bumpMap:grain,bumpScale:.008}),laceM=new THREE.MeshStandardMaterial({color:COL.lace,roughness:.5,metalness:0,envMap:env,envMapIntensity:.5});
-      for(let i=0;i<NL;i++)[-1,1].forEach(sd=>{const x=xs(i),m=new THREE.Mesh(new THREE.TorusGeometry(.03,.009,6,14,Math.PI),loopM);m.scale.set(1,1.3,1);
-        m.position.copy(P0(x,sd*ez(x),.035));m.rotation.set(-sd*Math.PI/2+sd*.35,0,0);g.add(m)});
-      const lace=(pts,n)=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n,.011,6,false),laceM));
-      for(let i=0;i<NL-1;i++)[[-1,1],[1,-1]].forEach(([a,b])=>{const pts=[];for(let k=0;k<=14;k++){const w=k/14,x=xs(i)+(xs(i+1)-xs(i))*w,z=a*lz(xs(i))*(1-w)+b*lz(xs(i+1))*w;pts.push(P0(x,z,.06+.022*Math.sin(Math.PI*w)))}lace(pts,28)});
-      // bloqueur : capsule plastique posée sur la languette, les deux brins y entrent par l'avant, petite tirette derrière
-      const ul=.55,lx=TX0+(TX1-TX0)*ul,ly=ysf(lx,0)-.012+tH(ul)+.055,x0=xs(0);
-      [-1,1].forEach(sd=>lace([P(x0,sd*lz(x0),.06),P(x0-.07,sd*(lz(x0)-.06),.08),P((x0+lx)/2+.02,sd*.07,.075),new THREE.Vector3(lx+.09,ly,sd*.012)],24));
-      const lockM=new THREE.MeshStandardMaterial({color:0x111214,roughness:.38,metalness:0,envMap:env,envMapIntensity:.9,bumpMap:grain,bumpScale:.003});
-      const body=new THREE.Mesh(new THREE.CylinderGeometry(.042,.036,.17,14),lockM);body.rotation.z=Math.PI/2-.25;body.position.set(lx,ly,0);body.scale.z=.8;g.add(body);
-      const cap=new THREE.Mesh(new THREE.SphereGeometry(.042,14,10),lockM);cap.scale.set(.6,1,.8);cap.position.set(lx+.085,ly+.021,0);g.add(cap);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(.045,.006,6,16),new THREE.MeshStandardMaterial({color:0x3a3c40,roughness:.4,metalness:.2}));ring.rotation.y=Math.PI/2;ring.rotation.x=.25;ring.position.set(lx-.02,ly-.005,0);g.add(ring);
-      const pull=new THREE.Mesh(new THREE.TorusGeometry(.045,.008,6,14,Math.PI),loopM);pull.position.set(lx-.1,ly-.03,0);pull.rotation.set(0,0,Math.PI/2+.35);pull.scale.set(1,.7,1);g.add(pull);
-      lace([new THREE.Vector3(lx-.08,ly-.02,0),new THREE.Vector3(lx-.15,ly-.04,.02),new THREE.Vector3(lx-.2,ly-.06,0)],8);
-    }
-    /* --- col fin : liseré noir texturé autour de l'ouverture --- */
-    {
-      const collarM=new THREE.MeshStandardMaterial({color:COL.trim,roughness:.92,metalness:0,envMap:env,envMapIntensity:.3,bumpMap:grain,bumpScale:.012});
-      const pts=[],xa=-.4,xb=-2.05,add=(x,t)=>pts.push(surf(x,t,0)),t0=7/NT;   // de la gorge (sous le début des bandes de passants) au talon
-      for(let i=0;i<=12;i++)add(xa+(xb-xa)*i/12,Math.PI*t0);for(let j=1;j<=8;j++)add(xb,Math.PI*(t0+(1-2*t0)*j/8));for(let i=12;i>=0;i--)add(xa+(xb-xa)*i/12,Math.PI*(1-t0));
-      const cc=new THREE.CatmullRomCurve3(pts),NSc=120,cg=new THREE.TubeGeometry(cc,NSc,.03,8,false),cp=cg.attributes.position,c0=new THREE.Vector3(),pv=new THREE.Vector3();
-      for(let i=0;i<=NSc;i++){const u=i/NSc,f=Math.sqrt(sm(0,.05,u)*sm(1,.95,u));cc.getPointAt(u,c0);   // bouts effilés jusqu'à zéro : le liseré se referme sous les bandes de passants
-        for(let j=0;j<=8;j++){const k=i*9+j;pv.fromBufferAttribute(cp,k).sub(c0).multiplyScalar(f).add(c0);cp.setXYZ(k,pv.x,pv.y,pv.z)}}
-      cg.computeVertexNormals();g.add(new THREE.Mesh(cg,collarM));
-    }
-    /* --- semelle : mousse sculptée (gorge qui file vers l'avant), flancs alvéolés irréguliers, gomme ondulée, crampons angulaires --- */
-    const loftS=(x0,x1,topF,botF,hwF,p,ns,nt,scoop)=>{
-      const pos=[],uv=[],idx=[],ro=nt+1;
-      for(let i=0;i<=ns;i++){const x=x0+(x1-x0)*i/ns,tp=topF(x),bt=botF(x),mid=(tp+bt)/2,hh=(tp-bt)/2,hw=hwF(x);
-        for(let j=0;j<=nt;j++){const t=-Math.PI/2+2*Math.PI*j/nt,c=Math.cos(t),s=Math.sin(t),y=mid+hh*Math.sign(s)*Math.pow(Math.abs(s),p);
-          const sk=(scoop?1-scoop(x,s):1)*(i===0||i===ns?0:1);
-          pos.push(x,y,hw*sk*(.965-.045*s)*Math.sign(c)*Math.pow(Math.abs(c),p));uv.push(x,y-(botF(x)-botF(0)))}}
-      for(let i=0;i<ns;i++)for(let j=0;j<nt;j++){const a=i*ro+j,b=a+1,c=a+ro,d=c+1;idx.push(a,c,b,b,c,d)}
-      const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
-      {const nr=geo.attributes.normal;for(let i=0;i<=ns;i++){const a=i*ro,b=a+nt,nx=nr.getX(a)+nr.getX(b),ny=nr.getY(a)+nr.getY(b),nz=nr.getZ(a)+nr.getZ(b),l=Math.hypot(nx,ny,nz)||1;nr.setXYZ(a,nx/l,ny/l,nz/l);nr.setXYZ(b,nx/l,ny/l,nz/l)}}
-      return geo};
-    const scoop=(x,s)=>{const s0=.35-.75*sm(-2.2,2.2,x),a=.075*sm(-2.45,-1.9,x)*sm(2.45,1.7,x);return a*Math.exp(-Math.pow((s-s0)/.3,2))};   // gorge sculptée : haute au talon, elle plonge vers la pointe
-    const hxT=new THREE.CanvasTexture(midCanvas());hxT.wrapS=THREE.RepeatWrapping;hxT.repeat.set(1/5.2,1);hxT.offset.set(.5,0);hxT.anisotropy=8;
-    const midHW=x=>WS(x)+.04;
-    g.add(new THREE.Mesh(loftS(XN,XP,topM,botM,midHW,.5,130,52,scoop),new THREE.MeshStandardMaterial({color:COL.mid,roughness:.86,metalness:0,bumpMap:hxT,bumpScale:.09,envMap:env,envMapIntensity:.3})));
-    const rub=new THREE.MeshStandardMaterial({color:COL.out,roughness:.92,metalness:0,envMap:env,envMapIntensity:.25,bumpMap:grain,bumpScale:.012});
-    const wave=x=>.5+.5*Math.sin(x*6.2+.6);
-    g.add(new THREE.Mesh(loftS(-2.43,2.45,x=>botM(x)+.1+.09*wave(x)*endF(x),x=>botM(x)-.1,x=>WS(x)+.045,.42,130,40),rub));   // gomme qui remonte en vagues sur le flanc
-    {   // semelle intérieure sombre visible par le col
-      const NSx=44,pos=[],idx=[],x0=-2.3,x1=1.0;for(let i=0;i<=NSx;i++){const x=x0+(x1-x0)*i/NSx,y=topM(x)+.025,w=Wx(x);pos.push(x,y,-w,x,y,w)}
-      for(let i=0;i<NSx;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
-      const ig=new THREE.BufferGeometry();ig.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ig.setIndex(idx);ig.computeVertexNormals();g.add(new THREE.Mesh(ig,new THREE.MeshStandardMaterial({color:COL.inside,roughness:1,metalness:0,side:THREE.DoubleSide})));
-    }
-    {   // crampons : chevrons angulaires profonds (vers l'avant sous l'avant-pied, inversés au talon pour freiner), tailles et angles variés
-      const sh=new THREE.Shape([[-.1,-.075],[.01,-.085],[.1,0],[.01,.085],[-.1,.075],[-.035,0]].map(([a,b])=>new THREE.Vector2(a,b)));
-      const lugGeo=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelThickness:.018,bevelSize:.014,bevelSegments:1,steps:1});lugGeo.rotateX(Math.PI/2);
-      const lugM=rub.clone();lugM.bumpScale=.006;
-      const lugs=new THREE.InstancedMesh(lugGeo,lugM,96),d=new THREE.Object3D();let n=0,sd=9;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
-      for(let i=0;i<19;i++){const x=-2.28+i*.255,sl=(rockF(x+.05)-rockF(x-.05))/.1,w=WS(x);if(w<.3)continue;
-        [-1,0,1].forEach(j=>{if(n>=96)return;if(j===0&&i%2)return;const zz=j*(w-.13),fwd=x>-.7?0:Math.PI,sc=.85+.3*rn();
-          d.position.set(x+(j===0?.12:0),botM(x)-.085,zz);d.rotation.set(0,fwd+j*.3+(rn()-.5)*.25,-Math.atan(sl));d.scale.set(sc,.85+.35*rn(),sc*(j?1.05:1.25));d.updateMatrix();lugs.setMatrixAt(n++,d.matrix)})}
-      lugs.count=n;g.add(lugs);
-    }
-    return g;
-  }
   /* --- sol : boue et flaque (shader) --- */
   /* texture de hauteur tuilable 256² générée au chargement (bruit de valeur périodique, 5 octaves ; déterministe, sans Math.random) : R = hauteur, G = copie de R, B = grain fin (bruit blanc adouci), A = 1 */
   function sandMaps(){
@@ -1412,7 +1249,7 @@ const SHOE=(()=>{
     w.y+=uAmp*bank*(.42+(ht(p)-.5)*1.25+(texture2D(uH,p*.07).r-.5)*.5);
     vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
   const GFS=`precision highp float;
-  uniform float uT,uDay;uniform vec3 uPtr;uniform vec4 uRip[8];uniform vec3 uLP0,uLD0,uLP1,uLD1;varying vec3 vW;`+GCOM+`
+  uniform float uT,uDay,uTopo,uRed;uniform vec3 uPtr;uniform vec4 uRip[8];uniform vec4 uTrail[6];uniform vec3 uLP0,uLD0,uLP1,uLD1;varying vec3 vW;`+GCOM+`
   float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
   float caust(vec2 p){   // réseau de caustiques : lignes claires qui ondulent lentement à la surface de l'eau
@@ -1490,6 +1327,19 @@ const SHOE=(()=>{
     float qs=length(p/vec2(2.2,1.3));   // socle : centre de l'eau éclairci, halo cuivré diffus qui déborde sur la boue
     col+=vec3(.16,.19,.22)*exp(-qs*qs*2.6)*m*(1.-uDay);
     col+=vec3(.5,.6,.72)*.05*exp(-qs*qs*.6)*m*(1.-uDay);   // plus de halo cuivré en ovale autour de la flaque : un simple éclaircissement bleuté au centre de l'eau
+    /* courbes de niveau sur le sable (01/12/2026) : isolignes d'un champ d'altitude (rivage de la flaque + relief), trait net anti-crénelé (fwidth) ;
+       au repos, un trait discret couleur d'encre de carte ; près du curseur et de sa traînée (uTrail : 6 dernières positions qui s'estompent), elles s'éclairent
+       comme une fibre : cœur fin blanc chaud / ambre et halo léger, pulsation douce (aucune sous mouvement réduit, uRed). Jamais dans l'eau. */
+    if(uTopo>.001){
+      float hf=shoreD(p)*1.6+ht(p*.8)*1.1;float fq=hf*5.2,fw=max(fwidth(fq),1e-4),fd=min(fract(fq),1.-fract(fq));
+      float core=1.-smoothstep(0.,fw*1.15,fd),halo=(1.-smoothstep(0.,fw*7.,fd))*.5;
+      float zone=(1.-m)*smoothstep(.98,1.15,r)*(1.-smoothstep(9.,26.,dist));
+      float glow=0.;for(int i=0;i<6;i++){vec4 t=uTrail[i];if(t.z<=.001)continue;float dd=length(p-t.xy);glow+=t.z*(1.-smoothstep(0.,3.6,dd));}
+      glow=min(glow,1.)*(uRed>.5?1.:.85+.15*sin(uT*2.2+hf*2.));
+      vec3 ink=mix(vec3(.55,.62,.72),vec3(.42,.32,.24),uDay);   // trait au repos : ardoise pâle de nuit, encre brune de jour
+      vec3 lum=mix(vec3(.95,.82,.62),vec3(1.,.86,.62),uDay);    // lueur : blanc chaud / ambre, jamais saturé
+      col=mix(col,ink,core*zone*uTopo*mix(.22,.16,uDay));
+      col+=lum*(core*1.4+halo*.55)*glow*zone*uTopo*mix(.95,.75,uDay);}
     float dfade=1.-smoothstep(18.,44.,dist);
     gl_FragColor=vec4(col,mix(1.,.86,m)*dfade);
   }`;
@@ -1511,7 +1361,7 @@ const SHOE=(()=>{
     const key=new THREE.DirectionalLight(0xFFE6D2,1.1);key.position.set(5,3.5,4);scene.add(key);keyL=key;
     rimL=new THREE.DirectionalLight(0xFFC27A,1.5);rimL.position.set(6,5.5,-2.5);scene.add(rimL);   // contre-jour doré venant du haut à droite : liseré de lumière sur l'empeigne, le talon et la semelle   // clé chaude de droite : la tige brune et la semelle claire prennent un liseré cuivré
     const env=makeEnvS();
-    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
+    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,extensions:{derivatives:true},uniforms:{uTopo:{value:0},uRed:{value:reduce?1:0},uTrail:{value:trailBuf},uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
       vertexShader:GVS,fragmentShader:GFS});
     const SEG=[200,128,64][QC.tier]||128;   // plan subdivisé : le vertex shader le déplace (relief), moins de segments sur les petits appareils
     const gm=new THREE.Mesh(new THREE.PlaneGeometry(90,90,SEG,SEG),gmat);gm.rotation.x=-Math.PI/2;gm.renderOrder=1;scene.add(gm);
@@ -1524,7 +1374,7 @@ const SHOE=(()=>{
      [0,1].forEach(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.5),new THREE.MeshBasicMaterial({map:tx,color:0x1A120C,transparent:true,opacity:.5,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;contactG.add(m);contacts.push(m)})}
     // (18/11/2026) les courbes de niveau concentriques qui flottaient dans le ciel derrière la paire (topoSpr) sont retirées : vues d'en face, elles
     // ressemblaient à un défaut de perspective, pas à des ondes ; la flaque porte déjà ses propres ondes
-    const base=buildShoe(env);base.scale.setScalar(.72);   // la nouvelle chaussure est plus haute (semelle épaisse) : réduite pour garder le cadrage
+    const base=new THREE.Group();base.scale.setScalar(.72);   /* 01/12/2026 (demande d'Adri) : plus de chaussure dessinée par le code : les deux pieds sont des conteneurs vides, remplis par le modèle GLB dès son chargement ; sans GLB, pas de chaussure. Échelle .72 gardée (cadrage du modèle) */
     [0,1].forEach(f=>{
       const s=f?base:base.clone();s.position.z=f?1.25:-1.25;pair.add(s);shoes.push(s);
       const mir=s.clone();mir.scale.y=-1;mirG.add(mir);mirrors.push(mir);dimMirror(mir);
@@ -1536,25 +1386,11 @@ const SHOE=(()=>{
     pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('size',new THREE.BufferAttribute(pSize,1));pGeo.setAttribute('alpha',new THREE.BufferAttribute(pAl,1));
     pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uScale:{value:600},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},vertexShader:PVS,fragmentShader:PFS});
     const pts=new THREE.Points(pGeo,pMat);pts.frustumCulled=false;pts.renderOrder=3;scene.add(pts);
-    // invitations : deux anneaux qui pulsent sur l'eau
-    [-1,1].forEach(sd=>{const r=new THREE.Mesh(new THREE.RingGeometry(.55,.62,48),new THREE.MeshBasicMaterial({color:0xE26D3B,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));r.material.visible=false;   // plus de cercle orange : la mesure reste le support des ondes d'eau (enfants) et de la position des zones
-      r.rotation.x=-Math.PI/2;r.position.set(sd*2.6,.04,0);r.renderOrder=2;scene.add(r);inv.push(r);
-      /* invitation au clic : deux ondes d'eau translucides (bord doux, sans orange) qui partent du cercle et s'élargissent sur la flaque, et un voile d'eau à peine plus clair en dessous */
-      const mkTex=(draw)=>{const k=document.createElement('canvas');k.width=k.height=256;draw(k.getContext('2d'));return new THREE.CanvasTexture(k)};
-      const wob=(seed,L)=>mkTex(x=>{x.lineCap='round';   // onde au contour irrégulier (lobes 3, 5 et 8), jamais un cercle parfait
-        for(const [lw,al,bl] of (L||[[16,.1,14],[7,.35,8],[2.6,.85,2]])){x.strokeStyle='rgba(255,255,255,'+al+')';x.lineWidth=lw;x.shadowColor='#fff';x.shadowBlur=bl;x.beginPath();
-          for(let a=0;a<=72;a++){const th=a/72*Math.PI*2,R=60*(1+.07*Math.sin(3*th+seed)+.045*Math.sin(5*th+seed*2.3)+.03*Math.sin(8*th+seed*.7)),X=128+R*Math.cos(th),Y=128+R*Math.sin(th);a?x.lineTo(X,Y):x.moveTo(X,Y)}
-          x.closePath();x.stroke()}});
-      const veilTex=mkTex(x=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.55,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256)});
-      const mk=(tex,size)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),new THREE.MeshBasicMaterial({map:tex,color:0xCFEFFF,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.renderOrder=2;r.add(m);return m};
-      const halo=mk(veilTex,2.8);halo.position.z=-.005;
-      const foc=mk(wob(1.7+(sd>0?.9:0),[[8,1,2]]),2.4);   // seul tracé conservé : anneau d'encre (pas orange), irrégulier, visible UNIQUEMENT au focus clavier (WCAG 2.4.7, ≥ 3:1). Au survol souris : aucun cercle, ce sont les gouttes en suspension qui marquent la zone.
-      r.userData.fx={halo,foc}});
-    $('#sideL').classList.add('ring3d');$('#sideR').classList.add('ring3d');   // le focus est dessiné dans l'eau : plus d'ovale orange sur le bouton
+    /* 01/12/2026 (demande d'Adri) : plus de cercles « Profil » / « Carnet » dans la flaque, ni de zones cliquables : les cartes Le Randonneur / Le Carnet sont les seuls accès (inv reste vide) */
     dropInit();
     ok=true;
   }
-  /* --- modèle 3D importé (glTF/GLB) : remplace la chaussure procédurale dès qu'il est chargé ; fichier absent ou illisible → la procédurale reste ---
+  /* --- modèle 3D importé (glTF/GLB) : seule chaussure de l'étape 4, posée dans les conteneurs dès son chargement ; fichier absent ou illisible → pas de chaussure ---
      Le modèle est remis à l'échelle et orienté automatiquement : longueur sur x, bout vers +x (le bout est l'extrémité la plus basse), semelle posée au sol.
      toe : 0 = détection auto, 1 / -1 pour forcer le sens ; right : le fichier est un pied droit (le pied gauche est obtenu en miroir). */
   const SHOE_GLB={url:'/models/trail-shoe.glb',toe:0,right:true,len:4.93};
@@ -1593,10 +1429,18 @@ const SHOE=(()=>{
   }
   function dimMirror(m){   // reflet : matériaux propres (ceux de la chaussure ne changent pas), assombris, transparents, dessinés par-dessus l'eau
     m.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];
-      const nm=mats.map(x=>{if(x.userData.mir)return x;const c=x.clone();c.userData.mir=true;mirMats.push(c);c.transparent=true;c.opacity=MIR_A;c.depthWrite=false;if(c.color)c.color.multiplyScalar(.7);
-        c.onBeforeCompile=sh=>{   // le reflet s'efface avec la profondeur : net au ras de l'eau, disparu 1,3 unité plus bas (une fine lame d'eau, pas un miroir)
-          sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vMirY;').replace('#include <project_vertex>','#include <project_vertex>\nvMirY=(modelMatrix*vec4(transformed,1.)).y;');
-          sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vMirY;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=smoothstep(-1.3,0.,vMirY);')};
+      const nm=mats.map(x=>{if(x.userData.mir)return x;const c=x.clone();c.userData.mir=true;mirMats.push(c);c.transparent=true;c.opacity=MIR_A;c.depthWrite=false;if(c.color)c.color.multiplyScalar(.85);
+        /* reflet de la flaque (refait le 01/12/2026, demande d'Adri) : vrai reflet d'eau plutôt qu'une copie grise inversée.
+           – limité à l'eau : découpé là où le regard traverse la surface (intersection du rayon caméra → point reflété avec le plan de l'eau), fondu au bord de la flaque (ovale RX × RZ) : il ne déborde plus sur le sable ;
+           – profondeur : net au contact de la semelle, puis s'estompe (2,6 unités) ;
+           – eau : teinté par la couleur de l'eau (uMirC, plus marqué de nuit), un peu désaturé ;
+           – ondulation : légers plis horizontaux qui bougent, plus marqués loin du contact (rien en mouvement réduit : uMirT figé). */
+        c.onBeforeCompile=sh=>{Object.assign(sh.uniforms,MIR_U);
+          sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uMirT;varying float vMirY;varying vec2 vMirP;')
+            .replace('#include <project_vertex>','vec4 mwp=modelMatrix*vec4(transformed,1.);float dep=clamp(-mwp.y,0.,2.);mwp.x+=sin(mwp.z*5.+mwp.y*9.+uMirT*1.6)*.035*dep;mwp.z+=sin(mwp.x*4.+uMirT*1.1)*.02*dep;vec4 mvPosition=viewMatrix*mwp;gl_Position=projectionMatrix*mvPosition;vMirY=mwp.y;vMirP=mwp.xz;');
+          sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uMirC;uniform float uMirK;varying float vMirY;varying vec2 vMirP;')
+            .replace('#include <dithering_fragment>','#include <dithering_fragment>\n{float l=dot(gl_FragColor.rgb,vec3(.299,.587,.114));vec3 c=mix(gl_FragColor.rgb,vec3(l),.25);gl_FragColor.rgb=mix(c,uMirC,uMirK);'
+              +'vec3 W=vec3(vMirP.x,vMirY,vMirP.y),dv=W-cameraPosition;vec2 hit=cameraPosition.xz+dv.xz*(cameraPosition.y/max(cameraPosition.y-W.y,1e-3));float e=length(hit/vec2('+RX.toFixed(2)+','+RZ.toFixed(2)+'));gl_FragColor.a*=(1.-smoothstep(.86,1.02,e))*smoothstep(-2.6,0.,vMirY);}')};
         return c});
       o.material=Array.isArray(o.material)?nm:nm[0];o.renderOrder=2})}
   function loadModel(env){
@@ -1641,16 +1485,7 @@ const SHOE=(()=>{
   const mxx=()=>reduce?0:mx,myy=()=>reduce?0:my;
   function toScreen(x,y,z){tmpV.set(x,y,z).project(cam);return [(tmpV.x*.5+.5)*cv.clientWidth,(-tmpV.y*.5+.5)*cv.clientHeight]}
   /* zones tactiles : moitié gauche et moitié droite de la flaque */
-  function layoutZones(){
-    if(!ok)return;cam.updateMatrixWorld();
-    const L=toScreen(-RX,0,0),C=toScreen(0,0,0),R=toScreen(RX,0,0),F=toScreen(0,0,-RZ),N=toScreen(0,0,RZ);
-    const top=Math.min(F[1],N[1])-30,h=Math.abs(N[1]-F[1])+60,W=cv.clientWidth;
-    const l0=Math.max(0,L[0]),r1=Math.min(W,R[0]);   // les zones restent dans l'écran, même quand la flaque le dépasse
-    $('#sideL').style.cssText=`left:${l0}px;top:${top}px;width:${Math.max(0,C[0]-l0)}px;height:${h}px`;
-    $('#sideR').style.cssText=`left:${C[0]}px;top:${top}px;width:${Math.max(0,r1-C[0])}px;height:${h}px`;
-    // marqueurs « Profil » / « Carnet » (18/11/2026) : posés sur l'onde de chaque zone (x = ±2,6 dans l'eau), dans le bouton de la zone
-    [[-1,'#sideL',l0,C[0]-l0],[1,'#sideR',C[0],r1-C[0]]].forEach(([sd,id,x0,bw])=>{const m=$(id+' .zmk');if(!m)return;const P=toScreen(sd*Math.min(3.3,RX*.8),0,.4),x=clamp(P[0]-x0,48,Math.max(48,bw-48));m.style.left=x.toFixed(1)+'px';m.style.top=(P[1]-top).toFixed(1)+'px'});   // un peu à l'écart de la paire (hors des semelles), jamais collé au bord de l'écran
-  }
+  function layoutZones(){}   // zones de la flaque retirées le 01/12/2026 (gardée vide : appelée par la boucle)
   /* ligne d'eau (26/11/2026, « bascule du miroir ») : bord lointain de la flaque à l'écran (charnière où la carte se renverse), profondeur et largeur de la flaque */
   function waterline(){if(!ok)return null;cam.updateMatrixWorld();const F=toScreen(0,0,-RZ),N=toScreen(0,0,RZ),L=toScreen(-RX,0,0),R=toScreen(RX,0,0);return {y:F[1],d:Math.max(20,N[1]-F[1]),w:Math.max(40,R[0]-L[0]),x:(L[0]+R[0])/2}}
   /* goutte jumelle (27/11/2026) : la goutte héroïne de la carte continue ici et tombe au centre de la flaque. Même géométrie, même shader et mêmes valeurs
@@ -1688,21 +1523,31 @@ const SHOE=(()=>{
     {const v=k>0||closeK>=1;pair.visible=v;if(mirG)mirG.visible=v}}   /* gros plan sur la goutte (27/11/2026) : la paire, qui attend au-dessus du cadre avant son entrée, passait devant la caméra */
   function rippleScreen(cx,cy,a){const p=screenToWorld(cx,cy);if(p)ripple(p.x,p.z,a)}
   function pointer(cx,cy,on){if(!ok)return;if(!on){ptrT.z=0;return}const p=screenToWorld(cx,cy);if(!p){ptrT.z=0;return}ptrT.set(p.x,p.z,1)}   // curseur sur la flaque : l'eau se déforme autour
-  const curT=new THREE.Vector3(),curV=new THREE.Vector3();   // curseur libre sur le sol (x, z, force), sans limite à la flaque : pilote le temps des gouttes
+  const curT=new THREE.Vector3(),curV=new THREE.Vector3(),trailBuf=Array.from({length:6},()=>new THREE.Vector4(0,0,0,0)),TRAIL=[];let trailAcc=0;   // traînée lumineuse des courbes de niveau (6 dernières positions du curseur sur le sol)   // curseur libre sur le sol (x, z, force), sans limite à la flaque : pilote le temps des gouttes
   function cursor(cx,cy,on){if(!ok)return;if(!on){curT.z=0;return}const r=cv.getBoundingClientRect();if(!r.width)return;cam.updateMatrixWorld();ray.setFromCamera(new THREE.Vector2((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1),cam);const pt=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,pt)||Math.hypot(pt.x,pt.z)>16){curT.z=0;return}curT.set(pt.x,pt.z,1)}
   let calmK=0;function calm(c){calmK=c}   // défilement dans la scène (0 → 1) : plus on avance vers le contact, plus la pluie ralentit
   /* 04 → 05 « le reflet devient le chemin » (27/11/2026) : l'aiguille du compas se reflète à l'avant de la flaque (losange cuivre / ardoise, comme NDL_C) ;
      au passage vers le bivouac (xK 0 → 1) la flaque se calme (plus d'ondes ni de pluie), l'aiguille pivote lentement vers l'arrière gauche, puis son reflet
      s'allonge en un trait lumineux qui sort de l'eau et suit le sable jusqu'à l'horizon (même relief que le sol : GCOM). Le bivouac reprend ce trait (CAMP, chemin du cairn). */
-  const NP0=[-1.3,2.1],NLEN=1.5,TRD=new THREE.Vector2(-.8,-1).normalize(),TH_E=Math.atan2(-TRD.x,-TRD.y),TH_0=TH_E-1.15,TRL=38;let xK=0,ndlMesh=null,trMesh=null;
+  const NP0=[-1.35,1.05],NLEN=2.1,TRD=new THREE.Vector2(-.8,-1).normalize(),TH_E=Math.atan2(-TRD.x,-TRD.y),TH_0=TH_E-1.15,TRL=38;let xK=0,ndlMesh=null,ndlRing=null,trMesh=null;
   function toPath(k){xK=clamp(k)}
   function buildPath(){
     const C=()=>new THREE.Color();
     const ng=new THREE.PlaneGeometry(1,1);ng.rotateX(-Math.PI/2);
-    ndlMesh=new THREE.Mesh(ng,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uN:{value:C()},uS:{value:C()},uA:{value:0},uT:{value:0},uW:{value:1}},
+    ndlMesh=new THREE.Mesh(ng,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uN:{value:C()},uS:{value:C()},uA:{value:0},uT:{value:0},uW:{value:1},uSp:{value:0}},
       vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform vec3 uN,uS;uniform float uA,uT,uW;varying vec2 vU;void main(){vec2 p=vU-.5;p.x+=sin(p.y*16.+uT*2.1)*.035*uW;p.y+=sin(p.x*9.+uT*1.3)*.01*uW;float d=abs(p.x)/.2+abs(p.y)/.49;float a=smoothstep(1.,.8,d);float c=smoothstep(.06,.025,length(p*vec2(1.,3.)));vec3 col=p.y>0.?uN:uS;gl_FragColor=vec4(mix(col,vec3(.96,.92,.85),c*.7),(a*.85+c*.4)*uA);}'}));
-    ndlMesh.scale.set(.36,1,NLEN);ndlMesh.position.set(NP0[0],.035,NP0[1]);ndlMesh.renderOrder=2;scene.add(ndlMesh);
+      /* reflet d'eau de l'aiguille (01/12/2026, demande d'Adri : « plus shader ») : la forme est lue à travers l'eau — houle et plis concentriques qui la
+         déforment (plus forts quand l'eau bouge, uW, et pendant la rotation, uSp), bords adoucis, léger irisé (chaque canal lu un peu décalé), reflet de
+         lumière qui glisse le long de l'aiguille, intensité qui respire avec les plis. Mouvement réduit : uT et uW à 0, image fixe. */
+      fragmentShader:'uniform vec3 uN,uS;uniform float uA,uT,uW,uSp;varying vec2 vU;float shp(vec2 p){float d=abs(p.x)/.2+abs(p.y)/.49;return smoothstep(1.,.7,d);}'+
+        'void main(){vec2 p=vU-.5;float r=length(p*vec2(2.4,1.)),w=uW+.8*uSp;vec2 q=p;q.x+=sin(p.y*16.+uT*2.1)*.035*w+sin(r*38.-uT*3.2)*.012*w;q.y+=sin(p.x*9.+uT*1.3)*.012*w+sin(r*30.-uT*2.6)*.008*w;'+
+        'float ir=.007*(.4+w),ar=shp(q+vec2(ir,0.)),ag=shp(q),ab=shp(q-vec2(ir,0.)),a=max(ag,max(ar,ab));vec3 col=q.y>0.?uN:uS;vec3 c=col*vec3(ar,ag,ab)/max(a,1e-3);'+
+        'float gl=exp(-pow((q.y-(fract(uT*.22)*1.4-.7))*9.,2.))*ag;float pv=smoothstep(.06,.025,length(q*vec2(1.,3.)));'+
+        'c=mix(c,vec3(.96,.92,.85),pv*.7)+vec3(1.,.96,.88)*gl*.45;float br=1.-.18*w*(.5+.5*sin(r*30.-uT*2.));'+
+        'gl_FragColor=vec4(c,(a*.85*br+pv*.4+gl*.25)*uA);}'}));
+    ndlMesh.scale.set(.95,1,NLEN);ndlMesh.position.set(NP0[0],.035,NP0[1]);ndlMesh.renderOrder=2;scene.add(ndlMesh);   /* 01/12/2026 : plus large (vue rasante : la largeur était écrasée en un trait) et franchement dans l'eau */
+    ndlRing=new THREE.Mesh(new THREE.RingGeometry(.98,1.02,120),new THREE.MeshBasicMaterial({color:0xF3E9DA,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+    ndlRing.rotation.x=-Math.PI/2;ndlRing.position.set(NP0[0],.03,NP0[1]);ndlRing.scale.setScalar(NLEN*.5);ndlRing.renderOrder=2;scene.add(ndlRing);   // cercle fin autour du reflet de l'aiguille (comme une boussole posée sur l'eau)
     const tg=new THREE.PlaneGeometry(1,1,1,220);
     trMesh=new THREE.Mesh(tg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uH:gmat.uniforms.uH,uAmp:gmat.uniforms.uAmp,uP0:{value:new THREE.Vector2()},uD:{value:TRD},uL:{value:TRL},uW:{value:.3},uLen:{value:0},uA:{value:0},uC:{value:C()},uGl:{value:1}},
       vertexShader:GCOM+'uniform vec2 uP0,uD;uniform float uL,uW;varying vec2 vU;varying float vS;void main(){float s=uv.y*uL;vec2 c=uP0+uD*s,q=c+vec2(-uD.y,uD.x)*position.x*uW*(1.+s*.02);float bank=smoothstep(.92,2.2,shoreD(c));float y=.05+bank*(uAmp*.42+.12);vU=uv;vS=s;gl_Position=projectionMatrix*viewMatrix*vec4(q.x,y,q.y,1.);}',
@@ -1713,11 +1558,17 @@ const SHOE=(()=>{
     if(!ndlMesh)return;const L=dayK>.5,k=xK,nu=ndlMesh.material.uniforms,tu=trMesh.material.uniforms;
     if(nu.uN.value.userData!==L){nu.uN.value.userData=L;nu.uN.value.setHex(L?NDL_C.lN:NDL_C.dN);nu.uS.value.setHex(L?NDL_C.lS:NDL_C.dS);tu.uC.value.setHex(L?NDL_C.lN:NDL_C.dN);
       tu.uGl.value=L?.55:1}
-    const pv=ease(sm(.12,.5,k)),th=lerp(TH_0+(reduce?0:.07*Math.sin(tNow*.5)),TH_E,pv);   // pivot lent ; avant, l'aiguille oscille à peine sur l'eau
+    /* rotation (01/12/2026, demande d'Adri) : avant d'indiquer la nouvelle direction, l'aiguille tourne deux fois sur elle-même en ralentissant, puis oscille
+       et se fixe sur le cap du chemin (TH_E), comme une boussole qui cherche le nord ; pilotée par le défilement (réversible). Mouvement réduit : simple pivot. */
+    let th;nu.uSp.value=0;
+    if(reduce)th=lerp(TH_0,TH_E,ease(sm(.12,.5,k)));
+    else{const s1=sm(.10,.40,k),sp=1-Math.pow(1-s1,3),tot=(TH_E-TH_0)+2*Math.PI*2,q=clamp((k-.36)/.16);
+      th=TH_0+.07*Math.sin(tNow*.5)*(1-s1)+tot*sp+(q>0&&q<1?.35*Math.exp(-5*q)*Math.sin(q*Math.PI*5):0);nu.uSp.value=Math.sin(Math.PI*s1)}
     ndlMesh.rotation.y=th;nu.uT.value=reduce?0:tNow;nu.uW.value=reduce?0:1-sm(0,.4,k);   // reflet troublé par l'eau, net quand la flaque se calme
-    nu.uA.value=sm(.06,.22,l)*entryK*(L?.62:.5)*(1+.5*sm(0,.3,k));
+    nu.uA.value=sm(.06,.22,l)*entryK*(L?.9:.8)*(1+.25*sm(0,.3,k));
+    if(ndlRing){ndlRing.material.color.setHex(L?0x6B5646:0xF3E9DA);ndlRing.material.opacity=nu.uA.value*(L?.45:.5)*(1-sm(.46,.6,k))}   // le cercle reste pendant la rotation (repère), puis s'efface une fois l'aiguille fixée
     tu.uP0.value.set(NP0[0]+TRD.x*NLEN*.42,NP0[1]+TRD.y*NLEN*.42);   // le trait part de la pointe nord
-    const e=sm(.45,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=sm(.42,.5,k)*(L?.9:1);trMesh.visible=k>.42;
+    const e=sm(reduce?.45:.52,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=(reduce?sm(.42,.5,k):sm(.5,.58,k))*(L?.9:1);trMesh.visible=k>(reduce?.42:.5);   // le trait part une fois l'aiguille stabilisée (fin de l'oscillation à k ≈ .52)
   }
   function rainRipple(){if(xK>.05)return;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.85;ripple(Math.cos(a)*RX*r,Math.sin(a)*RZ*r,.35)}
   function burst(x,z,amp){
@@ -1783,6 +1634,9 @@ const SHOE=(()=>{
     dt=Math.min(dt,.05);const k=busy?0:1;
     {const D=dayK>.5;dropMesh.material.color.set(D?0x1F536A:0x7A909E);dropMesh.material.emissive.set(D?0x0A2430:0x12181C);dropMesh.material.opacity=(D?.8:.6)*(closeK<1?sm(.35,.9,closeK):1)*(1-sm(0,.3,xK))}   /* 27/11/2026 : au raccord en gros plan, la pluie de la carte s'est éteinte (rainR .33 → .385) et celle de la flaque ne revient qu'avec le recul : pendant le fondu, la goutte héroïne est seule dans les deux images */   /* teinte calée sur les larmes de la carte (RAIN.dmat) telles qu'elles apparaissent à l'écran : l'éclairage de l'étape 4 est plus fort, la couleur de base est donc plus sombre (26/11/2026) */
     {const kk=Math.min(1,dt*10);curV.x+=(curT.x-curV.x)*kk;curV.y+=(curT.y-curV.y)*kk;curV.z+=(curT.z-curV.z)*Math.min(1,dt*9)}
+    {trailAcc+=dt;if(trailAcc>.07){trailAcc=0;if(curV.z>.05){TRAIL.unshift({x:curV.x,z:curV.y,a:0});if(TRAIL.length>6)TRAIL.pop()}}   // courbes de niveau : la lueur suit le curseur et s'éteint derrière lui
+     TRAIL.forEach(t=>{t.a+=dt});for(let i=0;i<6;i++){const t=TRAIL[i],b=trailBuf[i];if(!t){b.z=0;continue}b.x=t.x;b.y=t.z;b.z=Math.max(0,curV.z*Math.exp(-t.a*2.4)*(i===0?1:.85))}
+     gmat.uniforms.uTopo.value=entryK*(1-xK)}   // courbes : avec la scène, retirées pendant le passage au bivouac
     const cs=Math.max(0,curV.z)*entryK*entryK;let n=0;   /* le ralentissement au curseur n'arrive qu'avec les chaussures (entryK) : pendant le fondu avec la carte, la pluie tombe comme celle de la carte (26/11/2026) */
     // ralentissement GLOBAL : plus le curseur approche d'une zone cible (±2,6), plus toute la pluie ralentit (courbe exponentielle sur la distance au centre de la zone la plus proche)
     const dz=Math.min(Math.hypot(curV.x-2.6,curV.y),Math.hypot(curV.x+2.6,curV.y)),gz=cs*Math.exp(-dz*dz/(2*7*7)),G=(1-.8*gz)*(1-.12*cs)*(1-.9*calmK);   // toutes les gouttes : bulle de 9 u autour du curseur (couvre toute la flaque), ralentissement global de 20 % dès que le curseur est sur la scène, jusqu'à ~16 % du débit sur une zone
@@ -1825,7 +1679,7 @@ const SHOE=(()=>{
     RIP.slice(-8).forEach((r,i)=>{ripBuf[i*4]=r.x;ripBuf[i*4+1]=r.z;ripBuf[i*4+2]=r.t;ripBuf[i*4+3]=r.a});
     {const kk=Math.min(1,dt*10);ptrV.x+=(ptrT.x-ptrV.x)*kk;ptrV.y+=(ptrT.y-ptrV.y)*kk;ptrV.z+=((reduce?0:ptrT.z)-ptrV.z)*Math.min(1,dt*6)}
     gmat.uniforms.uT.value=tNow;stepPath(l);
-    const refK=(inv[0]&&inv[0].userData.fx&&inv[0].userData.fx.hv)||0;mirMats.forEach(m=>{m.opacity=MIR_A*(1+.65*refK)});   // survol / focus de « Le Randonneur » : le reflet devient plus net (26/11/2026)
+    const refK=0;mirMats.forEach(m=>{m.opacity=MIR_A});{const D=dayK;MIR_U.uMirC.value.setRGB(lerp(.10,.55,D),lerp(.14,.66,D),lerp(.20,.74,D));MIR_U.uMirK.value=lerp(.3,.2,D);if(!reduce)MIR_U.uMirT.value=tNow}   // reflet : teinte de l'eau (nuit plus sombre et plus marquée), ondulation   // survol / focus de « Le Randonneur » : le reflet devient plus net (26/11/2026)
     {const tg=theme==='light'?1:0;dayK+=(tg-dayK)*Math.min(1,dt*5+(still?1:0));if(Math.abs(tg-dayK)<.005)dayK=tg;gmat.uniforms.uDay.value=dayK;hemiL.intensity=.6+.5*dayK;keyL.intensity=1.1+.4*dayK;rimL.intensity=(1.5+.8*dayK)*(1+.35*refK);   // de jour le fond sable est très clair : la chaussure reçoit plus de lumière pour ne pas paraître sombre et plate
          // flaque de jour : eau claire, lignes de niveau et anneaux en encre
       inv.forEach(r=>{const L=dayK>.5;if(r.material.userData.L!==L){r.material.userData.L=L;r.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;r.material.color.set(L?0xB23F27:0xE26D3B);r.material.needsUpdate=true;const fx=r.userData.fx;if(fx)[fx.halo].forEach(m=>{m.material.blending=L?THREE.NormalBlending:THREE.AdditiveBlending;m.material.color.set(L?0x2A6F8C:0xCFEFFF);m.material.needsUpdate=true})}})}
@@ -2247,8 +2101,6 @@ function sizePuddle(){
   gy=PH*(isMobile()?.76:.72);prx=Math.min(PW*.4,470);pry=prx*.2;k=clamp(PW/1200,.55,1.15);
   const wq=SHOE.ready()?0:.7;waterCv.width=Math.max(2,Math.round(PW*wq));waterCv.height=Math.max(2,Math.round(PH*wq));pcDirty=true;   /* eau 2D : seulement pour le repli sans 3D */if(waterGL)waterGL.viewport(0,0,waterCv.width,waterCv.height);
   const top=gy-pry*1.5,h=pry*3;
-  $('#sideL').style.cssText=`left:${PW/2-prx}px;top:${top}px;width:${prx}px;height:${h}px`;
-  $('#sideR').style.cssText=`left:${PW/2}px;top:${top}px;width:${prx}px;height:${h}px`;
   // cartes Randonneur / Carnet : jamais sur le titre ni sur sa phrase, quelle que soit la largeur de l'écran
   const hd=$('#s3 .head').getBoundingClientRect(),s3r=S[2].getBoundingClientRect();
   ['#pAbout','#pBlog'].forEach(id=>{$(id).style.top=isMobile()?'':Math.max(PH*.26,hd.bottom-s3r.top+16)+'px'});
@@ -2447,19 +2299,9 @@ $('#carBack').addEventListener('click',()=>dlgCarnet.close());$('#carBack2').add
 addEventListener('pointermove',e=>{if(!reduce&&e.pointerType==='mouse'&&SHOE.ready())SHOE.cursor(e.clientX,e.clientY,true)},{passive:true});
 document.addEventListener('pointerleave',()=>SHOE.cursor(0,0,false));
 function zonePoint(e){const r=pc.getBoundingClientRect();if(SHOE.ready())return [e.clientX-r.left,e.clientY-r.top];return [clamp(e.clientX-r.left,PW/2-prx*.9,PW/2+prx*.9),clamp(e.clientY-r.top,gy-pry*.6,gy+pry*.6)]}
-[['sideL','left','pAbout'],['sideR','right','pBlog']].forEach(([id,side,card])=>{
-  const z=$('#'+id),c=$('#'+card);
-  z.addEventListener('click',e=>{   // au clavier (Entrée / Espace : e.detail vaut 0), le pas tombe au milieu de la moitié de flaque
-    if(!e.detail){stomp(side,PW/2+(side==='left'?-1:1)*prx*.45,gy);return}
-    const [cx,cy]=zonePoint(e);stomp(side,cx,cy)});
-  /* la carte (avec son bouton d'accès) reste affichée tant que la zone OU la carte est survolée / a le focus : on peut donc passer de la zone au bouton de la carte, à la souris comme au clavier */
-  let off=0;const on=()=>{clearTimeout(off);c.classList.add('lit')},out=()=>{clearTimeout(off);off=setTimeout(()=>{if(!z.matches(':hover,:focus')&&!c.matches(':hover,:focus-within'))c.classList.remove('lit')},700)};
-  z.addEventListener('pointerenter',e=>{on();if(!paused&&!reduce&&side==='right'){const [cx,cy]=zonePoint(e);ripAt(cx,cy,.3)}});
-  z.addEventListener('pointermove',e=>{if(!reduce&&e.pointerType==='mouse'&&SHOE.ready()){const [cx,cy]=zonePoint(e);SHOE.pointer(cx,cy,true)}});   // la flaque se déforme autour du curseur (shader)
-  z.addEventListener('pointerleave',()=>SHOE.pointer(0,0,false));
-  z.addEventListener('pointerleave',out);z.addEventListener('focus',on);z.addEventListener('blur',out);
-  c.addEventListener('pointerenter',on);c.addEventListener('pointerleave',out);c.addEventListener('focusin',on);c.addEventListener('focusout',out);
-  c.querySelector('.route').addEventListener('click',()=>stomp(side,PW/2+(side==='left'?-1:1)*prx*.45,gy));   // même action que la zone
+[['left','pAbout'],['right','pBlog']].forEach(([side,card])=>{   // 01/12/2026 : plus de zones dans la flaque ; le bouton de la carte fait le pas dans l'eau puis ouvre la fiche
+  const c=$('#'+card);
+  c.querySelector('.route').addEventListener('click',()=>stomp(side,PW/2+(side==='left'?-1:1)*prx*.45,gy));
 });
 
 /* ---------- Bivouac ---------- */
