@@ -1021,3 +1021,82 @@ Demande d'Adri : après le dernier cairn, la trace se poursuit avec l'aiguille, 
 **Vérifié** : captures 1440 × 900 jour et nuit et 390 × 844 nuit, de p .484 à .527 (vol, spirale, capture, chute dans la flaque) ; aucune erreur ; coût JS de l'aiguille ≈ 0,1 ms par image ; cadence comparée avec / sans aiguille (3 essais chacun) : pas d'écart au-delà du bruit de mesure du navigateur de test (12 à 56 images/s selon les essais) ; tests unitaires.
 
 **Non vérifié** : vrai téléphone (sur 390 px l'aiguille sort du cadre pendant une partie du vol), Lighthouse. Mouvement réduit et vue statique : inchangés (pas de séquence).
+
+### Correctif téléphone (30/11/2026, validé par Adri)
+
+Mesure de la position de l'aiguille à l'écran pendant le vol : elle sortait du cadre **sur téléphone et aussi sur ordinateur** (x jusqu'à −10 à −15 en coordonnées écran, entre p .4905 et .495). Cause : la caméra recule vers la goutte en regardant encore le cairn ; l'aiguille la doublait, puis arrivait près de la goutte avant que la caméra se tourne vers elle.
+
+- Calendrier recalé sur la caméra : `NDL_FLY` .17 → .35 (était .13 → .31), `NDL_CAP` .32 → .35 (était .28 → .31). L'aiguille reste derrière la caméra pendant le recul et n'atteint la goutte qu'une fois la caméra tournée vers elle.
+- La courbe s'écarte du même côté que l'arc de la caméra (au lieu du côté opposé), beaucoup moins en portrait (écart latéral 0,06 × distance au lieu de 0,22, montée 0,18 au lieu de 0,28).
+- Suivi de caméra renforcé : `camT` tiré vers l'aiguille jusqu'à 0,85 (était 0,6).
+- Bords du sillage fondus (`smoothstep(1., .8, x)`) : un fin pointillé apparaissait le long du ruban.
+- Essayé puis retiré : forcer l'aiguille dans le champ de la caméra. Elle paraissait vue à plat et le sillage se pliait à la verticale au bord de l'écran.
+
+Vérifié (position de l'aiguille à l'écran, de −1 à 1 = dans le cadre) : 390 × 844, de −0,85 à 0,15 sur toute la séquence ; 1440 × 900, de −0,33 à 0,33 ; captures de nuit et de jour ; aucune erreur ; tests unitaires. Non vérifié : vrai téléphone.
+
+### Fiche du dernier cairn (30/11/2026)
+
+Retour d'Adri : la fiche du dernier projet (dernier cairn) doit apparaître comme les autres. Cause : la position de repos du dernier cairn (p ≈ .486, rainR ≈ .13) tombait déjà dans la séquence de la goutte (`HERO_A` commençait à rainR .12) ; la fiche (`updateCard` : masquée si rainR > `HERO_A[0]`) et le titre de la scène (`#s2.hhd`, dès `HERO_A[0] − .08`) étaient cachés à l'arrivée.
+
+Correctif : `HERO_A` = [.16, .30] et `#s2.hhd` dès `HERO_A[0] − .005`. Au repos sur le dernier cairn : fiche, titre et compteur Km · D+ comme aux autres cairns ; ils disparaissent quand la caméra part vers la goutte (le vol de l'aiguille commence à .17).
+
+Vérifié : à la molette, cairn par cairn (1440 × 900), la fiche « Accessibilité » est visible au repos sur le dernier cairn, puis masquée au cran suivant ; téléphone 390 × 844 jour et nuit : fiche visible ; séquence de l'aiguille inchangée (captures) ; aucune erreur ; tests unitaires. Non vérifié : vrai téléphone (geste du doigt).
+
+### Départ fluide de l'aiguille (30/11/2026)
+
+Retour d'Adri (capture) : au départ du vol, l'aiguille surgissait debout à côté du bout de la trace, avec un changement de forme, de couleur et de direction. Revu :
+- **Relais sans coupure** (`NDL_T0` = .165) : le triangle de la trace et l'aiguille 3D s'échangent en .006, à la même place (pivot = base du triangle), à la même taille (moitié nord = le triangle) et dans la même pose (couchée sur la trace, face vers le ciel). L'aiguille se redresse ensuite face à la caméra, et sa moitié sud et son pivot apparaissent.
+- **La trace se prolonge** : le trajet part dans le sens de la trace, au ras du sol, et ne monte qu'ensuite vers la goutte.
+- **Couleur continue** : le sillage naît dans la couleur de la trace GPS (bleu) et vire au cuivre vers l'aiguille.
+- **Lisibilité** : aiguille un peu plus grande en vol (0,065 × distance à la caméra, au lieu de 0,045).
+
+Vérifié : captures 1440 × 900 jour et nuit, 390 × 844 jour, du relais à la capture ; aucune erreur ; tests unitaires. Non vérifié : à l'œil en défilement continu sur ta machine, vrai téléphone.
+
+### L'aiguille entière dès le dernier cairn (30/11/2026)
+
+Demande d'Adri : l'aiguille doit être redevenue complète à la fin du dernier cairn, pour ne pas avoir la transformation au départ. Pendant la seconde moitié du trajet vers le dernier cairn (`rig`, facteur `ak`), le triangle de la trace laisse la place à l'aiguille 3D couchée au même endroit (la moitié nord recouvre exactement le triangle) ; sa moitié sud et son pivot apparaissent progressivement. Au repos sur le dernier cairn, l'aiguille est entière, posée au bout de la trace ; à `NDL_T0`, la séquence de la goutte (`heroNeedle`) la soulève sans changement de forme. En revenant en arrière, le triangle revient. Mouvement réduit et vue statique : le triangle reste (pas de séquence).
+
+Vérifié : captures 1440 × 900 de jour pendant l'approche (p .465 à .478), au repos (.486) et au départ (.4885) ; aucune erreur ; tests unitaires. Non vérifié : à l'œil en défilement continu, téléphone.
+
+### Le vol prolonge la trace (01/12/2026)
+
+Retour d'Adri : après le dernier cairn, l'itinéraire change subitement ; il doit rester dans la continuité des cairns précédents.
+
+**Mesure** : la goutte était placée devant la face de la stèle, à 159° (ordinateur) et 171° (téléphone) du cap de la trace. L'aiguille faisait donc demi-tour.
+
+**Correctif** :
+- **Goutte dans le prolongement de la trace** (`heroPlace`) : recherche autour du cap du dernier tronçon (`curve.getTangentAt(1)`), angles proches fortement favorisés. Si le relief descend devant, la goutte reste au plus 4 unités (`HERO_LOW`) sous le pied de la stèle : elle ne touche jamais le sol de la carte, elle tombe dans la flaque de l'étape 4. Écart mesuré : 0,6°.
+- **Caméra de poursuite** : l'axe du groupe de la goutte est tourné vers l'avant (cap de la trace). La caméra ne se retourne plus vers la stèle : elle suit l'aiguille par derrière (16 → 3 unités, 5 → 0,45 au-dessus), regarde devant elle puis vers la goutte en fin de vol, et rejoint le cadrage final à la capture. Elle garde 48 unités (`HERO_CLR`) de la stèle, et le zoom n'intervient qu'une fois le regard sur la goutte.
+- **Spirale** : elle commence exactement dans le cap d'arrivée, et la courbe arrive à plat : plus d'angle au raccord.
+
+**Contrepartie** : la stèle floue n'est plus en fond de la flaque à l'étape 4 (sur téléphone, elle était déjà hors cadre). Essayé puis abandonné : garder la caméra tournée vers la stèle (elle la survolait en très gros plan, gravure illisible).
+
+Vérifié : cap mesuré (0,6°), captures 1440 × 900 jour et nuit et 390 × 844 jour pendant tout le vol, capture et étape 4 ; aucune erreur ; tests unitaires. Non vérifié : à l'œil en défilement continu (le mouvement de caméra est nouveau), vrai téléphone. Il reste une légère inflexion au raccord entre le vol et la spirale.
+
+### Fluidité vérifiée, pluie homogène pendant la capture (01/12/2026)
+
+Demande d'Adri : vérifier la fluidité du mouvement ; la pluie n'est plus homogène à l'écran à la fin, quand l'aiguille se fait prendre par la goutte.
+
+**Fluidité** : défilement continu à vitesse constante (8 s de p .486 à .500), caméra enregistrée à chaque image (déplacement, rotation du regard, focale).
+- La distance minimale à la stèle (`HERO_CLR`) faisait pivoter la caméra par à-coups (jusqu'à 10° par image, 12 unités de déplacement) : retirée. Sans elle, la caméra longe le flanc de la stèle sans en montrer la gravure.
+- La focale sautait sur une image (42° au lieu de 23°) : `resize()` remettait la focale normale en pleine séquence. Il garde maintenant `heroFov`. Ce cas se produit aussi sur téléphone, quand la barre d'adresse se replie.
+- Après correction : rotation médiane inférieure à 0,1° par image, pics de 1,6 à 4,8° qui coïncident avec des images longues du navigateur de test (position, rotation et focale bougent à la même image) ; focale continue (≈ 0,35° par image pendant le zoom).
+
+**Pluie** (couverture : part des carrés de 40 px contenant une goutte, par région de l'écran, sans la case centrale) :
+- La pluie de la carte s'éteignait pendant la capture (r .33 → .385, la capture ayant été décalée à .32 → .35) : extinction déplacée à `RAIN_OUT` = [.355, .39], toujours finie avant le raccord.
+- Les gouttes ralenties autour de la goutte étaient semées dans une tranche de hauteur fixe (bas de l'écran seulement) : semis centré sur la hauteur de la goutte, étendue proportionnelle à la profondeur, recentré entre l'axe de la goutte et celui de la caméra finale.
+- Vues de loin, ces gouttes formaient un nuage dense au milieu du ciel : elles n'apparaissent qu'à l'approche de la caméra (`hNear`, 26 → 44 unités).
+- Mesures : avant, au moment de la capture, de 4 à 16 % selon les régions (des régions presque vides) ; après, toutes les régions couvertes, de 5 à 35 % selon les essais (le semis est aléatoire, ≈ 200 gouttes) ; en vol, de 12 à 21 %.
+
+Vérifié : mesures ci-dessus (ordinateur, trois essais), captures 1440 × 900 et 390 × 844 de nuit ; aucune erreur ; tests unitaires. Non vérifié : à l'œil sur une vraie machine (le navigateur de test tourne entre 15 et 30 images par seconde), vrai téléphone.
+
+### Densité de pluie homogène sur tout le passage (01/12/2026, second passage)
+
+Retour d'Adri (capture) : une colonne dense de gouttes au milieu de l'écran pendant le vol, pas homogène avec le reste du parcours.
+- **Colonne** : une part des gouttes de l'averse était semée dans un disque autour de la goutte héroïne, de 4 à 20 unités de haut (reste de l'ancienne flaque de la carte). Ce disque n'est plus utilisé pendant le vol (seulement après `HERO_C`, qui n'est jamais atteint sur la carte).
+- **Amas ralenti** : les gouttes ralenties autour de la goutte n'apparaissent plus que tout près d'elle (`hNear`, 9 → 18 unités ; était 26 → 44).
+- **Même densité qu'aux cairns** : la caméra zoome pendant la séquence ; la pluie de fond (`rvStep`) dessine plus de gouttes quand le champ se rétrécit (`.45 × (baseFov / fov)^1,6`, plafonné au volume complet), pour garder la même densité à l'écran.
+
+Mesures (couverture moyenne de l'écran, du repos sur le dernier cairn à la capture) : avant, de 8 à 24 % selon le moment ; après, de 15 à 24 %. Cadence comparée avec / sans l'ajout de gouttes (3 essais) : 18–23 contre 15–19 images/s, pas de coût mesurable (la séquence est lourde dans le navigateur de test dans les deux cas).
+
+Non vérifié : à l'œil sur une vraie machine, vrai téléphone.
