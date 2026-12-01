@@ -1838,6 +1838,11 @@ body.static #head1 h1 .ln,body.static #head1 .who,body.static #head1 .lede,body.
 .hphoto{translate:calc(var(--pan,0) * -3%) 0;scale:calc(1 + var(--pan,0) * .14)}   /* 01/12/2026 : la caméra avance dans le paysage (profondeur) pendant qu'il s'efface */
 .atelier .at-photo{scale:calc(1.1 - .1 * var(--atk,0));transform-origin:35% 50%}   /* la table arrive de plus loin et se pose à sa taille (couche 1) */   /* dérive du décor : 1,5 % à gauche, agrandi de 3 % pour ne jamais découvrir le bord */
 #head2 .eyebrow{--d:0}#h-svc{--d:1}.svc-note{--d:2}#svcList{--d:3}.svc-cta{--d:4}
+/* 02 → 03 cinématique (01/12/2026) : --pout (0 au repos → 1 avant la plongée) fait sortir L'atelier vers la droite, poussé par le compas qui revient au centre,
+   les cartes d'abord (de la dernière à la première, 4 % d'écart), l'en-tête ensuite ; l'opacité suit le bloc (#head2). translate seulement : pas de reflow, pas de conflit avec la cascade d'entrée (transform). */
+#svcList .svc-i{--o:clamp(0,calc((var(--pout,0) - (4 - var(--n,1)) * .08) / .6),1);translate:calc(var(--o) * var(--o) * 40px) 0;filter:opacity(calc(1 - var(--o)))}   /* filter (pas opacity) : opacity a déjà une transition de 750 ms pour la cascade d'entrée, le fondu doit suivre le défilement sans retard */
+#svcList .svc-i:nth-child(1){--n:1}#svcList .svc-i:nth-child(2){--n:2}#svcList .svc-i:nth-child(3){--n:3}#svcList .svc-i:nth-child(4){--n:4}
+:is(#head2 .eyebrow,#h-svc,.svc-note,.svc-cta){--q:clamp(0,calc((var(--pout,0) - .45) / .55),1);scale:calc(1 - var(--q) * .03);transform-origin:0 50%;filter:opacity(calc(1 - var(--q) * .6))}   /* l'en-tête part après les cartes */
 :is(#head2 .eyebrow,#h-svc,.svc-note){--e:clamp(0,calc((var(--pin,1) - var(--d,0) * .12) / .52),1);opacity:var(--e);translate:calc((1 - var(--e)) * 64px) 0}
 :is(#svcList,.svc-cta){--e:clamp(0,calc((var(--pin,1) - var(--d,0) * .12) / .52),1);translate:calc((1 - var(--e)) * 40px) 0}   /* les cartes gardent leur cascade ; le lien garde son fondu (.eq-more.on) */
 body.static :is(#head1 .who,#head1 h1 .ln,#head1 .lede,#head1 .cta,.hphoto,#head2 .eyebrow,#h-svc,.svc-note,#svcList,.svc-cta){translate:none;scale:none;opacity:1}

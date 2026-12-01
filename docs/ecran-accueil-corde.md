@@ -623,3 +623,21 @@ Brief d'Adri (« Le scroll cinématique — priorité absolue », inspiration Lu
 L'aimantage du passage (arrêt au milieu → fin du mouvement dans le sens du geste) commence avec la migration (p .045). Mouvement réduit et vue statique : rien ne bouge.
 
 Vérifié : captures 1440 × 900 de p .03 à .135, position du compas relevée tous les .005, aucun débordement horizontal (390 et 1440 px), aucune erreur, tests unitaires. Non vérifié : la sensation à vraie vitesse sur ta machine, vrai téléphone, cadence (l'agrandissement de la photo est un effet de composition, sans nouveau calcul).
+
+## 02 → 03 : scroll cinématique (01/12/2026)
+
+Même brief que 01 → 02 (« le scroll cinématique, priorité absolue ») : un mouvement orchestré plutôt qu'un changement de diapositive. Grand écran seulement, tout suit le défilement et se rejoue à l'envers ; téléphone, mouvement réduit et vue statique inchangés.
+
+Avant : L'atelier disparaissait d'un coup (bloc `#head2` effacé entre p .19 et .20, soit 1 % du défilement) pendant que le compas revenait au centre en ligne droite et que le zoom commençait.
+
+Maintenant, par couches décalées :
+1. **Les cartes partent d'abord** : variable `--pout` (0 au repos → 1, p .155 → .20, posée dans `draw` de `loop.js`). Chaque carte glisse de 40 px vers la droite en s'effaçant, de la dernière à la première (écart .08). Le fondu passe par `filter: opacity()` : `opacity` porte déjà la transition de 750 ms de la cascade d'entrée et aurait suivi le défilement en retard.
+2. **L'en-tête suit** (sur-titre, titre, phrase, lien) : léger rétrécissement et fondu (`--q`), puis le bloc entier s'efface entre .178 et .205.
+3. **Le compas revient au centre** plus tôt et avec une accélération douce (p .16 → .21, courbe cubique ; avant : linéaire .17 → .21), pendant qu'il se redresse de la table et que l'aiguille revient au nord. Position mesurée à l'écran : 433 → 462 → 576 → 690 → 713 → 721 px, sans saut.
+4. **La plongée** démarre plus en douceur : petit recul de 7 % de l'échelle (p .172 → .212). Il ne se voit pas comme un recul, car le compas qui se redresse grandit à l'écran en même temps ; il adoucit l'entrée du zoom.
+
+Inchangés : plongée dans le verre, phrase « Un cairn, un projet. », arrivée sur la carte, clignotement de l'aiguille.
+
+Fichiers : `assets/loop/loop.js` (`--pout`, retour du compas, `ant`), `assets/loop/loop.source.css` (règles `--pout` après `#head2 .eyebrow{--d:0}…`), `loop.css` régénéré.
+
+Vérifié : captures jour et nuit 1440 × 900 de p .135 à .25 ; position et rayon du cadran relevés tous les .005 ; aucun défilement horizontal à 390 et 1440 px ; aucune erreur ; 290 tests unitaires. Non vérifié : sensation à vraie vitesse, vrai téléphone, cadence, Lighthouse.

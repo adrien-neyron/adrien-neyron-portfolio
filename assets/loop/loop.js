@@ -117,7 +117,7 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
-let panKey='';let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let poutKey='',panKey='';let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -948,11 +948,12 @@ function updateCompass(p,dt){
   needle.rotation.z=nRot+(loaded&&!paused?Math.sin(tNow*2.1)*.018:0);
   drawReadout(((-nRot*180/Math.PI)%360+360)%360);   // lecture sans le léger tremblement de l'aiguille (sinon les chiffres clignotent)
   {const st=p>.989?0:p>.5?4:p<(LAY.sx>0&&!staticMode?.095:.07)?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
-  const zi=sm(.2,.30,p),scl=p<.5?lerp(1,4.6,zi):lerp(4.6,1,sm(.95,1,p));
+  const zi=sm(.2,.30,p),ant=reduce||staticMode||p>=.5?0:.07*Math.sin(Math.PI*clamp((p-.172)/.04)),scl=p<.5?lerp(1,4.6,zi)*(1-ant):lerp(4.6,1,sm(.95,1,p));   /* 02 → 03 cinématique (01/12/2026) : anticipation, le compas recule de 7 % (p .172 → .212) comme on prend son élan, puis plonge */
   const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):0)):0;
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
   const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;{let xr=hk*1.07-hk2;if(LAY.sx&&!staticMode&&p<.5){const t=clamp((p-.04)/.085),b=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 01 → 02 cinématique (01/12/2026) : le compas part tôt (p .04), accélère doucement, traverse, dépasse un peu sa place et s'y stabilise (.125) ; il revient au centre avant le zoom comme avant */
-      xr=lerp(1.07,-1,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-sm(.17,.21,p))}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect}   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
+      const u=clamp((p-.16)/.05),rc=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;   /* 02 → 03 cinématique (01/12/2026) : retour au centre p .16 → .21, départ doux, arrivée posée */
+      xr=lerp(1.07,-1,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-rc)}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect}   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
      // accueil large : la montre est à droite et le texte à gauche dès l'arrivée ; elle passe à gauche pour « S'équiper », puis revient au centre avant le zoom
     // le centre du cadran reste fixe pendant le zoom
   scenery.position.y=sceneryNear.position.y=sc.yD-FOOT;scenery.scale.setScalar(sc.s);
@@ -2492,11 +2493,13 @@ function draw(p,dt){
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
   document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.05,.095,p):0):Math.max(1-sm(.04,.075,p),sm(.96,1,p));
-  head2.style.opacity=split?trap(p,.09,.125,.19,.20):trap(p,.075,.105,.24,.28);
+  head2.style.opacity=split?trap(p,.09,.125,.178,.205):trap(p,.075,.105,.24,.28);   /* 02 → 03 cinématique (01/12/2026) : fondu sur 2,7 % du défilement (était .19 → .20, une coupe) */
   /* 01 → 02 « l'aiguille donne le cap » (30/11/2026) : --pan (0 premier écran → 1 L'atelier) fait glisser l'accroche vers la gauche et dériver la photo,
      --pin fait entrer L'atelier par la droite, élément par élément (CSS, fin de loop.source.css). Suit le défilement, réversible ; rien sous mouvement réduit ni en vue statique. */
   {const mv=!staticMode&&!reduce&&p<.5,pan=mv?(split?sm(.03,.11,p):sm(.03,.105,p)):0,pin=mv?(split?sm(.09,.125,p):sm(.075,.105,p)):1,pk=pan.toFixed(3)+'|'+pin.toFixed(3);
-   if(pk!==panKey){panKey=pk;root.style.setProperty('--pan',pan.toFixed(3));root.style.setProperty('--pin',pin.toFixed(3))}}
+   if(pk!==panKey){panKey=pk;root.style.setProperty('--pan',pan.toFixed(3));root.style.setProperty('--pin',pin.toFixed(3))}
+   /* 02 → 03 cinématique (01/12/2026) : --pout 0 → 1 fait sortir L'atelier vers la droite, élément par élément (les cartes d'abord, puis l'en-tête), avant la plongée */
+   const po=mv&&split?sm(.155,.20,p):0,pok=po.toFixed(3);if(pok!==poutKey){poutKey=pok;root.style.setProperty('--pout',pok)}}
   /* L'atelier en deux temps (20/11/2026, demande d'Adri) : les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB) avec
      les outils reliés aux boutons de la montre ; la carte des outils, le fil et les boutons n'arrivent qu'au second temps (eqVis) */
   /* Apparition des offres (23/11/2026, revue « animations et micro-interactions ») : après la migration du compas (hkMove ≥ .95 sur grand écran)
