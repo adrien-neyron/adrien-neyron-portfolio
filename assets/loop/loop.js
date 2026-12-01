@@ -918,7 +918,7 @@ function preSync(){
   preEl.style.transform=`matrix(${(X[0]-O[0])*f},${(X[1]-O[1])*f},${(Y[0]-O[0])*f},${(Y[1]-O[1])*f},${ox-12},${oy-38})`;
 }
 let lastSpx=-1e9;const DIAL={r:0,cx:0,cy:0};   // rayon et centre du cadran à l'écran (px CSS), pour caler la carte sur les lignes du verre
-const tiltS={x:0,y:0,vx:0,vy:0};let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
+const tiltS={x:0,y:0,vx:0,vy:0},scrS={x:0,v:0,p:0};let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
 function updateCompass(p,dt){
   if(!THREE_OK)return;
   if(preT0===-1&&preEl)nRot=preAngle();   // l'aiguille 3D repart de l'angle où se trouvait l'aiguille HTML
@@ -953,7 +953,8 @@ function updateCompass(p,dt){
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
   const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;{let xr=hk*1.07-hk2;if(LAY.sx&&!staticMode&&p<.5){const t=clamp((p-.04)/.085),b=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 01 → 02 cinématique (01/12/2026) : le compas part tôt (p .04), accélère doucement, traverse, dépasse un peu sa place et s'y stabilise (.125) ; il revient au centre avant le zoom comme avant */
       const u=clamp((p-.16)/.05),rc=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;   /* 02 → 03 cinématique (01/12/2026) : retour au centre p .16 → .21, départ doux, arrivée posée */
-      xr=lerp(1.07,-1,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-rc)}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect}   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
+      xr=lerp(1.07,-1,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-rc)}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect;
+      {const tx=stand.position.x;if(reduce||staticMode||!loaded||!(dt>0)||Math.abs(p-scrS.p)>.05){scrS.x=tx;scrS.v=0}else{const h=Math.min(dt,.05);scrS.v+=((tx-scrS.x)*60-scrS.v*12)*h;scrS.x+=scrS.v*h}scrS.p=p;stand.position.x=scrS.x}}   /* inertie au défilement (01/12/2026) : la position suit sa cible par un ressort (≈ .6 s pour se poser) ; saut de défilement (lien direct, menu) : recalé net */   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
      // accueil large : la montre est à droite et le texte à gauche dès l'arrivée ; elle passe à gauche pour « S'équiper », puis revient au centre avant le zoom
     // le centre du cadran reste fixe pendant le zoom
   scenery.position.y=sceneryNear.position.y=sc.yD-FOOT;scenery.scale.setScalar(sc.s);
@@ -981,7 +982,9 @@ function updateCompass(p,dt){
   // ressort amorti : le boîtier a du poids, il suit le curseur avec un léger retard et un petit rebond
   aimK+=((aimKey&&!reduce?1:0)-aimK)*Math.min(1,dt*6);
   eqAnim(dt);   // pivot doux vers l'utilisateur pendant la visée d'une zone du cadran
-  {const k=38,c=9,mxv=reduce?0:mx,myv=reduce?0:my;tiltS.vx+=((mxv-tiltS.x)*k-tiltS.vx*c)*dt;tiltS.vy+=((myv-tiltS.y)*k-tiltS.vy*c)*dt;tiltS.x+=tiltS.vx*dt;tiltS.y+=tiltS.vy*dt}
+  /* Le compas a du poids (01/12/2026, brief « la physique des objets ») : il ne suit pas la souris, il s'incline vers elle avec inertie (ressort lent,
+     amortissement .65 : une légère surcourse, puis il se pose) ; curseur immobile depuis .8 s : il revient doucement au repos (≈ 1,5 s). L'aiguille garde son ressort à elle. */
+  {const idle=tNow-ptr.t,rest=ptr.t<0?0:Math.exp(-Math.max(0,idle-.8)/1.4),k=16,c=5.2,mxv=reduce?0:mx*rest,myv=reduce?0:my*rest;tiltS.vx+=((mxv-tiltS.x)*k-tiltS.vx*c)*dt;tiltS.vy+=((myv-tiltS.y)*k-tiltS.vy*c)*dt;tiltS.x+=tiltS.vx*dt;tiltS.y+=tiltS.vy*dt}
   if(sapMat){sapMat.uniforms.uP.value.set(tiltS.x,tiltS.y);sapMat.uniforms.uK.value=theme==='light'?.55:1;sapMat.uniforms.uF.value=p<.5?1-sm(.19,.24,p):sm(.97,1,p);
     if(domeMat){const f=sapMat.uniforms.uF.value;domeMat.opacity=(theme==='light'?.16:.3)*f;domeMesh.visible=f>.01}}   // verre bombé : reflets d'environnement, effacés avec le saphir avant la plongée   // verre saphir : suit la souris ; atténué de jour (cadran clair) ; s'efface avant la plongée dans le verre
   /* Orbite : la caméra semble tourner autour de la montre (souris, défilement, balancement lent) ; face au visiteur pendant le zoom */
@@ -993,7 +996,8 @@ function updateCompass(p,dt){
   group.rotation.set(-COMPASS_TILT*gnd-.42*atK*face,COMPASS_YAW*gnd-.08*atK*face,COMPASS_ROLL*gnd+.05*atK*face);   // sur la carte : couché sur la table photographiée presque à la verticale (≈ 24°), léger biais   // revue du 23/11/2026 : 7° de biais et 3° de roulis, un objet posé n'est jamais parfaitement de face
   if(dialMesh)dialMesh.material.color.setScalar(theme==='light'?1-.09*gnd:1);   // cadran ivoire un peu moins lumineux sur la roche (MeshBasic : non éclairé)
   stand.rotation.x=(-.1*idle+Math.sin(tNow*.8)*.03*sw*idle)*face+tiltS.y*.2*face*mk+eqRot.x;
-  stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*idle*(1-sm(.05,.2,pc)*.7)+tiltS.x*.6*mk+Math.sin(pc*11)*.14*idle-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
+  stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*idle*(1-sm(.05,.2,pc)*.7)+tiltS.x*.32*mk+Math.sin(pc*11)*.14*idle-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
+  stand.rotation.z=reduce||staticMode?0:(-tiltS.x*.1*mk+clamp(scrS.v*.05,-.12,.12))*face;   // roulis : penche du côté du curseur ; en se déplaçant au défilement, le haut traîne un peu derrière (poids)
   {const xs=LAY.sx?LAY.sx/(LAY.W||1)*vis*cam.aspect:0;   // grand écran : les cailloux restent posés au sol, mais ceux qui gêneraient le passage de la montre sont déplacés hors de son couloir (de x = 0 à x = xs)
    nearRocks.forEach((m,k)=>{const b=m.userData.b,a=xs&&m.userData.alt?m.userData.alt(xs):b;m.position.x=a[0];m.position.z=a[1]})}
   shadeDraw(shK);   // ombre du compas sur la roche de la photo (calque 2D en « produit », voir shadeDraw)

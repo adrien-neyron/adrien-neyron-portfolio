@@ -652,3 +652,15 @@ Maintenant :
 3. **La fiche du Départ** n'arrive qu'une fois la caméra posée (p ≥ .288, `mapCardOK` dans `draw`, condition ajoutée dans `updateCard`), avec sa cascade habituelle (`#stopCard.rev`).
 
 Mouvement réduit et vue statique : inchangés (fiche sans attente, titre sans glissement). Vérifié : captures de nuit 1440 × 900 de p .255 à .30, aucune erreur, 290 tests unitaires. Lien direct `/#ascension` vérifié : la fiche s'affiche. Non vérifié : téléphone, sensation à vraie vitesse, visite guidée.
+
+## Le compas a du poids (01/12/2026)
+
+Brief « la physique des objets » : le compas ne suit pas la souris mécaniquement, il réagit comme un objet réel, avec inertie et poids. Code : `updateCompass` dans `assets/loop/loop.js`.
+
+- **Inclinaison au curseur** : ressort plus lent et plus lourd (`tiltS`, raideur 16, amortissement 5,2, soit un rapport ≈ ,65 : une légère surcourse, puis il se pose ; avant : 38 / 9, presque immédiat). Le compas tourne moins vers le curseur (lacet × ,32, avant × ,6) et **s'incline** de son côté (roulis `stand.rotation.z`, curseur à gauche → penche à gauche). Curseur en haut → le haut bascule vers l'arrière (existant).
+- **Retour au repos** : curseur immobile depuis ,8 s → l'inclinaison revient doucement à zéro (≈ 1,5 s). Elle reprend dès que la souris bouge.
+- **Inertie au défilement** : la position horizontale du compas suit sa cible par un ressort (`scrS`, raideur 60, amortissement 12, il se pose en ≈ ,6 s) ; sa vitesse le fait pencher (le haut traîne derrière le mouvement, au plus ,12 rad). Un saut de défilement (lien direct, menu) le recale net.
+- **L'aiguille** garde son propre ressort (inchangé).
+- Sur la roche du premier écran, l'inclinaison reste retenue (`mk`, objet posé). Rien sous mouvement réduit ni en vue statique.
+
+Mesure (passage vers L'atelier, centre du cadran à l'écran) : 1029 → 1054 (le compas penche avant de partir) → 809 → 559 → 477 → 440 → 449 px, posé en ≈ ,8 s, sans saut. Vérifié : captures curseur à gauche puis immobile (retour au repos visible après quelques secondes), aucune erreur, 290 tests unitaires. Non vérifié : sensation à la souris sur ta machine, téléphone (pas de curseur : seule l'inertie au défilement s'applique), cadence.
