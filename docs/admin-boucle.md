@@ -1269,3 +1269,31 @@ Modifiées en base (profil, `loopServices[].lead`, aperçu puis application ; v�
 ## Appel à l'action : « Décrire votre projet » (01/12/2026)
 
 Demande d'Adri : « Parler de votre besoin » était générique. Il devient « Décrire votre projet » aux trois endroits qui mènent à la page Contact : le lien sous les cartes de L'atelier (`.svc-cta`, affiché en capitales), l'action de la fiche « Voir les prestations » (`loop.js`) et le lien « Un projet » du bivouac (`.biv-go`). Texte écrit en dur dans `assets/loop/loop.html` et `loop.js` (pas en base).
+
+## L'atelier : un libellé de lien par carte, et « Demander une remédiation » (01/12/2026)
+
+Demande d'Adri : les quatre liens « Voir les prestations » sont remplacés par des libellés courts et distincts, visibles (WCAG 2.4.4, et plus clair pour tous) :
+- 01 Interfaces front-end : « Voir les prestations front-end » ;
+- 02 Qualité & accessibilité : « Voir la remédiation » ;
+- 03 Applications métier : « Voir les applications » ;
+- 04 Automatisation & IA : « Voir l'automatisation ».
+Le complément `.sr-only` (« : <titre de l'offre> ») est gardé : le nom lu reste explicite hors contexte (liste des liens d'un lecteur d'écran).
+
+Appel propre à l'offre 02 : « Demander une remédiation » (vers /contact) : bouton principal de sa fiche, à la place de « Décrire votre projet » ; sans JavaScript, lien `.svc-a` dans le détail.
+
+Technique : deux champs par offre, `more` (libellé du lien) et `cta` (appel de la fiche), dans `LoopService` (`data/loopServices.ts`), le modèle `Profile.loopServices` et /admin › Profil (« Libellé du lien de la carte », « Appel à l'action dans la fiche »). Vides : repris par titre depuis les valeurs par défaut (offres déjà enregistrées : aucune écriture en base nécessaire), sinon « Voir les prestations » / « Décrire votre projet ». `servicesHtml` les affiche ; `loop.js` lit `.svc-a` pour l'action de la fiche. Phrase-titre : `maxlength` porté de 60 à 90 (les nouvelles accroches dépassaient 60). HTML par défaut de `loop.html` régénéré depuis `servicesHtml(SERVICES_DEFAULT)`. Test : `loopServices.test.ts` (libellés distincts, reprise par titre, un seul appel « Demander une remédiation »).
+
+Vérifié : capture des cartes et de la fiche 02 (action « Demander une remédiation / Revenir aux offres »), aucune erreur, 292 tests. Non vérifié : lecteur d'écran réel, téléphone.
+
+## L'atelier : la carte entière cliquable, CTA plein, nuit vérifiée (01/12/2026)
+
+Revue d'Adri appliquée :
+- **Carte entière cliquable** : la ligne « Voir … » disparaît quand la boucle tourne (`html.loop-live .svc-x{display:none}` ; le `<details>` reste pour la lecture sans JavaScript, et `loop.js` y relit prestations, exemples et technologies). Le titre est un `<button class="svc-go" aria-haspopup="dialog">` qui ouvre la fiche ; son `::after` couvre toute la carte (une seule zone de clic, bien plus grande que 24 px) ; focus clavier : contour de 3 px `--focus` autour de la carte. Nom accessible = le titre (le numéro « 01 — » est dans le bouton mais `aria-hidden`) : vérifié dans l'arbre d'accessibilité de Chrome. Bouton plutôt que lien : il ouvre une fenêtre, il ne navigue pas. Flèche ↗ discrète en coin (`.svc-ar`, décorative), qui s'allume et glisse au survol ou au focus (fixe sous mouvement réduit).
+- **Alignement** : `grid-auto-rows: 1fr` sur la grille des offres.
+- **Pas de coupure « FRONT- / END »** : tiret insécable U+2011 dans le titre affiché (`servicesHtml`). `text-wrap: balance` a été essayé puis retiré (il isolait le numéro sur sa ligne) ; le numéro a été placé dans le bouton pour la même raison (un bouton ne se coupe pas : il passait entier à la ligne).
+- **« Décrire votre projet » en bouton plein** : fond `--acc-text`, texte `--brand-fill` (mêmes couleurs que « Contact » en bas au survol ; ≈ 5:1 de jour, ≈ 6,5:1 de nuit), sans le halo de `#head2` (texte flou de nuit).
+- **Contraste de nuit** : axe-core (WCAG 2 A / AA) sur le premier écran et L'atelier, jour et nuit : 0 violation de contraste sur le site (seule alerte : le panneau Nuxt DevTools, présent seulement en développement). La carte 04 et la ligne d'altitude passent.
+- **Aiguille de nuit** : couleurs éclaircies (nord 0xFFAA78 / 0xF07A44, sud acier pâle 0xC6D6EC / 0x93ABCC, `applyDialTheme`) et reflet du saphir ramené à l'intensité du jour (`uK` .55, était 1 la nuit : il délavait l'aiguille). Taille inchangée (la plongée vers la carte s'aligne sur elle).
+- /admin : le champ « Libellé du lien » devient « Libellé du détail, visible seulement sans JavaScript ».
+
+Tests : `loopServices.test.ts` (bouton titre, tiret insécable, une seule zone de clic). Vérifié : clic sur la description de la carte 04 → sa fiche ; Entrée sur le titre 01 au clavier → sa fiche ; captures jour et nuit. Non vérifié : lecteur d'écran réel, téléphone, Safari.

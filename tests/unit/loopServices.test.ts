@@ -33,9 +33,9 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     for (const id of ['eqB', 'eqHud', 'eqWire', 'tools', 'toolLines']) expect(markup).toMatch(new RegExp(`id="${id}"[^>]*hidden`))
   })
 
-  it('carte : h3 avec numéro décoratif, sans badge (mise en avant seule), phrase-titre, description, puis « Voir les prestations » (details)', () => {
+  it('carte entière cliquable (bouton = titre, flèche ↗ décorative), sans badge (mise en avant seule), phrase-titre, description, puis « Voir les prestations » (details)', () => {
     const h = servicesHtml([{ title: 'A & B', priority: true, lead: 'Faire <bien>.', text: '<b>x</b>', items: ['Un.', 'Deux.'], examples: 'Exemples : X.', tags: ['Vue.js', 'RGAA'] }])
-    expect(h).toBe('<li class="svc-i svc-prio"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">01 — </span>A &amp; B</h3>'
+    expect(h).toBe('<li class="svc-i svc-prio"><h3 class="svc-t"><button type="button" class="svc-go" aria-haspopup="dialog"><span class="svc-n" aria-hidden="true">01 — </span>A &amp; B</button></h3><span class="svc-ar" aria-hidden="true">↗</span>'
       + '<p class="svc-h">Faire &lt;bien&gt;.</p><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p>'
       + '<details class="svc-x"><summary>Voir les prestations<span class="sr-only"> : A &amp; B</span></summary>'
       + '<ul class="svc-l"><li>Un.</li><li>Deux.</li></ul><p class="svc-e">Exemples : X.</p>'
@@ -65,5 +65,23 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     expect(applyLoopContent(markup, { services: [] })).toContain(servicesHtml(SERVICES_DEFAULT))
     expect(cleanServices(Array.from({ length: 6 }, (_, i) => ({ title: 'S' + i, text: '', tags: [] })))).toHaveLength(4)
     expect(cleanServices(null)).toEqual([])
+  })
+  it('liens de cartes distincts (WCAG 2.4.4) et appel « Demander une remédiation » sur l’offre 02 (01/12/2026)', () => {
+    const d = cleanServices(SERVICES_DEFAULT)
+    const labels = d.map((x) => x.more)
+    expect(labels).toEqual(['Voir les prestations front-end', 'Voir la remédiation', 'Voir les applications', "Voir l'automatisation"])
+    expect(new Set(labels).size).toBe(labels.length)
+    // offre enregistrée avant l'ajout des champs : libellé et appel repris par titre
+    const old = cleanServices([{ title: 'Qualité & accessibilité numérique', text: 'x', tags: ['RGAA'] }])[0]
+    expect(old.more).toBe('Voir la remédiation'); expect(old.cta).toBe('Demander une remédiation')
+    const h = servicesHtml(d)
+    expect(h).toContain('<summary>Voir la remédiation<span class="sr-only"> : Qualité &amp; accessibilité numérique</span></summary>')
+    expect(h).toContain('<p class="svc-a"><a href="/contact">Demander une remédiation</a></p>')
+    expect(h.match(/class="svc-a"/g)).toHaveLength(1)
+  })
+  it('titre : tiret insécable (pas de coupure « FRONT- / END ») et une seule zone de clic par carte (01/12/2026)', () => {
+    const h = servicesHtml([{ title: 'Interfaces front-end', text: 'x', tags: ['Vue.js'], items: ['Un.'] }])
+    expect(h).toContain('</span>Interfaces front\u2011end</button>')
+    expect(h.match(/<button /g)).toHaveLength(1)
   })
 })

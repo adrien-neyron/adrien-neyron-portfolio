@@ -85,13 +85,17 @@ export function servicesHtml(list: LoopService[]): string {
   // prestations, exemples et technologies dans un <details> « Voir les prestations » (contenu 100 % HTML ; loop.js l'ouvre en fiche)
   return list.map((s, i) => {
     const more = (s.items?.length || s.examples || s.tags.length)
-      ? `<details class="svc-x"><summary>Voir les prestations<span class="sr-only"> : ${escHtml(s.title)}</span></summary>`
+      ? `<details class="svc-x"><summary>${escHtml(s.more || 'Voir les prestations')}<span class="sr-only"> : ${escHtml(s.title)}</span></summary>`   // libellé propre à chaque carte (01/12/2026)
         + (s.items?.length ? `<ul class="svc-l">${s.items.map((x) => `<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
         + (s.examples ? `<p class="svc-e">${escHtml(s.examples)}</p>` : '')
         + (s.tags.length ? `<p class="svc-k"><span class="sr-only">Technologies : </span>${s.tags.map(escHtml).join(' · ')}</p>` : '')
+        + (s.cta ? `<p class="svc-a"><a href="/contact">${escHtml(s.cta)}</a></p>` : '')   // appel propre à l'offre (sans JavaScript : dans le détail ; avec : bouton de la fiche)
         + '</details>'
       : ''
-    return `<li class="svc-i${s.priority ? ' svc-prio' : ''}"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${escHtml(s.title)}</h3>`
+    /* carte entière cliquable (01/12/2026, revue d'Adri) : le titre est le bouton (une seule zone de clic, nom accessible = titre, ouvre la fiche) ; son ::after couvre
+       la carte ; flèche ↗ décorative en coin. Le <details> « Voir … » ne sert plus que sans JavaScript (masqué quand la boucle tourne). Tiret insécable dans le titre (U+2011). */
+    const nb = escHtml(s.title).replace(/(\w)-(\w)/g, '$1\u2011$2')
+    return `<li class="svc-i${s.priority ? ' svc-prio' : ''}"><h3 class="svc-t"><button type="button" class="svc-go" aria-haspopup="dialog"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${nb}</button></h3><span class="svc-ar" aria-hidden="true">↗</span>`
       // badge « Offre prioritaire » retiré le 01/12/2026 (demande d'Adri) : la carte prioritaire garde seulement sa mise en avant (svc-prio)
       + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
       + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')

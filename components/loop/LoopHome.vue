@@ -47,13 +47,13 @@ useHead({
     {
       name: 'description',
       content:
-        "Portfolio d'Adrien Neyron, développeur front-end (Vue 3, TypeScript, accessibilité RGAA/WCAG) : 11 ans de formation et de management, puis 5 ans de code. Une expédition à parcourir : projets, outils, carnet, contact.",
+        "Adrien Neyron, développeur front-end Vue 3 et TypeScript : des interfaces accessibles (RGAA, WCAG), de la maquette à la mise en production. Prestations, projets et parcours.",   // 01/12/2026 : même message que l'onglet et le hero (métier, technologies, accessibilité, promesse)
     },
     { property: 'og:type', content: 'website' },
     { property: 'og:locale', content: 'fr_FR' },
     { property: 'og:site_name', content: 'Adrien Neyron' },
     { property: 'og:title', content: SITE_TITLE },
-    { property: 'og:description', content: "11 ans de formation et de management, puis 5 ans de code. Une expédition à parcourir : projets, outils, carnet, contact." },
+    { property: 'og:description', content: "Adrien Neyron, développeur front-end Vue 3 et TypeScript : des interfaces accessibles (RGAA, WCAG), de la maquette à la mise en production. Prestations, projets et parcours." },
     { property: 'og:url', content: `${SITE_URL}/` },
     { property: 'og:image', content: `${SITE_URL}/og-default.png` },
     { property: 'og:image:width', content: '1200' },

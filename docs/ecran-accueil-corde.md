@@ -696,3 +696,14 @@ Vérifié : styles calculés au survol (offre : élévation et bordure cuivre ; 
 ## Pied de page : « Back-office (démo) » (01/12/2026)
 
 L'icône clé du pied de page de l'accueil (`.ft-admin`, lien vers `/admin`) s'appelle désormais « Back-office (démo) » au lieu de « Admin » : infobulle (`data-tip`) et nom accessible (`.sr-only`) dans `assets/loop/loop.html`. Le mot « démo » dit au visiteur qu'il peut consulter le back-office en lecture seule (voir `docs/admin-lecture-seule.md`). Les pages n'ont pas de bouton admin visible (`AdminNavButton.vue` n'est utilisé nulle part). Le libellé étant plus long, l'infobulle de cette icône s'ouvre vers la gauche, alignée sur son bord droit (`footer.perma .ico.ft-admin::after`) : dès l'étape 2, le pied de page glisse à droite et l'infobulle centrée sortait de l'écran. Vérifié à 1440 px aux étapes 1, 2 et 4 : l'infobulle reste entière (de 1254 à 1416 px sur 1440).
+
+## Un seul message : onglet, hero et descriptions (01/12/2026)
+
+Vérification demandée par Adri : l'onglet, le hero et la meta description doivent dire la même chose. Constat : l'onglet, le sur-titre et le JSON-LD disaient « développeur front-end Vue 3 / TypeScript, accessibilité » ; le texte du hero (saisi en base) parlait de « conception d'expériences numériques » sans le métier ; la meta description ajoutait les durées et « outils » (ancien nom de l'étape 02) ; `og:description` ne disait pas le métier.
+
+Aligné :
+- texte du hero (base, `loopLede`, déjà le texte par défaut de `data/loopTexts.ts`) : « Je développe des interfaces Vue 3 et TypeScript accessibles (RGAA, WCAG), de la maquette à la mise en production. » ;
+- meta description et `og:description` (`components/loop/LoopHome.vue`) : « Adrien Neyron, développeur front-end Vue 3 et TypeScript : des interfaces accessibles (RGAA, WCAG), de la maquette à la mise en production. Prestations, projets et parcours. » (les durées restent sur /about).
+Inchangés : onglet « Adrien Neyron — développeur front-end · Vue 3, TypeScript, accessibilité », sur-titre, titre « Trouver le cap. Concevoir le chemin. » (accroche), JSON-LD.
+
+Note : une fois, le HTML serveur contenait le texte du hero par défaut au lieu de celui de la base ; trois essais suivants étaient corrects (incident passager, à surveiller).

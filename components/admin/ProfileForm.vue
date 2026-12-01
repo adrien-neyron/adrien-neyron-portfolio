@@ -24,8 +24,8 @@ const form = ref<Profile>({
 
 // Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
 const savedServices = cleanServices(props.initial.loopServices);
-const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "" })));
-while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "" });
+const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "", more: s.more ?? "", cta: s.cta ?? "" })));
+while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "", more: "", cta: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -50,7 +50,7 @@ function onSubmit() {
   form.value.trailStats = (form.value.trailStats ?? [])
     .map((s) => ({ value: s.value.trim(), label: s.label.trim() }))
     .filter((s) => s.value);
-  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples })));
+  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples, more: s.more, cta: s.cta })));
   form.value.about = aboutInput.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -190,7 +190,7 @@ function onSubmit() {
             </div>
             <div>
               <label :for="`pr-svc-${i}-h`" class="admin-label">Phrase-titre (ex. « Concevoir des outils utiles. »)</label>
-              <input :id="`pr-svc-${i}-h`" v-model="svc.lead" type="text" maxlength="60" class="admin-input" />
+              <input :id="`pr-svc-${i}-h`" v-model="svc.lead" type="text" maxlength="90" class="admin-input" />
             </div>
             <div>
               <label :for="`pr-svc-${i}-d`" class="admin-label">Description</label>
@@ -207,6 +207,14 @@ function onSubmit() {
             <div>
               <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus ; dans « Voir les prestations »)</label>
               <input :id="`pr-svc-${i}-k`" v-model="svc.tags" type="text" maxlength="90" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-m`" class="admin-label">Libellé du détail, visible seulement sans JavaScript (la carte entière ouvre la fiche ; vide : « Voir les prestations »)</label>
+              <input :id="`pr-svc-${i}-m`" v-model="svc.more" type="text" maxlength="40" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-c`" class="admin-label">Appel à l'action dans la fiche (ex. « Demander une remédiation » ; vide : « Décrire votre projet »)</label>
+              <input :id="`pr-svc-${i}-c`" v-model="svc.cta" type="text" maxlength="40" class="admin-input" />
             </div>
           </div>
         </fieldset>

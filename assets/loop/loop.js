@@ -612,7 +612,7 @@ function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoBuilt&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
-  if(needle){const L=theme==='light',cols=L?[0xC9602F,0x9E4220,0x34496A,0x1C2B45]:[0xEE8F5E,0xC85A2C,0x7E98BE,0x51698F];cols.forEach((h,i)=>needle.children[i].material.color.setHex(h));needle.children[4].material.color.setHex(L?0xB07A4A:0xC89466)}   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
+  if(needle){const L=theme==='light',cols=L?[0xC9602F,0x9E4220,0x34496A,0x1C2B45]:[0xFFAA78,0xF07A44,0xC6D6EC,0x93ABCC];   /* nuit éclaircie le 01/12/2026 (revue : aiguille presque invisible sur le verre noir sous le reflet du saphir) : nord cuivre clair, sud acier pâle */cols.forEach((h,i)=>needle.children[i].material.color.setHex(h));needle.children[4].material.color.setHex(L?0xB07A4A:0xC89466)}   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
 }
 /* ---------- Décor de l'accueil : sol rocheux, rochers, massif en fil de fer lumineux (cyan à gauche, cuivre à droite) ---------- */
 const FOOT=4.23,PITCH=3.1*Math.PI/180,MNX=110,MNZ=64,MU0=1.35;
@@ -985,7 +985,7 @@ function updateCompass(p,dt){
   /* Le compas a du poids (01/12/2026, brief « la physique des objets ») : il ne suit pas la souris, il s'incline vers elle avec inertie (ressort lent,
      amortissement .65 : une légère surcourse, puis il se pose) ; curseur immobile depuis .8 s : il revient doucement au repos (≈ 1,5 s). L'aiguille garde son ressort à elle. */
   {const idle=tNow-ptr.t,rest=ptr.t<0?0:Math.exp(-Math.max(0,idle-.8)/1.4),k=16,c=5.2,mxv=reduce?0:mx*rest,myv=reduce?0:my*rest;tiltS.vx+=((mxv-tiltS.x)*k-tiltS.vx*c)*dt;tiltS.vy+=((myv-tiltS.y)*k-tiltS.vy*c)*dt;tiltS.x+=tiltS.vx*dt;tiltS.y+=tiltS.vy*dt}
-  if(sapMat){sapMat.uniforms.uP.value.set(tiltS.x,tiltS.y);sapMat.uniforms.uK.value=theme==='light'?.55:1;sapMat.uniforms.uF.value=p<.5?1-sm(.19,.24,p):sm(.97,1,p);
+  if(sapMat){sapMat.uniforms.uP.value.set(tiltS.x,tiltS.y);sapMat.uniforms.uK.value=.55;   /* 01/12/2026 : même intensité de nuit que de jour (à 1, le reflet arc-en-ciel délavait l'aiguille sur le verre noir) */sapMat.uniforms.uF.value=p<.5?1-sm(.19,.24,p):sm(.97,1,p);
     if(domeMat){const f=sapMat.uniforms.uF.value;domeMat.opacity=(theme==='light'?.16:.3)*f;domeMesh.visible=f>.01}}   // verre bombé : reflets d'environnement, effacés avec le saphir avant la plongée   // verre saphir : suit la souris ; atténué de jour (cadran clair) ; s'efface avant la plongée dans le verre
   /* Orbite : la caméra semble tourner autour de la montre (souris, défilement, balancement lent) ; face au visiteur pendant le zoom */
   const pc=p>.5?0:p,face=p<.5?1-sm(.22,.30,p):sm(.95,1,p);   // fin de boucle = début (mêmes angles)
@@ -2309,11 +2309,11 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
    (même dialogue que les projets) : surtitre « L'atelier · Offre 01 », phrase-titre (plus de statut « Offre prioritaire » depuis le 01/12/2026) et description, prestations,
    technologies, exemples ; action « Décrire votre projet » vers le bivouac (contact). Le contenu est relu dans le balisage (admin compris). */
 $('#svcList')?.addEventListener('click',e=>{
-  const sm=e.target.closest('summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();
+  const sm=e.target.closest('.svc-go,summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();   // 01/12/2026 : la carte entière (bouton titre) ouvre la fiche
   const h=li.querySelector('.svc-t'),n=(h.querySelector('.svc-n')||{}).textContent||'',t=h.textContent.replace(n,'').trim();
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
   showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
-    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:'Décrire votre projet',go:'contact'}]},sm,'Revenir aux offres');
+    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}]},sm,'Revenir aux offres');
 });
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.
    Recalculées à l'ouverture, au chargement de la photo et quand la fiche change de taille ; rien sans chiffres ou sans photo. */
