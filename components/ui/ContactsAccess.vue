@@ -40,7 +40,7 @@ const iconMap: Record<string, unknown> = {
         target="_blank"
         rel="noopener noreferrer"
         :title="profile.network"
-        class="text-2xl transition-colors flex items-center text-(--color-text) hover:text-(--color-accent)"
+        class="text-2xl transition-colors flex items-center justify-center min-w-11 min-h-11 text-(--color-text) hover:text-(--color-accent)"
       >
         <component
           :is="iconMap[profile.network]"

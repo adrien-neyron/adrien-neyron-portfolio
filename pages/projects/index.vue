@@ -63,7 +63,7 @@ const countLabel = computed(() => {
         <TrailBackToScene scene="ascension" />
         <nav aria-label="Fil d'Ariane" class="font-mono text-xs text-(--color-muted) mb-6">
           <ol class="flex gap-2">
-            <li><NuxtLink to="/" class="hover:underline">Accueil</NuxtLink></li>
+            <li><NuxtLink to="/" class="inline-flex items-center min-h-11 hover:underline">Accueil</NuxtLink></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page">Projets</li>
           </ol>

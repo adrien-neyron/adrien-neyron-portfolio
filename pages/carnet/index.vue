@@ -60,7 +60,7 @@ function formatDate(value: string) {
             v-for="cat in categories"
             :key="cat"
             :class="[
-              'px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-(--t-ui)',
+              'inline-flex items-center min-h-11 px-4 py-1.5 rounded-full text-xs font-medium border transition-all duration-(--t-ui)',
               activeFilter === cat
                 ? 'bg-[var(--color-accent)] text-[var(--color-bg)] border-[var(--color-accent)]'
                 : 'bg-transparent text-[var(--color-muted)] border-[var(--color-accent)]/20 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-accent)]',

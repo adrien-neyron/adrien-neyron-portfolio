@@ -189,3 +189,20 @@ Fait (`components/navigation/TrailNav.vue`) :
 **Bouton flottant « Afficher les contacts »** (`UiContactsAccess`) : masqué sous 768 px (il recouvrait le lien « Retour à la scène » sous l'en-tête) ; Contact reste dans le pied de page.
 
 Vérifié (iPhone 13 émulé, /projects) : en-tête « Cordée » + « Menu » ; menu modal ouvert, focus sur « Fermer », axe : aucune violation dans le menu ; Échap ferme et rend le focus au bouton ; un lien ferme le menu ; à 1280 px, en-tête inchangé ; 293 tests unitaires ; lint sans erreur. La tabulation dans le menu passe brièvement par l'interface du navigateur (comportement normal d'un `<dialog>` modal). Non vérifié : vrai iPhone (encoche réelle, mode paysage), VoiceOver, accueil sur iPhone avec `viewport-fit=cover` (ses réserves s'activent pour la première fois : à regarder).
+
+## Audit mobile et usabilité : cibles et micro-textes (01/12/2026)
+
+Constat rapporté : jalons de la frise à 18 × 18 px, micro-textes à 9–10,5 px. **Mesuré** (Playwright, iPhone 13 et 1440 × 900, accueil aux cinq étapes, /projects, /about, /contact, /carnet ; toutes les cibles cliquables visibles et tous les textes HTML visibles) :
+- **jalons de la frise** : boutons de 44 × 44 px (point dessiné de 14 px, zone tactile `::after` de 48 × 48 px depuis le 27/11/2026) : conformes ; le 18 × 18 correspond à une mesure antérieure ou au point dessiné ;
+- **textes HTML** : aucun sous 12 px, sur aucune page ni étape (échelle typographique du 28/11/2026) ; les petits textes restants sont dans les textures 3D (gravure des cairns, écran du cadran, montre du bivouac) : images décoratives, dont l'information est reprise en HTML (`#scSr`, fiche d'étape) ;
+- **en-tête mobile** : accueil « Cordée » + « Menu » 94 × 44 px ; pages : refait le même jour (voir plus haut).
+
+Corrigé (cibles sous 44 px trouvées par l'audit) :
+- icônes Email / LinkedIn / GitHub du menu des contacts (`UiContactsAccess`) : 20 × 20 → 44 × 44 px ;
+- lien « Accueil » du fil d'Ariane de /projects : 50 × 16 → 44 px de haut ;
+- filtres du Carnet (Tous, Trail, Dev, Coulisses) : 30 → 44 px ;
+- lien e-mail de /contact : 36 → 44 px ;
+- boutons `.button-accent` / `.button-empty` (« CV », « Me contacter » sur /about) : 42 → 44 px (`main.css`).
+Après correction : plus aucune cible visible sous 44 px (seul le lien d'évitement, `sr-only` hors focus). Le titre-bouton des cartes de L'atelier mesure 32 px de haut, mais sa zone de clic est la carte entière (`::after`).
+
+Non vérifié : vrai téléphone, lecteur d'écran.

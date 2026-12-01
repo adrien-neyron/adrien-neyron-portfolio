@@ -157,6 +157,9 @@ p { margin-block-start: 0.5em; margin-block-end: 0.5em; }
 .text-muted    { color: var(--color-muted); }
 .bg-surface    { background-color: var(--color-surface); }
 
+/* cibles de 44 px au moins (01/12/2026, audit mobile : « CV » et « Me contacter » faisaient 42 px) */
+.button-accent, .button-empty { min-height: 44px; }
+
 .button-accent {
   background-color: var(--color-accent);
   color: #ffffff;

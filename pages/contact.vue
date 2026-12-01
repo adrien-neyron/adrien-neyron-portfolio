@@ -95,7 +95,7 @@ async function sendEmail(e: Event) {
             <div class="flex flex-col gap-4">
               <a
                 :href="`mailto:${profileStore.profile.email}`"
-                class="flex items-center gap-3 text-sm text-[var(--color-text)]/70 hover:text-[var(--color-accent)] transition-colors group"
+                class="flex items-center gap-3 min-h-11 text-sm text-[var(--color-text)]/70 hover:text-[var(--color-accent)] transition-colors group"
               >
                 <span class="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-accent)]/15 flex items-center justify-center group-hover:border-[var(--color-accent)]/40 transition-colors">
                   <Mail :size="15" class="text-[var(--color-accent)]" aria-hidden="true" />
