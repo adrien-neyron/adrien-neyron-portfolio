@@ -117,7 +117,7 @@ const head1=$('#head1'),head2=$('#head2');
    ATELIER_TOOLS=false : plus de second temps (#eqB), de carte des outils (#eqHud), d'onglets, de fil, de LED ni de poussoirs actifs, de balayage de
    l'aiguille vers les outils ni de nom d'outil sur le cadran. Les données TOOLS / TOOL_INFO restent : elles alimentent les fiches projets de la carte. */
 const ATELIER_TOOLS=false;
-let poutKey='',panKey='';let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let poutKey='',panKey='',mapCardOK=true;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -2526,6 +2526,7 @@ function draw(p,dt){
   if(THREE_OK&&group)placePush(S[0].style.visibility==='visible'?p:-1);
   // s2
   S[1].style.setProperty('--hd',(p<.5?sm(.262,.292,p):1).toFixed(3));
+  mapCardOK=staticMode||reduce||p>=.288;   /* 02 → 03 cinématique (01/12/2026) : arrivée sur la carte par couches : la stèle avec la plongée, puis le titre et la frise (--hd .262 → .292), puis la fiche du Départ (p .288, sa cascade .rev) ; avant, les trois apparaissaient dans le même fondu (p .26) */
   if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062),p<.478?sm(.42,.47,p):0)}   // dernier argument : bruine qui commence bien avant le dernier cairn (19/11/2026)
   // s3
   if(S[2].style.visibility==='visible'&&!staticMode&&PARC.steleShot){const sh=PARC.steleShot();if(sh&&sh.key!==shoeBd){shoeBd=sh.key;SHOE.backdrop(sh.c,sh.s)}}   // étape 4 : la stèle floue reste en fond (même image que la fin de la goutte héroïne)
@@ -4374,7 +4375,7 @@ function fillCard(pr){const sg=pr.sg,t=pr.t||0;
   preloadStageImgs(STOPS.findIndex(x=>x.sg===sg));
   sCard.classList.remove('rev');void sCard.offsetWidth;sCard.classList.add('rev')}   // chorégraphie de la fiche relancée à chaque étape (CSS #stopCard.rev)
 function updateCard(){
-  const as=STOPS[activeStop],pr=as&&(as.proj||(activeStop===0?(blocks.find(b=>b.stopIdx===0)||{}).proj:null)),ok=!staticMode&&cardShut!==activeStop&&pr&&pr.sg&&!(rainR>HERO_A[0]&&!reduce);   // pendant la goutte héroïne, la fiche s'efface (19/11/2026)   // chaque étape a son panneau (Départ, bivouac et cairn final compris)
+  const as=STOPS[activeStop],pr=as&&(as.proj||(activeStop===0?(blocks.find(b=>b.stopIdx===0)||{}).proj:null)),ok=!staticMode&&mapCardOK&&cardShut!==activeStop&&pr&&pr.sg&&!(rainR>HERO_A[0]&&!reduce);   // pendant la goutte héroïne, la fiche s'efface (19/11/2026)   // chaque étape a son panneau (Départ, bivouac et cairn final compris)
   const cand=!ok?-1:stopW>.9?activeStop:(stopW>.55&&cardIdx===activeStop?activeStop:-1);   // hystérésis : apparaît caméra posée, reste jusqu'au vrai départ
   if(cardShut>=0&&activeStop!==cardShut)cardShut=-1;   // on a quitté l'étape fermée : son panneau reviendra la prochaine fois
   const now=performance.now();if(cand!==updateCard.c){updateCard.c=cand;updateCard.t=now}

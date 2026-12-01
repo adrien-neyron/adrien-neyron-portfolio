@@ -641,3 +641,14 @@ Inchangés : plongée dans le verre, phrase « Un cairn, un projet. », arrivée
 Fichiers : `assets/loop/loop.js` (`--pout`, retour du compas, `ant`), `assets/loop/loop.source.css` (règles `--pout` après `#head2 .eyebrow{--d:0}…`), `loop.css` régénéré.
 
 Vérifié : captures jour et nuit 1440 × 900 de p .135 à .25 ; position et rayon du cadran relevés tous les .005 ; aucun défilement horizontal à 390 et 1440 px ; aucune erreur ; 290 tests unitaires. Non vérifié : sensation à vraie vitesse, vrai téléphone, cadence, Lighthouse.
+
+### 02 → 03, deuxième temps : arrivée sur la carte par couches (01/12/2026)
+
+Avant : à p .26, la stèle du Départ, le titre « Un parcours, des projets », la frise des cairns et la fiche du Départ apparaissaient dans le même fondu, puis plus rien ne bougeait jusqu'à .30.
+
+Maintenant :
+1. **La stèle** se voit à travers le verre pendant la plongée (inchangé), puis le cadran s'efface autour d'elle.
+2. **Le titre et la frise** arrivent ensuite (`--hd` .262 → .292) ; le titre monte de 16 px en se posant (`#s2 .head`, `translate`).
+3. **La fiche du Départ** n'arrive qu'une fois la caméra posée (p ≥ .288, `mapCardOK` dans `draw`, condition ajoutée dans `updateCard`), avec sa cascade habituelle (`#stopCard.rev`).
+
+Mouvement réduit et vue statique : inchangés (fiche sans attente, titre sans glissement). Vérifié : captures de nuit 1440 × 900 de p .255 à .30, aucune erreur, 290 tests unitaires. Lien direct `/#ascension` vérifié : la fiche s'affiche. Non vérifié : téléphone, sensation à vraie vitesse, visite guidée.

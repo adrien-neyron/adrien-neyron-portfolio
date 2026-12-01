@@ -577,6 +577,8 @@ html.loop-on #openSet::after{content:"";width:8px;height:8px;margin-right:8px;bo
 
 /* Carte : titre, liste d'étapes et plaque de métriques n'apparaissent qu'une fois le verre traversé (pas de titres superposés pendant le fondu) */
 html.loop-on #s2 .head,html.loop-on #s2 .pl-stages{opacity:var(--hd,1)}
+html.loop-on #s2 .head{translate:0 calc((1 - var(--hd,1)) * 16px)}   /* 02 → 03 cinématique (01/12/2026) : le titre de la carte monte en se posant (couche 2) ; rien sous mouvement réduit ni en vue statique */
+@media (prefers-reduced-motion:reduce){html.loop-on #s2 .head{translate:none}}html.loop-on body.static #s2 .head{translate:none}
 
 /* Flaque : le texte (titre et cartes) passe devant les chaussures, qui sont maintenant claires et brillantes */
 html.loop-on .pwrap{z-index:3}
