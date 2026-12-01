@@ -1891,3 +1891,24 @@ html.loop-on .tw-anim.tw-in .w{transition:transform .95s cubic-bezier(.22,1,.36,
    du canvas de l'étape 4, #evap4 sous celui du bivouac. Jamais en vue statique. */
 html.loop-on .evap{pointer-events:none}
 html.loop-on body.static .evap{display:none!important}
+
+/* Micro-interactions au survol (01/12/2026, revue « est-ce qu'elles ont vraiment lieu ? ») */
+/* Offres : le bloc #head2 laisse passer la souris vers la 3D (pointer-events none) : les cartes ne recevaient jamais :hover. Elles le reçoivent maintenant.
+   Au survol ou au focus : la carte s'élève de 4 px avec une ombre cuivrée douce, et un filet de lumière cuivre fait le tour de sa bordure (2,4 s par tour). */
+html.loop-on #head2 .svc-i{pointer-events:auto}
+@property --svc-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+html.loop-on .svc-i::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity var(--t-ui) var(--ease);
+  background:conic-gradient(from var(--svc-a),transparent 0 60%,var(--acc) 76%,color-mix(in srgb,var(--acc) 40%,#FFF4E6) 83%,var(--acc) 90%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.loop-on .svc-i:hover::after,html.loop-on .svc-i:focus-within::after{opacity:1;animation:svcEdge 2.4s linear infinite}
+@keyframes svcEdge{to{--svc-a:360deg}}
+html.loop-on .svc-anim.done .svc-i{transition:transform .26s var(--ease),border-color .26s var(--ease),background-color .26s var(--ease),box-shadow .26s var(--ease),opacity .26s var(--ease),visibility 0s}
+html.loop-on .svc-anim.done .svc-i:hover,html.loop-on .svc-anim.done .svc-i:focus-within{transform:translateY(-4px);box-shadow:0 16px 34px -14px color-mix(in srgb,var(--acc) 55%,transparent)}
+@media (prefers-reduced-motion:reduce){html.loop-on .svc-i:hover::after,html.loop-on .svc-i:focus-within::after{animation:none}html.loop-on .svc-anim.done .svc-i:hover,html.loop-on .svc-anim.done .svc-i:focus-within{transform:none}}
+/* Fiche d'étape : l'image survolée se rapproche (4 %), sa légende passe à l'accent */
+html.loop-on .sc-imgs img{transition:transform var(--t-scene) var(--ease),filter var(--t-ui) var(--ease)}
+html.loop-on .sc-imgs li:hover img{transform:scale(1.04);filter:saturate(1.08) brightness(1.03)}
+html.loop-on .sc-imgs li:hover figcaption{color:var(--acc-text)}
+@media (prefers-reduced-motion:reduce){html.loop-on .sc-imgs li:hover img{transform:none}}
+/* Boutons d'action : le curseur devient une petite flèche de direction (cuivre, liseré clair ; repli : main) */
+html.loop-on :is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 4 L24 11 L15 14 L12 23 Z' fill='%23C9602F' stroke='%23FFF7EE' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='15' cy='14' r='1.6' fill='%23FFF7EE'/%3E%3C/svg%3E") 4 4,pointer}

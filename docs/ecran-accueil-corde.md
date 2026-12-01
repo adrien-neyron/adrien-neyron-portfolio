@@ -677,3 +677,18 @@ Brief « les titres ne doivent pas simplement apparaître » : par mots, jamais 
 - Rien en vue statique ni sous mouvement réduit (les mots sont forcés visibles en CSS).
 
 Vérifié : captures dans le temps (250 ms, 600 ms, 1,1 s, 2,2 s) de L'atelier, de la carte et du bivouac (les mots montent et se redressent, puis sont immobiles à partir de 1,1 s) ; l'étape 4 a été vue posée seulement (pendant un saut de défilement, son entrée s'est jouée avant la capture) ; texte du titre intact (« Trouver le cap. Concevoir le chemin. ») ; aucune erreur ; 290 tests unitaires. Non vérifié : lecteur d'écran (VoiceOver / NVDA : lecture du titre découpé en mots), téléphone, sensation à vraie vitesse.
+
+## Micro-interactions au survol : vérifiées à la souris (01/12/2026)
+
+Question d'Adri : « je ne suis pas sûr que les micro-interactions au survol aient vraiment lieu ». Audit avec une vraie souris (Playwright, styles calculés avant et pendant le survol), élément par élément du brief :
+
+| Élément | Avant | Maintenant |
+|---|---|---|
+| Carte d'offre | Effet écrit (élévation 3 px) mais **jamais déclenché** : `#head2` laisse passer la souris vers la 3D (`pointer-events: none`), seul « Voir les prestations » la captait | `#head2 .svc-i{pointer-events:auto}` ; au survol ou au focus : élévation de 4 px, ombre cuivrée douce, filet de lumière cuivre qui fait le tour de la bordure (`.svc-i::after`, dégradé conique sur `--svc-a`, 2,4 s par tour ; fixe sous mouvement réduit) |
+| Cairn (carte) | Survol détecté (curseur main) mais **sans effet visible** : le soulèvement lisait `hoverIdx`, jamais renseigné | `hoverIdx = ptrIdx` dans `pick` (remis à -1 en quittant le canvas) : la pierre gravée se soulève et se tourne vers la caméra |
+| Images de la fiche d'étape | Aucun effet | L'image se rapproche (× 1,04), sa légende passe à l'accent ; rien sous mouvement réduit |
+| Boutons d'action | Main | Petite flèche de direction cuivre à liseré clair (SVG en `data:`, autorisé par `img-src` de la CSP ; repli : main) sur `.cta`, `.eq-cta`, `.svc-cta`, « Voir les prestations », `.pcard .route`, boutons de la fiche, `.biv-go`, `.cnt-send`, `#plMore` |
+| Points cardinaux | Le compas réagit déjà (aiguille aimantée, lettre allumée, carte HUD) | Inchangé |
+| Navigation d'étape | Le point et l'étiquette du cairn s'allument ; la barre de droite montre les noms | Inchangé ; **non fait** : aperçu de la ligne de parcours qui progresse jusqu'au cairn survolé |
+
+Vérifié : styles calculés au survol (offre : élévation et bordure cuivre ; image : × 1,04 ; curseur flèche sur le bouton d'offre), captures du cairn avant / pendant le survol et de la carte d'offre survolée, 290 tests unitaires. Non vérifié : Safari (masque de la bordure animée, `@property`), écran tactile (pas de survol : rien ne change), sensation à la souris sur ta machine.

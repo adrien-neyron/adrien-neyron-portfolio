@@ -4561,11 +4561,11 @@ function pick(){
   cam.updateMatrixWorld();scene.updateMatrixWorld();
   ray.setFromCamera(new THREE.Vector2(ptr.x/w*2-1,-(ptr.y/h)*2+1),cam);
   const hit=ray.intersectObjects(blocks.filter(b=>b.vis>.1).map(b=>b.mesh),false)[0];   // un cairn masqué ne réagit pas au survol
-  ptrIdx=hit?blocks.find(b=>b.mesh===hit.object).stopIdx:-1;
+  ptrIdx=hit?blocks.find(b=>b.mesh===hit.object).stopIdx:-1;hoverIdx=ptrIdx;   /* 01/12/2026 : le survol d'un cairn le fait réagir (sa pierre gravée se redresse vers la caméra, bk.lift) ; hoverIdx n'était jamais renseigné */
   cv.style.cursor=ptrIdx>=0?'pointer':'';
 }
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();ptr.x=e.clientX-r.left;ptr.y=e.clientY-r.top;ptr.in=true});
-cv.addEventListener('pointerleave',()=>{ptr.in=false;ptrIdx=-1});
+cv.addEventListener('pointerleave',()=>{ptr.in=false;ptrIdx=-1;hoverIdx=-1});
 cv.addEventListener('click',e=>{   // toucher le bloc 3D : sur l'étape en cours, il ouvre la fiche ; sur un autre bloc, la caméra s'y rend
   const r=cv.getBoundingClientRect();ptr.x=e.clientX-r.left;ptr.y=e.clientY-r.top;ptr.in=true;pick();
   if(ptrIdx<0)return;const st=STOPS[ptrIdx];
