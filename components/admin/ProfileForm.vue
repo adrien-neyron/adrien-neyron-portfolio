@@ -186,7 +186,7 @@ function onSubmit() {
             </div>
             <div class="flex items-center gap-2">
               <input :id="`pr-svc-${i}-p`" v-model="svc.priority" type="checkbox" class="h-5 w-5" />
-              <label :for="`pr-svc-${i}-p`" class="admin-label !mb-0">Offre prioritaire (badge sur la carte)</label>
+              <label :for="`pr-svc-${i}-p`" class="admin-label !mb-0">Offre mise en avant (liseré cuivre sur la carte)</label>
             </div>
             <div>
               <label :for="`pr-svc-${i}-h`" class="admin-label">Phrase-titre (ex. « Concevoir des outils utiles. »)</label>

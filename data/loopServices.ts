@@ -9,7 +9,7 @@ export interface LoopService {
   lead?: string;        // phrase-titre (bénéfice client)
   text: string;         // description courte, sur la carte
   tags: string[];       // technologies (dans la fiche « Voir les prestations »)
-  priority?: boolean;   // badge « Offre prioritaire »
+  priority?: boolean;   // carte mise en avant (liseré cuivre) ; plus de badge « Offre prioritaire » depuis le 01/12/2026
   items?: string[];     // prestations (fiche)
   examples?: string;    // ligne libre « Exemples : … » ou « Références : … » (fiche)
 }

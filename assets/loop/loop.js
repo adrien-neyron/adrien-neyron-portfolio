@@ -2306,13 +2306,13 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
   requestAnimationFrame(drawLeads);
 }
 /* Offres de L'atelier (23/11/2026) : « Voir les prestations » est un <details> (contenu lisible sans JavaScript) ; avec JavaScript, il ouvre la fiche
-   (même dialogue que les projets) : surtitre « L'atelier · Offre 01 », statut « Offre prioritaire », phrase-titre et description, prestations,
+   (même dialogue que les projets) : surtitre « L'atelier · Offre 01 », phrase-titre (plus de statut « Offre prioritaire » depuis le 01/12/2026) et description, prestations,
    technologies, exemples ; action « Parler de votre besoin » vers le bivouac (contact). Le contenu est relu dans le balisage (admin compris). */
 $('#svcList')?.addEventListener('click',e=>{
   const sm=e.target.closest('summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();
   const h=li.querySelector('.svc-t'),n=(h.querySelector('.svc-n')||{}).textContent||'',t=h.textContent.replace(n,'').trim();
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
-  showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:li.classList.contains('svc-prio')?'Offre prioritaire':'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
+  showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
     ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:'Parler de votre besoin',go:'contact'}]},sm,'Revenir aux offres');
 });
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.

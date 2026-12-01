@@ -1245,3 +1245,7 @@ Vérifié : captures jour et nuit de la flaque avant et après un passage du cur
 ## Sur-titre de L'atelier : « L'ATELIER · PRESTATIONS » (01/12/2026)
 
 Demande d'Adri : le sur-titre de l'étape 02 reprend le nom de l'onglet latéral « L'ATELIER ». Il valait « S'EQUIPER · LES OUTILS DE DEVELOPPEMENT » (ancien nom de l'étape, saisi dans /admin › Profil, champ `loopToolsEyebrow`). Modifié en base le même jour, et texte par défaut aligné (`assets/loop/loop.html`, `data/loopTexts.ts`, test `loopMarkup.test.ts`). Saisi en capitales, comme l'onglet.
+
+## L'atelier : plus de badge « Offre prioritaire » (01/12/2026)
+
+Demande d'Adri : l'intitulé « Offre prioritaire » est retiré des prestations : badge des cartes (`servicesHtml` dans `utils/loopMarkup.ts`, HTML par défaut de `loop.html`) et statut de la fiche « Voir les prestations » (`loop.js`). Les offres cochées gardent seulement leur mise en avant visuelle (`svc-prio` : liseré cuivre en haut, bordure plus marquée). Dans /admin › Profil, la case s'appelle « Offre mise en avant (liseré cuivre sur la carte) ». Test `loopServices.test.ts` mis à jour. Les règles CSS `.svc-b` ne servent plus (gardées, sans effet).

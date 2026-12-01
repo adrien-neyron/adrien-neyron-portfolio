@@ -81,7 +81,7 @@ const PLIST_OPEN = '<ol class="pl-list" id="pList" aria-label="Étapes du parcou
 /** Domaines d'intervention de l'étape 02 (« L'atelier ») : une carte par domaine, numéro, titre, phrase, technologies. Textes échappés.
  *  Sert au HTML par défaut de loop.html (test tests/unit/loopServices.test.ts) et aux textes saisis dans /admin. */
 export function servicesHtml(list: LoopService[]): string {
-  // carte d'offre (23/11/2026) : surtitre « 01 — Offre » (le h3, numéro décoratif), badge « Offre prioritaire », phrase-titre, description ;
+  // carte d'offre (23/11/2026) : surtitre « 01 — Offre » (le h3, numéro décoratif), phrase-titre, description ;
   // prestations, exemples et technologies dans un <details> « Voir les prestations » (contenu 100 % HTML ; loop.js l'ouvre en fiche)
   return list.map((s, i) => {
     const more = (s.items?.length || s.examples || s.tags.length)
@@ -92,7 +92,7 @@ export function servicesHtml(list: LoopService[]): string {
         + '</details>'
       : ''
     return `<li class="svc-i${s.priority ? ' svc-prio' : ''}"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${escHtml(s.title)}</h3>`
-      + (s.priority ? '<p class="svc-b">Offre prioritaire</p>' : '')
+      // badge « Offre prioritaire » retiré le 01/12/2026 (demande d'Adri) : la carte prioritaire garde seulement sa mise en avant (svc-prio)
       + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
       + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
       + more + '</li>'

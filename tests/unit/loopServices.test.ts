@@ -33,10 +33,10 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     for (const id of ['eqB', 'eqHud', 'eqWire', 'tools', 'toolLines']) expect(markup).toMatch(new RegExp(`id="${id}"[^>]*hidden`))
   })
 
-  it('carte : h3 avec numéro décoratif, badge prioritaire, phrase-titre, description, puis « Voir les prestations » (details)', () => {
+  it('carte : h3 avec numéro décoratif, sans badge (mise en avant seule), phrase-titre, description, puis « Voir les prestations » (details)', () => {
     const h = servicesHtml([{ title: 'A & B', priority: true, lead: 'Faire <bien>.', text: '<b>x</b>', items: ['Un.', 'Deux.'], examples: 'Exemples : X.', tags: ['Vue.js', 'RGAA'] }])
     expect(h).toBe('<li class="svc-i svc-prio"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">01 — </span>A &amp; B</h3>'
-      + '<p class="svc-b">Offre prioritaire</p><p class="svc-h">Faire &lt;bien&gt;.</p><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p>'
+      + '<p class="svc-h">Faire &lt;bien&gt;.</p><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p>'
       + '<details class="svc-x"><summary>Voir les prestations<span class="sr-only"> : A &amp; B</span></summary>'
       + '<ul class="svc-l"><li>Un.</li><li>Deux.</li></ul><p class="svc-e">Exemples : X.</p>'
       + '<p class="svc-k"><span class="sr-only">Technologies : </span>Vue.js · RGAA</p></details></li>')
