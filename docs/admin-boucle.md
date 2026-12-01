@@ -1255,3 +1255,17 @@ Demande d'Adri : l'intitulé « Offre prioritaire » est retiré des prestations
 Question d'Adri : les quatre liens « Voir les prestations → » seraient annoncés pareil (WCAG 2.4.4). Vérifié avec l'arbre d'accessibilité de Chrome (CDP `Accessibility.getFullAXTree`), en production et en local : **les noms sont déjà distincts**, grâce au complément `.sr-only` de chaque `<summary>` (`servicesHtml`) : « Voir les prestations : Interfaces front-end Vue 3 & TypeScript », « … : Qualité & accessibilité numérique », « … : Applications métier », « … : Automatisation & IA ». Pas d'`aria-label` ajouté : il dupliquerait ce nom, et un `aria-label` doit de toute façon reprendre le texte visible (WCAG 2.5.3).
 
 Défaut réel trouvé et corrigé : la flèche décorative (`.svc-x>summary::after`, `content:"→"`) entrait dans le nom (« … TypeScript → », lu « flèche droite » par certains lecteurs d'écran). Elle a maintenant un texte alternatif vide (`content:"→" / ""`, la première déclaration reste en repli pour les navigateurs anciens). Vérifié en local : noms sans flèche. Non vérifié : VoiceOver / NVDA réels, Safari (syntaxe prise en charge depuis Safari 17.4).
+
+## L'atelier : nouvelles accroches des offres (01/12/2026)
+
+Demande d'Adri : les phrases-titres (`lead`, « Phrase-titre » dans /admin › Profil) passent du slogan à ce que le client reçoit, sans chiffre ni nom de client :
+- 01 Interfaces front-end Vue 3 & TypeScript : « Des composants typés et réutilisables, que votre équipe peut reprendre. » (était « Des interfaces solides, du composant à l'application. ») ;
+- 02 Qualité & accessibilité numérique : « Audit, correction, tests : des interfaces utilisables par tous. » (était « Des interfaces plus accessibles et durables. ») ;
+- 03 Applications métier : « Un outil interne simple, construit autour de votre façon de travailler. » (était « Vos outils, pensés pour votre activité. ») ;
+- 04 Automatisation & IA : « Automatiser une tâche répétitive, avec ou sans IA. » (était « Libérez-vous des tâches répétitives. »).
+
+Modifiées en base (profil, `loopServices[].lead`, aperçu puis application ; vérifié en production via `/api/loop-content`) et dans les textes par défaut (`data/loopServices.ts`, `assets/loop/loop.html`, test `loopServices.test.ts`).
+
+## Appel à l'action : « Décrire votre projet » (01/12/2026)
+
+Demande d'Adri : « Parler de votre besoin » était générique. Il devient « Décrire votre projet » aux trois endroits qui mènent à la page Contact : le lien sous les cartes de L'atelier (`.svc-cta`, affiché en capitales), l'action de la fiche « Voir les prestations » (`loop.js`) et le lien « Un projet » du bivouac (`.biv-go`). Texte écrit en dur dans `assets/loop/loop.html` et `loop.js` (pas en base).

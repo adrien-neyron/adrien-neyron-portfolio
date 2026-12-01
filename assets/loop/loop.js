@@ -2307,13 +2307,13 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
 }
 /* Offres de L'atelier (23/11/2026) : « Voir les prestations » est un <details> (contenu lisible sans JavaScript) ; avec JavaScript, il ouvre la fiche
    (même dialogue que les projets) : surtitre « L'atelier · Offre 01 », phrase-titre (plus de statut « Offre prioritaire » depuis le 01/12/2026) et description, prestations,
-   technologies, exemples ; action « Parler de votre besoin » vers le bivouac (contact). Le contenu est relu dans le balisage (admin compris). */
+   technologies, exemples ; action « Décrire votre projet » vers le bivouac (contact). Le contenu est relu dans le balisage (admin compris). */
 $('#svcList')?.addEventListener('click',e=>{
   const sm=e.target.closest('summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();
   const h=li.querySelector('.svc-t'),n=(h.querySelector('.svc-n')||{}).textContent||'',t=h.textContent.replace(n,'').trim();
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
   showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
-    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:'Parler de votre besoin',go:'contact'}]},sm,'Revenir aux offres');
+    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:'Décrire votre projet',go:'contact'}]},sm,'Revenir aux offres');
 });
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.
    Recalculées à l'ouverture, au chargement de la photo et quand la fiche change de taille ; rien sans chiffres ou sans photo. */
@@ -2665,7 +2665,7 @@ function draw(p,dt){
     if(anim&&o>=.55&&(!split||hkMove>=.55)&&!svcListEl.classList.contains('in')){svcListEl.classList.add('in');clearTimeout(svcT);svcT=setTimeout(()=>svcListEl.classList.add('done'),1000)}
     else if(o<.05&&svcListEl.classList.contains('in')){svcListEl.classList.remove('in','done');clearTimeout(svcT)}}
   {const ab=!ATELIER_TOOLS?0:split?sm(.148,.158,p):sm(.165,.18,p);eqAB=ab;setVisible(eqAEl,1-ab);setVisible(eqBEl,ab)}   // le titre « S'équiper » attend que l'accroche ait disparu
-  $$('#head2 .eq-more').forEach(e=>e.classList.toggle('on',+head2.style.opacity>=.05));   // « Parler de votre besoin » (offres) et lien d'inventaire (masqué) suivent le fondu du bloc   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
+  $$('#head2 .eq-more').forEach(e=>e.classList.toggle('on',+head2.style.opacity>=.05));   // « Décrire votre projet » (offres) et lien d'inventaire (masqué) suivent le fondu du bloc   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
   placeHud(S[0].style.visibility==='visible'?p:-1);   // lien « Explorer l'inventaire complet » : dans le bloc du titre, visible (et focalisable) avec lui
   ghostGuard();
   chips.forEach((c,i)=>{

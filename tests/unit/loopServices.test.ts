@@ -45,7 +45,7 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
   })
 
   it('phrase-titre : une offre enregistrée avant le champ reprend celle de l’offre par défaut de même titre', () => {
-    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Libérez-vous des tâches répétitives.')
+    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Automatiser une tâche répétitive, avec ou sans IA.')
     expect(cleanServices([{ title: 'Autre', text: 'x', tags: [] }])[0].lead).toBe('')
     expect(cleanServices([{ title: 'Applications métier', lead: ' Mon accroche ', text: 'x', tags: [] }])[0].lead).toBe('Mon accroche')
   })

@@ -18,16 +18,16 @@ export const SERVICES_TITLE_DEFAULT = "Ce que je peux construire pour vous.";   
 export const SERVICES_NOTE_DEFAULT = "Mon cœur de métier : des interfaces front-end accessibles. Sur cette base, des applications métier et des automatisations pour votre activité.";
 
 export const SERVICES_DEFAULT: LoopService[] = [   // positionnement unique (27/11/2026) : front-end + accessibilité d'abord (offres prioritaires), offres métier ensuite
-  { title: "Interfaces front-end Vue 3 & TypeScript", priority: true, lead: "Des interfaces solides, du composant à l'application.", text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
+  { title: "Interfaces front-end Vue 3 & TypeScript", priority: true, lead: "Des composants typés et réutilisables, que votre équipe peut reprendre.", text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
     items: ["Applications et interfaces Vue 3 / Nuxt.", "Composants réutilisables et design system.", "Intégration de vos API et services externes.", "Modernisation d'interfaces existantes.", "Tests et fiabilisation front-end."],
     examples: "Exemples : mission front-end DGFiP, Hello Stay, Runfit Advisor.", tags: ["Vue.js", "Nuxt", "TypeScript", "Tailwind", "Vitest"] },
-  { title: "Qualité & accessibilité numérique", priority: true, lead: "Des interfaces plus accessibles et durables.", text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
+  { title: "Qualité & accessibilité numérique", priority: true, lead: "Audit, correction, tests : des interfaces utilisables par tous.", text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
     items: ["Diagnostic et amélioration de l'accessibilité.", "Optimisation des interfaces.", "Composants réutilisables.", "Tests et fiabilisation front-end.", "Amélioration des performances."],
     examples: "Références : expérience OCTAVE, développement Vue.js et qualité front-end.", tags: ["RGAA", "WCAG", "ARIA", "Vue.js", "TypeScript", "Vitest"] },
-  { title: "Applications métier", lead: "Vos outils, pensés pour votre activité.", text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
+  { title: "Applications métier", lead: "Un outil interne simple, construit autour de votre façon de travailler.", text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
     items: ["CRM et gestion de clientèle.", "Tableaux de bord et suivi d'activité.", "Espaces clients et collaborateurs.", "Applications métier et SaaS."],
     examples: "Exemples : C+Paie, StockPulse, CoachFlow.", tags: ["Vue.js", "React", "TypeScript", "Java", "Python", "PostgreSQL"] },
-  { title: "Automatisation & IA", lead: "Libérez-vous des tâches répétitives.", text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
+  { title: "Automatisation & IA", lead: "Automatiser une tâche répétitive, avec ou sans IA.", text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
     items: ["Automatisation administrative.", "Traitement et classement documentaire.", "Connexion entre applications et API.", "Workflows intelligents et assistants IA.", "Génération automatique de rapports."],
     examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"] },
 ];

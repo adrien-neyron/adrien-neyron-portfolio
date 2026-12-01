@@ -20,7 +20,7 @@ Maintenant : **une seule route**, `POST /api/contact` (`server/api/contact.post.
 La dernière étape de l'accueil n'est plus un bloc « Contactez-moi » : vocabulaire d'expédition et deux accès seulement (`assets/loop/loop.html`, `#bivtext`).
 
 - **Titre** `h2#h-biv` : « Posons le sac. » puis « Écrivons la suite. » (deuxième phrase dans `.biv-2`, à la ligne). **Sous-titre** `.lead` : « De nouveaux projets, de nouvelles aventures, une même envie d'avancer ensemble. » (masqué sur téléphone, règle existante).
-- **Un projet** · « Construisons la suite ensemble. » · lien « Parler de votre besoin → » vers `/contact` (même destination que le bouton de L'atelier).
+- **Un projet** · « Construisons la suite ensemble. » · lien « Décrire votre projet → » (était « Parler de votre besoin », 01/12/2026) vers `/contact` (même destination que le bouton de L'atelier).
 - **Une cordée** · « Échanger, collaborer, avancer. » · bouton « Entrer en contact → » (`#bivOpen`, `aria-expanded`, `aria-controls="bivMore"`) qui déplie `#bivMore` : les liens directs existants (E-mail, LinkedIn, GitHub, rendez-vous, Page Contact) et le formulaire `#cntForm`, inchangés. Fermé par défaut avec JavaScript (`bivSet` dans `loop.js`), ouvert sans JavaScript. Le bouton « Contact » du pied de page l'ouvre avant d'amener au bivouac.
 - **Ligne rassurante** `.biv-note` : « Disponible pour de nouveaux projets · Réponse sous 48 h » (deux morceaux insécables, coupure sur le point médian).
 - Styles `.biv-*` dans `loop.source.css` (jetons `--fg`, `--acc-text`, `--line` ; cibles de 44 px ; lien souligné cuivre) ; sur grand écran, formulaire déplié, la carte défile seule (`:has(#bivMore:not([hidden]))`) au lieu de passer sous le pied de page.
