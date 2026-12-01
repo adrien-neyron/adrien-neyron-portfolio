@@ -22,7 +22,7 @@ beforeEach(() => {
     email: 'a@b.fr', bookingUrl: 'https://rdv.example',
     profiles: [{ network: 'LinkedIn', url: 'https://linkedin.com/in/x' }, { network: 'GitHub', url: 'https://github.com/x' }],
   }
-  state.projects = [{ slug: 'p1', title: 'P1', technologies: ['Vue', ' ', 7], order: 1, stats: [{ value: ' −50 % ', label: 'de temps' }, { value: '', label: 'sans valeur' }], cover: ' /c.webp ', image: { light: ' /l.png ', dark: 7 } }]
+  state.projects = [{ slug: 'p1', title: 'P1', type: 'perso', challenge: 'c', solution: 's', result: 'r', technologies: ['Vue', ' ', 7], order: 1, stats: [{ value: ' −50 % ', label: 'de temps' }, { value: '', label: 'sans valeur' }], cover: ' /c.webp ', image: { light: ' /l.png ', dark: 7 } }]
   state.articles = [{ slug: 'a1', title: 'A1', date: '2026-01-01' }]
   state.aiTools = [{ slug: 't1', name: 'Claude', provider: 'Anthropic' }]
   state.stages = []
@@ -64,13 +64,20 @@ describe('GET /api/loop-content', () => {
   })
 
   it('étapes : base vide → étapes par défaut (data/stages.ts), liens seulement vers les projets présents', async () => {
-    state.projects = [{ slug: 'dgfip-outil-metier', title: 'OCTAVE' }]
+    state.projects = [{ slug: 'dgfip-outil-metier', title: 'OCTAVE', challenge: 'c', solution: 's', result: 'r' }]
     const out: any = await (handler as any)(makeEvent())
     expect(out.stages.map((s: any) => s.label)).toEqual(['Départ', 'Étape 01', 'Étape 02', 'Bivouac', 'Étape 03', 'Cairn final'])
     const e2 = out.stages.find((s: any) => s.label === 'Étape 02')
     expect(e2.links).toEqual([{ slug: 'dgfip-outil-metier', title: 'OCTAVE', href: '/projects/dgfip-outil-metier' }])
     expect(e2.keyResult).toBe('−50 % de temps de traitement')
     expect(out.stages.find((s: any) => s.label === 'Étape 01').links).toEqual([])   // StockPulse absent : pas de lien mort
+  })
+
+  it('contenu public : un projet non publié (rubriques vides) n’est ni renvoyé ni lié depuis une étape (01/12/2026)', async () => {
+    state.projects = [{ slug: 'dgfip-outil-metier', title: 'OCTAVE' }]   // pas de passages délicats / itinéraire / arrivée : brouillon
+    const out: any = await (handler as any)(makeEvent())
+    expect(out.projects).toEqual([])
+    expect(out.stages.find((s: any) => s.label === 'Étape 02').links).toEqual([])
   })
 
   it('étapes : celles de la base remplacent le repli', async () => {

@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { projects as staticProjects } from "~/data/projects";
+import { isListedProject } from "~/utils/stages";
 import type { Milestone, ProjectStat } from "~/utils/trail";
 
 export interface Project {
@@ -70,6 +71,9 @@ const staticFallback: Project[] = staticProjects.map((p) => ({
   stats: p.stats,
 }));
 
+/** Repli public (base vide ou injoignable) : seuls les projets publiés, comme /api/projects (01/12/2026). */
+const publicFallback: Project[] = staticFallback.filter((p) => isListedProject({ ...p, slug: p.slug ?? "" }));
+
 /**
  * Dernier filet de sécurité pour la photo d'ambiance. Ordre de priorité :
  *   1. photo mise dans /admin (coverSource "admin")      ┐ stockées dans Mongo,
@@ -97,9 +101,9 @@ export const useProjectsStore = defineStore("projects", () => {
     error.value   = null;
     try {
       const result = await $fetch<Project[]>("/api/projects");
-      projects.value = result.length ? result.map(withDefaultCover) : staticFallback;
+      projects.value = result.length ? result.map(withDefaultCover) : publicFallback;
     } catch {
-      projects.value = staticFallback;
+      projects.value = publicFallback;
       error.value = "Impossible de charger les projets.";
     } finally {
       loading.value = false;

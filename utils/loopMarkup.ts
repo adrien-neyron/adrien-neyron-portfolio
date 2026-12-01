@@ -3,7 +3,7 @@
  * Extrait de LoopHome.vue pour être testé (tests/unit/loopMarkup.test.ts) : le texte du balisage est le
  * repli, un champ vide ou une balise introuvable laisse le HTML d'origine intact.
  */
-import { buildStageView, summaryHtml, type StageView } from './stages'
+import { buildStageView, isListedProject, summaryHtml, type StageView } from './stages'
 import { stages as staticStages } from '../data/stages'
 import { projects as staticProjects } from '../data/projects'
 import { aiTools as staticAiTools } from '../data/ai-tools'
@@ -44,7 +44,7 @@ export function loopStages(content?: LoopContentTexts | null): StageView[] {
   const s = content?.stages
   return Array.isArray(s) && s.length
     ? s
-    : buildStageView(staticStages, staticProjects.map((p) => ({ slug: p.id, title: p.title })))
+    : buildStageView(staticStages, staticProjects.filter((p) => isListedProject({ ...p, slug: p.id })).map((p) => ({ slug: p.id, title: p.title })))   // repli : liens vers les seuls projets publiés
 }
 
 const fmtN = (n: number) => Math.round(n).toLocaleString('fr-FR')

@@ -5,7 +5,7 @@ import CarnetArticle from "~/server/models/carnetArticle";
 import AiTool from "~/server/models/aiTool";
 import Stage from "~/server/models/stage";
 import { stages as staticStages } from "~/data/stages";
-import { buildStageView, withStageDefaults, type Stage as StageT } from "~/utils/stages";
+import { buildStageView, isListedProject, withStageDefaults, type Stage as StageT } from "~/utils/stages";
 import { cleanServices } from "~/data/loopServices";
 
 /**
@@ -26,7 +26,7 @@ const network = (profiles: { network?: string; url?: string }[] | undefined, re:
 export default defineEventHandler(async (event) => {
   try {
     await dbConnect();
-    const [profile, projects, articles, aiTools, stages] = await Promise.all([
+    const [profile, allProjects, articles, aiTools, stages] = await Promise.all([
       Profile.findOne().lean(),
       Project.find().sort({ order: 1, created_at: 1 }).lean(),
       CarnetArticle.find().sort({ date: -1 }).lean(),
@@ -34,6 +34,8 @@ export default defineEventHandler(async (event) => {
       Stage.find().sort({ order: 1 }).lean(),
     ]);
 
+    // contenu public : seuls les projets PUBLIÉS (type + passages délicats + itinéraire + arrivée, isListedProject) ; un brouillon ne devient ni lien d'étape ni image (01/12/2026)
+    const projects = allProjects.filter((p) => isListedProject({ ...p, slug: str(p.slug) }));
     setHeader(event, "Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     return {
       // étapes de la trace (source unique, voir utils/stages.ts) : base, sinon data/stages.ts ; liens résolus sur les projets présents

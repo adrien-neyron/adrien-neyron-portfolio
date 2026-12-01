@@ -44,8 +44,8 @@ export const stages: Stage[] = [
   },
   {
     key: "final", order: 5, kind: "final",
-    period: "", title: "Étape à écrire ensemble", place: "",
-    summary: "La suite du parcours reste à écrire : une mission, un projet, une cordée.",
+    period: "", title: "Votre projet, la prochaine étape", place: "",
+    summary: "Le tracé continue avec vous : une mission, un projet, une cordée.",
     figure: "", figureLabel: "", projects: [],
   },
 ];

@@ -2270,20 +2270,18 @@ function drawPuddle(l,dt,still){
 
 /* ---------- Choix : profil (gauche) ou carnet hors-piste (droite) ---------- */
 const dlgProfil=$('#dlgProfil'),dlgCarnet=$('#dlgCarnet'),dlgTool=$('#dlgTool');
-let ARTICLES=[
-  {t:'Retour du D+ : 34,4 km et 2 339 m de dénivelé',c:'course',cat:'Récit de course',d:'Notes de terrain sur une sortie aux Houches, du fond de la vallée à 2 521 m.'},
-  {t:'Calculateur d\'allure trail : compter le D+ et le D−',c:'matos',cat:'Matériel et outils',d:'Pourquoi une allure à plat ne dit presque rien d\'une course en montagne.'},
-  {t:'Making-of : construire L\'ascension',c:'coulisses',cat:'Coulisses',d:'De la boussole 3D au parcours des projets : les choix de conception.'},
-  {t:'Un site 3D accessible : retour d\'expérience RGAA',c:'coulisses',cat:'Coulisses',d:'Pause, vue statique, clavier : garder le spectaculaire lisible pour tous.'}
-];
+/* Carnet de l'accueil (01/12/2026, demande d'Adri : « un visiteur ne doit voir que du contenu publié ») : seuls les articles publiés (/api/loop-content,
+   saisis dans /admin/carnet) sont listés. Plus de liste de brouillons de lancement en repli ni de pastille « Brouillon » : sans article, la fenêtre
+   le dit simplement et renvoie à la page Carnet. */
+let ARTICLES=[];
 const carList=$('#carList');
-{const real=(CMS.articles||[]).filter(a=>a.title);   // articles saisis dans /admin/carnet ; aucun → les brouillons de lancement ci-dessus
+{const real=(CMS.articles||[]).filter(a=>a.title),nt=$('#dlgCarnet .sh-note');
   if(real.length){
     const cl=c=>/course|récit|recit|trail|sortie|course/i.test(c)?'course':/mat[ée]riel|outil|matos|gear|chauss/i.test(c)?'matos':'coulisses';
     ARTICLES=real.map(a=>({t:a.title,c:cl(a.category||''),cat:a.category||'Carnet',d:a.excerpt||'',bd:a.date||''}));
-    const nt=$('#dlgCarnet .sh-note');if(nt)nt.textContent='Articles du carnet, du plus récent au plus ancien.';
-  }}
-ARTICLES.forEach(a=>{const li=document.createElement('li');li.dataset.c=a.c;li.innerHTML=`<p class="cat">${esc(a.cat)}</p><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p><span class="bd">${esc(a.bd||'Brouillon')}</span>`;carList.appendChild(li)});
+  }else if(nt)nt.textContent='Les récits arrivent bientôt : retrouvez-les sur la page Carnet.';
+}
+ARTICLES.forEach(a=>{const li=document.createElement('li');li.dataset.c=a.c;li.innerHTML=`<p class="cat">${esc(a.cat)}</p><h3>${esc(a.t)}</h3><p>${esc(a.d)}</p>${a.bd?`<span class="bd">${esc(a.bd)}</span>`:''}`;carList.appendChild(li)});
 $$('.sh-filters button').forEach(b=>b.addEventListener('click',()=>{
   $$('.sh-filters button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
   [...carList.children].forEach(li=>{li.hidden=b.dataset.f!=='all'&&li.dataset.c!==b.dataset.f});

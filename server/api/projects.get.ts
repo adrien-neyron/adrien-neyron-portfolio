@@ -2,6 +2,7 @@ import { dbConnect } from "~/server/lib/mongodb";
 import Project from "~/server/models/project";
 import { findCoverFor } from "~/server/utils/projectCover";
 import { readOrFallback } from "~/server/utils/publicRead";
+import { isListedProject } from "~/utils/stages";
 
 /**
  * Projets publics. Un projet sans photo d'ambiance en reçoit une ici, une seule
@@ -18,7 +19,8 @@ export default defineEventHandler(async (event) => {
     setResponseHeader(event, "Cache-Control", "no-store");
     return read.data;
   }
-  const projects = read.data;
+  // route publique (site et démo /admin des visiteurs) : seuls les projets PUBLIÉS (isListedProject) ; l'admin connecté lit tout via /api/admin/projects (01/12/2026)
+  const projects = read.data.filter((p) => isListedProject({ ...p, slug: typeof p.slug === "string" ? p.slug : "" }));
 
   const missing = projects.filter((p) => !p.cover);
   if (missing.length) {

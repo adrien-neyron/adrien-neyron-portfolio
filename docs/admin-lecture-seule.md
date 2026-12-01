@@ -47,3 +47,24 @@ Le bandeau des visiteurs (`layouts/admin.vue`, `section` nommée par son titre `
 Règle : ne citer que des critères réellement travaillés dans le code (vérifié le 01/12/2026 : 30 `<label for>` dans `ProjectForm.vue`, 8 `role="group"` et 15 `<legend>` dans les formulaires admin, `role="status"` / `role="alert"` dans `FileUpload.vue`, `:focus-visible` global dans `main.css`) ; jamais « conforme » (aucun audit certifié). Si un critère change, mettre à jour le bandeau. Vouvoiement : le bandeau s'adresse au client.
 
 Vérifié : rendu 1440 px (jour) et 390 px (nuit), contraste du texte élevé dans les deux thèmes (texte `--color-text` sur le fond du bandeau), aucune erreur ; test e2e `admin.spec.ts` mis à jour sur le nouveau texte. Non vérifié : e2e relancés (nécessitent `npm run build`), lecteur d'écran réel.
+
+## Un visiteur ne voit que du contenu publié (01/12/2026)
+
+Demande d'Adri : supprimer les brouillons visibles, sur le site public et dans la démo.
+
+**Constat (production, 01/12/2026)** :
+- la route publique `GET /api/projects`, lue par le site **et** par la démo `/admin` des visiteurs, renvoyait les 9 projets, dont 4 non publiés : C+Paie, Portfolio, DressMeUp et Job Search Automator (règle « publié » = `isListedProject` : un type + passages délicats + itinéraire + arrivée) ;
+- leurs fiches restaient ouvertes par l'adresse, et deux étapes de l'accueil y menaient (« Le grand saut » → C+Paie, « S'équiper » → DressMeUp) ;
+- la fenêtre « Le Carnet » de l'accueil portait la note « Articles de lancement proposés (brouillons) » et, base injoignable, une liste de 4 articles provisoires marqués « Brouillon » ;
+- le cairn final de repli (`data/stages.ts`) s'appelait « Étape à écrire ensemble » (texte d'attente ; la base n'a pas de cairn final, ce titre n'apparaît que si la base est injoignable).
+
+**Corrigé** :
+- `server/api/projects.get.ts` et `server/api/loop-content.get.ts` ne renvoient que les projets publiés ; même filtre sur les replis statiques (`stores/projects.ts` → `publicFallback`, `utils/loopMarkup.ts` → `loopStages`). Conséquences : la fiche d'un projet non publié répond 404, les étapes ne mènent qu'à des projets publiés, la démo ne liste que 5 projets. L'admin connecté lit toujours tout (`/api/admin/projects`).
+- Carnet de l'accueil : liste de brouillons et pastille « Brouillon » supprimées ; note « Articles du carnet, du plus récent au plus ancien. », ou « Les récits arrivent bientôt : retrouvez-les sur la page Carnet. » s'il n'y a aucun article.
+- Cairn final de repli : « Votre projet, la prochaine étape » (« Le tracé continue avec vous : une mission, un projet, une cordée. »).
+
+**À savoir** : les articles du Carnet n'ont pas d'état « brouillon » : tout article enregistré dans /admin/carnet est public. Les étapes et les outils IA sont tous publics par nature.
+
+**Pour publier un projet masqué** : remplir dans /admin › Projets son type (ou un slug connu), « Passages délicats », « L'itinéraire choisi » et « Arrivée ».
+
+Vérifié (serveur local branché sur la base) : `/api/projects` renvoie 5 projets ; `/projects/job-search-automator` et `/projects/Mode-Dressing` → 404, `/projects/coachflow` → 200 ; liens d'étape vers les seuls projets publiés ; démo /admin (visiteur) : 5 lignes ; 291 tests unitaires (nouveau test : projet non publié ni renvoyé ni lié). Non vérifié : la production (pas encore déployée), le cache CDN de `/api/loop-content` (60 s).

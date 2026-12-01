@@ -5,6 +5,8 @@ import { useCarnetStore } from '~/stores/carnet'
 import { useAiToolsStore } from '~/stores/aiTools'
 import { useProfileStore, staticProfileFallback } from '~/stores/profile'
 import { projects as staticProjects } from '~/data/projects'
+import { isListedProject } from '~/utils/stages'
+const publishedStatic = staticProjects.filter((p) => isListedProject({ ...p, slug: p.id }))   // repli public : projets publiés seulement (01/12/2026)
 import { carnetArticles } from '~/data/carnet'
 import { aiTools } from '~/data/ai-tools'
 
@@ -16,13 +18,14 @@ describe('stores — repli quand la base est vide ou indisponible', () => {
   it('projets : API en panne → liste statique + message d’erreur', async () => {
     $fetch.mockRejectedValue(new Error('500'))
     const s = useProjectsStore(); await s.fetchProjects()
-    expect(s.projects).toHaveLength(staticProjects.length)
+    expect(s.projects).toHaveLength(publishedStatic.length)
+    expect(s.projects.every((p) => isListedProject({ ...p, slug: p.slug ?? '' }))).toBe(true)
     expect(s.error).toBeTruthy(); expect(s.loading).toBe(false)
   })
   it('projets : réponse vide → liste statique, sans erreur', async () => {
     $fetch.mockResolvedValue([])
     const s = useProjectsStore(); await s.fetchProjects()
-    expect(s.projects).toHaveLength(staticProjects.length); expect(s.error).toBeNull()
+    expect(s.projects).toHaveLength(publishedStatic.length); expect(s.error).toBeNull()
   })
   it('projets : un projet sans photo récupère celle du même slug (data/projects.ts), la photo admin gagne toujours', async () => {
     const withCover = staticProjects.find((p) => p.cover)!
