@@ -664,3 +664,16 @@ Brief « la physique des objets » : le compas ne suit pas la souris mécaniquem
 - Sur la roche du premier écran, l'inclinaison reste retenue (`mk`, objet posé). Rien sous mouvement réduit ni en vue statique.
 
 Mesure (passage vers L'atelier, centre du cadran à l'écran) : 1029 → 1054 (le compas penche avant de partir) → 809 → 559 → 477 → 440 → 449 px, posé en ≈ ,8 s, sans saut. Vérifié : captures curseur à gauche puis immobile (retour au repos visible après quelques secondes), aucune erreur, 290 tests unitaires. Non vérifié : sensation à la souris sur ta machine, téléphone (pas de curseur : seule l'inertie au défilement s'applique), cadence.
+
+## Titres de scène : entrée par mots (01/12/2026)
+
+Brief « les titres ne doivent pas simplement apparaître » : par mots, jamais lettre par lettre, et subtil, pour garder la serif élégante.
+
+- **Titres concernés** : le titre du premier écran (`#h1`), L'atelier (`#h-svc`), la carte (`#h-map`), l'étape 4 (`#h-flaque`) et le bivouac (`#h-biv`).
+- **Découpage** : `twStep()` dans `assets/loop/loop.js` (appelée par `draw`) découpe chaque titre en mots (`span.w`, index `--i`). Le texte reste dans le titre, donc il est lu normalement, et les `.sr-only` ne sont pas touchés. Le découpage n'est fait qu'une fois ; le titre est recherché de nouveau s'il a été remplacé au démarrage.
+- **Entrée** : quand la scène devient visible (opacité ≥ ,35), le titre reçoit `.tw-in`. Chaque mot monte de ,42 em en se redressant de 2,5°, ralentit (cubic-bezier(.22, 1, .36, 1), ,95 s) et se pose, 75 ms après le précédent. Ensuite, plus rien ne bouge.
+- **Retour** : sous 3 % d'opacité, le titre revient à l'état caché sans animation, pour rejouer au retour dans la scène.
+- **Premier chargement** : le titre du premier écran garde l'entrée du préchargeur (lignes masquées) ; l'entrée par mots joue quand on remonte au premier écran.
+- Rien en vue statique ni sous mouvement réduit (les mots sont forcés visibles en CSS).
+
+Vérifié : captures dans le temps (250 ms, 600 ms, 1,1 s, 2,2 s) de L'atelier, de la carte et du bivouac (les mots montent et se redressent, puis sont immobiles à partir de 1,1 s) ; l'étape 4 a été vue posée seulement (pendant un saut de défilement, son entrée s'est jouée avant la capture) ; texte du titre intact (« Trouver le cap. Concevoir le chemin. ») ; aucune erreur ; 290 tests unitaires. Non vérifié : lecteur d'écran (VoiceOver / NVDA : lecture du titre découpé en mots), téléphone, sensation à vraie vitesse.

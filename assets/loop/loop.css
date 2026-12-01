@@ -1879,3 +1879,10 @@ html.loop-on .atelier .at-shadow{position:absolute;left:var(--dx,30%);top:var(--
 html.loop-on .hphoto{transform-origin:50% 100%;rotate:x calc(var(--atk-photo,0) * 1deg)}
 html.loop-on body.static .atelier{display:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .atelier{display:none}}
+
+/* Titres de scène par mots (01/12/2026) : classes posées par loop.js (twStep). Entrée : depuis le bas (.42 em), redressement de 2,5°, décélération
+   cubic-bezier(.22, 1, .36, 1) en .95 s, 75 ms entre deux mots ; une fois posés, plus aucun mouvement. Retour à l'état caché sans transition. */
+html.loop-on .tw-anim .w{display:inline-block;transform-origin:0 100%}
+html.loop-on .tw-anim:not(.tw-in) .w{opacity:0;transform:translateY(.42em) rotate(2.5deg);transition:none}
+html.loop-on .tw-anim.tw-in .w{transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .55s var(--ease);transition-delay:calc(var(--i,0) * 75ms + 40ms)}
+@media (prefers-reduced-motion:reduce){html.loop-on .tw-anim .w{opacity:1!important;transform:none!important;transition:none!important}}

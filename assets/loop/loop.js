@@ -2478,6 +2478,28 @@ function ghostGuard(){
   ghostEls=ghostEls||[...document.querySelectorAll(GHOST_SEL)];
   for(const el of ghostEls){const off=!staticMode&&effOpacity(el)<GHOST_MIN;if(el.inert!==off)el.inert=off}
 }
+/* Titres de scène par mots (01/12/2026, brief « les titres ne doivent pas simplement apparaître ») : chaque titre est découpé en mots (span.w, texte conservé
+   dans le titre : lu normalement) ; quand sa scène apparaît, les mots montent depuis le bas en se redressant (2,5°), ralentissent et se posent, 75 ms d'écart ;
+   puis plus rien ne bouge. Ils se remettent en place, sans animation, une fois la scène vraiment partie (sous 3 %), pour rejouer au retour. Par mots, jamais
+   par lettres. Le titre du premier écran garde au premier chargement l'entrée du préchargeur (lignes masquées) : à cet instant il reçoit les deux classes
+   ensemble, sans transition. Rien en vue statique ni sous mouvement réduit. Le bloc v-html étant recréé au démarrage, les titres sont recherchés à nouveau
+   s'ils ont quitté le document. */
+const TW=[['#h1',()=>+head1.style.opacity],['#h-svc',()=>+head2.style.opacity],['#h-map',()=>(+S[1].style.getPropertyValue('--hd')||0)*(+S[1].style.opacity||0)],
+  ['#h-flaque',()=>(+S[2].style.getPropertyValue('--h3k')||0)*(+S[2].style.opacity||0)],['#h-biv',()=>(+bivtext.style.opacity||0)*(+S[3].style.opacity||0)]].map(([q,f])=>({q,f,el:null,on:false}));
+function wordSplit(el){
+  if(el.querySelector('.w'))return;let i=0;
+  const walk=n=>{[...n.childNodes].forEach(c=>{
+    if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);if(!c.textContent.trim())return;const fr=document.createDocumentFragment();
+      parts.forEach(t=>{if(!t)return;if(/^\s+$/.test(t))fr.appendChild(document.createTextNode(t));else{const w=document.createElement('span');w.className='w';w.style.setProperty('--i',String(i++));w.textContent=t;fr.appendChild(w)}});c.replaceWith(fr)}
+    else if(c.nodeType===1&&!c.classList.contains('sr-only'))walk(c)})};
+  walk(el)}
+function twStep(){
+  const anim=!staticMode&&!reduce;
+  for(const t of TW){
+    if(!t.el||!t.el.isConnected){t.el=document.querySelector(t.q);t.on=false;if(!t.el)continue}
+    wordSplit(t.el);t.el.classList.toggle('tw-anim',anim);if(!anim){t.el.classList.remove('tw-in');continue}
+    const v=t.f()||0;
+    if(!t.on&&v>=.35){t.on=true;t.el.classList.add('tw-in')}else if(t.on&&v<.03){t.on=false;t.el.classList.remove('tw-in')}}}
 function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
   setVisible(S[0],crisp(Math.max(trap(p,-1,0,.24,.30),trap(p,.95,1,2,3))));
@@ -2561,6 +2583,7 @@ function draw(p,dt){
     c.li.style.transform=isMobile()?`translateY(${(1-o)*10}px)`:`scale(${.92+.08*o})`;
     c.ln.style.strokeDashoffset=1-clamp((p-(CS+i*CST))/.03);c.ln.style.opacity=o;
   });
+  twStep();
   if(!staticMode){const now=performance.now();for(let i=0;i<4;i++)gpuSleep(i,now)}
   if(S[0].style.visibility==='visible'){updateCompass(p,dt);if(auroraK>.01&&hphotoK<.99)drawAurora(tNow+20)}else{preEnd();NDL.w=0}   // premier écran quitté pendant le trajet de l'aiguille : on la retire, sinon elle resterait figée au centre de la carte
   if(THREE_OK&&group)placePush(S[0].style.visibility==='visible'?p:-1);
