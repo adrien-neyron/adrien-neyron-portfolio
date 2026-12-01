@@ -10,6 +10,8 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: "fr",
       },
+      // viewport-fit=cover (01/12/2026) : sans lui, env(safe-area-inset-*) vaut 0 sur iPhone et les réserves d'encoche (bande basse de l'accueil, en-tête et pied des pages) ne servaient à rien
+      viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
       // Polices (sous-ensemble latin, font-display: swap) : assets/css/fonts.css. Seule la serif du h1 est préchargée, par mise en page :
       // layouts/default.vue (Cordée Serif 600 droit) et components/loop/LoopHome.vue (accueil : Cordée Serif 500 italique). 28/11/2026.
     },

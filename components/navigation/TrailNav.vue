@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onUnmounted } from "vue";
+import { ref, computed, watch, nextTick, onMounted, onUnmounted } from "vue";
 import { NAV_STEPS, NAV_SECONDARY, sceneHref } from "~/data/navigation";
 
 /**
@@ -40,8 +40,27 @@ watch(panel, async (p) => {
   await nextTick();
   (p === "menu" ? menuEl : toolsEl).value?.querySelector<HTMLElement>("a, button")?.focus();
 });
-watch(() => route.path, () => { panel.value = null; });
+watch(() => route.path, () => { panel.value = null; closeMobile(false); });
 onUnmounted(() => { panel.value = null; });
+
+/* En-tête mobile (01/12/2026, < 768 px) : le mot « Cordée » à gauche, un bouton « Menu » à droite ; il ouvre un <dialog> natif (showModal : focus piégé,
+   Échap le ferme nativement, arrière-plan inerte) qui regroupe Étapes, Projets et Réglages. À la fermeture, le focus revient au bouton. Au-delà de 768 px,
+   l'en-tête habituel « Étapes | Projets | Outils » ; si l'écran s'élargit menu ouvert, le dialogue se ferme. */
+const mobileBtn = ref<HTMLButtonElement | null>(null);
+const mobileDlg = ref<HTMLDialogElement | null>(null);
+const mobileOpen = ref(false);
+let wide: MediaQueryList | null = null;
+function openMobile() { panel.value = null; mobileDlg.value?.showModal(); mobileOpen.value = true; }
+function closeMobile(returnFocus = true) { if (!mobileDlg.value?.open) return; mobileReturn = returnFocus; mobileDlg.value.close(); }
+let mobileReturn = true;
+function onMobileClosed() { mobileOpen.value = false; if (mobileReturn) nextTick(() => mobileBtn.value?.focus()); mobileReturn = true; }
+function onDlgClick(e: MouseEvent) {   // clic sur le fond (hors du contenu) : ferme ; clic sur un lien : ferme aussi (même vers la page courante, où la route ne change pas)
+  if (e.target === mobileDlg.value) closeMobile();
+  else if ((e.target as HTMLElement).closest?.("a")) closeMobile(false);
+}
+const onWide = (e: MediaQueryListEvent) => { if (e.matches) closeMobile(false); };
+onMounted(() => { wide = window.matchMedia("(min-width: 768px)"); wide.addEventListener("change", onWide); });
+onUnmounted(() => { wide?.removeEventListener("change", onWide); });
 </script>
 
 <template>
@@ -70,11 +89,49 @@ onUnmounted(() => { panel.value = null; });
         <span class="sep" aria-hidden="true" />
         <button ref="toolsBtn" type="button" class="top-btn" :aria-expanded="panel === 'tools'" aria-controls="site-tools" @click="toggle('tools')">Outils</button>
       </div>
-      <span aria-hidden="true" />
+      <span class="spacer" aria-hidden="true" />
+      <button ref="mobileBtn" type="button" class="menu-btn" aria-haspopup="dialog" :aria-expanded="mobileOpen" aria-controls="site-mobile" @click="openMobile">
+        <span class="burger" aria-hidden="true"><i /><i /><i /></span>Menu
+      </button>
     </div>
   </header>
 
   <Teleport to="body">
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions, vuejs-accessibility/click-events-have-key-events -- clic sur le fond du dialogue ; au clavier, Échap (natif) et le bouton Fermer -->
+    <dialog id="site-mobile" ref="mobileDlg" class="mdlg" aria-labelledby="site-mobile-t" @close="onMobileClosed" @click="onDlgClick">
+      <div class="mdlg-in">
+        <div class="mdlg-head">
+          <p id="site-mobile-t" class="mdlg-brand">Cordée</p>
+          <button type="button" class="panel-close" @click="closeMobile()">Fermer<span class="sr-only"> le menu</span></button>
+        </div>
+        <nav aria-label="Plan du site">
+          <p class="mdlg-h">Étapes</p>
+          <ol class="steps">
+            <li v-for="(step, i) in NAV_STEPS" :key="'m' + step.metaphor" :class="['step', { 'is-active': stepActive(step.links) }]">
+              <p class="step-h"><span class="step-n" aria-hidden="true">{{ String(i + 1).padStart(2, "0") }}</span>{{ step.metaphor }}</p>
+              <ul class="step-links">
+                <li><NuxtLink :to="sceneHref(step)" :aria-current="stepActive(step.links) ? 'true' : undefined" :class="['lnk', { 'is-active': stepActive(step.links) }]">{{ step.label }}</NuxtLink></li>
+              </ul>
+            </li>
+          </ol>
+          <p class="sec-h" aria-hidden="true">Hors parcours</p>
+          <ul class="sec-list">
+            <li :class="['step', 'step-sec', { 'is-active': stepActive(NAV_SECONDARY.links) }]">
+              <NuxtLink :to="NAV_SECONDARY.links[0].path" :aria-current="stepActive(NAV_SECONDARY.links) ? 'page' : undefined" :class="['lnk', 'lnk-sec', { 'is-active': stepActive(NAV_SECONDARY.links) }]">
+                <span class="step-n" aria-hidden="true">06</span><span class="sec-m">{{ NAV_SECONDARY.metaphor }}</span><span class="sec-l">{{ NAV_SECONDARY.label }}</span>
+              </NuxtLink>
+            </li>
+          </ul>
+          <p class="mdlg-h">Projets</p>
+          <ul class="sec-list"><li><NuxtLink to="/projects" :aria-current="projectsCurrent" :class="['lnk', { 'is-active': !!projectsCurrent }]">Tous les projets</NuxtLink></li></ul>
+        </nav>
+        <section aria-labelledby="site-mobile-r">
+          <p id="site-mobile-r" class="mdlg-h">Réglages</p>
+          <NavigationToolsList />
+        </section>
+      </div>
+    </dialog>
+
     <div v-if="panel" class="nav-backdrop" aria-hidden="true" @click="close(false)" />
 
     <Transition name="drop">
@@ -127,12 +184,12 @@ onUnmounted(() => { panel.value = null; });
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 18%, transparent);
 }
-.nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 6px 12px; min-height: 56px; }
+.nav-header { padding-top: env(safe-area-inset-top); }   /* encoche (viewport-fit=cover, 01/12/2026) */
+.nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); min-height: 56px; }
 
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; min-width: 44px; justify-self: start; color: var(--color-accent); text-decoration: none; }
 .brand .logo { width: 19px; height: 27px; flex: none; }
-.brand .bn { display: none; font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-text); }
-@media (min-width: 640px) { .brand .bn { display: inline; } }
+.brand .bn { display: inline; font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-text); }   /* le mot « Cordée » toujours visible (01/12/2026 ; masqué sous 640 px avant) */
 .brand:hover .bn { color: var(--color-accent); }
 
 .topnav { display: flex; align-items: center; gap: 2px; }
@@ -196,7 +253,27 @@ onUnmounted(() => { panel.value = null; });
 .sec-l { grid-column: 2; font-size: var(--fs-12); color: var(--color-muted); }
 .lnk.is-active { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
+/* En-tête mobile (< 768 px) : marque + bouton « Menu » ; le menu est un <dialog> natif */
+.menu-btn { display: none; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; justify-self: end; border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent); border-radius: 999px;
+  font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-text); }
+.menu-btn:hover { color: var(--color-accent); border-color: var(--color-accent); }
+.burger { display: inline-flex; flex-direction: column; gap: 3px; width: 16px; }
+.burger i { display: block; height: 1.5px; border-radius: 1px; background: currentColor; }
+@media (max-width: 767px) {
+  .nav-inner { grid-template-columns: 1fr auto; }
+  .topnav, .spacer { display: none; }
+  .menu-btn { display: inline-flex; }
+}
+.mdlg { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; background: var(--color-bg); color: var(--color-text); }
+.mdlg::backdrop { background: color-mix(in srgb, var(--color-text) 35%, transparent); }
+.mdlg-in { min-height: 100%; box-sizing: border-box; padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+.mdlg-head { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 4px 0 12px; border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent); }
+.mdlg-brand { margin: 0; font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.34em; text-transform: uppercase; color: var(--color-accent); }
+.mdlg-h { margin: 18px 16px 6px; font-family: var(--font-mono); font-size: var(--fs-12); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-muted); }
+.mdlg[open] { animation: mdlgIn var(--t-ui) var(--ease); }
+@keyframes mdlgIn { from { opacity: 0; transform: translateY(-8px); } }
 @media (prefers-reduced-motion: reduce) {
   .drop-enter-active, .drop-leave-active, .top-btn::after { transition: none; }
+  .mdlg[open] { animation: none; }
 }
 </style>

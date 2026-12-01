@@ -12,7 +12,8 @@ const iconMap: Record<string, unknown> = {
 </script>
 
 <template>
-  <div class="fixed top-[6em] right-[4em] sm:top-[3.5em] sm:right-[2.5em] flex flex-col items-end z-40">
+  <!-- 01/12/2026 : masqué sous 768 px (il recouvrait le contenu sous l'en-tête) ; sur téléphone, Contact reste dans le pied de page, et le menu mène à la scène du bivouac (étape 05, formulaire de contact) -->
+  <div class="fixed top-[6em] right-[4em] sm:top-[3.5em] sm:right-[2.5em] hidden md:flex flex-col items-end z-40">
     <!-- Toggle mobile -->
     <button
       aria-label="Afficher les contacts"

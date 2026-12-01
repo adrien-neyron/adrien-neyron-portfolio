@@ -172,3 +172,20 @@ Demande d'Adri : redécouper les parties du site.
 - **À faire dans /admin › Profil** : si les surtitres des étapes 02 et 03 (`loopToolsEyebrow`, `loopMapEyebrow`) ont été enregistrés en base, ils priment sur ces textes par défaut et gardent les anciens noms : les vider ou les retaper.
 - Inchangé : « Le Randonneur » reste le nom de la page de profil `/about` et de sa carte (ce n'est pas un nom d'étape) ; aucun contenu nouveau n'a été écrit (domaines d'intervention, services, méthode).
 - Tests : `tests/unit/navigation.test.ts` (nouveau test du découpage et de l'entrée secondaire), `tests/unit/loopMarkup.test.ts`.
+
+## En-tête mobile des pages (01/12/2026)
+
+Brief « refaire le header mobile ». État constaté : l'accueil le faisait déjà (< 900 px : marque « Cordée » + bouton « Menu », panneau unique, Échap, bande basse) ; **les pages, non** : sous 640 px, icône seule et « Étapes | Projets | Outils » en ligne.
+
+Fait (`components/navigation/TrailNav.vue`) :
+- **< 768 px** : le mot « Cordée » à gauche (toujours affiché désormais, il était masqué sous 640 px), un bouton « Menu » (icône à trois traits, 44 px, `aria-haspopup="dialog"`, `aria-expanded`) à droite ;
+- le menu est un **`<dialog>` natif** ouvert par `showModal()` : plein écran, focus sur « Fermer », reste de la page inerte, **Échap** le ferme (natif), clic sur le fond ou sur un lien aussi (même vers la page courante) ; à la fermeture, le focus revient au bouton ; il se ferme si l'écran s'élargit au-delà de 768 px ;
+- contenu : **Étapes** (les cinq étapes + Le carnet, comme le panneau habituel), **Projets** (« Tous les projets »), **Réglages** (`ToolsList` : mode nuit, son, pause de la scène, mode terrain) ;
+- ≥ 768 px : en-tête inchangé (« Étapes | Projets | Outils » et leurs panneaux).
+- L'étiquette « Adrien Neyron · … » n'est pas dans l'en-tête (c'est le sur-titre du hero de l'accueil) : rien à retirer.
+
+**Encoche** : la balise viewport n'avait pas `viewport-fit=cover` (`nuxt.config.ts`, `app.head.viewport`) : `env(safe-area-inset-*)` valait donc 0 sur iPhone, et toutes les réserves déjà écrites (bande basse de l'accueil, 29 règles dans `loop.source.css`) ne servaient à rien. Ajouté, avec les réserves des pages : en-tête (`padding-top`, côtés), contenu (`<main>` : haut et côtés), pied de page (`padding-bottom: calc(2.5rem + env(safe-area-inset-bottom))`, côtés), menu mobile (haut, bas, côtés).
+
+**Bouton flottant « Afficher les contacts »** (`UiContactsAccess`) : masqué sous 768 px (il recouvrait le lien « Retour à la scène » sous l'en-tête) ; Contact reste dans le pied de page.
+
+Vérifié (iPhone 13 émulé, /projects) : en-tête « Cordée » + « Menu » ; menu modal ouvert, focus sur « Fermer », axe : aucune violation dans le menu ; Échap ferme et rend le focus au bouton ; un lien ferme le menu ; à 1280 px, en-tête inchangé ; 293 tests unitaires ; lint sans erreur. La tabulation dans le menu passe brièvement par l'interface du navigateur (comportement normal d'un `<dialog>` modal). Non vérifié : vrai iPhone (encoche réelle, mode paysage), VoiceOver, accueil sur iPhone avec `viewport-fit=cover` (ses réserves s'activent pour la première fois : à regarder).

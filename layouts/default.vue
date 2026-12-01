@@ -66,11 +66,11 @@ onUnmounted(stopAfterEach);
   <NavigationTrailNav />
   <ClientOnly><UiContactsAccess /></ClientOnly>
 
-  <main id="main-content" class="relative z-[3] pt-14">
+  <main id="main-content" class="relative z-[3] pt-14" style="padding-top: calc(3.5rem + env(safe-area-inset-top)); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right)">
     <slot />
   </main>
 
-  <AppFooter class="relative z-[3]" />
+  <AppFooter class="relative z-[3]" style="margin-left: env(safe-area-inset-left); margin-right: env(safe-area-inset-right); padding-bottom: calc(2.5rem + env(safe-area-inset-bottom))" />
 
   <!-- Annonce des changements de page (lecteurs d'écran) -->
   <p class="sr-only" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
