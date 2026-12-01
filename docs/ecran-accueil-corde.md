@@ -606,3 +606,20 @@ Retour d'Adri : « Chaque cairn du sentier est un projet. » n'était pas lisibl
 - **Emplacement** : dans le verre, entre le N et l'aiguille, centré sur le cadran réel (`--dmx`, `--dmy` = centre − 0,4 × rayon, `--dmr` posés par `loop.js` depuis `DIAL`), taille proportionnelle au cadran (28 à 56 px), fond uni (émail ivoire de jour, verre sombre de nuit). Affichée seulement quand le rayon du verre dépasse 150 à 210 px, pour ne jamais déborder sur la lunette.
 
 Vérifié : captures 1440 × 900 jour et nuit (p .222 à .242), contraste réel 11,9:1 de jour et 13,9:1 de nuit, aucune erreur. Non vérifié : téléphone, où la phrase n'apparaît pas (L'atelier y reste visible pendant la plongée, la condition existait déjà avant).
+
+
+## 01 → 02 : scroll cinématique (01/12/2026)
+
+Brief d'Adri (« Le scroll cinématique — priorité absolue », inspiration Lusion) : le défilement devient une mise en scène. Le compas commence à bouger avant que la section suivante soit visible, le décor accompagne le mouvement, le titre sort progressivement, le nouvel environnement apparaît par couches, le compas reste le point de continuité et se stabilise.
+
+**Constat avant** (captures image par image, aimantage suspendu) : le compas restait immobile jusqu'à p .08, puis traversait l'écran d'un bloc (.08 → .11) ; les deux photos se superposaient en fondu ; le titre pâlissait sur place ; les cartes arrivaient après coup.
+
+**Après** (grand écran ; sur téléphone, la mise en page verticale est conservée) :
+1. **Le titre part en premier** (`--pan` dès p .03) : sous-titre, lignes du titre, texte et bouton glissent vers la gauche à des vitesses différentes (64 à 144 px), puis s'effacent (.05 → .095).
+2. **Le compas migre tôt et se stabilise** : départ à p .04, accélération douce, traversée, léger dépassement (7 %), retour et arrêt à .125. Son petit arc et la levée de son ombre suivent la même courbe. Position mesurée à l'écran : 1030 → 402 → 430 px, sans saut.
+3. **Profondeur** : la photo du rocher avance vers la caméra (agrandissement de 14 %, dérive de 3 %) en s'effaçant ; la table de l'Atelier arrive de plus loin (échelle 1,1 → 1).
+4. **Couches dans l'ordre** : le fond, puis l'en-tête de l'Atelier (glissé de 64 px), puis les cartes **depuis la droite**, une par une (120 ms d'écart), pendant que le compas se stabilise, et non plus après.
+
+L'aimantage du passage (arrêt au milieu → fin du mouvement dans le sens du geste) commence avec la migration (p .045). Mouvement réduit et vue statique : rien ne bouge.
+
+Vérifié : captures 1440 × 900 de p .03 à .135, position du compas relevée tous les .005, aucun débordement horizontal (390 et 1440 px), aucune erreur, tests unitaires. Non vérifié : la sensation à vraie vitesse sur ta machine, vrai téléphone, cadence (l'agrandissement de la photo est un effet de composition, sans nouveau calcul).

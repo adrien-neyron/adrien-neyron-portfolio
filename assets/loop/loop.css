@@ -1629,10 +1629,10 @@ html.loop-on #dlgTool .sh-xr svg{width:14px;height:14px}
    sans délai). Uniquement transform et opacity pour le mouvement ; visibility empêche le focus clavier sur une carte encore invisible.
    Sans JavaScript, sans svc-anim : cartes visibles d'emblée. */
 html.loop-on .svc-anim .svc-i{transition:opacity var(--t-scene) var(--ease),transform var(--t-scene) var(--ease),visibility 0s,border-color var(--t-ui) var(--ease),background-color var(--t-ui) var(--ease)}
-html.loop-on .svc-anim:not(.in) .svc-i{opacity:0;transform:translateY(16px);visibility:hidden;transition:none}
-html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(2){transition-delay:.1s}
-html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(3){transition-delay:.2s}
-html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(4){transition-delay:.3s}
+html.loop-on .svc-anim:not(.in) .svc-i{opacity:0;transform:translateX(56px);visibility:hidden;transition:none}   /* 01/12/2026 : les cartes arrivent par la droite, côté où va l'aiguille (couche 3) */
+html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(2){transition-delay:.12s}
+html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(3){transition-delay:.24s}
+html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(4){transition-delay:.36s}
 html.loop-on .svc-anim.done .svc-i{transition-duration:.22s,.22s,0s,.22s,.22s}
 /* survol et focus clavier : 3 px vers le haut au plus, bordure renforcée, fond un peu plus lumineux, flèche du lien qui avance ; ni zoom ni rotation */
 html.loop-on .svc-anim.done .svc-i:hover,html.loop-on .svc-anim.done .svc-i:focus-within{transform:translateY(-3px)}
@@ -1831,13 +1831,14 @@ html.loop-on #s2 .head p.tot{margin:8px 0 0}
    l'entrée de L'atelier. L'aiguille pivote d'abord vers l'est (090°, côté de L'atelier) ; tout suit ce cap : l'accroche glisse vers la gauche en s'effaçant
    (lignes du titre en léger décalé), la photo du rocher dérive lentement, L'atelier entre par la droite élément par élément. Propriétés translate / scale
    seulement (pas de reflow), indépendantes des transform existants. Mouvement réduit, vue statique (et mode Terrain) : --pan = 0, --pin = 1, rien ne bouge. */
-html.loop-on #head1 .who{translate:calc(var(--pan,0) * -24px) 0}
-html.loop-on #head1 h1 .ln{translate:calc(var(--pan,0) * -40px) 0}
-html.loop-on #head1 h1 .ln:nth-child(2){translate:calc(var(--pan,0) * -56px) 0}
-html.loop-on #head1 .lede,html.loop-on #head1 .cta{translate:calc(var(--pan,0) * -32px) 0}
-html.loop-on .hphoto{translate:calc(var(--pan,0) * -1.5%) 0;scale:calc(1 + var(--pan,0) * .03)}   /* dérive du décor : 1,5 % à gauche, agrandi de 3 % pour ne jamais découvrir le bord */
+html.loop-on #head1 .who{translate:calc(var(--pan,0) * -64px) 0}
+html.loop-on #head1 h1 .ln{translate:calc(var(--pan,0) * -104px) 0}
+html.loop-on #head1 h1 .ln:nth-child(2){translate:calc(var(--pan,0) * -144px) 0}
+html.loop-on #head1 .lede,html.loop-on #head1 .cta{translate:calc(var(--pan,0) * -84px) 0}
+html.loop-on .hphoto{translate:calc(var(--pan,0) * -3%) 0;scale:calc(1 + var(--pan,0) * .14)}   /* 01/12/2026 : la caméra avance dans le paysage (profondeur) pendant qu'il s'efface */
+html.loop-on .atelier .at-photo{scale:calc(1.1 - .1 * var(--atk,0));transform-origin:35% 50%}   /* la table arrive de plus loin et se pose à sa taille (couche 1) */   /* dérive du décor : 1,5 % à gauche, agrandi de 3 % pour ne jamais découvrir le bord */
 html.loop-on #head2 .eyebrow{--d:0}html.loop-on #h-svc{--d:1}html.loop-on .svc-note{--d:2}html.loop-on #svcList{--d:3}html.loop-on .svc-cta{--d:4}
-html.loop-on :is(#head2 .eyebrow,#h-svc,.svc-note){--e:clamp(0,calc((var(--pin,1) - var(--d,0) * .12) / .52),1);opacity:var(--e);translate:calc((1 - var(--e)) * 40px) 0}
+html.loop-on :is(#head2 .eyebrow,#h-svc,.svc-note){--e:clamp(0,calc((var(--pin,1) - var(--d,0) * .12) / .52),1);opacity:var(--e);translate:calc((1 - var(--e)) * 64px) 0}
 html.loop-on :is(#svcList,.svc-cta){--e:clamp(0,calc((var(--pin,1) - var(--d,0) * .12) / .52),1);translate:calc((1 - var(--e)) * 40px) 0}   /* les cartes gardent leur cascade ; le lien garde son fondu (.eq-more.on) */
 html.loop-on body.static :is(#head1 .who,#head1 h1 .ln,#head1 .lede,#head1 .cta,.hphoto,#head2 .eyebrow,#h-svc,.svc-note,#svcList,.svc-cta){translate:none;scale:none;opacity:1}
 

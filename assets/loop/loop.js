@@ -951,7 +951,8 @@ function updateCompass(p,dt){
   const zi=sm(.2,.30,p),scl=p<.5?lerp(1,4.6,zi):lerp(4.6,1,sm(.95,1,p));
   const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):0)):0;
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
-  const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.085)/.045:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;stand.position.x=(hk*1.07-hk2)*LAY.sx/(LAY.W||1)*vis*cam.aspect;   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
+  const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;{let xr=hk*1.07-hk2;if(LAY.sx&&!staticMode&&p<.5){const t=clamp((p-.04)/.085),b=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 01 → 02 cinématique (01/12/2026) : le compas part tôt (p .04), accélère doucement, traverse, dépasse un peu sa place et s'y stabilise (.125) ; il revient au centre avant le zoom comme avant */
+      xr=lerp(1.07,-1,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-sm(.17,.21,p))}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect}   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
      // accueil large : la montre est à droite et le texte à gauche dès l'arrivée ; elle passe à gauche pour « S'équiper », puis revient au centre avant le zoom
     // le centre du cadran reste fixe pendant le zoom
   scenery.position.y=sceneryNear.position.y=sc.yD-FOOT;scenery.scale.setScalar(sc.s);
@@ -960,7 +961,7 @@ function updateCompass(p,dt){
   const phK=staticMode?0:(p<.5?1-sm(.18,.27,p):sm(.96,1,p)),gm=1-phK;
   /* Le Cap → L'Atelier (30/11/2026) : atK = présence de l'établi (table, carte topographique, lampe). La photo du rocher bascule et s'efface pendant qu'il apparaît ;
      le compas quitte la roche, décrit un léger arc et se pose à plat sur la carte ; tout s'efface avant la plongée (p .19 → .235). Rien en vue statique. */
-  const atIn=staticMode||p>=.5?0:(LAY.sx>0?sm(.06,.115,p):sm(.035,.095,p)),atK=atIn*(1-sm(.19,.235,p)),atL=staticMode||p>=.5?0:Math.sin(Math.PI*clamp(LAY.sx>0?(p-.085)/.045:(p-.045)/.05));   // atL : levée du compas pendant sa traversée (0 posé → 1 au plus haut)   // photo minérale : visible sur le premier écran ET « S'équiper » (arrêt du menu à p = .155), elle s'efface juste avant la plongée vers la carte ; tant qu'elle est visible, les crêtes filaires restent retenues
+  const atIn=staticMode||p>=.5?0:(LAY.sx>0?sm(.05,.105,p):sm(.035,.095,p)),atK=atIn*(1-sm(.19,.235,p)),atL=staticMode||p>=.5?0:Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05));   // atL : levée du compas pendant sa traversée (0 posé → 1 au plus haut)   // photo minérale : visible sur le premier écran ET « S'équiper » (arrêt du menu à p = .155), elle s'efface juste avant la plongée vers la carte ; tant qu'elle est visible, les crêtes filaires restent retenues
   const calm=p<.5?lerp(theme==='light'?.28:.18,1,sm(.05,.13,p)):(theme==='light'?1:.18),fC=fM*calm*(1-.6*phK);   // premier écran (jour et nuit) : lignes du relief retenues (≈ 15-25 % d'opacité) pour laisser la montre et le texte au premier plan ; intensité pleine dès « S'équiper »   // premier écran : crêtes atténuées, la montre est en vedette ; intensité pleine dès « S'équiper »
   mtnMesh.scale.y=lerp(1,.03,kf);
   if(nearMesh){nearMesh.scale.y=lerp(1,.03,kf);nearMat.uniforms.uFade.value=fC;nearMat.uniforms.uT.value=paused?0:tNow*.4;/* ondulation de la nappe : 2,5 fois plus lente */nearMesh.visible=QC.tier<2&&fM>.01;{const W=LAY.W||1,H=LAY.H||1,r=DIAL.r>5?DIAL.r:LAY.Rs*1.15;nearMat.uniforms.uDial.value.set(((DIAL.r>5?DIAL.cx:LAY.cx)/W)*2-1,1-((DIAL.r>5?DIAL.cy:LAY.cy)/H)*2,(W/H)/((r/H)*2)*(1/ (W/H)))}}   // la nappe du premier plan se couche elle aussi en quadrillage de cartemtnMat.uniforms.uCA.value.setHex(0x8CCFE6).lerp(MAP_LINE,Math.min(1,kf*1.25));
@@ -2490,11 +2491,11 @@ function draw(p,dt){
   veilSet(p);
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
-  document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.065,.10,p):0):Math.max(1-sm(.04,.075,p),sm(.96,1,p));
+  document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.05,.095,p):0):Math.max(1-sm(.04,.075,p),sm(.96,1,p));
   head2.style.opacity=split?trap(p,.09,.125,.19,.20):trap(p,.075,.105,.24,.28);
   /* 01 → 02 « l'aiguille donne le cap » (30/11/2026) : --pan (0 premier écran → 1 L'atelier) fait glisser l'accroche vers la gauche et dériver la photo,
      --pin fait entrer L'atelier par la droite, élément par élément (CSS, fin de loop.source.css). Suit le défilement, réversible ; rien sous mouvement réduit ni en vue statique. */
-  {const mv=!staticMode&&!reduce&&p<.5,pan=mv?(split?sm(.06,.125,p):sm(.03,.105,p)):0,pin=mv?(split?sm(.09,.125,p):sm(.075,.105,p)):1,pk=pan.toFixed(3)+'|'+pin.toFixed(3);
+  {const mv=!staticMode&&!reduce&&p<.5,pan=mv?(split?sm(.03,.11,p):sm(.03,.105,p)):0,pin=mv?(split?sm(.09,.125,p):sm(.075,.105,p)):1,pk=pan.toFixed(3)+'|'+pin.toFixed(3);
    if(pk!==panKey){panKey=pk;root.style.setProperty('--pan',pan.toFixed(3));root.style.setProperty('--pin',pin.toFixed(3))}}
   /* L'atelier en deux temps (20/11/2026, demande d'Adri) : les domaines d'intervention (#eqA), puis le laboratoire « Mes instruments » (#eqB) avec
      les outils reliés aux boutons de la montre ; la carte des outils, le fil et les boutons n'arrivent qu'au second temps (eqVis) */
@@ -2503,7 +2504,7 @@ function draw(p,dt){
      (le survol répond sans délai). Elle ne se rejoue qu'après être vraiment sorti de la section (bloc sous 5 %), dans un sens ou dans l'autre :
      pas de relance à chaque petit défilement. Ni cascade ni translation sous mouvement réduit ou en vue statique (cartes visibles d'emblée). */
   if(svcListEl){const anim=!staticMode&&!reduce,o=+head2.style.opacity||0;svcListEl.classList.toggle('svc-anim',anim);
-    if(anim&&o>=.9&&(!split||hkMove>=.95)&&!svcListEl.classList.contains('in')){svcListEl.classList.add('in');clearTimeout(svcT);svcT=setTimeout(()=>svcListEl.classList.add('done'),1000)}
+    if(anim&&o>=.55&&(!split||hkMove>=.55)&&!svcListEl.classList.contains('in')){svcListEl.classList.add('in');clearTimeout(svcT);svcT=setTimeout(()=>svcListEl.classList.add('done'),1000)}
     else if(o<.05&&svcListEl.classList.contains('in')){svcListEl.classList.remove('in','done');clearTimeout(svcT)}}
   {const ab=!ATELIER_TOOLS?0:split?sm(.148,.158,p):sm(.165,.18,p);eqAB=ab;setVisible(eqAEl,1-ab);setVisible(eqBEl,ab)}   // le titre « S'équiper » attend que l'accroche ait disparu
   $$('#head2 .eq-more').forEach(e=>e.classList.toggle('on',+head2.style.opacity>=.05));   // « Parler de votre besoin » (offres) et lien d'inventaire (masqué) suivent le fondu du bloc   // le lien suit le fondu du paragraphe (18/11/2026) : retiré seulement sous 5 %, comme les textes de scène (crisp), plus à mi-fondu
@@ -3192,7 +3193,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
  function check(){
    if(blocked())return;const m=maxScroll(),y=scrollY;if(y>m*.97)return;   // fin de boucle : pas d'aimant, le reboucle garde la main
    if(!sdir)return;
-   {const pz=warp(clamp(y/Math.max(1,m))),z=LAY.sx>0?[.055,sdir>0?.125:.11]:[.03,sdir>0?.105:.10];   /* 01 → 02 (30/11/2026) : arrêté au milieu du passage (aiguille à mi-cap, L'atelier à moitié entré), on termine le mouvement dans le sens du geste */
+   {const pz=warp(clamp(y/Math.max(1,m))),z=LAY.sx>0?[.045,sdir>0?.125:.11]:[.03,sdir>0?.105:.10];   /* 01 → 02 (30/11/2026) : arrêté au milieu du passage (aiguille à mi-cap, L'atelier à moitié entré), on termine le mouvement dans le sens du geste */
     if(pz>z[0]&&pz<z[1]){const tp=sdir>0?.135:0,d=Math.abs(unwarp(tp)*m-y);cinematicTo(tp,Math.round(clamp(320+d*.4,360,700)),'out');return}}
    let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
    if(best==null||bd<2||bd>SNAP_R*innerHeight)return;
