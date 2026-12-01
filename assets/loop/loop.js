@@ -1494,6 +1494,7 @@ const SHOE=(()=>{
   /* zones tactiles : moitié gauche et moitié droite de la flaque */
   function layoutZones(){}   // zones de la flaque retirées le 01/12/2026 (gardée vide : appelée par la boucle)
   /* ligne d'eau (26/11/2026, « bascule du miroir ») : bord lointain de la flaque à l'écran (charnière où la carte se renverse), profondeur et largeur de la flaque */
+  function horizon(D){if(!ok)return null;cam.updateMatrixWorld();cam.getWorldDirection(tmpV);tmpV.y=0;if(tmpV.lengthSq()<1e-6)return null;tmpV.normalize();tmpV.set(cam.position.x+tmpV.x*D,0,cam.position.z+tmpV.z*D).project(cam);return (-tmpV.y*.5+.5)*cv.clientHeight}   // évaporation (01/12/2026) : ligne d'horizon du sol à l'écran
   function waterline(){if(!ok)return null;cam.updateMatrixWorld();const F=toScreen(0,0,-RZ),N=toScreen(0,0,RZ),L=toScreen(-RX,0,0),R=toScreen(RX,0,0);return {y:F[1],d:Math.max(20,N[1]-F[1]),w:Math.max(40,R[0]-L[0]),x:(L[0]+R[0])/2}}
   /* goutte jumelle (27/11/2026) : la goutte héroïne de la carte continue ici et tombe au centre de la flaque. Même géométrie, même shader et mêmes valeurs
      que la goutte de la carte (PARC.heroLink), posée au même endroit ramené à l'échelle de la flaque : au fondu, elles coïncident. La réfraction voit le fond
@@ -1721,7 +1722,7 @@ const SHOE=(()=>{
     if(!bdMesh){bdMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bdMesh.renderOrder=2;scene.add(bdMesh)}
     const m=bdMesh.material;if(m.map)m.map.dispose();m.map=new THREE.CanvasTexture(c);m.needsUpdate=true;
     bdMesh.position.set(s.p[0],s.p[1],s.p[2]);bdMesh.quaternion.set(s.q[0],s.q[1],s.q[2],s.q[3]);bdMesh.scale.set(s.w,s.h,1);m.opacity=s.o==null?1:s.o}
-  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,heroDrop,closeUp,toPath,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,horizon,heroDrop,closeUp,toPath,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Bivouac 3D : feu de camp, montre GPS, carnet, tasse ---------- */
@@ -2027,6 +2028,8 @@ const CAMP=(()=>{
     ok=true;
   }
   function ensure(){if(ok||failed)return;try{init();resize();setQuality(QC.tier)}catch(e){failed=true;ok=false;console.warn('[boucle] scène 3D indisponible :',e&&e.message)}}
+  const _hz=new THREE.Vector3();
+  function horizon(D){if(!ok)return null;cam.updateMatrixWorld();cam.getWorldDirection(_hz);_hz.y=0;if(_hz.lengthSq()<1e-6)return null;_hz.normalize();_hz.set(cam.position.x+_hz.x*D,0,cam.position.z+_hz.z*D).project(cam);return (-_hz.y*.5+.5)*cv.clientHeight}
   function resize(){
     if(!ok)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
     renderer.setSize(w,h,false);cam.aspect=w/h;
@@ -2067,7 +2070,7 @@ const CAMP=(()=>{
   }
   function stoke(on){stokeT=on?1:0}
   function setQuality(t){qm=[1,.6,.35][t];if(ok){renderer.setPixelRatio(Math.min(devicePixelRatio,QDPR()));resize()}}
-  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},stoke,setQuality,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,horizon,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},stoke,setQuality,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Flaque : eau en shader (reflet du ciel étoilé, ondes), pas virtuel, choix gauche / droite ---------- */
@@ -2500,6 +2503,79 @@ function twStep(){
     wordSplit(t.el);t.el.classList.toggle('tw-anim',anim);if(!anim){t.el.classList.remove('tw-in');continue}
     const v=t.f()||0;
     if(!t.on&&v>=.35){t.on=true;t.el.classList.add('tw-in')}else if(t.on&&v<.03){t.on=false;t.el.classList.remove('tw-in')}}}
+/* ---------- Évaporation 04 → 05 (01/12/2026, demande d'Adri : « l'évaporation de l'eau des sapins en montagne qui crée les nuages ») ----------
+   Un calque 2D par scène (#evap3 devant le sol de l'étape 4, que l'horizon estompe déjà ; #evap4 derrière la 3D du bivouac, les rochers restent devant).
+   Trois plans seulement (brief « parallaxe intelligent ») : arrière-plan = crête de sapins (deux rangées dessinées par le code, posées sur l'horizon réel
+   de chaque scène, SHOE.horizon / CAMP.horizon) ; plan intermédiaire = vapeur qui monte des cimes, ralentit en altitude et s'étale en nuages ; ambiance =
+   bande de nuages qui se forme au-dessus du bivouac. Pendant que la flaque se rétracte, de fins filets montent aussi de l'eau. Les particules sont rangées
+   par rapport à l'horizon : les deux calques montrent la même vapeur pendant le fondu. Parallaxe légère à la souris (crête 10 px, nuages 4 px, vapeur 16 px).
+   Décoratif (aria-hidden), DPR 1, calques réduits à 1 × 1 hors de leur fenêtre. Mouvement réduit : crête et nuages fixes, pas de vapeur. Vue statique : masqué. */
+const EVAP=(()=>{
+  const cv=[$('#evap3'),$('#evap4')].map(c=>c?{c,x:c.getContext('2d'),w:0,h:0,on:false}:null);
+  let ridge=null,rKey='',spr=null,sKey='',mxS=0,acc=0,accP=0;const P=[],PMAX=220;
+  const seed=s0=>{let s=s0;return()=>{s=(s*16807)%2147483647;return s/2147483647}};
+  function fit(o){const w=o.c.clientWidth,h=o.c.clientHeight;if(o.w!==w||o.h!==h){o.w=w;o.h=h;o.c.width=Math.max(1,w);o.c.height=Math.max(1,h)}}
+  function buildRidge(w,L){
+    /* forêt de sapins : posée sur des collines (relief lent), sapins fins et irréguliers (4 étages de branches tombantes), bosquets et clairières ; deux
+       rangées (la plus lointaine plus pâle, noyée dans la brume) ; les sources de vapeur sont choisies dans quelques bosquets (colonnes) */
+    const W=w+160,H=230,base=205,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),r=seed(31),tips=[];
+    const hill=(u,ri)=>Math.sin(u*.0042+ri*1.7)*22+Math.sin(u*.0109+ri*.6)*9+Math.sin(u*.031)*3;   // relief : collines douces
+    const dens=u=>.5+.5*Math.sin(u*.0071+1.3)*Math.sin(u*.0023+.4);   // bosquets / clairières
+    const fir=(px,y0,th)=>{const tw=th*(.44+r()*.1);x.beginPath();
+      for(let k=0;k<4;k++){const yb=y0-th*k*.21,wb=tw*(1-k*.2)/2,yt=yb-th*(.3+.03*k),sag=th*.04;x.moveTo(px-wb,yb+sag);x.quadraticCurveTo(px-wb*.4,yb-sag,px,yt);x.quadraticCurveTo(px+wb*.4,yb-sag,px+wb,yb+sag);x.closePath()}
+      x.moveTo(px,y0-th*1.04);x.lineTo(px+1,y0-th*.9);x.lineTo(px-1,y0-th*.9);x.fill()};
+    [{col:L?'#B7C3C6':'#222B3C',a:.62,h:[16,40],sp:[4,9],dy:-20},{col:L?'#7E8F8C':'#121925',a:.92,h:[26,70],sp:[6,14],dy:0}].forEach((R,ri)=>{
+      x.fillStyle=R.col;x.globalAlpha=R.a;
+      x.beginPath();x.moveTo(0,H);for(let u=0;u<=W;u+=8)x.lineTo(u,base+R.dy-hill(u,ri)+4);x.lineTo(W,H);x.closePath();x.fill();   // sol de la colline
+      let px=-12;
+      while(px<W+12){const dn=dens(px+ri*300),y0=base+R.dy-hill(px,ri)+5;
+        if(r()<.35+.65*dn){const th=(R.h[0]+r()*(R.h[1]-R.h[0]))*(.55+.6*dn);fir(px,y0,th);if(ri===1&&dn>.62)tips.push({x:px,y:y0-th*.8})}
+        px+=(R.sp[0]+r()*(R.sp[1]-R.sp[0]))*(1.4-.7*dn)}});
+    x.globalAlpha=1;const g=x.createLinearGradient(0,base-70,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.6,L?'rgba(226,234,238,.55)':'rgba(22,28,40,.55)');g.addColorStop(1,L?'rgba(226,234,238,.97)':'rgba(22,28,40,.97)');x.fillStyle=g;x.fillRect(0,base-70,W,H-base+70);   // brume couchée au pied des sapins
+    if(!tips.length)tips.push({x:W/2,y:base-40});
+    return {c,tips,base,W};
+  }
+  function sprite(L){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32),col=L?'252,253,255':'196,208,224';
+    g.addColorStop(0,`rgba(${col},.9)`);g.addColorStop(.45,`rgba(${col},.45)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(0,0,64,64);return c}
+  const CL=Array.from({length:8},(_,i)=>({u:i/8+.05*Math.sin(i*7),dy:-.2-.1*((i*.618)%1),r:.16+.08*((i*.37)%1)}));   // bande de nuages : 8 masses douces
+  function emit(L,W,H,k,kp,dt){
+    if(!ridge)return;acc+=dt*56*k;accP+=dt*22*kp;
+    while(acc>=1&&P.length<PMAX){acc--;const t=ridge.tips[Math.random()*ridge.tips.length|0];   /* sources dans les bosquets denses : des colonnes de vapeur, pas un voile uniforme */
+      P.push({x:t.x-80+(Math.random()-.5)*10,dy:t.y-ridge.base,r:5+Math.random()*5,vx:2+Math.random()*5,vy:-(8+Math.random()*10),age:0,max:8+Math.random()*5,pud:false,sx:.55+Math.random()*.25,ph:Math.random()*6.28})}
+    if(acc>=1)acc=0;
+    const wl=kp>0&&SHOE.waterline?SHOE.waterline():null;
+    while(accP>=1&&P.length<PMAX){accP--;if(!wl)break;P.push({x:wl.x+(Math.random()-.5)*wl.w*.75,y:wl.y+Math.random()*wl.d*.8,r:4+Math.random()*4,vx:(Math.random()-.5)*6,vy:-(14+Math.random()*10),age:0,max:2.4+Math.random()*1.4,pud:true})}
+    if(accP>=1)accP=0;
+  }
+  function sim(dt,H){for(let i=P.length-1;i>=0;i--){const q=P[i];q.age+=dt;if(q.age>q.max){P.splice(i,1);continue}
+    const hi=!q.pud&&q.dy<-H*.17;if(hi)q.vy+=(-2.5-q.vy)*Math.min(1,dt*.9);   // en altitude, la vapeur ralentit et s'étale : elle devient nuage
+    q.x+=q.vx*dt;if(q.pud)q.y+=q.vy*dt;else q.dy+=q.vy*dt;q.r=Math.min(q.pud?40:64,q.r+dt*(q.pud?7:hi?11:6))}}
+  function step(p,dt){
+    if(!cv[0]&&!cv[1])return;
+    const L=theme==='light',act=[!staticMode&&p>.725&&p<.83&&S[2].style.visibility==='visible',!staticMode&&p>.775&&S[3].style.visibility==='visible'];
+    if(!act[0]&&!act[1]){cv.forEach(o=>{if(o&&o.on){o.c.width=o.c.height=1;o.w=o.h=0;o.on=false}});if(P.length&&p<.7)P.length=0;return}
+    dt=Math.min(dt||0,.05);mxS+=((reduce?0:mx)-mxS)*Math.min(1,dt*2.5);
+    const ek=reduce?0:sm(.742,.772,p)*(1-.75*sm(.845,.9,p)),pk=reduce?0:sm(.748,.768,p)*(1-sm(.79,.806,p)),ck=sm(.765,.84,p);
+    const ref=cv[act[1]?1:0];if(!ref)return;fit(ref);
+    const key=ref.w+'|'+L;if(key!==rKey){rKey=key;ridge=buildRidge(ref.w,L)}
+    if(sKey!==String(L)){sKey=String(L);spr=sprite(L)}
+    if(!paused){emit(L,ref.w,ref.h,ek,act[0]?pk:0,dt);sim(dt,ref.h)}
+    cv.forEach((o,i)=>{
+      if(!o)return;if(!act[i]){if(o.on){o.c.width=o.c.height=1;o.w=o.h=0;o.on=false}return}o.on=true;fit(o);
+      const x=o.x,W=o.w,H=o.h,hz=i?(CAMP.horizon?CAMP.horizon(19):null):(SHOE.horizon?SHOE.horizon(30):null);x.clearRect(0,0,W,H);if(hz==null||!isFinite(hz))return;
+      const vis=i?1:sm(.738,.77,p),hy=clamp(hz,H*.12,H*.92);x.globalAlpha=vis;
+      // ambiance : bande de nuages (le plan le plus lent)
+      if(ck>.01){const t=reduce?0:tNow*3;for(const c of CL){const cx=((c.u*W*1.3+t)%(W*1.3))-W*.15-mxS*4,cy=hy+c.dy*H,rr=c.r*W;x.globalAlpha=vis*ck*(L?.55:.3);x.drawImage(spr,cx-rr,cy-rr*.42,rr*2,rr*.84)}}
+      // arrière-plan : crête de sapins posée sur l'horizon
+      if(i){x.globalAlpha=vis*.85;x.drawImage(ridge.c,-80-mxS*10,hy-ridge.base+8)}   /* 01/12/2026 (demande d'Adri) : pas de sapins à l'étape 4, seulement derrière le bivouac ; à l'étape 4 la vapeur monte de la brume de l'horizon */
+      // plan intermédiaire : vapeur
+      for(const q of P){if(q.pud&&i)continue;const a=sm(0,1.1,q.age)*(1-sm(q.max*.55,q.max,q.age))*(q.pud?.45:.2);if(a<.01)continue;
+        const px=q.x-mxS*16+(q.pud||reduce?0:Math.sin(tNow*.6+q.ph)*q.r*.25),py=q.pud?q.y:hy+q.dy+6,rr=q.r,hi=q.pud?0:sm(-.08,-.26,q.dy/H),ex=q.pud?.7:lerp(q.sx,2.4,hi),ey=q.pud?1.3:lerp(1.25,.5,hi);   // volute : étroite et haute en montant, s'étale à plat en altitude (nuage)
+        x.globalAlpha=Math.min(1,vis*a*(L?1.15:.8));x.drawImage(spr,px-rr*ex,py-rr*ey,rr*2*ex,rr*2*ey)}
+      x.globalAlpha=1});
+  }
+  return {step};
+})();
 function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
   setVisible(S[0],crisp(Math.max(trap(p,-1,0,.24,.30),trap(p,.95,1,2,3))));
@@ -2596,6 +2672,7 @@ function draw(p,dt){
   if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);S[2].style.setProperty('--x4o',(staticMode||reduce?0:sm(.735,.765,p)).toFixed(3));SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.548,.577,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
   // s4
   if(S[3].style.visibility==='visible'){updateBivouac(p);CAMP.ensure();CAMP.update(clamp((p-.78)/.14),dt)}
+  EVAP.step(p,dt);
   drawWarp(p);
   announce(sceneIndex(p));
   const intro=p<.25;document.body.classList.toggle('intro',intro);

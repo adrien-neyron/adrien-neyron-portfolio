@@ -1196,3 +1196,30 @@ Brief d'Adri (creative web designer) : pas de simple fondu, une continuité spat
 Non fait : lumière plus chaude et ciel qui s'ouvre (palette du bivouac inchangée), fondu sonore pluie → silence, onde qui se transforme en relief topographique (l'onde part, la flaque se rétracte en sable).
 
 Vérifié : captures jour et nuit 1440 × 900 de p .70 à .86, gros plan de l'écran de la montre, aucune erreur, 290 tests unitaires. Non vérifié : le son (bips), le mode mouvement réduit en vue animée (le navigateur de test passe en vue statique), le téléphone, la cadence, la sensation à vraie vitesse.
+
+## 04 → 05 : l'évaporation des sapins forme les nuages (01/12/2026)
+
+Idée d'Adri (« l'évaporation de l'eau des sapins en montagne qui crée les nuages »), avec le brief « parallaxe intelligent » : deux ou trois plans bien calibrés, pas une démonstration.
+
+**Où** : module `EVAP` dans `assets/loop/loop.js` (avant `draw`, appelé après la mise à jour du bivouac). Deux calques 2D décoratifs (`aria-hidden`) :
+- `#evap3`, dans `#s3`, juste après `#shoeCanvas` : par-dessus le sol de l'étape 4, que la distance estompe déjà ;
+- `#evap4`, dans `#s4`, juste avant `#campCanvas` : derrière la 3D du bivouac, les rochers restent devant.
+
+**Trois plans** :
+1. **Arrière-plan : la forêt.** Des sapins posés sur des collines douces, en deux rangées (la plus lointaine plus pâle), avec des bosquets et des clairières. Ils sont dessinés par le code (`buildRidge`, en cache par largeur et par thème) et posés sur l'horizon réel de chaque scène (`SHOE.horizon(30)`, `CAMP.horizon(19)` : point du sol droit devant la caméra, projeté à l'écran). De la brume est couchée à leur pied.
+2. **Plan intermédiaire : la vapeur.** Elle monte en colonnes depuis les bosquets denses, étroite en montant, puis s'étale à plat en altitude : elle devient nuage. Pendant que la flaque se rétracte (p .748 → .806), de fins filets montent aussi de l'eau (`SHOE.waterline`).
+3. **Ambiance : la bande de nuages** (8 masses douces, le plan le plus lent).
+
+Les particules sont rangées par rapport à l'horizon : les deux calques montrent la même vapeur pendant le fondu entre les scènes.
+
+**Pas de sapins à l'étape 4** (demande d'Adri, le même jour) : la forêt n'est dessinée que derrière le bivouac (`#evap4`) ; à l'étape 4, la vapeur monte de la brume de l'horizon et de la flaque.
+
+**Rythme** : la forêt n'apparaît qu'au bivouac ; la vapeur monte de .742 à .772, puis continue à 25 % au bivouac ; les nuages se forment de .765 à .84.
+
+**Parallaxe à la souris** : forêt 10 px, nuages 4 px, vapeur 16 px (le premier plan 3D bouge déjà avec la caméra).
+
+**Performance et accessibilité** : DPR 1 ; calques réduits à 1 × 1 hors de leur fenêtre ; 220 particules au plus. Mouvement réduit : forêt et nuages fixes, pas de vapeur. Vue statique : masqués (`.evap`).
+
+**Réglages faits après captures** : sapins d'abord trop réguliers (palissade), puis trop fins (aiguilles) ; vapeur d'abord en boules, puis trop opaque après quelques secondes (taille plafonnée, opacité réduite, plus de volutes).
+
+Vérifié : captures jour et nuit 1440 × 900 (étape 4 et bivouac, après 1,3 s et après 6 s d'arrêt), aucune erreur, 290 tests unitaires. Non vérifié : coût en images par seconde, téléphone, sensation à vraie vitesse.

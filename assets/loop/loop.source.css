@@ -1886,3 +1886,8 @@ body.static .atelier{display:none}
 .tw-anim:not(.tw-in) .w{opacity:0;transform:translateY(.42em) rotate(2.5deg);transition:none}
 .tw-anim.tw-in .w{transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .55s var(--ease);transition-delay:calc(var(--i,0) * 75ms + 40ms)}
 @media (prefers-reduced-motion:reduce){.tw-anim .w{opacity:1!important;transform:none!important;transition:none!important}}
+
+/* Évaporation 04 → 05 (01/12/2026) : calques 2D décoratifs (crête de sapins, vapeur, nuages) dessinés par loop.js (EVAP) ; ordre du DOM : #evap3 au-dessus
+   du canvas de l'étape 4, #evap4 sous celui du bivouac. Jamais en vue statique. */
+.evap{pointer-events:none}
+body.static .evap{display:none!important}
