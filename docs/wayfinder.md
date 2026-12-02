@@ -106,3 +106,8 @@ Audit : cibles de 18 × 18 px sur la frise (WCAG 2.5.8 : 24 px minimum, 44 recom
 - Tant que la ligne n'est pas déployée (`.pl-stages:not(.on)`), les points ne réagissent pas au pointeur.
 
 **Vérifié** (Chromium, 390 nuit et jour, 1440 nuit) : aucune cible interactive sous 24 px sur six positions de défilement ; chaque point répond dans un rayon de 23 px autour de son centre ; un toucher à 18 px du centre sélectionne bien le cairn ; rendu de la frise inchangé ; 290/290 tests. **Non vérifié** : vrai téléphone.
+
+## Repères de la barre cliquables (02/12/2026)
+
+La barre `.altrail` reste décorative (`aria-hidden`). Ses repères deviennent interactifs par une **nav sœur** `#railJump` (« Accès direct aux étapes »), créée par `railMark` dans `loop.js` et posée juste avant la barre : un `<button>` par repère, aligné sur le trait (cible 44 × 44), nom « Étape 02 sur 05 : L'atelier », `aria-current="step"` sur l'étape affichée (anneau orange `--wf-c`), clic délégué au bouton correspondant du menu « Étapes » (même saut, fin de la visite, vue statique). Survol ou focus d'un repère : la liste des noms `.wl` s'affiche (`.railjump:is(:hover,:focus-within)+.altrail`). `data-tip` = nom de l'étape, pour que le viseur n'ajoute pas d'étiquette en double. Visibles quand la barre l'est : jamais au premier écran avant la première navigation (`html.at-hero:not(.wf-nav)`), jamais en vue statique, ni sous 900 px ou sur écran tactile (le bouton « Menu » donne les étapes).
+Vérifié : Tab atteint les repères après le pied de page, Entrée sur « 04 » mène au parcours et déplace `aria-current` ; axe 0 violation, jour et nuit.

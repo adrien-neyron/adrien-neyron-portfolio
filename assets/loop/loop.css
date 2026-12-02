@@ -2050,3 +2050,37 @@ html.loop-on .svc-sub.svc-prio::before{display:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-ic .ic-m{transition:none}html.loop-on .svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}html.loop-on .svc-i .svc-go .svc-ar{transition:none}html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:none}}
 html.loop-on body.static .svc{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 
+
+/* ---------- Contrôles de navigation de l'accueil (02/12/2026) ----------
+   1. « Explorer le parcours » (#cta, .cta-alt) : icône ▶ (lecture du parcours, distincte de « Voir les réalisations → ») ; plus de soulignement permanent,
+      soulignement + voile au survol et au focus clavier (contour --focus, WCAG 2.4.7).
+   2. Invitation à défiler (#scue) : plus de pilule grise ; repère minimal = trait vertical, point qui descend, petite flèche. Le bouton (44 × 64) reste.
+   3. Barre latérale : boutons #railJump alignés sur les repères (cibles 44 × 44 centrées sur le trait), étape affichée = aria-current="step" (anneau orange).
+      Visibles quand la barre l'est (jamais au premier écran tant qu'on n'a pas navigué, jamais en vue statique ni sur écran tactile / étroit).
+   4. Pied de page : « CV » et « Contact » allégés (texte 12 px, icône 16 px, marges réduites, bordure plus fine) ; hauteur de cible inchangée (44 px). */
+html.loop-on #head1 .cta-alt{text-decoration-color:transparent}
+html.loop-on #head1 .cta-alt:hover,html.loop-on #head1 .cta-alt:focus-visible{text-decoration-color:var(--cta-line)}
+html.loop-on .cta-alt .pl{flex:none;width:14px;height:14px;color:var(--cta-line);transition:transform var(--t-ui) var(--ease)}
+html.loop-on .cta-alt:hover .pl,html.loop-on .cta-alt:focus-visible .pl{transform:translateX(2px)}
+@media (prefers-reduced-motion:reduce){html.loop-on .cta-alt .pl{transition:none}html.loop-on .cta-alt:hover .pl,html.loop-on .cta-alt:focus-visible .pl{transform:none}}
+
+html.loop-on .scue-cap{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.loop-on .scue-cap svg{width:16px;height:16px;opacity:.72}
+html.loop-on .scue:hover .scue-cap,html.loop-on .scue:focus-visible .scue-cap{background:none}
+html.loop-on .scue:hover .scue-cap svg,html.loop-on .scue:focus-visible .scue-cap svg{opacity:1;color:var(--cta-line)}
+
+html.loop-on .railjump{position:fixed;right:10px;top:22vh;height:56vh;width:16px;z-index:14;transition:opacity var(--t-scene) var(--ease)}
+html.loop-on .railjump button{position:absolute;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+html.loop-on .railjump button i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1.5px solid transparent;transition:border-color var(--t-ui) var(--ease),transform var(--t-ui) var(--ease)}
+html.loop-on .railjump button:hover i{border-color:color-mix(in srgb,var(--fg) 55%,transparent)}
+html.loop-on .railjump button[aria-current="step"] i{border-color:var(--wf-c,var(--acc))}
+html.loop-on .railjump button:focus-visible{outline:3px solid var(--focus);outline-offset:-6px}
+html.loop-on .railjump:is(:hover,:focus-within)+.altrail .wl{opacity:1;visibility:visible}   /* survol ou focus d'un repère : la liste des noms de la barre s'affiche */
+html.loop-on .railjump:is(:hover,:focus-within)+.altrail .wcur{opacity:0;visibility:hidden}
+html.loop-on:not(.loop-live) .railjump,html.loop-on.at-hero:not(.wf-nav) .railjump{opacity:0;visibility:hidden}
+html.loop-on body.static .railjump{display:none}
+@media (max-width:899px),(hover:none){html.loop-on .railjump{display:none}}   /* tactile / étroit : la barre n'est pas interactive, le bouton « Menu » donne les étapes */
+@media (prefers-reduced-motion:reduce){html.loop-on .railjump,html.loop-on .railjump button i{transition:none}}
+
+html.loop-on footer.perma .ico.lbl{gap:8px;padding:0 12px;font-size:var(--fs-12);letter-spacing:.04em;border-color:color-mix(in srgb,var(--acc-text) 40%,transparent)}
+html.loop-on footer.perma .ico.lbl svg{width:16px;height:16px}

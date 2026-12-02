@@ -3012,12 +3012,19 @@ function railMark(i){
     rail.addEventListener('mouseleave',()=>rail.classList.remove('hush'));
     addEventListener('keydown',e=>{if(e.key==='Escape')rail.classList.add('hush')});   // pas d'arrêt de propagation : Échap garde son rôle ailleurs
     {const cap=$('#railCap');if(cap)cap.addEventListener('click',()=>{const b=$$('#railNav button')[railI+1];if(b)b.click()})}   // capsule (EVOL Compas) : étape suivante, raccourci souris du menu « Étapes »
+    /* 02/12/2026 : chaque repère de la barre devient un vrai bouton (saut direct, état actif aria-current="step"). La barre reste décorative (aria-hidden) :
+       les boutons vivent dans une nav sœur posée juste avant elle (aucun élément focusable dans une zone aria-hidden), alignés sur les repères ;
+       même action que le menu « Étapes » (clic délégué : fin de la visite, vue statique, défilement). Survol ou focus d'un bouton : la liste des noms s'affiche (CSS). */
+    {const nav=document.createElement('nav');nav.className='railjump';nav.id='railJump';nav.setAttribute('aria-label','Accès direct aux étapes');
+     nav.innerHTML=ticks.map((t,j)=>'<button type="button" style="top:'+t.style.top+'" data-i="'+j+'" data-tip="'+esc(names[j]||'')+'" aria-label="Étape '+String(j+1).padStart(2,'0')+' sur '+String(ticks.length).padStart(2,'0')+' : '+esc(names[j]||'')+'"><i aria-hidden="true"></i></button>').join('');
+     rail.before(nav);nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=$$('#railNav button')[+b.dataset.i];if(m)m.click()})}
   }
   if(i===railI)return;railI=i;
   const n=railLbl.length,nm=$$('#railNav button .m')[i];
   $('#railNum').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   $('#railName').textContent=nm?nm.textContent.trim():'';
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
+  $$('#railJump button').forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
   {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */rail.querySelectorAll('.tk').forEach((t,j)=>t.classList.toggle('past',j<i));rail.classList.toggle('last',i>=n-1)}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
   rail.classList.toggle('map',i===2);   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }

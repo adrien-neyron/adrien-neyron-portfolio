@@ -754,3 +754,10 @@ Vérifié : captures image par image du chargement (rotation au centre, glisseme
 - **L'atelier** : titre « Du socle technique aux gains concrets. », chapeau « D’abord des interfaces accessibles et robustes… », offres « Interfaces & sites web », « Accessibilité & qualité », « Applications métier », « Automatisation & IA » avec leurs nouvelles phrases (`lead`) ; descriptions, prestations et technologies inchangées.
 - **Aiguille d'attente sur mobile** (`.pre-needle`, `preSync`) : elle tournait au centre de l'écran, donc sur les boutons d'action depuis que la boussole se pose sous le texte ; sous 900 px, elle part de `max(57 %, 490 px)` (même calcul en CSS et dans `preSync`). Mesuré : plus de chevauchement à 390 × 664 ni à 375 × 548.
 - **Base** : /admin › Profil garde les anciens textes tant qu'ils ne sont pas remplacés (surtitre, titre, promesse, titre et chapeau de L'atelier, titres et phrases des 4 offres).
+
+## Contrôles de navigation allégés (02/12/2026)
+
+- « Explorer le parcours » (`#cta`) : icône ▶ (`.pl`, `--cta-line`) devant le texte ; plus de soulignement permanent, soulignement orange + voile au survol et au focus clavier. « Voir les réalisations » garde sa flèche →.
+- Invitation à défiler `#scue` : plus de pilule grise ; trait vertical, point qui descend et petite flèche (16 px, opacité .72, orange au survol / focus). Bouton 44 × 64 inchangé.
+- Barre de droite : repères cliquables, voir `docs/wayfinder.md` (« Repères de la barre cliquables »).
+- Pied de page : « CV » et « Contact » allégés (texte 12 px, icône 16 px, marges 12 px, bordure à 40 %) : 65 × 44 et 104 × 44 px (cible de 44 px conservée). Noms accessibles vérifiés : « CV (PDF, téléchargement) », « Contact », « Mentions légales », « Accessibilité », « Back-office (démo) » ; axe 0 violation jour et nuit.

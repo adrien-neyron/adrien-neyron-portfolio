@@ -2050,3 +2050,37 @@ html:not(.loop-live) .svc-go{display:none}   /* sans JavaScript : le <details> �
 @media (prefers-reduced-motion:reduce){.svc-ic .ic-m{transition:none}.svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}.svc-i .svc-go .svc-ar{transition:none}.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{translate:none}}
 body.static .svc{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 
+
+/* ---------- Contrôles de navigation de l'accueil (02/12/2026) ----------
+   1. « Explorer le parcours » (#cta, .cta-alt) : icône ▶ (lecture du parcours, distincte de « Voir les réalisations → ») ; plus de soulignement permanent,
+      soulignement + voile au survol et au focus clavier (contour --focus, WCAG 2.4.7).
+   2. Invitation à défiler (#scue) : plus de pilule grise ; repère minimal = trait vertical, point qui descend, petite flèche. Le bouton (44 × 64) reste.
+   3. Barre latérale : boutons #railJump alignés sur les repères (cibles 44 × 44 centrées sur le trait), étape affichée = aria-current="step" (anneau orange).
+      Visibles quand la barre l'est (jamais au premier écran tant qu'on n'a pas navigué, jamais en vue statique ni sur écran tactile / étroit).
+   4. Pied de page : « CV » et « Contact » allégés (texte 12 px, icône 16 px, marges réduites, bordure plus fine) ; hauteur de cible inchangée (44 px). */
+#head1 .cta-alt{text-decoration-color:transparent}
+#head1 .cta-alt:hover,#head1 .cta-alt:focus-visible{text-decoration-color:var(--cta-line)}
+.cta-alt .pl{flex:none;width:14px;height:14px;color:var(--cta-line);transition:transform var(--t-ui) var(--ease)}
+.cta-alt:hover .pl,.cta-alt:focus-visible .pl{transform:translateX(2px)}
+@media (prefers-reduced-motion:reduce){.cta-alt .pl{transition:none}.cta-alt:hover .pl,.cta-alt:focus-visible .pl{transform:none}}
+
+.scue-cap{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.scue-cap svg{width:16px;height:16px;opacity:.72}
+.scue:hover .scue-cap,.scue:focus-visible .scue-cap{background:none}
+.scue:hover .scue-cap svg,.scue:focus-visible .scue-cap svg{opacity:1;color:var(--cta-line)}
+
+.railjump{position:fixed;right:10px;top:22vh;height:56vh;width:16px;z-index:14;transition:opacity var(--t-scene) var(--ease)}
+.railjump button{position:absolute;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.railjump button i{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1.5px solid transparent;transition:border-color var(--t-ui) var(--ease),transform var(--t-ui) var(--ease)}
+.railjump button:hover i{border-color:color-mix(in srgb,var(--fg) 55%,transparent)}
+.railjump button[aria-current="step"] i{border-color:var(--wf-c,var(--acc))}
+.railjump button:focus-visible{outline:3px solid var(--focus);outline-offset:-6px}
+.railjump:is(:hover,:focus-within)+.altrail .wl{opacity:1;visibility:visible}   /* survol ou focus d'un repère : la liste des noms de la barre s'affiche */
+.railjump:is(:hover,:focus-within)+.altrail .wcur{opacity:0;visibility:hidden}
+html:not(.loop-live) .railjump,html.at-hero:not(.wf-nav) .railjump{opacity:0;visibility:hidden}
+body.static .railjump{display:none}
+@media (max-width:899px),(hover:none){.railjump{display:none}}   /* tactile / étroit : la barre n'est pas interactive, le bouton « Menu » donne les étapes */
+@media (prefers-reduced-motion:reduce){.railjump,.railjump button i{transition:none}}
+
+footer.perma .ico.lbl{gap:8px;padding:0 12px;font-size:var(--fs-12);letter-spacing:.04em;border-color:color-mix(in srgb,var(--acc-text) 40%,transparent)}
+footer.perma .ico.lbl svg{width:16px;height:16px}
