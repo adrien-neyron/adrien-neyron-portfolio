@@ -1,0 +1,76 @@
+--- a/assets/loop/loop.js
++++ b/assets/loop/loop.js
+@@ -1383,7 +1383,7 @@
+     w.y+=uAmp*bank*(.42+(ht(p)-.5)*1.25+(texture2D(uH,p*.07).r-.5)*.5);
+     vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+   const GFS=`precision highp float;
+-  uniform float uT,uDay;uniform vec3 uPtr;uniform vec4 uRip[8];uniform vec3 uLP0,uLD0,uLP1,uLD1;varying vec3 vW;`+GCOM+`
++  uniform float uT,uDay;uniform vec3 uPtr;uniform vec4 uRip[8];uniform vec3 uLP0,uLD0,uLP1,uLD1;uniform sampler2D uBd;uniform vec3 uBdP,uBdR,uBdU,uBdN,uBdS;varying vec3 vW;`+GCOM+`
+   float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+   float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+   float caust(vec2 p){   // réseau de caustiques : lignes claires qui ondulent lentement à la surface de l'eau
+@@ -1392,15 +1392,21 @@
+     return c/3.;}
+   vec3 sky(vec3 r){
+     r=normalize(r);float h=clamp(r.y,0.,1.);
+-    vec3 c=mix(vec3(.46,.27,.30),vec3(.03,.04,.09),pow(h,.45));
++    vec3 c=mix(vec3(.13,.14,.21),vec3(.03,.04,.09),pow(h,.45));   // horizon ardoise (même teinte que le ciel de la carte, plus de rose)
+     vec2 g=vec2(atan(r.x,r.z)*6.,asin(clamp(r.y,-1.,1.))*12.)*8.;vec2 id=floor(g);vec2 fr=fract(g)-.5;
+     float hs=hash(id);float st=step(.94,hs);
+     float dd=length(fr-(vec2(hash(id+1.3),hash(id+7.7))-.5)*.6);
+     c+=vec3(.85,.93,1.)*st*smoothstep(.22,.0,dd)*(.6+.4*sin(uT*(1.5+hs*3.)+hs*40.))*smoothstep(.04,.3,h);
+     float mo=dot(r,normalize(vec3(-.25,.2,-.95)));
+-    c+=vec3(.75,.85,1.)*(smoothstep(.9986,.9996,mo)*1.8+smoothstep(.97,.999,mo)*.3);
++    c+=vec3(.75,.85,1.)*(smoothstep(.9986,.9996,mo)*.5+smoothstep(.97,.999,mo)*.1);   // lune : reflet discret, plus de tache blanche brûlée
+     return c;
+   }
++  vec4 bdRefl(vec3 P,vec3 R){   // reflet fidèle de la stèle floue : le rayon réfléchi est lancé vers le plan de l'image de fond (même plan que SHOE.backdrop)
++    float dn=dot(R,uBdN);if(uBdS.z<=0.||abs(dn)<1e-3)return vec4(0.);
++    float t=dot(uBdP-P,uBdN)/dn;if(t<=0.)return vec4(0.);
++    vec3 X=P+R*t-uBdP;vec2 uv=vec2(dot(X,uBdR)/uBdS.x,dot(X,uBdU)/uBdS.y)+.5;
++    if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return vec4(0.);
++    vec4 c=texture2D(uBd,uv);return vec4(c.rgb,c.a*uBdS.z);}
+   vec3 lampTerm(vec3 P,vec3 Lp,vec3 D,vec3 R,float F){   // lampe frontale : tache de lumière chaude sur l'eau et reflet de la lampe
+     float dist=length(P-Lp);vec3 Lw=(Lp-P)/dist;
+     float cone=smoothstep(.78,.96,dot(-Lw,D))*exp(-dist*.15);
+@@ -1433,6 +1439,7 @@
+     vec3 waterD=mix(vec3(.50,.62,.69),vec3(.86,.93,.97),F)+vec3(1.,1.,.96)*pow(max(hh,0.),2.)*.55;   // eau de jour : ciel clair reflété
+     float cs=caust(p+g*.6);   // les caustiques suivent les ondes
+     vec3 water=mix(waterN+vec3(.45,.65,.9)*cs*.1,waterD+vec3(1.,1.,.97)*cs*.13,uDay);
++    {vec4 bd=bdRefl(vW,R);water=mix(water,bd.rgb,clamp(bd.a*(.5+.6*F),0.,.8));}   // la stèle se reflète, déformée par les ondes (R vient des normales)
+     /* sable : normales issues de la texture de hauteur (relief large + grain fin qui s'efface au loin) */
+     vec2 uv=p*.022,e=vec2(1./256.,0.);
+     vec2 gc=vec2(texture2D(uH,uv+e.xy).r-texture2D(uH,uv-e.xy).r,texture2D(uH,uv+e.yx).r-texture2D(uH,uv-e.yx).r)/(2.*.1775);
+@@ -1456,7 +1463,10 @@
+     float mud=vn(p*.9)*.6+vn(p*4.)*.4;
+     vec3 groundN=vec3(.03,.045,.07)*(.6+mud*.8)*(.7+.9*clamp(dot(Ns,normalize(vec3(-.3,.8,-.5))),0.,1.))+sky(reflect(-V,Ns))*(.03+.1*wet*gl);
+     vec3 ground=mix(groundN,sandD,uDay);
+-    vec3 col=mix(ground,water,m);
++    float sh=m*(.5+.5*smoothstep(0.,.32,.97-r));   // rive : eau peu profonde, le fond de sable mouillé se voit sous l'eau
++    vec3 bed=ground*mix(1.,.6,uDay);
++    vec3 col=mix(ground,mix(bed,water,.9),sh);
++    col+=vec3(.9,.94,1.)*smoothstep(.9,.97,r)*(1.-smoothstep(.97,1.05,r))*mix(.05,.1,uDay)*(.4+.6*grain);   // fin liseré de ménisque à la limite eau / sable
+     col*=1.-.45*smoothstep(.75,1.,r)*m;
+     float qs=length(p/vec2(2.2,1.3));   // socle : centre de l'eau éclairci, halo cuivré diffus qui déborde sur la boue
+     col+=vec3(.16,.19,.22)*exp(-qs*qs*2.6)*m*(1.-uDay);
+@@ -1482,8 +1492,8 @@
+     const key=new THREE.DirectionalLight(0xFFE6D2,1.1);key.position.set(5,3.5,4);scene.add(key);keyL=key;
+     rimL=new THREE.DirectionalLight(0xFFC27A,1.5);rimL.position.set(6,5.5,-2.5);scene.add(rimL);   // contre-jour doré venant du haut à droite : liseré de lumière sur l'empeigne, le talon et la semelle   // clé chaude de droite : la tige brune et la semelle claire prennent un liseré cuivré
+     const env=makeEnvS();
+-    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]}},
+-      vertexShader:GVS,fragmentShader:GFS});
++    gmat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uT:{value:0},uDay:{value:0},uH:{value:sandMaps()},uAmp:{value:.26},uPtr:{value:ptrV},uRip:{value:ripBuf},uLP0:{value:lampP[0]},uLD0:{value:lampD[0]},uLP1:{value:lampP[1]},uLD1:{value:lampD[1]},uBd:{value:new THREE.DataTexture(new Uint8Array([0,0,0,0]),1,1,THREE.RGBAFormat)},uBdP:{value:new THREE.Vector3()},uBdR:{value:new THREE.Vector3(1,0,0)},uBdU:{value:new THREE.Vector3(0,1,0)},uBdN:{value:new THREE.Vector3(0,0,1)},uBdS:{value:new THREE.Vector3(1,1,0)}},
++      vertexShader:GVS,fragmentShader:GFS});gmat.uniforms.uBd.value.needsUpdate=true;
+     const SEG=[200,128,64][QC.tier]||128;   // plan subdivisé : le vertex shader le déplace (relief), moins de segments sur les petits appareils
+     const gm=new THREE.Mesh(new THREE.PlaneGeometry(90,90,SEG,SEG),gmat);gm.rotation.x=-Math.PI/2;gm.renderOrder=1;scene.add(gm);
+     pair=new THREE.Group();pair.position.y=PAIR_Y;scene.add(pair);
+@@ -1764,7 +1774,8 @@
+   function bdApply(){if(!ok||!bdPend)return;const {c,s}=bdPend;bdPend=null;
+     if(!bdMesh){bdMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bdMesh.renderOrder=2;scene.add(bdMesh)}
+     const m=bdMesh.material;if(m.map)m.map.dispose();m.map=new THREE.CanvasTexture(c);m.needsUpdate=true;
+-    bdMesh.position.set(s.p[0],s.p[1],s.p[2]);bdMesh.quaternion.set(s.q[0],s.q[1],s.q[2],s.q[3]);bdMesh.scale.set(s.w,s.h,1);m.opacity=s.o==null?1:s.o}
++    bdMesh.position.set(s.p[0],s.p[1],s.p[2]);bdMesh.quaternion.set(s.q[0],s.q[1],s.q[2],s.q[3]);bdMesh.scale.set(s.w,s.h,1);m.opacity=s.o==null?1:s.o;
++    {const u=gmat.uniforms,q=bdMesh.quaternion;if(u.uBd.value!==m.map&&u.uBd.value.dispose)u.uBd.value.dispose();u.uBd.value=m.map;u.uBdP.value.copy(bdMesh.position);u.uBdR.value.set(1,0,0).applyQuaternion(q);u.uBdU.value.set(0,1,0).applyQuaternion(q);u.uBdN.value.set(0,0,1).applyQuaternion(q);u.uBdS.value.set(s.w,s.h,m.opacity)}}   // reflet de la stèle dans l'eau : mêmes plan et image que le fond
+   return {ready:()=>ok,ensure,update,resize,impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+ })();
+ 

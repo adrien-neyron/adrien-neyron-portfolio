@@ -1,0 +1,49 @@
+--- a/assets/loop/loop.js
++++ b/assets/loop/loop.js
+@@ -3690,6 +3690,7 @@
+ function heroTrace(k){const L=theme==='light';FATS.forEach(m=>{const o=m.userData.o;if(o)m.uniforms.uAlpha.value=(L?o.al:o.a)*k})}   // la trace GPS s'efface pendant la séquence : en reculant au ras de la carte, la caméra la survolait (grand trait au premier plan)
+ /* éclaboussure de l'impact, pour t ∈ [0, 1] (t < 0 : rien) */
+ const HERO_SPLASH=false;
++const IMP_PRE=.006,IMP_END=.016;   // fenêtre (en rainR) de l'écrasement de la goutte : avant et après l'instant de contact HERO_C[0]
+ function heroSplash(S,t){
+   S.spl.visible=t>=0;if(t<0)return;
+   // couronne : lame qui monte et s'évase (0 → .5), retombe (.5 → .8) ; bord découpé en pointes ; s'efface en retombant
+@@ -3710,6 +3711,15 @@
+      pr[S.JN].x=.0005;const ng=new THREE.LatheGeometry(pr,24);S.jet.geometry.dispose();S.jet.geometry=ng}
+    const dt0=t-.6;S.jDrop.visible=dt0>0&&t<.9;if(S.jDrop.visible){S.jDrop.position.set(0,.62*.96+.9*dt0-2.6*dt0*dt0,0);S.jDrop.scale.setScalar(1);S.jDrop.rotation.x=dt0<.17?Math.PI:0}}
+ }
++/* perle de rebond (audit v2, lot 2) : une seule petite goutte (la vraie physique d'un impact de goutte isolée), qui part du point de contact, monte d'à peine un diamètre de goutte et retombe dans l'onde ; même larme et même eau que le reste (jDrop / sMat) */
++function heroBead(S,t){
++  const on=t>0&&t<1&&!HERO_SPLASH;if(!on)return;
++  if(!S.dMat&&RAIN.mat){S.dMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:Object.assign({},RAIN.water,{uK:{value:1}}),vertexShader:RAIN.mat.vertexShader,fragmentShader:RAIN.mat.fragmentShader});S.sDrops.material=S.dMat;S.sDrops.geometry.dispose();S.sDrops.geometry=RAIN.geo}
++  if(!S.dMat)return;   // la matière des gouttes de pluie (même rendu que toutes les gouttes) n'est pas encore prête
++  S.spl.visible=true;S.spl.scale.setScalar(1);S.crown.visible=S.crown2.visible=false;S.jet.visible=false;S.jDrop.visible=false;
++  const u=t,h=4*u*(1-u),o=S.o;o.position.set(.07*u,.05+.5*h,0);o.rotation.set(u<.5?Math.PI:0,0,0);o.scale.setScalar(1.7*(1-.3*u));o.updateMatrix();
++  S.sDrops.setMatrixAt(0,o.matrix);S.sDrops.count=1;S.sDrops.instanceMatrix.needsUpdate=true;S.sDrops.visible=true;
++}
+ function heroHide(){if(HERO&&HERO.G.visible)heroTrace(1);if(HERO)HERO.G.visible=false;heroFov=0;heroD=0;if(rake)rake.color.setHex(0xfff0dc)}
+ /* vitesse du temps de la pluie pendant la séquence : ralenti (presque figé) pendant l'approche et la chute, puis averse rapide dès l'impact */
+ function heroTS(r){if(r<=0)return 1;return r<HERO_C[0]?lerp(1,.035,ease(sm(.07,.18,r))):lerp(.035,.3,sm(HERO_C[0],HERO_C[0]+.04,r))}   // après l'impact : la pluie reprend un peu de vitesse mais reste lente (.3, avant 1,6) : les gouttes restent des larmes jusqu'à la flaque (24/11/2026, demande d'Adri)
+@@ -3764,13 +3774,18 @@
+   if(r<HERO_A[1]-.02)H.tf=0;else{H.tf=Math.min(.9,(H.tf||0)+dtt/HERO_FALL_S);if(H.lr!=null&&r<H.lr-1e-5)H.tf=Math.min(H.tf,fs)}H.lr=r;
+   const R=HERO_R,fb=Math.max(fs,H.tf),y=lerp(H.top,R*1.15,.3*fb+.7*fb*fb);   // départ visible tout de suite (part linéaire), puis accélération
+   {const du=H.dMat.uniforms;du.uVis.value=sm(HERO_A[1]-.025,HERO_A[1],r);du.uS.value=.25+.35*fb;du.uBk.value=(L?0:.9)*(1-sm(HERO_B[1]-.1,HERO_B[1],r));du.uBc.value.setHex(L?0xFFFFFF:0xDCEBF5);
+-   H.drop.visible=r<HERO_C[0]&&du.uVis.value>.001;H.drop.position.set(0,y,0);
+-   {const w=.055*Math.sin(now*5.2)*(1-sm(.85,1,fb));H.drop.scale.set(1+w,1-w,1+w);H.drop.rotation.y=now*.6}}   // la surface oscille (une vraie goutte qui tombe vibre) et le reflet tourne : jamais figée
++   H.drop.visible=r<HERO_C[0]+IMP_END&&du.uVis.value>.001;
++   /* contact (audit v2, lot 2, 26/11/2026) : la goutte s'écrase dans l'eau au lieu de disparaître — elle s'aplatit et s'élargit (q), s'arrondit (plus de col), s'enfonce
++      jusqu'au ras du sol et se fond dans l'eau ; au même instant l'onde part (uRp) et une seule perle rebondit (heroBead) */
++   const q=ease(clamp((r-(HERO_C[0]-IMP_PRE))/(IMP_PRE+IMP_END)));
++   H.drop.position.set(0,lerp(y,.02+HERO_R*.3,q),0);du.uS.value*=1-q;du.uVis.value*=1-sm(.45,1,q);
++   {const w=.055*Math.sin(now*5.2)*(1-sm(.85,1,fb))*(1-q);H.drop.scale.set(1+w+.95*q,1-w-.72*q,1+w+.95*q);H.drop.rotation.y=now*.6}}   // la surface oscille (une vraie goutte qui tombe vibre) et le reflet tourne : jamais figée
+   // impact
+   const uc=clamp((r-HERO_C[0])/(HERO_C[1]-HERO_C[0])),ud=ease(sm(HERO_D[0],HERO_D[1],r)),inC=r>=HERO_C[0];
+   const ax=HERO_MS*PUD.rx,az=HERO_MS*PUD.rz,st=clamp((r-HERO_C[0])/(.80-HERO_C[0]));   // st : temps de l'éclaboussure (impact → .80)
+-  heroSplash(H.splash,HERO_SPLASH&&inC&&st<1?st:-1);   // éclaboussure 3D retirée le 26/11/2026 (« pas naturelle », Adri) : la goutte tombe dans l'eau et ne laisse que les ondes ; HERO_SPLASH = true la rétablit
+-  {const gu=H.gMat.uniforms;gu.uRp.value=inC?lerp(.04,ax*1.15,ease(clamp((r-HERO_C[0])/.3))):0;gu.uRa.value=inC?(1-sm(.15,1,clamp((r-HERO_C[0])/.3)))*(L?.8:1):0}
++  heroSplash(H.splash,HERO_SPLASH&&inC&&st<1?st:-1);
++  heroBead(H.splash,inC?clamp((r-HERO_C[0]-.004)/.05):-1);   // éclaboussure 3D retirée le 26/11/2026 (« pas naturelle », Adri) : la goutte tombe dans l'eau et ne laisse que les ondes ; HERO_SPLASH = true la rétablit
++  {const gu=H.gMat.uniforms;gu.uRp.value=inC?lerp(.04,ax*1.15,ease(clamp((r-HERO_C[0])/.3))):0;gu.uRa.value=inC?(1-sm(.2,1,clamp((r-HERO_C[0])/.35)))*(L?.9:1.45):0}
+   {const gu=H.gMat.uniforms,w0=.9*ease(sm(HERO_C[0]+.01,HERO_C[1],r));gu.uK.value=sm(HERO_B[0],HERO_B[1]-.1,r);gu.uWet.value=sm(HERO_C[0],HERO_C[1],r);
+    gu.uWa.value.set(lerp(w0,ax,ud)*.985,lerp(w0,az,ud)*.985);
+    gu.uSpk.value=(L?.12:.22)*sm(.4,1,ud);gu.uSand.value.setHex(L?0xDCD3C4:0x13171E);gu.uDamp.value.setHex(L?0xA8A094:0x0C0F14);gu.uWater.value.setHex(L?0xA4B9C2:0x1B1E28);gu.uSky.value.setHex(L?0xD2DEE3:0x1E2130)}   /* nuit : reflet de ciel et point de lumière atténués (25/11/2026) : l'eau de la carte est sombre comme la flaque de l'étape 4 au raccord */   // teintes mesurées sur l'image de l'étape 4 (sable, rive mouillée, eau) : le passage 3 → 4 ne change plus de couleur   // nuit : eau sombre et sable bleu nuit, comme la flaque de l'étape 4

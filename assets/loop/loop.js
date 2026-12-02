@@ -972,7 +972,7 @@ function preSync(){
   preEl.style.transform=`matrix(${(X[0]-O[0])*f},${(X[1]-O[1])*f},${(Y[0]-O[0])*f},${(Y[1]-O[1])*f},${ox-12},${oy-50})`;
 }
 let lastSpx=-1e9;const DIAL={r:0,cx:0,cy:0};   // rayon et centre du cadran à l'écran (px CSS), pour caler la carte sur les lignes du verre
-const tiltS={x:0,y:0,vx:0,vy:0},scrS={x:0,v:0,p:0};let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
+const tiltS={x:0,y:0,vx:0,vy:0},scrS={x:0,v:0,p:0},_emA=new THREE.Vector3(),_emB=new THREE.Vector3();let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
 function updateCompass(p,dt){
   if(!THREE_OK)return;
   if(preT0===-1&&preEl)nRot=preAngle();   // l'aiguille 3D repart de l'angle où se trouvait l'aiguille HTML
@@ -1007,8 +1007,11 @@ function updateCompass(p,dt){
   if(needle.userData.sh){const r=-needle.rotation.z,ox=.026,oy=-.04;needle.userData.sh.position.x=ox*Math.cos(r)-oy*Math.sin(r);needle.userData.sh.position.y=ox*Math.sin(r)+oy*Math.cos(r)}   // l'ombre garde la direction de la lumière quand l'aiguille tourne
   drawReadout(((-nRot*180/Math.PI)%360+360)%360);   // lecture sans le léger tremblement de l'aiguille (sinon les chiffres clignotent)
   {const st=p>.989?0:p>.5?4:p<(LAY.sx>0&&!staticMode?.095:.07)?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
-  const zi=sm(.2,.30,p),ant=reduce||staticMode||p>=.5?0:.07*Math.sin(Math.PI*clamp((p-.172)/.04)),scl=p<.5?lerp(1,4.6,zi)*(1-ant):lerp(4.6,1,sm(.95,1,p));   /* 02 → 03 cinématique (01/12/2026) : anticipation, le compas recule de 7 % (p .172 → .212) comme on prend son élan, puis plonge */
-  const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):0)):0;
+  /* 05 → 01 « l'étoile du cap » (02/12/2026) : le compas ne ressort plus du verre (zoom arrière 4,6 → 1, centré, qui sautait à droite au rebouclage) ;
+     il naît de l'étoile vue du bivouac, à sa place exacte du premier écran (à droite sur la roche en grand écran), et grandit autour de son pivot (emS) */
+  const emS=p<.5?1:lerp(.04,1,1-Math.pow(1-sm(.962,.992,p),3));
+  const zi=sm(.2,.30,p),ant=reduce||staticMode||p>=.5?0:.07*Math.sin(Math.PI*clamp((p-.172)/.04)),scl=p<.5?lerp(1,4.6,zi)*(1-ant):(reduce||staticMode?1:emS);   /* 02 → 03 cinématique (01/12/2026) : anticipation, le compas recule de 7 % (p .172 → .212) comme on prend son élan, puis plonge */
+  const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):1)):0;   // fin de boucle : même pose que le premier écran (à droite, réduite de 14 %, de trois quarts), sinon le rebouclage à p = 0 la déplaçait d'un coup
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
   const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;{let xr=hk*1.07-hk2;if(LAY.sx&&!staticMode&&p<.5){const t=clamp((p-.04)/.085),b=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 01 → 02 cinématique (01/12/2026) : le compas part tôt (p .04), accélère doucement, traverse, dépasse un peu sa place et s'y stabilise (.125) ; il revient au centre avant le zoom comme avant */
       const u=clamp((p-.16)/.05),rc=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;   /* 02 → 03 cinématique (01/12/2026) : retour au centre p .16 → .21, départ doux, arrivée posée */
@@ -1019,7 +1022,7 @@ function updateCompass(p,dt){
   scenery.position.y=sceneryNear.position.y=sc.yD-FOOT;scenery.scale.setScalar(sc.s);
   // l'accueil se fond dans la carte : le sol et les rochers s'effacent d'abord, le massif se couche pour devenir le quadrillage de la carte (et prend sa teinte cuivre), l'aurore s'éteint en virant au cuivre
   const fG=p<.5?1-sm(.10,.24,p):sm(.96,1,p),fM=p<.5?1-sm(.20,.30,p):sm(.96,1,p),kf=p<.5?sm(.10,.28,p):0;
-  const phK=staticMode?0:(p<.5?1-sm(.18,.27,p):sm(.96,1,p)),gm=1-phK;
+  const phK=staticMode?0:(p<.5?1-sm(.18,.27,p):sm(.958,.985,p)),gm=1-phK;
   /* Le Cap → L'Atelier (30/11/2026) : atK = présence de l'établi (table, carte topographique, lampe). La photo du rocher bascule et s'efface pendant qu'il apparaît ;
      le compas quitte la roche, décrit un léger arc et se pose à plat sur la carte ; tout s'efface avant la plongée (p .19 → .235). Rien en vue statique. */
   const atIn=staticMode||p>=.5?0:(LAY.sx>0?sm(.05,.105,p):sm(.035,.095,p)),atK=atIn*(1-sm(.19,.235,p)),atL=staticMode||p>=.5?0:Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05));   // atL : levée du compas pendant sa traversée (0 posé → 1 au plus haut)   // photo minérale : visible sur le premier écran ET « S'équiper » (arrêt du menu à p = .155), elle s'efface juste avant la plongée vers la carte ; tant qu'elle est visible, les crêtes filaires restent retenues
@@ -1051,17 +1054,21 @@ function updateCompass(p,dt){
   /* Compas posé sur la roche de la photo (EVOL Compas, 23/11/2026, d'après l'image de référence) : tant que la photo est là (gnd), le compas
      est couché en arrière contre la pente (COMPASS_TILT), ne se balance plus (un objet posé ne flotte pas) et suit à peine la souris ;
      une ombre portée douce, plus dense au point de contact, le colle au décor. Tout revient à la pose de face avant la plongée (face → 0). */
-  const gnd=phK*(1-atIn)*face,idle=1-gnd,mk=1-.75*gnd,shK=gnd*(1-clamp(hkMove*4));   // shK : les ombres s'effacent dès que le compas quitte le rocher vers la gauche
+  const gnd=phK*(1-atIn)*face,idle=1-gnd,mk=1-.75*gnd,shK=gnd*(1-clamp(hkMove*4))*Math.pow(emS,4);   // fin de boucle : l'ombre ne vient qu'au moment où le compas se pose   // shK : les ombres s'effacent dès que le compas quitte le rocher vers la gauche
   group.rotation.set(-COMPASS_TILT*gnd-.42*atK*face,COMPASS_YAW*gnd-.08*atK*face,COMPASS_ROLL*gnd+.05*atK*face);   // sur la carte : couché sur la table photographiée presque à la verticale (≈ 24°), léger biais   // revue du 23/11/2026 : 7° de biais et 3° de roulis, un objet posé n'est jamais parfaitement de face
   if(dialMesh)dialMesh.material.color.setScalar(theme==='light'?1-.09*gnd:1);   // cadran ivoire un peu moins lumineux sur la roche (MeshBasic : non éclairé)
   stand.rotation.x=(-.1*idle+Math.sin(tNow*.8)*.03*sw*idle)*face+tiltS.y*.2*face*mk+eqRot.x;
   stand.rotation.y=(Math.sin(tNow*.55)*.1*sw*idle*(1-sm(.05,.2,pc)*.7)+tiltS.x*.32*mk+Math.sin(pc*11)*.14*idle-.42*hk*(1-.35*aimK)+.42*hk2)*face+eqRot.y;   // eqRot : pivot vers le poussoir actif de « S'équiper » ; -.42 rad : vue de trois quarts, cadran tourné vers le texte
   stand.rotation.z=reduce||staticMode?0:(-tiltS.x*.1*mk+clamp(scrS.v*.05,-.12,.12))*face;   // roulis : penche du côté du curseur ; en se déplaçant au défilement, le haut traîne un peu derrière (poids)
+  if(stand.userData.z0===undefined)stand.userData.z0=stand.position.z;stand.position.z=stand.userData.z0;   // x et y sont recalculés à chaque image, pas z : sans ça la correction ci-dessous s'accumulerait
+  if(emS<.999){   /* l'étoile devient le compas : il grandit autour du pivot de l'aiguille, qui reste sur l'étoile (= centre du cadran au premier écran) */
+    const s0=stand.scale.x;stand.scale.setScalar(hs);stand.updateMatrixWorld(true);needle.getWorldPosition(_emA);
+    stand.scale.setScalar(s0);stand.updateMatrixWorld(true);needle.getWorldPosition(_emB);stand.position.add(_emA.sub(_emB))}
   {const xs=LAY.sx?LAY.sx/(LAY.W||1)*vis*cam.aspect:0;   // grand écran : les cailloux restent posés au sol, mais ceux qui gêneraient le passage de la montre sont déplacés hors de son couloir (de x = 0 à x = xs)
    nearRocks.forEach((m,k)=>{const b=m.userData.b,a=xs&&m.userData.alt?m.userData.alt(xs):b;m.position.x=a[0];m.position.z=a[1]})}
   shadeDraw(shK);   // ombre du compas sur la roche de la photo (calque 2D en « produit », voir shadeDraw)
   // métamorphose : les aiguilles s'effacent, les données du cadran se dilatent en relief topographique
-  const nf=p<.5?1-sm(.29,.33,p):sm(.96,1,p),tf=p<.5?sm(.19,.26,p):1-sm(.96,1,p);
+  const nf=p<.5?1-sm(.29,.33,p):sm(.958,.982,p),tf=p<.5?sm(.19,.26,p):1-sm(.965,.995,p);   // fin de boucle : l'aiguille est nette avant de pivoter vers le nord (.974) ; la carte du parcours s'efface du verre pendant que le compas se pose
   const tw=transW(p),bk=needleBlink(tNow),no=nf*(1-tw*(1-bk));   // pendant la transition, l'aiguille reste visible et clignote : c'est elle qui fait le halo
   NDL.w=nf;   // la carte ne recopie l'aiguille du cadran que tant qu'elle est visible
   needle.traverse(m=>{if(m.material)m.material.opacity=no*(m.userData.k||1)});needle.visible=no>.01&&!preTraveling();needle.scale.setScalar(1+.4*(1-nf)+tw*.18*bk);   // elle grandit autour de son pivot, posé sur le départ de la trace : en grandissant, elle recouvre un peu plus la trace
@@ -1216,7 +1223,7 @@ function isoLines(x,W,H,peaks,levels,cell,alpha,rgb,lw){   // vraies courbes de 
   }
 }
 const SHOE=(()=>{
-  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},waterline(){return null},heroDrop(){},closeUp(){},toPath(){},sleep(){},dispose(){}};
+  if(!THREE_OK)return {ready:()=>false,ensure(){},update(){},resize(){},impactScreen(){},rippleScreen(){},pointer(){},cursor(){},calm(){},rainRipple(){},layoutZones(){},setQuality(){},backdrop(){},waterline(){return null},heroDrop(){},closeUp(){},toPath(){},release(){},sleep(){},dispose(){}};
   const cv=$('#shoeCanvas');
   const PAIR_Y=-.03,MIR_A=.62,ENTRY_H=9;const MIR_U={uMirT:{value:0},uMirC:{value:new THREE.Color(0x3E5566)},uMirK:{value:.35}};   /* reflet : temps (ondulation), teinte et part de teinte de l'eau (jour / nuit) */let entryK=1,entryPrev=1;let mirG=null,contactG=null,contacts=[];const mirMats=[];   // mirMats : matériaux du reflet (survol de « Le Randonneur » : reflet plus net)   // ENTRY_H : la paire part hors cadre (même sur téléphone), elle n'apparaît plus en fantôme pendant le passage 3 → 4
   let dayK=0,renderer,scene,cam,ray,gmat,pair,shoes=[],mirrors=[],pGeo,pPos,pSize,pAl,pMat,inv=[],hemiL,keyL,rimL,ok=false,failed=false;
@@ -1601,7 +1608,15 @@ const SHOE=(()=>{
      au passage vers le bivouac (xK 0 → 1) la flaque se calme (plus d'ondes ni de pluie), l'aiguille pivote lentement vers l'arrière gauche, puis son reflet
      s'allonge en un trait lumineux qui sort de l'eau et suit le sable jusqu'à l'horizon (même relief que le sol : GCOM). Le bivouac reprend ce trait (CAMP, chemin du cairn). */
   const NP0=[-1.35,1.05],NLEN=2.1,TRD=new THREE.Vector2(-.8,-1).normalize(),TH_E=Math.atan2(-TRD.x,-TRD.y),TH_0=TH_E-1.15,TRL=38;let xK=0,ndlMesh=null,ndlRing=null,trMesh=null;
+  /* « La boussole de fortune » (02/12/2026, demande d'Adri : à l'étape 4, la même aiguille que sur tout le parcours, intégrée au décor pour la narration).
+     En montagne, une aiguille aimantée posée sur l'eau flotte et indique le nord. Ici : la goutte qui portait l'aiguille tombe dans la flaque ; à l'impact,
+     l'aiguille signature (dropNeedle) en ressort, se couche sur l'eau (relK 0 → .2, petite onde à son contact), dérive jusqu'à sa place à l'avant gauche
+     en cherchant le nord (oscillation amortie), puis flotte au gré des ondes ; l'ancien reflet peint (ndlMesh) devient son miroitement dans l'eau et le cercle
+     fin, le ménisque autour d'elle. Au passage vers le bivouac, c'est elle qui tourne et dont la pointe lance le chemin lumineux (rotation inchangée).
+     relK suit le défilement (réversible) ; mouvement réduit et vue statique : posée d'emblée à sa place (relK = 1). */
+  let relK=1,relPrev=1,fN=null,fNi=null;const FN_S=2.3;   // longueur de l'aiguille flottante : pointe nord à FN_S × .5 du pivot
   function toPath(k){xK=clamp(k)}
+  function release(k){relK=clamp(k)}
   function buildPath(){
     const C=()=>new THREE.Color();
     const ng=new THREE.PlaneGeometry(1,1);ng.rotateX(-Math.PI/2);
@@ -1619,6 +1634,7 @@ const SHOE=(()=>{
     ndlMesh.scale.set(.95,1,NLEN);ndlMesh.position.set(NP0[0],.035,NP0[1]);ndlMesh.renderOrder=2;scene.add(ndlMesh);   /* 01/12/2026 : plus large (vue rasante : la largeur était écrasée en un trait) et franchement dans l'eau */
     ndlRing=new THREE.Mesh(new THREE.RingGeometry(.98,1.02,120),new THREE.MeshBasicMaterial({color:0xF3E9DA,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
     ndlRing.rotation.x=-Math.PI/2;ndlRing.position.set(NP0[0],.03,NP0[1]);ndlRing.scale.setScalar(NLEN*.5);ndlRing.renderOrder=2;scene.add(ndlRing);   // cercle fin autour du reflet de l'aiguille (comme une boussole posée sur l'eau)
+    fN=new THREE.Group();fNi=dropNeedle();fNi.children.forEach(m=>{m.renderOrder=3});fN.add(fNi);fN.visible=false;scene.add(fN);   // aiguille flottante (couchée : fNi.rotation.x = −π/2, nord vers −z local comme le reflet)
     const tg=new THREE.PlaneGeometry(1,1,1,220);
     trMesh=new THREE.Mesh(tg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uH:gmat.uniforms.uH,uAmp:gmat.uniforms.uAmp,uP0:{value:new THREE.Vector2()},uD:{value:TRD},uL:{value:TRL},uW:{value:.3},uLen:{value:0},uA:{value:0},uC:{value:C()},uGl:{value:1}},
       vertexShader:GCOM+'uniform vec2 uP0,uD;uniform float uL,uW;varying vec2 vU;varying float vS;void main(){float s=uv.y*uL;vec2 c=uP0+uD*s,q=c+vec2(-uD.y,uD.x)*position.x*uW*(1.+s*.02);float bank=smoothstep(.92,2.2,shoreD(c));float y=.05+bank*(uAmp*.42+.12);vU=uv;vS=s;gl_Position=projectionMatrix*viewMatrix*vec4(q.x,y,q.y,1.);}',
@@ -1635,10 +1651,19 @@ const SHOE=(()=>{
     if(reduce)th=lerp(TH_0,TH_E,ease(sm(.12,.5,k)));
     else{const s1=sm(.10,.40,k),sp=1-Math.pow(1-s1,3),tot=(TH_E-TH_0)+2*Math.PI*2,q=clamp((k-.36)/.16);
       th=TH_0+.07*Math.sin(tNow*.5)*(1-s1)+tot*sp+(q>0&&q<1?.35*Math.exp(-5*q)*Math.sin(q*Math.PI*5):0);nu.uSp.value=Math.sin(Math.PI*s1)}
-    ndlMesh.rotation.y=th;nu.uT.value=reduce?0:tNow;nu.uW.value=reduce?0:1-sm(0,.4,k);   // reflet troublé par l'eau, net quand la flaque se calme
-    nu.uA.value=sm(.06,.22,l)*entryK*(L?.9:.8)*(1+.25*sm(0,.3,k));
-    if(ndlRing){ndlRing.material.color.setHex(L?0x6B5646:0xF3E9DA);ndlRing.material.opacity=nu.uA.value*(L?.45:.5)*(1-sm(.46,.6,k))}   // le cercle reste pendant la rotation (repère), puis s'efface une fois l'aiguille fixée
-    tu.uP0.value.set(NP0[0]+TRD.x*NLEN*.42,NP0[1]+TRD.y*NLEN*.42);   // le trait part de la pointe nord
+    /* boussole de fortune : sortie de la goutte, bascule sur l'eau, dérive en cherchant le nord, flottaison */
+    const rk=relK,e1=ease(sm(0,.2,rk)),e2=ease(sm(.14,1,rk)),px=lerp(0,NP0[0],e2),pz=lerp(0,NP0[1],e2),wv=reduce?0:1-sm(0,.4,k);
+    const seek=reduce?0:1.9*Math.exp(-4.2*rk)*Math.cos(rk*11)*(1-sm(.8,1,rk));   // la boussole « cherche » : oscillations amorties autour de son cap
+    const head=lerp(0,th+seek,ease(sm(0,.24,rk)));   // dans la goutte elle faisait face à la caméra (cap 0) ; couchée, elle prend son cap
+    if(!reduce&&relPrev<.2&&rk>=.2)ripple(px,pz,.55);relPrev=rk;   // contact avec l'eau
+    const dz=reduce?sm(.5,.62,k):sm(.6,.74,k);   /* passage au bivouac : une fois le chemin lancé depuis sa pointe, l'aiguille se fond dans l'eau (s'enfonce, rétrécit, s'efface) ; le chemin continue sans elle, et la caméra rasante ne la survole plus */
+    if(fN){fN.visible=rk>.002&&dz<.99;fN.position.set(px,.035-.07*(1-e1)-.08*dz+(reduce?0:.012*Math.sin(tNow*1.35)*wv),pz);fN.rotation.set(reduce?0:.035*Math.sin(tNow*1.05)*wv,head,reduce?0:.03*Math.sin(tNow*.9+1)*wv,'YXZ');
+      fNi.rotation.x=lerp(0,-Math.PI/2,e1);fN.scale.setScalar(FN_S*lerp(.2,1,ease(sm(0,.28,rk)))*(1-.25*dz));needleTheme(fNi,L,1-dz);
+      fNi.children[0].material.color.multiplyScalar(.58);fNi.children.forEach(m=>{m.material.envMapIntensity*=.5})}   // la lumière dorée de la flaque (rimL) virait la laque au jaune : teinte et reflets atténués pour cette scène
+    ndlMesh.position.set(px,.03,pz);ndlMesh.rotation.y=head;ndlMesh.scale.set(1.15,1,FN_S*1.06);nu.uT.value=reduce?0:tNow;nu.uW.value=wv;   // miroitement : le reflet de l'aiguille, troublé par l'eau, net quand la flaque se calme
+    nu.uA.value=sm(.1,.4,rk)*(L?.34:.3)*(1+.25*sm(0,.3,k))*(1-dz);
+    if(ndlRing){ndlRing.position.set(px,.03,pz);ndlRing.material.color.setHex(L?0x6B5646:0xF3E9DA);ndlRing.material.opacity=sm(.2,.5,rk)*(L?.3:.28)*(1-sm(.46,.6,k))}   // ménisque autour de l'aiguille : reste pendant la rotation (repère), puis s'efface une fois l'aiguille fixée
+    tu.uP0.value.set(NP0[0]+TRD.x*FN_S*.5,NP0[1]+TRD.y*FN_S*.5);   // le trait part de la pointe nord de l'aiguille flottante
     const e=sm(reduce?.45:.52,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=(reduce?sm(.42,.5,k):sm(.5,.58,k))*(L?.9:1);trMesh.visible=k>(reduce?.42:.5);   // le trait part une fois l'aiguille stabilisée (fin de l'oscillation à k ≈ .52)
   }
   function rainRipple(){if(xK>.05)return;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.85;ripple(Math.cos(a)*RX*r,Math.sin(a)*RZ*r,.35)}
@@ -1800,7 +1825,7 @@ const SHOE=(()=>{
     if(!bdMesh){bdMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));bdMesh.renderOrder=2;scene.add(bdMesh)}
     const m=bdMesh.material;if(m.map)m.map.dispose();m.map=new THREE.CanvasTexture(c);m.needsUpdate=true;
     bdMesh.position.set(s.p[0],s.p[1],s.p[2]);bdMesh.quaternion.set(s.q[0],s.q[1],s.q[2],s.q[3]);bdMesh.scale.set(s.w,s.h,1);m.opacity=s.o==null?1:s.o}
-  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,horizon,heroDrop,closeUp,toPath,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
+  return {ready:()=>ok,ensure,update,resize,sleep(){if(ok)renderer.setSize(1,1,false)},impactScreen,rippleScreen,pointer,cursor,calm,rainRipple,layoutZones,setQuality,entry,backdrop,waterline,horizon,heroDrop,closeUp,toPath,release,dispose(){if(ok)try{renderer.forceContextLoss();renderer.dispose()}catch(e){}}};
 })();
 
 /* ---------- Bivouac 3D : feu de camp, montre GPS, carnet, tasse ---------- */
@@ -2116,14 +2141,14 @@ const CAMP=(()=>{
     [fSys,sSys,mSys].forEach(q=>q.m.uniforms.uScale.value=h*.9);
     cam.updateProjectionMatrix();
   }
-  function update(l,dt,still){
+  function update(l,dt,still,up){
     if(!ok)return;
-    const d=reduce||still?0:dt,t=tNow;
+    const d=reduce||still?0:dt,t=tNow;up=up||0;   // up (05 → 01, 02/12/2026) : on lève les yeux vers le ciel, le feu baisse
     stokeV+=(stokeT-stokeV)*(1-Math.exp(-dt*5));
     wind+=(((reduce?0:mx)*1.5)-wind)*(1-Math.exp(-dt*3));
     composeStep(l,still);steamK=reduce||still?1:sm(.3,.45,l);watchDraw(reduce||still?1:sm(.3,.5,l));   // vapeur de la tasse : une fois la caméra posée (marque la pause) ; montre : l'activité vient d'être mise en pause
     const b=cam.userData.b,e=reduce?1:ease(clamp(l*1.6));   // mouvement réduit : pas de travelling (cadrage final)
-    cam.position.set(lerp(b.x0,b.x1,e)+(reduce?0:mx)*.35,lerp(b.y0,b.y1,e)+(reduce?0:-my)*.12,lerp(b.z0,b.z1,e));cam.lookAt(b.tx,b.ty,0);
+    cam.position.set(lerp(b.x0,b.x1,e)+(reduce?0:mx)*.35,lerp(b.y0,b.y1,e)+(reduce?0:-my)*.12-.3*up,lerp(b.z0,b.z1,e));cam.lookAt(b.tx,b.ty+1.6*up,0);
     light.intensity=reduce?2.6:2.3+.7*Math.sin(t*23)+.5*Math.sin(t*37+1.3)+.3*Math.sin(t*61)+1.4*stokeV;
     light.position.set(Math.sin(t*5)*.06,.65+.05*Math.sin(t*11),Math.cos(t*4)*.06);
     if(bloom)bloom.material.opacity=reduce?.5:.42+.1*Math.sin(t*9)+.06*Math.sin(t*23)+.28*stokeV;
@@ -2144,6 +2169,7 @@ const CAMP=(()=>{
       groundM.color.set(0x4A5466).lerp(_ca.set(0xE8E8E8),D);   // nuit : boue bleutée sombre ; jour : sable clair, comme Persévérer
       flames.forEach(f=>{f.visible=N>.03;f.material.uniforms.uS.value*=N});
     }
+    if(up>0){const k=1-.45*up;light.intensity*=k;if(bloom)bloom.material.opacity*=k;ember.material.opacity*=k;sky4.style.setProperty('--fire',((.5+.25*stokeV)*fireK*k).toFixed(3))}   // le campement s'endort : le feu baisse sans s'éteindre
     renderer.render(scene,cam);
   }
   function stoke(on){stokeT=on?1:0}
@@ -2425,11 +2451,23 @@ const BEZ_POSE=(()=>{const X1=.22,Y1=1,X2=.36,Y2=1,cx=3*X1,bx=3*(X2-X1)-cx,ax=1-
   return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<6;i++){const f=((ax*t+bx)*t+cx)*t-x,dv=(3*ax*t+2*bx)*t+cx;if(Math.abs(dv)<1e-6)break;t-=f/dv}return((ay*t+by)*t+cy)*t}})();
 function updateBivouac(p){
   const o=trap(p,.825,.85,.93,.955);   /* 04 → 05 (01/12/2026) : la carte n'arrive qu'une fois le campement cadré, et se pose : 28 px, courbe (.22, 1, .36, 1), sans rebond */
-  bivtext.style.setProperty('--bv-y',staticMode||reduce||p>.9?'0px':((1-BEZ_POSE(sm(.825,.85,p)))*28).toFixed(1)+'px');
+  const mv=!staticMode&&!reduce;
+  bivtext.style.setProperty('--bv-y',!mv?'0px':p>.9?(-sm(.93,.955,p)*24).toFixed(1)+'px':((1-BEZ_POSE(sm(.825,.85,p)))*28).toFixed(1)+'px');   // 05 → 01 : la carte monte en s'effaçant, le regard suit vers le ciel
   bivtext.style.opacity=o;bivtext.style.visibility=o<.02?'hidden':'visible';bivtext.style.pointerEvents=o<.3?'none':'auto';
-  const ro=trap(p,.895,.92,.955,.975);
+  const ro=trap(p,.895,.92,.94,.955);   // le bouton laisse la place à l'étoile (était .955 → .975)
   restartBtn.style.opacity=ro;restartBtn.style.visibility=ro<.02?'hidden':'visible';
+  const up=mv?ease(sm(.928,.968,p)):0;
   stars.style.opacity=trap(p,.79,.83,.95,.975);
+  stars.style.transform=   /* le ciel descend : on lève les yeux */up>0?`translateY(${(up*14).toFixed(2)}vh)`:'';
+  return up;
+}
+/* 05 → 01 « l'étoile du cap » (02/12/2026) : phrase du passage, entre le ciel du bivouac et le retour du titre (.945 → .972) */
+const lmsgEl=$('#lmsg');let lmsgK=-1;
+function updateLoopMsg(p){
+  if(!lmsgEl)return;
+  const li=sm(.945,.955,p),lo=sm(.966,.973,p),k=staticMode?1:+(li*(1-lo)).toFixed(3);
+  lmsgEl.style.setProperty('--lq-y',staticMode||reduce?'0px':((1-li)*14-lo*22).toFixed(1)+'px');
+  if(k!==lmsgK){lmsgK=k;lmsgEl.style.setProperty('--lq-k',String(k));lmsgEl.classList.toggle('on',k>.02)}
 }
 /* Contact : e-mail, LinkedIn, rendez-vous, formulaire ; le feu réagit au survol */
 const CONTACT={email:'adrien.neyron@gmail.com',linkedin:'https://www.linkedin.com/in/adrienneyron/',github:'https://github.com/adrien-neyron',rdv:''};   // e-mail, LinkedIn et GitHub repris du site en ligne ; lien d'agenda à renseigner
@@ -2504,30 +2542,46 @@ function drawNeedleHalo(Hw,W,H,q,cx,cy,t){   // le halo naît de l'aiguille : cu
   wctx.lineWidth=(1.5+2.5*(1-ph))*q;wctx.strokeStyle=`rgba(230,244,241,${al*.45})`;wctx.beginPath();wctx.arc(cx,cy,rr,0,6.2832);wctx.stroke();
   wctx.globalCompositeOperation='source-over';
 }
+/* 05 → 01 « l'étoile du cap » (02/12/2026). Au bivouac on lève les yeux : une étoile s'allume, exactement là où sera le centre du cadran au premier écran.
+   Puis ses quatre rayons tournent de 45° et s'allongent jusqu'au bord du cadran qui grandit autour d'elle : ils deviennent N, E, S, O ; le cœur devient le pivot de l'aiguille.
+   a : apparition (.943 → .958), e : métamorphose (.962 → .99), f : extinction (.978 → .992). Mouvement réduit : l'étoile apparaît et s'efface, sans scintiller ni tourner. */
+function drawCapStar(p,q,cx,cy,t){
+  const a=sm(.943,.958,p),e=reduce?0:sm(.962,.99,p),f=1-sm(.978,.992,p),k=a*f;if(k<=.003)return;
+  const L=theme==='light',tw=reduce||paused?0:.5+.5*Math.sin(t*2.3)*Math.sin(t*.9+1),
+    rFin=(DIAL.r>5?DIAL.r:120)*q,len=lerp(30*q,rFin*.92,1-Math.pow(1-e,2)),rot=Math.PI/4*(1-e),
+    ra=k*(1-sm(.55,1,e)),c1=L?'158,66,32':'255,246,232',c2=L?'232,168,56':'238,143,94';   // jour : encre cuivre sur halo doré ; nuit : blanc chaud sur halo cuivre
+  wctx.save();wctx.globalCompositeOperation=L?'source-over':'lighter';
+  const R=(34+14*tw)*q*(1-.55*e),g=wctx.createRadialGradient(cx,cy,0,cx,cy,R);   // halo
+  g.addColorStop(0,`rgba(${c1},${(.85*k).toFixed(3)})`);g.addColorStop(.18,`rgba(${c2},${(.45*k).toFixed(3)})`);g.addColorStop(1,`rgba(${c2},0)`);
+  wctx.fillStyle=g;wctx.beginPath();wctx.arc(cx,cy,R,0,6.2832);wctx.fill();
+  const ray=(ang,l,w,al)=>{if(al<=.003)return;const dx=Math.sin(ang),dy=-Math.cos(ang),gr=wctx.createLinearGradient(cx,cy,cx+dx*l,cy+dy*l);   // rayon effilé, du cœur à la pointe
+    gr.addColorStop(0,`rgba(${c1},${al.toFixed(3)})`);gr.addColorStop(1,`rgba(${c2},0)`);wctx.fillStyle=gr;wctx.beginPath();
+    wctx.moveTo(cx-dy*w,cy+dx*w);wctx.lineTo(cx+dx*l,cy+dy*l);wctx.lineTo(cx+dy*w,cy-dx*w);wctx.closePath();wctx.fill()};
+  for(let i=0;i<4;i++){const ang=rot+i*Math.PI/2;ray(ang,len*(1+.12*tw*(1-e)),(1.6+.8*e)*q,ra);ray(ang+Math.PI/4,len*.42,1.1*q,ra*.6*(1-e))}   // quatre grands rayons (futurs N E S O) et quatre petits
+  wctx.fillStyle=`rgba(${c1},${(k*(1-.6*e)).toFixed(3)})`;wctx.beginPath();wctx.arc(cx,cy,(2.4+.8*tw)*q,0,6.2832);wctx.fill();   // cœur : devient le pivot de l'aiguille
+  wctx.restore();
+}
 function drawWarp(p){
-  const wEnd=p>.9?sm(.92,.99,p):0,wHalo=transW(p),w=Math.max(wEnd,wHalo);   // fin de boucle : étoiles ; plongée dans le verre : seulement le halo de l'aiguille
+  const wEnd=p>.94&&p<.999?1:0,wHalo=transW(p),w=Math.max(wEnd,wHalo);   // fin de boucle : l'étoile du cap et l'onde du cap retrouvé ; plongée dans le verre : seulement le halo de l'aiguille
   if(w<=.001){if(warpOn){wctx.clearRect(0,0,warpCv.width,warpCv.height);warpOn=false}return}
   warpOn=true;
   const W=warpCv.width,H=warpCv.height,q=W/innerWidth,cx=(DIAL.r>5?DIAL.cx:(LAY.cx||innerWidth/2))*q,cy=(DIAL.r>5?DIAL.cy:(LAY.cy||innerHeight/2))*q,R=Math.hypot(W,H)*.6   /* le halo suit le centre réel du cadran, qui se déplace en grand écran */,t=paused?0:tNow;
   wctx.clearRect(0,0,W,H);
   if(wHalo>.001)drawNeedleHalo(wHalo,W,H,q,cx,cy,t);
   if(wEnd<=.001)return;
-  wctx.globalCompositeOperation='lighter';wctx.lineCap='round';
-  // plus de traînées d'étoiles : elles faisaient l'effet d'une tempête de neige 
-  // plus de halo de fin (faisceau cuivre et éclat supprimés)
-  wctx.globalCompositeOperation='source-over';
+  drawCapStar(p,q,cx,cy,t);
   {const lk=reduce?0:sm(.988,.998,p);if(lk>0&&lk<1){const R0=(DIAL.r>5?DIAL.r:120)*q;wctx.lineWidth=(.6+2.4*(1-lk))*q;wctx.strokeStyle=`rgba(${theme==='light'?'201,96,47':'238,143,94'},${(.85*(1-lk)).toFixed(3)})`;wctx.beginPath();wctx.arc(cx,cy,R0*(.35+1.25*lk),0,6.2832);wctx.stroke()}}   /* cap retrouvé : une onde cuivre part du centre du cadran au moment où l'aiguille se cale sur le nord */
 }
 function restartAdventure(){
   if(staticMode){lap++;setLap();staticGo('s1');return}
-  restartBtn.blur();cinematicTo(1,2400,'in');
+  restartBtn.blur();cinematicTo(1,3200);   // 05 → 01 : accéléré puis posé (était 2,4 s en accélération seule, l'étoile et le compas passaient en un éclair)
 }
 restartBtn.addEventListener('click',restartAdventure);
 
 /* ---------- Boucle : rendu ---------- */
 const NAMES=['Le cap','L\'atelier','Les réalisations','Le parcours','La prochaine cordée'];   // annonces « Scène n sur 5 » : mêmes noms que le menu (découpage du 19/11/2026)
 let curName=-1,sceneSay='';   // sceneSay : annonce de scène à joindre à celle de l'étape (en entrant sur la carte, l'une n'écrase pas l'autre)
-function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.95?4:0}
+function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
 /* Deux palettes pour la barre de progression : la boucle (cuivre, la teinte de la marque) et la trace de la carte (blanc givre et émeraude, comme la trace) ; elle passe de l'une à l'autre en fondu quand la carte apparaît et disparaît */
 const RT_A={d:[240,162,122],l:[183,154,138],g:[226,109,59],a:[247,176,138],h:[255,226,204]},RT_B={d:[242,251,248],l:[169,189,196],g:[0,245,160],a:[242,251,248],h:[0,245,160]};
 const RT_BL={d:[47,72,86],l:[112,126,132],g:[47,72,86],a:[47,72,86],h:[255,255,255]};   // de jour, la carte est claire : le givre et l'émeraude y disparaissaient (repère 03 illisible, 19/11/2026) ; ardoise foncée à la place
@@ -2655,7 +2709,8 @@ const EVAP=(()=>{
 })();
 function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
-  setVisible(S[0],crisp(Math.max(trap(p,-1,0,.24,.30),trap(p,.95,1,2,3))));
+  setVisible(S[0],p>.9?sm(.94,.95,p):crisp(trap(p,-1,0,.24,.30)));   /* 05 → 01 (02/12/2026) : le premier écran est posé tôt SOUS le bivouac (z 3), invisible : le compas y est déjà calé et l'étoile connaît le centre du cadran ; ses textes ont leur propre fondu (head1, --lq) */
+  S[0].inert=!staticMode&&p>.9&&p<.976;   // tant qu'il est caché sous le bivouac, rien du premier écran n'entre dans l'ordre de tabulation
   {const fit=DIAL.r>5?sm(150,210,DIAL.r):0,dk=+(staticMode||!dmsgEl?0:trap(p,.212,.226,.244,.254)*fit*(1-sm(.03,.25,+head2.style.opacity||0))).toFixed(3);   /* plongée : phrase posée DANS le verre (30/11/2026) : entre le N et l'aiguille, à la taille du cadran, seulement quand le verre est assez grand pour la contenir */
    if(dk!==dmsgK){dmsgK=dk;root.style.setProperty('--dm-k',String(dk));dmsgEl.classList.toggle('on',dk>.02)}
    if(dk>.02){const key=Math.round(DIAL.cx)+'|'+Math.round(DIAL.cy)+'|'+Math.round(DIAL.r);if(key!==dmsgPos){dmsgPos=key;const st=dmsgEl.style;st.setProperty('--dmx',Math.round(DIAL.cx)+'px');st.setProperty('--dmy',Math.round(DIAL.cy-DIAL.r*.4)+'px');st.setProperty('--dmr',Math.round(DIAL.r)+'px')}}}
@@ -2702,12 +2757,12 @@ function draw(p,dt){
      se jouaient ensemble : la chaussure passait derrière le voile clair du texte et paraissait fantôme ; la flaque restait seule et vide vers .53. Le message entre par le bas et sort par le haut (--xq-y). */
   {const xi=sm(.524,.534,p),xo=sm(.548,.556,p),xq=staticMode?1:xi*(1-xo),xqk=+xq.toFixed(3);S[2].style.setProperty('--xq-y',staticMode||reduce?'0px':((1-xi)*14-xo*22).toFixed(1)+'px');
    if(xqk!==xmsgK){xmsgK=xqk;S[2].style.setProperty('--xq-k',String(xqk));xmsgEl.classList.toggle('on',xqk>.02)}}
-  {const o4=staticMode?crisp(trap(p,.78,.82,.97,.985)):reduce?(p>=.80?1:0)*(1-sm(.97,.985,p)):crisp(trap(p,.785,.81,.97,.985));   /* mouvement réduit (01/12/2026) : bascule nette à p .80, adoucie par un fondu CSS de 300 ms (body.rm-x) */
+  {const o4=staticMode?crisp(trap(p,.78,.82,.97,.985)):reduce?(p>=.80?1:0)*(1-sm(.962,.978,p)):crisp(trap(p,.785,.81,.962,.978));   /* 05 → 01 : le bivouac s'efface pendant que l'étoile devient le compas (était .97 → .985) */   /* mouvement réduit (01/12/2026) : bascule nette à p .80, adoucie par un fondu CSS de 300 ms (body.rm-x) */
   {const a=p>=.83&&p<.95;if(a&&!bivArr&&lastP45<.83&&p-lastP45<.05)watchBeep();bivArr=a;lastP45=p}setVisible(S[3],o4);const hk=+o4.toFixed(2);if(hk!==hdrK){hdrK=hk;root.style.setProperty('--hdr-k',String(hk))}}   // halo du menu : se fond dans le ciel du bivouac pendant cette scène (voir --hdr-halo)
   veilSet(p);
   // s1
   const split=LAY.sx>0&&!staticMode;CS=split?.17:.07;CST=split?.012:STEP;CSP=split?.12:.07;CEND=split?[.26,.29]:[.24,.28];CREV=split?[.20,.225]:[.19,.22];   // grand écran : accueil = texte à gauche, montre à droite
-  document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=split?(p<.5?1-sm(.05,.095,p):0):Math.max(1-sm(.04,.075,p),sm(.96,1,p));
+  document.documentElement.classList.toggle('hero-split',split);head1.style.opacity=p>=.5?sm(.976,.992,p):split?1-sm(.05,.095,p):1-sm(.04,.075,p);   /* 05 → 01 (02/12/2026) : le titre revient en grand écran aussi (il restait à 0 et réapparaissait d'un coup au rebouclage), après la phrase du passage ; ses mots montent un à un (twStep) */
   head2.style.opacity=split?trap(p,.09,.125,.178,.205):trap(p,.075,.105,.24,.28);   /* 02 → 03 cinématique (01/12/2026) : fondu sur 2,7 % du défilement (était .19 → .20, une coupe) */
   /* 01 → 02 « l'aiguille donne le cap » (30/11/2026) : --pan (0 premier écran → 1 L'atelier) fait glisser l'accroche vers la gauche et dériver la photo,
      --pin fait entrer L'atelier par la droite, élément par élément (CSS, fin de loop.source.css). Suit le défilement, réversible ; rien sous mouvement réduit ni en vue statique. */
@@ -2746,16 +2801,16 @@ function draw(p,dt){
   if(S[1].style.visibility==='visible'){PARC.ensure();PARC.update(clamp((p-.30)/.19),dt,1-sm(.31,.38,p),clamp((p-.478)/.062),p<.478?sm(.42,.47,p):0)}   // dernier argument : bruine qui commence bien avant le dernier cairn (19/11/2026)
   // s3
   if(S[2].style.visibility==='visible'&&!staticMode&&PARC.steleShot){const sh=PARC.steleShot();if(sh&&sh.key!==shoeBd){shoeBd=sh.key;SHOE.backdrop(sh.c,sh.s)}}   // étape 4 : la stèle floue reste en fond (même image que la fin de la goutte héroïne)
-  if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);S[2].style.setProperty('--x4o',(staticMode||reduce?0:sm(.735,.765,p)).toFixed(3));SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.548,.577,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
+  if(S[2].style.visibility==='visible'){{const L=DRP&&PARC.heroLink?PARC.heroLink():null;if(L)hLink=L;const H=DRP&&p<.535?hLink:null,hy=H?H.d[1]*(1-Math.pow(clamp((p-.5062)/.0193),1.15)):-1;SHOE.heroDrop(H,hy);SHOE.release(DRP?sm(.5245,.556,p):1);SHOE.closeUp(DRP?ease(sm(.5062,.522,p)):1,H,hy)}x45=staticMode||reduce?0:sm(.735,.79,p);S[2].style.setProperty('--x4o',(staticMode||reduce?0:sm(.735,.765,p)).toFixed(3));SHOE.toPath(x45);SHOE.entry(staticMode||reduce?1:sm(.548,.577,p));drawPuddle(clamp((p-.55)/.24),dt)}   // la basket descend dans le cadre à la fin du zoom arrière
   // s4
-  if(S[3].style.visibility==='visible'){updateBivouac(p);CAMP.ensure();CAMP.update(clamp((p-.78)/.14),dt)}
+  if(S[3].style.visibility==='visible'){const up=updateBivouac(p);CAMP.ensure();CAMP.update(clamp((p-.78)/.14),dt,false,up)}
+  updateLoopMsg(p);
   EVAP.step(p,dt);
   drawWarp(p);
   announce(sceneIndex(p));
   const intro=p<.25;document.body.classList.toggle('intro',intro);
-  hint.textContent=p>.989?'Cap retrouvé · la boucle se referme':p>.97?'Retour au cap de départ':'';
-  hint.style.opacity=p>.97?1:0;
-  const ctaOn=p<(split?.085:.05);cta.style.opacity=ctaOn?1:0;cta.style.visibility=ctaOn?'visible':'hidden';
+  hint.textContent='';hint.style.opacity=0;   // 05 → 01 : « Retour au cap de départ » / « Cap retrouvé » remplacés par la phrase du passage (#lmsg), qui ne disparaît plus d'un coup au rebouclage
+  const ctaOn=p<(split?.085:.05)||p>.988;   // fin de boucle : l'action principale revient avec le titre, pour que p = 1 et p = 0 soient la même imagecta.style.opacity=ctaOn?1:0;cta.style.visibility=ctaOn?'visible':'hidden';
 }
 
 /* ---------- Mode statique ---------- */

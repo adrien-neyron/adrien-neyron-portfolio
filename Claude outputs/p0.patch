@@ -1,0 +1,65 @@
+--- a/assets/loop/loop.source.css
++++ b/assets/loop/loop.source.css
+@@ -14,8 +14,8 @@
+ :root,:root[data-theme="dark"]{--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}
+ @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}}
+ :root[data-theme="light"]{--brand:#27465C;--brand-hover:#16303F;--brand-fill:#F2EEE6;--brand-halo:rgba(252,247,238,.9);--sep:#27465C;--underline:#27465C;--focus:#1B1712;--ft:235,195,156;--needle-1:#C9602F;--needle-2:#9E4220;--needle-3:#34496A;--needle-4:#1C2B45;--needle-pivot:#B07A4A;--muted:#435862}
+-:root,:root[data-theme="dark"]{--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
+-:root[data-theme="light"]{--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#70200F;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
++:root,:root[data-theme="dark"]{--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-sky:#30344A;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
++:root[data-theme="light"]{--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#70200F;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-sky:#D2DEE3;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
+ /* (ci-dessus) Bouton principal (CTA) et voile de profondeur de l'accueil : rôles propres, même cuivre profond dans les deux thèmes (le bouton est opaque) */
+ /* Halo du menu (Étapes | Projets | Outils) : il doit se fondre dans ce qui est derrière l'en-tête. Partout c'est --bg, sauf au bivouac où le haut de l'écran est le ciel (--sky4-top) alors que --bg y passe au sable : sans ça, le halo dessinait un contour beige autour des lettres sur le ciel bleu (jour). --hdr-k = opacité de la scène du bivouac, posée par loop.js. */
+ header.top{--hdr-halo:color-mix(in srgb,var(--sky4-top) calc(var(--hdr-k,0) * 100%),var(--bg))}
+@@ -403,6 +403,8 @@
+    Mouvement réduit : brume et grain fixes, pas de bruine. Vue statique : rien. */
+ .veil{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:var(--veil-k,0);--veil-c:color-mix(in srgb,var(--veil-pud) calc(var(--veil-t,0)*100%),var(--veil-map));background:linear-gradient(180deg,color-mix(in srgb,var(--veil-c) 22%,transparent),color-mix(in srgb,var(--veil-c) 5%,transparent) 42%,color-mix(in srgb,var(--veil-c) 32%,transparent))}
+ .veil i{position:absolute;inset:0;overflow:hidden;opacity:var(--veil-dz,1);-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 22%,#000 40%);mask-image:linear-gradient(180deg,transparent 0,transparent 22%,#000 40%)}   /* la bruine s'efface sous le menu et le titre de la scène */
++/* Ciel de l'étape 4 amené en douceur (P0 transition, 26/11/2026) : un dégradé du ciel de la flaque (--veil-sky, mesuré sur l'image de l'étape 4) monte pendant toute la chute (--veil-sk), pour que le raccord de l'étape 4 ne change plus de luminosité d'un coup et que la goutte ait un horizon */
++.veil::before{content:"";position:absolute;inset:0;opacity:var(--veil-sk,0);background:linear-gradient(180deg,var(--veil-sky) 0,color-mix(in srgb,var(--veil-sky) 88%,transparent) 26%,color-mix(in srgb,var(--veil-sky) 55%,transparent) 42%,transparent 54%)}
+ .veil i::before,.veil::after{content:"";position:absolute;-webkit-mask-repeat:repeat;mask-repeat:repeat;will-change:transform}
+ .veil i::before{inset:-256px 0 0 0;background:var(--veil-ink);-webkit-mask-image:var(--veil-rain);mask-image:var(--veil-rain);-webkit-mask-size:256px 256px;mask-size:256px 256px;opacity:.5;animation:veilRain .5s linear infinite}
+ .veil::after{inset:-128px 0 0 -128px;background:var(--veil-grainc);-webkit-mask-image:var(--veil-grain);mask-image:var(--veil-grain);-webkit-mask-size:128px 128px;mask-size:128px 128px;opacity:.16;animation:veilGrain .32s steps(1) infinite}
+@@ -1458,8 +1460,8 @@
+ 
+ /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
+    La garde « fantôme » le rend inert sous 35 % d'opacité. */
+-#s2.hero .pl-dock,#s2.hero .head{opacity:0!important;visibility:hidden;transition:opacity .3s ease,visibility .3s}   /* titre de scène et compteur aussi : la cinématique se joue sans texte */
+-@media (prefers-reduced-motion:reduce){#s2.hero .pl-dock,#s2.hero .head{transition:none}}
++#s2.hero .pl-dock,#s2.hero .head,#s2.hhd .head{opacity:0!important;visibility:hidden;transition:opacity .3s ease,visibility .3s}   /* titre de scène et compteur aussi : la cinématique se joue sans texte */
++@media (prefers-reduced-motion:reduce){#s2.hero .pl-dock,#s2.hero .head,#s2.hhd .head{transition:none}}
+ 
+ 
+ /* ===== Deux niveaux de navigation (19/11/2026, proposition d'Adri) =====
+--- a/assets/loop/loop.js
++++ b/assets/loop/loop.js
+@@ -600,7 +600,7 @@
+ const FOOT=4.23,PITCH=3.1*Math.PI/180,MNX=110,MNZ=64,MU0=1.35;
+ const lensEl=document.getElementById('lens');let lensK=-1;
+ /* voile de pluie (.veil, loop.source.css) : motifs de bruine et de grain dessinés une fois au canvas (masques, la couleur vient des jetons) ; opacité et teinte suivent le défilement */
+-let veilK=-1,veilT=-1;
++let veilK=-1,veilT=-1,veilSk=-1;
+ function veilInit(){
+   try{const r=document.createElement('canvas');r.width=r.height=256;const x=r.getContext('2d');x.lineCap='round';
+     for(let i=0;i<46;i++){const px=Math.random()*256,py=Math.random()*256,l=24;x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;   // bruine homogène : même longueur, même épaisseur, même opacité
+@@ -612,6 +612,7 @@
+   if(veilK<0)veilInit();
+   const k=staticMode?0:Math.max(.4*sm(.43,.478,p),sm(.478,.486,p))*(1-sm(.555,.59,p)),t=sm(.51,.545,p);   // bruine avant le dernier cairn, pleine sous l'averse et pendant la goutte, puis s'efface quand l'étape 4 est posée ; teinte : carte → flaque entre l'impact et le raccord
+   {const r=(p-.478)/.062,dz=r<.6?1-sm(.08,.18,r):sm(.6,.64,r),d=+dz.toFixed(2);if(d!==veilSet.dz){veilSet.dz=d;root.style.setProperty('--veil-dz',String(d))}}   // .6 = impact (HERO_C) : la bruine du voile suit le ralenti de la pluie 3D (heroTS)
++  const sk=staticMode?0:+sm(.50,.5338,p).toFixed(3);if(sk!==veilSk){veilSk=sk;root.style.setProperty('--veil-sk',String(sk))}   // ciel de la flaque : monte du premier signe de la chute jusqu'au raccord (P0, 26/11/2026)
+   const kk=+k.toFixed(3),tt=+t.toFixed(3);if(kk!==veilK){veilK=kk;root.style.setProperty('--veil-k',String(kk))}if(tt!==veilT){veilT=tt;root.style.setProperty('--veil-t',String(tt))}}
+ const hphotoEl=document.getElementById('hphoto');let hphotoK=-1,hphotoR=-1;
+ /* Ombre du compas sur la roche (23/11/2026, demande d'Adri : « l'ombre doit être très travaillée, réaliste ; si elle quitte la roche, l'effet disparaît »).
+@@ -3966,10 +3967,10 @@
+   if(rainR>0&&!reduce&&!staticMode){   // pluie sur le dernier cairn : zoom avant sur la stèle mouillée, puis zoom arrière très haut, la flaque apparaît en fondu (draw)
+     const end=blocks.find(x=>x.t>=1);
+     if(end){const zo=0;   // plus de recul vers le haut : la séquence se termine sur le cadrage exact de l'étape 4 (raccord, heroStep)
+-      heroW=heroStep(rainR,end,v1,v2);document.getElementById('s2').classList.toggle('hero',rainR>HERO_A[0]);   // pendant la séquence : fiche et lien du bas masqués (cinématique sans interface)
++      heroW=heroStep(rainR,end,v1,v2);document.getElementById('s2').classList.toggle('hero',rainR>HERO_A[0]);document.getElementById('s2').classList.toggle('hhd',rainR>HERO_A[0]-.08);   // pendant la séquence : fiche et lien du bas masqués (cinématique sans interface)
+       let ex=v1.x-end.pos.x,ez=v1.z-end.pos.z;const el=Math.hypot(ex,ez)||1;ex/=el;ez/=el;   // on garde l'axe de vue
+       if(zo>0){v3.set(end.pos.x+ex*34,end.base+175,end.pos.z+ez*34);v1.lerp(v3,zo);v3.set(end.pos.x,end.base+2.5,end.pos.z);v2.lerp(v3,zo)}}}
+-  else{heroW=0;heroHide();document.getElementById('s2').classList.remove('hero')}
++  else{heroW=0;heroHide();document.getElementById('s2').classList.remove('hero');document.getElementById('s2').classList.remove('hhd')}
+   {const u=mat.uniforms,fk=blk&&STOPS[aw].proj?mw:0;if(blk)u.uF.value.set(blk.pos.x,blk.pos.z);u.uFk.value+=(fk-u.uFk.value)*(snap?1:1-Math.exp(-dt*4))}   // relief de l'étape : s'allume à l'arrêt, s'éteint en repartant   // téléphone : à l'arrêt, la caméra vise exactement le bloc (centré, jamais rogné sur le côté)
+   const k=snap||heroW>.02?1:1-Math.exp(-dt*9);   // pendant la goutte héroïne, la caméra colle au cadrage (le défilement est déjà lissé)   // caméra réactive : elle rejoint le cadrage de l'étape en ≈ 0,1 s
+   if(intro>.001){

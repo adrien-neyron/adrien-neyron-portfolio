@@ -1,0 +1,21 @@
+--- a/assets/loop/loop.js
++++ b/assets/loop/loop.js
+@@ -2487,14 +2487,14 @@
+      const wl=sm(.521,.525,p),fk=sm(.525,.535,p),e=fk<.5?2*fk*fk:1-2*(1-fk)*(1-fk),th=180*e,back=th>90;
+      const cut=(vh+60)+(H-(vh+60))*wl;   // bord bas du masque : du bas de l'écran (rien de masqué) à la ligne d'eau
+      const u=back?clamp((th-90)/90):0,sc=1+(clamp(W.d*1.1/Math.max(1,H),.12,1)-1)*u;   // revers : l'image entière (ciel, pluie, cairn) se tasse vers la ligne d'eau pour tenir dans la profondeur de la flaque
+-     const er=back?sm(.531,.535,p):0,rx=(1-er)*innerWidth*3+er*W.w*.64,ry=(1-er)*vh*3+er*H*2.2;   // et se resserre dans l'ovale (masque en coordonnées de la carte, avant le tassement)
++     const er=sm(.526,.535,p),rx=(1-er)*innerWidth*3+er*W.w*.64,ry=(1-er)*vh*3+er*H*2.2;   // et se resserre dans l'ovale (masque en coordonnées de la carte, avant le tassement)
+      const op=back?(1-.35*sm(.531,.535,p))*(1-sm(.538,.548,p)):1;   // le reflet se pose à 65 %, tient jusqu'à l'arrivée de la basket puis se fond dans l'eau 3D
+      const gl=Math.max(0,1-Math.abs(th-90)/38)*(1-sm(.536,.542,p))+.55*wl*(1-fk);   // trait de surface : à la montée de l'eau, culmine quand la carte est sur la tranche
+-     key=[H|0,cut|0,th.toFixed(1),sc.toFixed(3),rx|0,ry|0,op.toFixed(3),gl.toFixed(2)].join();
++     key=[H|0,cut|0,th.toFixed(1),sc.toFixed(3),rx|0,ry|0,op.toFixed(3),gl.toFixed(2),e.toFixed(2)].join();
+      if(key!==flipKey){flipKey=key;const st=S[1].style;
+        st.zIndex='3';st.transformOrigin=`50% ${H.toFixed(1)}px`;st.transform=th>.05?`perspective(${Math.round(vh*1.5)}px) rotateX(${th.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`:'';
+-       const m=`linear-gradient(to bottom,#000 ${(cut-28).toFixed(1)}px,transparent ${cut.toFixed(1)}px),radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${W.x.toFixed(1)}px ${H.toFixed(1)}px,#000 62%,transparent 100%)`;
+-       st.webkitMaskImage=st.maskImage=m;st.webkitMaskComposite='source-in';st.maskComposite='intersect';
++       const m=`linear-gradient(to bottom,#000 ${(cut-28).toFixed(1)}px,transparent ${cut.toFixed(1)}px),radial-gradient(${rx.toFixed(1)}px ${ry.toFixed(1)}px at ${W.x.toFixed(1)}px ${H.toFixed(1)}px,#000 40%,transparent 88%),linear-gradient(to bottom,transparent 0,#000 ${(e*H*.5).toFixed(1)}px)`;   // P1 (26/11/2026) : ovale plus serré + fondu du haut de l'image au revers (le bord du calque retourné se voyait comme un trapèze clair ; un reflet s'estompe avec la distance)
++       st.webkitMaskImage=st.maskImage=m;st.webkitMaskComposite='source-in,source-in';st.maskComposite='intersect,intersect';
+        if(back)st.opacity=String(Math.min(+st.opacity||1,op));
+        xlineEl.style.setProperty('--xl-y',H.toFixed(1)+'px');xlineEl.style.setProperty('--xl-k',gl.toFixed(2));xlineEl.style.setProperty('--xl-w',(W.w*1.25).toFixed(0)+'px')}
+      else if(back)S[1].style.opacity=String(Math.min(+S[1].style.opacity||1,op))}

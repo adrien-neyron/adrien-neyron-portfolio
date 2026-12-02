@@ -1727,6 +1727,23 @@ body.static .dial-go{display:none}
 @media (max-width:899px){.xmsg{top:clamp(96px,20vh,180px)}.xmsg .xm-q{font-size:var(--fs-28)}}
 @media (prefers-reduced-motion:reduce){.xline{display:none}.xmsg{transform:translateX(-50%)}}
 body.static .xline{display:none}
+/* 05 → 01 « l'étoile du cap » (02/12/2026) : phrase du passage du bivouac au premier écran, posée dans la colonne où le titre du hero va revenir
+   (grand écran : à gauche ; mobile : en haut, comme .xmsg). Valeurs posées par loop.js (--lq-k, --lq-y), pilotées par le défilement. */
+.lmsg{position:absolute;left:max(var(--gut,24px),6vw);top:clamp(120px,30vh,300px);z-index:4;width:min(560px,44vw);margin:0;transform:translateY(var(--lq-y,0px));opacity:var(--lq-k,0);visibility:hidden;pointer-events:none;text-align:left;isolation:isolate}
+.lmsg.on{visibility:visible}
+.lmsg::before{content:"";position:absolute;inset:-36px -80px;z-index:-1;background:radial-gradient(closest-side,rgba(5,8,17,.62),rgba(5,8,17,0))}
+.lmsg .lm-l{display:block;margin-bottom:16px;font:600 var(--fs-12)/1.4 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--exp-meta)}
+.lmsg .lm-q{display:block;font:italic 500 var(--fs-28)/1.28 var(--serif);color:var(--exp-ink);text-shadow:0 1px 14px rgba(5,8,17,.8);text-wrap:balance}
+:root[data-theme="light"] .lmsg::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--hero-top) 90%,transparent),transparent)}
+:root[data-theme="light"] .lmsg .lm-q{text-shadow:none}
+@media (max-width:899px){.lmsg{left:50%;top:clamp(96px,20vh,180px);width:min(640px,calc(100% - 32px));transform:translate(-50%,var(--lq-y,0px))}}
+@media (prefers-reduced-motion:reduce){.lmsg{transform:none}}
+@media (prefers-reduced-motion:reduce) and (max-width:899px){.lmsg{transform:translateX(-50%)}}
+body.static #s4 .lmsg{position:relative;left:auto;top:auto;width:auto;grid-column:2;transform:none;opacity:1;visibility:visible;margin:0}
+body.static #s4 .lmsg::before{display:none}
+body.static #s4 .lmsg .lm-q{color:var(--fg);text-shadow:none}
+body.static #s4 .lmsg .lm-l{color:var(--acc-text)}
+@media (max-width:899px){body.static #s4 .lmsg{grid-column:1}}
 body.static #s3 .xmsg{position:relative;left:auto;top:auto;width:auto;transform:none;opacity:1;visibility:visible;grid-column:1/-1;margin:0 0 clamp(8px,2vw,16px)}
 body.static #s3 .xmsg::before{display:none}
 body.static #s3 .xmsg .xm-q{color:var(--fg);text-shadow:none;font-size:var(--fs-28)}

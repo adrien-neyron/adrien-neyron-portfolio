@@ -1,0 +1,309 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index abea17a..00baf5f 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -417,3 +417,6 @@ Sources : `context/audit-portfolio-awwwards-2026-11-13.md` (site en ligne, grill
+ 
+ ### Avant toute mise en ligne
+ Lighthouse mobile + bureau sur `/`, `/projects`, une fiche, `/about`, `/contact` (consigner les scores dans `docs/`) ; axe sur toutes les scènes et les deux thèmes ; parcours clavier complet de la visite guidée ; VoiceOver iOS et NVDA ; test sur iPhone Safari et un Android milieu de gamme ; toutes les URL du sitemap en 200.
++
++### Mode terrain / FIELD MODE (lot L6, 23/11/2026)
++One shared reading-comfort setting, key `localStorage['field-mode']` (`utils/fieldMode.ts`, `composables/useFieldMode.ts`, `plugins/field-mode.client.ts`): `html.field-mode` in `assets/css/main.css` (112.5 % text, `--color-muted` = `--color-text`, 4 px focus, 48 px buttons, no animation/transition/blur; tokens only), scene paused, sound muted; on the home `loop.js` reads the same key (`prefField`) → static view, button `#tgField` in the « Réglages » dialog. Never required for baseline accessibility. Not done: keyboard help panel, boosted styles inside the loop itself. Details: `docs/02-direction-artistique.md`. Tests: `tests/unit/fieldMode.test.ts`, `tests/e2e/field-mode.spec.ts`.
+diff --git a/assets/css/main.css b/assets/css/main.css
+index 7df9e9d..4433572 100644
+--- a/assets/css/main.css
++++ b/assets/css/main.css
+@@ -290,3 +290,17 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
+ .admin-row-action:hover {
+   background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+ }
++
++/* ─── Mode terrain (lot L6, 23/11/2026) ──────────────────────
++   Lisibilité renforcée, choisie par le visiteur (Outils › Mode terrain, clé localStorage « field-mode »). Jamais nécessaire à
++   l'accessibilité de base. Couleurs uniquement via les jetons : le texte « discret » prend la couleur du texte principal. */
++html.field-mode { font-size: 112.5%; --color-muted: var(--color-text); }
++html.field-mode *, html.field-mode *::before, html.field-mode *::after {
++  animation: none !important;
++  transition: none !important;
++  scroll-behavior: auto !important;
++  backdrop-filter: none !important;
++  -webkit-backdrop-filter: none !important;
++}
++html.field-mode :focus-visible { outline: 4px solid var(--color-accent); outline-offset: 4px; }
++html.field-mode button, html.field-mode [role="button"] { min-height: 48px; }
+diff --git a/assets/loop/loop.html b/assets/loop/loop.html
+index 52f7af7..f826105 100644
+--- a/assets/loop/loop.html
++++ b/assets/loop/loop.html
+@@ -282,6 +282,7 @@
+   <button type="button" class="x" id="setX">Fermer<span class="sr-only"> les réglages</span></button>
+   <h2 id="setT">Réglages</h2>
+   <div class="setrow"><button type="button" class="tg" id="tgStatic" aria-pressed="false">Vue statique</button><p>Toutes les scènes empilées, sans animation. S'active seule si votre appareil demande moins d'animations ou si la connexion est lente ; votre choix est mémorisé.</p></div>
++  <div class="setrow"><button type="button" class="tg" id="tgField" aria-pressed="false">Mode terrain</button><p>Lisibilité renforcée : vue statique, texte plus grand, contrastes renforcés, focus épais, sans animation ni flou. Même réglage que dans « Outils » des autres pages ; votre choix est mémorisé.</p></div>
+   <div class="setrow"><button type="button" class="tg" id="tgCharte" aria-pressed="true">Style expédition</button><p>Couleurs franches, grain de pellicule et typographie géante. Désactivé : la version papier, plus sobre.</p></div>
+   <div class="setrow" id="rowHaptic" hidden><button type="button" class="tg" id="tgHaptic" aria-pressed="true">Vibrations</button><p>Un léger tic à chaque foulée, chaque étape et chaque instrument. Sur mobile compatible.</p></div>
+   <div class="setrow" id="rowOrient" hidden><button type="button" class="tg" id="tgOrient" aria-pressed="false">Boussole du téléphone</button><p>L'aiguille suit le vrai nord grâce au capteur de votre téléphone. Demande votre autorisation.</p></div>
+diff --git a/assets/loop/loop.js b/assets/loop/loop.js
+index 585593e..eee2686 100644
+--- a/assets/loop/loop.js
++++ b/assets/loop/loop.js
+@@ -45,7 +45,9 @@ let theme='light';
+ try{const cm=localStorage.getItem('color-mode');theme=cm==='dark'||cm==='light'?cm:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+ /* Vue statique d'office : mouvement réduit, connexion lente / économie de données / appareil léger (décidé par la page, LOADERS.lite), ou choix mémorisé du visiteur */
+ let prefStatic=false;try{prefStatic=localStorage.getItem('asc-static')==='1'}catch(e){}
+-let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic, paused=false, loaded=false;
++// Mode terrain (lot L6) : même clé que useFieldMode ; actif = vue statique + classe field-mode sur <html>
++let prefField=false;try{prefField=localStorage.getItem('field-mode')==='1'}catch(e){}
++let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic||prefField, paused=false, loaded=false;
+ let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaque (étape 4)
+ let tNow=0, pS=0, last=performance.now(), loadT0=performance.now();
+ let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
+@@ -2643,6 +2645,17 @@ $('#tgNight').addEventListener('click',e=>{
+ });
+ root.dataset.theme=theme;$('#tgNight').setAttribute('aria-pressed',String(theme==='dark'));
+ $('#tgStatic').setAttribute('aria-pressed',String(staticMode));
++// Mode terrain : bascule la classe, mémorise, et passe en vue statique ; en le quittant, retour à la 3D sauf si le visiteur, son appareil ou sa connexion demandent la vue statique
++$('#tgField').setAttribute('aria-pressed',String(prefField));
++$('#tgField').addEventListener('click',e=>{
++  const on=!document.documentElement.classList.contains('field-mode');
++  document.documentElement.classList.toggle('field-mode',on);
++  try{localStorage.setItem('field-mode',on?'1':'0')}catch(err){}
++  e.currentTarget.setAttribute('aria-pressed',String(on));
++  let keepStatic=false;try{keepStatic=localStorage.getItem('asc-static')==='1'}catch(err){}
++  if(on&&!staticMode)setStatic(true);
++  else if(!on&&staticMode&&!reduce&&!(LOADERS&&LOADERS.lite)&&!keepStatic)setStatic(false);
++});
+ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{layoutTools();sizeThree();sizePuddle();if(staticMode)drawStatic()},80)});
+ 
+ 
+diff --git a/components/navigation/ToolsList.vue b/components/navigation/ToolsList.vue
+index 0bcdfd0..89bec9a 100644
+--- a/components/navigation/ToolsList.vue
++++ b/components/navigation/ToolsList.vue
+@@ -1,6 +1,6 @@
+ <script setup lang="ts">
+ import { computed } from "vue";
+-import { Volume2, VolumeX, Moon, Sun, Pause, Play } from "lucide-vue-next";
++import { Volume2, VolumeX, Moon, Sun, Pause, Play, Binoculars } from "lucide-vue-next";
+ import { useColorMode } from "#imports";
+ 
+ /**
+@@ -10,6 +10,7 @@ import { useColorMode } from "#imports";
+ const { isMuted }  = useBackgroundAudio();
+ const { isPaused } = useSceneState();
+ const colorMode    = useColorMode();
++const field        = useFieldMode();
+ const isDark       = computed(() => colorMode.value === "dark");
+ 
+ function toggleDark()  { colorMode.preference = isDark.value ? "light" : "dark"; }
+@@ -31,6 +32,11 @@ function toggleScene() { isPaused.value = !isPaused.value; }
+       <component :is="isPaused ? Play : Pause" :size="18" :stroke-width="1.6" aria-hidden="true" />
+       <span>Pause de la scène</span><i class="switch" aria-hidden="true" />
+     </button>
++    <button type="button" class="tool" :aria-pressed="field.enabled.value" aria-describedby="field-d" @click="field.toggle()">
++      <Binoculars :size="18" :stroke-width="1.6" aria-hidden="true" />
++      <span>Mode terrain</span><i class="switch" aria-hidden="true" />
++    </button>
++    <p id="field-d" class="field-d">Texte plus grand, contrastes renforcés, focus épais, sans animation ni flou ; scène en pause.</p>
+     <div class="admin">
+       <ClientOnly><NavigationAdminNavButton /></ClientOnly>
+       <span class="admin-l">Espace admin</span>
+@@ -51,6 +57,7 @@ function toggleScene() { isPaused.value = !isPaused.value; }
+ .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--color-muted); transition: transform 0.2s, background 0.2s; }
+ .tool[aria-pressed="true"] .switch { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+ .tool[aria-pressed="true"] .switch::after { transform: translateX(18px); background: var(--color-accent); }
++.field-d { margin: 0; padding: 0 12px 6px 48px; font-size: 12px; line-height: 1.4; color: var(--color-muted); }
+ .admin { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border-top: 1px solid color-mix(in srgb, var(--color-muted) 30%, transparent); margin-top: 4px; }
+ .admin-l { font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+ @media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } }
+diff --git a/composables/useFieldMode.ts b/composables/useFieldMode.ts
+new file mode 100644
+index 0000000..0bad832
+--- /dev/null
++++ b/composables/useFieldMode.ts
+@@ -0,0 +1,22 @@
++import { FIELD_MODE_CLASS, readFieldMode, writeFieldMode } from "~/utils/fieldMode";
++
++/**
++ * Mode terrain : état partagé + application. `set(true)` met la scène en pause et coupe le son ; `set(false)` rend la scène
++ * (le son reste coupé : il l'est par défaut et ne se lance jamais sans action du visiteur).
++ */
++export const useFieldMode = () => {
++  const enabled = useState("field-mode", () => false);
++  const { isPaused } = useSceneState();
++  const { isMuted } = useBackgroundAudio();
++
++  function apply(on: boolean) {
++    enabled.value = on;
++    if (import.meta.client) document.documentElement.classList.toggle(FIELD_MODE_CLASS, on);
++    if (on) { isPaused.value = true; isMuted.value = true; } else { isPaused.value = false; }
++  }
++  function set(on: boolean) { apply(on); if (import.meta.client) writeFieldMode(on); }
++  function toggle() { set(!enabled.value); }
++  function restore() { if (import.meta.client && readFieldMode()) apply(true); }
++
++  return { enabled, set, toggle, restore };
++};
+diff --git a/docs/02-direction-artistique.md b/docs/02-direction-artistique.md
+index 2a9914a..5e965a2 100644
+--- a/docs/02-direction-artistique.md
++++ b/docs/02-direction-artistique.md
+@@ -49,9 +49,13 @@ Sur l'accueil, deux familles : **Cordée Serif** (Cormorant Garamond, romain et
+ 
+ Calque décoratif (`aria-hidden`), actif seulement au clavier, qui complète le focus natif sans le remplacer : un viseur à quatre coins autour de l'élément focalisé (nom affiché pour les contrôles sans texte), une trace pointillée de type carte entre deux positions successives (coupée si elle croiserait du texte), et sur l'accueil une barre d'altitude « 02 / 05 S'ÉQUIPER ». Il n'intercepte aucune touche et ne pose aucun `tabindex`. Sur la carte, la barre à deux niveaux (étapes globales, puis cairns) sert aussi de navigation. Détail : `docs/wayfinder.md`. Vérifié sur Chrome en 1440 px ; **non vérifié** : lecteurs d'écran, Safari, Firefox, téléphone avec clavier.
+ 
+-## FIELD MODE
++## FIELD MODE (« Mode terrain », lot L6, 23/11/2026)
+ 
+-N'existe pas encore. Il est prévu dans la refonte (lot L6) comme mode de lisibilité renforcée (effets réduits, rendu lourd en pause, aide clavier), sans jamais conditionner l'accessibilité de base. Des briques existent : vue statique, pause de la scène, mouvement réduit.
++Un seul réglage de lisibilité renforcée, choisi par le visiteur : bouton « Mode terrain » dans le panneau « Outils » des pages et dans « Réglages » de l'accueil. Clé unique `localStorage['field-mode']` (`utils/fieldMode.ts`, `composables/useFieldMode.ts`, `plugins/field-mode.client.ts`).
++
++Effets (classe `field-mode` sur `<html>`) : texte à 112,5 %, texte discret (`--color-muted`) pris à la couleur du texte principal, focus de 4 px, boutons de 48 px minimum, plus aucune animation, transition ni flou (`backdrop-filter`), scène 3D en pause, son coupé ; sur l'accueil, vue statique. Couleurs uniquement par les jetons (testé). Il ne conditionne jamais l'accessibilité de base : le site reste conforme sans lui, et la vue statique, la pause et `prefers-reduced-motion` existent indépendamment.
++
++**Pas encore fait :** l'« aide clavier » (la barre WAYFINDER reste réservée au clavier, sans panneau d'aide), le texte agrandi et les contrastes renforcés dans la boucle d'accueil elle-même (la vue statique garde ses styles), un indice « Mode terrain » dans le menu « Outils » de l'accueil (seul le dialogue Réglages l'a). **Non vérifié :** lecteurs d'écran, Safari, Firefox, téléphone ; rendu visuel du mode sur toutes les pages (axe OK sur `/about` et le comportement sur `/`).
+ 
+ ## Fiche projet
+ 
+diff --git a/docs/04-plan-et-realisation.md b/docs/04-plan-et-realisation.md
+index 5adc96a..939b7c8 100644
+--- a/docs/04-plan-et-realisation.md
++++ b/docs/04-plan-et-realisation.md
+@@ -39,7 +39,7 @@ La refonte vise un rendu de très haut niveau, rapide, accessible, crédible, su
+ | L3 | Charte unique et jetons ; palette Deep Forest / Warm Paper / Signal Orange / Stone Grey avec orange foncé en clair | pages Nuxt faites (22/11) ; boucle d'accueil (L3b) à faire |
+ | L4 | Sections et URLs | fait (22/11) : URLs conservées (décision D4), titres de page et surtitres alignés sur les 5 sections + carnet |
+ | L5 | Réalisations et offre de service | à faire |
+-| L6 | FIELD MODE | à faire |
++| L6 | FIELD MODE | « Mode terrain » fait (23/11) : un réglage partagé accueil / pages ; aide clavier et renfort dans la boucle d'accueil à faire |
+ | L7 | Performance de l'accueil | à faire |
+ | L8 | Parcours et photos | à faire |
+ | L9 | Sécurité et finitions (en-têtes HTTP, partage) | à faire |
+diff --git a/docs/preferences-visiteur.md b/docs/preferences-visiteur.md
+index b04e88e..af56c73 100644
+--- a/docs/preferences-visiteur.md
++++ b/docs/preferences-visiteur.md
+@@ -5,6 +5,7 @@ Mis à jour le 05/11/2026.
+ | Choix du visiteur | Où il est mémorisé | Durée |
+ |---|---|---|
+ | Bouton « Vue statique » (menu de l'accueil) | `localStorage['asc-static']` (`1` / `0`) | Durable : revient à chaque visite |
++| Bouton « Mode terrain » (Outils des pages, Réglages de l'accueil) | `localStorage['field-mode']` (`1` / `0`) | Durable ; active aussi la vue statique sur l'accueil |
+ | Mouvement réduit de l'appareil (`prefers-reduced-motion`) | réglage système | Automatique |
+ | Appareil léger / économie de données (`LOADERS.lite`) | décidé par la page | Automatique |
+ 
+diff --git a/plugins/field-mode.client.ts b/plugins/field-mode.client.ts
+new file mode 100644
+index 0000000..cf15ab8
+--- /dev/null
++++ b/plugins/field-mode.client.ts
+@@ -0,0 +1,2 @@
++// Restaure le mode terrain choisi lors d'une visite précédente (même clé que l'accueil).
++export default defineNuxtPlugin(() => { useFieldMode().restore(); });
+diff --git a/tests/e2e/field-mode.spec.ts b/tests/e2e/field-mode.spec.ts
+new file mode 100644
+index 0000000..00cab31
+--- /dev/null
++++ b/tests/e2e/field-mode.spec.ts
+@@ -0,0 +1,38 @@
++import { test, expect } from '@playwright/test'
++import AxeBuilder from '@axe-core/playwright'
++import { gotoReady } from './helpers'
++
++/** Mode terrain (L6) : activé depuis « Outils », mémorisé, appliqué à la page suivante ; 0 violation axe hors contraste. */
++test.describe('Mode terrain', () => {
++  test.use({ reducedMotion: 'reduce' })
++
++  test('mémorisé et appliqué sur une autre page, sans violation axe', async ({ page }) => {
++    await page.addInitScript(() => localStorage.setItem('field-mode', '1'))
++    await gotoReady(page, '/about')
++    await expect(page.locator('html')).toHaveClass(/field-mode/)
++    const size = await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)
++    expect(parseFloat(size)).toBeGreaterThanOrEqual(18)
++    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
++    expect(violations.filter((v) => v.id !== 'color-contrast').map((v) => v.id)).toEqual([])
++    expect(violations.find((v) => v.id === 'color-contrast')?.nodes.length ?? 0).toBe(0)
++  })
++
++  test('bascule par le bouton « Mode terrain » du panneau Outils', async ({ page }) => {
++    await gotoReady(page, '/about')
++    await page.getByRole('button', { name: /^Outils/ }).first().click()
++    const btn = page.getByRole('button', { name: /Mode terrain/ })
++    await expect(btn).toHaveAttribute('aria-pressed', 'false')
++    await btn.click()
++    await expect(btn).toHaveAttribute('aria-pressed', 'true')
++    await expect(page.locator('html')).toHaveClass(/field-mode/)
++    expect(await page.evaluate(() => localStorage.getItem('field-mode'))).toBe('1')
++  })
++
++  test('accueil : le mode terrain active la vue statique et son bouton est enfoncé', async ({ page }) => {
++    await page.addInitScript(() => localStorage.setItem('field-mode', '1'))
++    await gotoReady(page, '/')
++    await expect(page.locator('html')).toHaveClass(/field-mode/)
++    await expect(page.locator('body')).toHaveClass(/static/, { timeout: 10_000 })
++    await expect(page.locator('#tgField')).toHaveAttribute('aria-pressed', 'true')
++  })
++})
+diff --git a/tests/unit/fieldMode.test.ts b/tests/unit/fieldMode.test.ts
+new file mode 100644
+index 0000000..8f0cdd5
+--- /dev/null
++++ b/tests/unit/fieldMode.test.ts
+@@ -0,0 +1,38 @@
++import { describe, it, expect } from 'vitest'
++import { readFileSync } from 'node:fs'
++import { FIELD_MODE_KEY, readFieldMode, writeFieldMode } from '~/utils/fieldMode'
++
++const read = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
++
++function fakeStorage(init: Record<string, string> = {}) {
++  const m = { ...init }
++  return { getItem: (k: string) => m[k] ?? null, setItem: (k: string, v: string) => { m[k] = v }, m }
++}
++
++describe('Mode terrain (L6)', () => {
++  it('une seule clé, lue et écrite par le même code', () => {
++    const s = fakeStorage()
++    expect(readFieldMode(s)).toBe(false)
++    writeFieldMode(true, s); expect(s.m[FIELD_MODE_KEY]).toBe('1'); expect(readFieldMode(s)).toBe(true)
++    writeFieldMode(false, s); expect(readFieldMode(s)).toBe(false)
++  })
++
++  it('stockage indisponible : pas d\'erreur', () => {
++    const broken = { getItem: () => { throw new Error('x') }, setItem: () => { throw new Error('x') } }
++    expect(readFieldMode(broken)).toBe(false)
++    expect(() => writeFieldMode(true, broken)).not.toThrow()
++  })
++
++  it('l\'accueil lit la même clé et a son bouton ; les pages ont le leur dans « Outils »', () => {
++    expect(read('assets/loop/loop.js')).toContain(`localStorage.getItem('${FIELD_MODE_KEY}')`)
++    expect(read('assets/loop/loop.html')).toContain('id="tgField"')
++    expect(read('components/navigation/ToolsList.vue')).toContain('Mode terrain')
++  })
++
++  it('CSS : couleurs par les jetons, aucune couleur brute dans le bloc Mode terrain', () => {
++    const css = read('assets/css/main.css')
++    const block = css.slice(css.indexOf('Mode terrain (lot L6'))
++    expect(block).toContain('html.field-mode')
++    expect(block).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/)
++  })
++})
+diff --git a/utils/fieldMode.ts b/utils/fieldMode.ts
+new file mode 100644
+index 0000000..e5da998
+--- /dev/null
++++ b/utils/fieldMode.ts
+@@ -0,0 +1,16 @@
++/**
++ * « Mode terrain » (lot L6, 23/11/2026) : un seul réglage de lisibilité renforcée, partagé entre l'accueil et les pages.
++ * Clé unique `localStorage['field-mode']` (« 1 » = actif), comme `color-mode` et `asc-static`. Effets : classe `field-mode` sur <html>
++ * (texte agrandi, contrastes renforcés, focus épais, cibles 48 px, aucun mouvement ni flou), scène 3D en pause, son coupé,
++ * et sur l'accueil la vue statique. Il n'est jamais nécessaire à l'accessibilité de base : le site reste conforme sans lui.
++ */
++export const FIELD_MODE_KEY = "field-mode";
++export const FIELD_MODE_CLASS = "field-mode";
++
++export function readFieldMode(storage?: Pick<Storage, "getItem">): boolean {
++  try { return (storage ?? localStorage).getItem(FIELD_MODE_KEY) === "1"; } catch { return false; }
++}
++
++export function writeFieldMode(on: boolean, storage?: Pick<Storage, "setItem">): void {
++  try { (storage ?? localStorage).setItem(FIELD_MODE_KEY, on ? "1" : "0"); } catch { /* stockage indisponible : le réglage vaut pour la visite */ }
++}

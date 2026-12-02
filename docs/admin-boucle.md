@@ -1331,3 +1331,19 @@ Objectif : faire comprendre ce qui est proposé, à qui et avec quelle valeur aj
 Non retenu : les « instruments » de la montre restent retirés (`ATELIER_TOOLS = false`) ; le brief recommande de ne pas en faire un catalogue de logos, ce qui est déjà le cas.
 
 Vérifié : captures 1440 × 900 (jour, nuit), 1280 × 720 et 390 × 844 ; survol et focus clavier (l'aiguille suit, la fiche s'ouvre à Entrée) ; axe sur `#head2`, 0 violation de jour et de nuit ; tests unitaires. Non vérifié : lecteur d'écran réel. Limite antérieure, inchangée : sans JavaScript, le bloc de L'atelier reste invisible (`#head2` est en `opacity:0` dans le HTML).
+
+
+## Étape 4 : la boussole de fortune (02/12/2026, demande d'Adri)
+
+Demande : « à l'étape 4 sur le parcours, l'aiguille doit être la même que sur le reste du parcours et s'harmoniser dans le décor pour la narration ». À l'étape 4, l'aiguille n'était plus qu'un reflet peint (losange en shader) : la goutte apportait l'aiguille signature 3D jusqu'à la flaque, puis elle disparaissait.
+
+Idée retenue : **la boussole de fortune**. En montagne, une aiguille aimantée posée sur l'eau flotte et indique le nord. L'aiguille qui a suivi tout le parcours (cadran, carte, goutte) devient la boussole de l'étape :
+
+1. **Libération** : la goutte tombe dans la flaque ; à l'impact, la même aiguille 3D en ressort, debout comme dans la goutte (`SHOE.release`, p .5245 → .556, piloté par le défilement, réversible).
+2. **Sur l'eau** : elle se couche sur la surface (petite onde au contact), puis dérive jusqu'à sa place à l'avant gauche de la flaque en cherchant le nord (oscillation amortie), pendant le message « 03 → 04 ».
+3. **Flottaison** : elle flotte au gré des ondes (léger balancement et roulis). L'ancien reflet peint devient son miroitement dans l'eau, le cercle fin son ménisque.
+4. **Le chemin** : au passage vers le bivouac, elle tourne et se fixe sur le cap du chemin (rotation inchangée) ; le trait lumineux part de sa pointe nord. Une fois le chemin lancé, elle s'enfonce dans l'eau et s'efface : le chemin continue sans elle, et la caméra rasante ne la survole plus.
+
+Réglages : longueur `FN_S` 2,3 ; dans cette scène, teinte de la laque × .58 et reflets × .5 (la lumière dorée de la flaque la virait au jaune). Mouvement réduit et vue statique : l'aiguille est posée à sa place dès le départ, simple pivot au passage, puis s'efface.
+
+Vérifié sur captures (nuit et jour) : sortie de la goutte, dérive, flottaison avec les chaussures, rotation, lancement du chemin, effacement, arrivée au bivouac ; aucune erreur dans la console. Non vérifié : mouvement réduit en situation, téléphone.
