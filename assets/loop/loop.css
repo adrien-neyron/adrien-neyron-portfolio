@@ -1359,7 +1359,7 @@ html.loop-on #head1 .who{margin-bottom:16px}
 html.loop-on #head1 h1{line-height:1.04;letter-spacing:-.01em}
 html.loop-on #head1 .lede{margin-top:24px;opacity:.84;text-wrap:pretty}   /* pretty : pas de mot seul en dernière ligne */
 html.loop-on #head1 .hacts{margin-top:32px}
-html.loop-on[data-theme="light"] #head1 .lede{opacity:.8}
+html.loop-on[data-theme="light"] #head1 .lede{opacity:.9}   /* 03/12/2026 : .8 → .9, contraste mesuré sur la photo ≥ 7:1 (AAA) au lieu de 6,1:1 sur mobile */
 @media (min-width:1000px){
   html.loop-on.hero-split #head1,html.loop-on:not(.loop-live) #head1{width:min(46vw,680px)}
   html.loop-on.hero-split #head1 h1,html.loop-on:not(.loop-live) #head1 h1{font-size:var(--fs-72)}
@@ -2101,3 +2101,19 @@ html.loop-on body.static .railjump{display:none}
 
 html.loop-on footer.perma .ico.lbl{gap:8px;padding:0 12px;font-size:var(--fs-12);letter-spacing:.04em;border-color:color-mix(in srgb,var(--acc-text) 40%,transparent)}
 html.loop-on footer.perma .ico.lbl svg{width:16px;height:16px}
+
+/* ---------- Hero : deux actions au même niveau (03/12/2026) ----------
+   « ▶ Explorer le parcours » (#cta, bouton) puis « Voir les réalisations → » (#ctaAlt, lien) : même police (Inter 16 px, 500, sans capitales),
+   même hauteur de cible (48 px), même marge interne, icône à 10 px du texte (▶ avant, → après), même soulignement au survol / focus
+   (+ voile --cta-tint, contour --focus 3 px au clavier). Remplace le contraste « capitales mono » / « texte » qui faisait lire deux niveaux différents. */
+html.loop-on #head1 .hacts{gap:8px 24px}
+html.loop-on #head1 .hacts :is(.cta,.cta-alt){display:inline-flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--fg);
+  font:500 var(--fs-16)/1.2 var(--sans);letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:transparent}
+html.loop-on #head1 .hacts :is(.cta,.cta-alt):hover,html.loop-on #head1 .hacts :is(.cta,.cta-alt):focus-visible{background:var(--cta-tint);text-decoration-color:var(--cta-line)}
+html.loop-on #head1 .hacts :is(.cta,.cta-alt):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+html.loop-on #head1 .hacts .cta .txt::after{display:none}
+html.loop-on #head1 .hacts .cta-alt .pl{width:14px;height:14px}
+html.loop-on #head1 .hacts .cta .play{width:16px;height:16px;color:var(--cta-line)}
+@media (min-width:1000px){html.loop-on.hero-split #head1 .hacts>:first-child,html.loop-on:not(.loop-live) #head1 .hacts>:first-child{margin-left:-12px}}   /* l'icône ▶ s'aligne sur la colonne du texte */
+@media (max-width:899px){html.loop-on #head1 .hacts{gap:8px 12px}html.loop-on #head1 .hacts :is(.cta,.cta-alt){padding:0 8px;font-size:var(--fs-14)}}
+@media (max-width:369px){html.loop-on #head1 .hacts{gap:8px 4px}}
