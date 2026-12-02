@@ -259,8 +259,15 @@ function layoutTools(){
   const st=S[0]; const W=st.clientWidth,H=st.clientHeight;
   const mob=isMobile();
   const split=!mob&&W>=1000;   // grand écran : disposition asymétrique, texte à gauche, montre à droite en 3/4 (accueil seulement)
-  const cy=mob?H*.57:(split?H*.5:H*.53), cx=W/2;   // montre posée plus bas et un peu plus petite sur mobile : espace négatif entre le texte du hero et le cadran
-  const Rs=mob?.33*W:(split?.30:.265)*Math.min(W,H);
+  let cy=mob?H*.57:(split?H*.5:H*.53), cx=W/2;   // montre posée plus bas et un peu plus petite sur mobile : espace négatif entre le texte du hero et le cadran
+  let Rs=mob?.33*W:(split?.30:.265)*Math.min(W,H);
+  /* 02/12/2026 (correction 04, premier écran mobile) : la montre se pose SOUS le texte du hero (nom, titre, métier, actions), jamais dessus.
+     Bande libre = bas de #head1 + 16 px → haut de la bande basse (sous 700 px de haut, l'invitation #scue est masquée en CSS) ; la montre y descend,
+     et rétrécit si la bande est trop courte (rayon visible ≈ ,68 × Rs, mesuré). */
+  if(mob){const hr=$('#head1')?.getBoundingClientRect();
+    if(hr&&hr.height){const K=.68,top=hr.bottom+16,bot=H-(H<700?88:156);let rv=Rs*K;
+      if(bot-top<2*rv)rv=Math.max(56,(bot-top)/2);
+      cy=Math.min(Math.max(cy,top+rv),Math.max(top+rv,bot-rv));Rs=rv/K}}
   LAY={W,H,cx,cy,Rs,sx:split?Math.round(W*.2):0};   // sx : décalage de la montre vers la droite (px) sur l'accueil
   const sp=$('#spot');sp.style.setProperty('--spx',cx+'px');sp.style.setProperty('--spy',cy+'px');sp.style.setProperty('--spr',(Rs*1.8).toFixed(0)+'px');
   lines.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -2702,7 +2709,7 @@ function draw(p,dt){
   const intro=p<.25;document.body.classList.toggle('intro',intro);
   hint.textContent=p>.989?'Cap retrouvé · la boucle se referme':p>.97?'Retour au cap de départ':'';
   hint.style.opacity=p>.97?1:0;
-  const ctaOn=loaded&&p<(split?.085:.05);cta.style.opacity=ctaOn?1:0;cta.style.visibility=ctaOn?'visible':'hidden';
+  const ctaOn=p<(split?.085:.05);cta.style.opacity=ctaOn?1:0;cta.style.visibility=ctaOn?'visible':'hidden';
 }
 
 /* ---------- Mode statique ---------- */
@@ -2764,6 +2771,13 @@ $('#railNav').addEventListener('click',e=>{
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
   scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'});
 });
+/* « Voir les réalisations » du hero (02/12/2026) : vrai lien vers /projects (sans JavaScript, ou ouvert dans un nouvel onglet), sinon vol direct vers l'étape 03
+   de la boucle, même cible que « Les réalisations » du menu Étapes ; n'attend pas le calage de l'aiguille */
+$('#ctaAlt')?.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const b=$('#railNav [data-h="ascension"]');if(!b)return;e.preventDefault();
+  if(TOUR.on)tourEnd(false);
+  if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
+  if(!loaded)finishLoad();
+  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
 /* Invitation à poursuivre (#scue, EVOL Compas) : même cible que « L'atelier » du menu Étapes (data-p lu dans #railNav, une seule source) */
 $('#scue')?.addEventListener('click',()=>{const b=$('#railNav [data-h="equiper"]');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
@@ -3073,8 +3087,14 @@ const AZ_IN=12,AZ_OUT=18,SECT_DEAD=.18,AZ_REACH=Infinity;   // AZ_REACH : porté
 let sectorKey=null,sectorOn=false,ptrIn=false;
 addEventListener('pointermove',e=>{ptrIn=e.pointerType!=='touch'},{passive:true});
 document.documentElement.addEventListener('pointerleave',()=>{ptrIn=false;updateSector()});
+/* 02/12/2026 (correction 02) : souris sur le texte du hero (#head1, marge 24 px) → aucune carte ne s'ouvre ; avant, la colonne de gauche étant à l'azimut « O »,
+   la carte Ouest venait couvrir la fin du titre. Rectangle relu au plus toutes les 500 ms (pas de lecture de mise en page à chaque image). */
+let headR=null,headAt=-1e9;
+function overHeadText(){const n=performance.now();if(n-headAt>500){headAt=n;const h=$('#head1');headR=h?h.getBoundingClientRect():null}
+  return !!headR&&headR.width>0&&ptr.x>=headR.left-24&&ptr.x<=headR.right+24&&ptr.y>=headR.top-24&&ptr.y<=headR.bottom+24}
 function sectorAt(){
   if(!ptrIn||!sectorOn)return null;
+  if(overHeadText())return null;
   const c=hotEls.map(b=>[parseFloat(b.style.left),parseFloat(b.style.top)]),cx=(c[1][0]+c[3][0])/2,cy=(c[0][1]+c[2][1])/2;   // centre = milieu E–O et N–S
   const dx=ptr.x-cx,dy=ptr.y-cy,dist=Math.hypot(dx,dy),R=Math.max(...c.map(([x,y])=>Math.hypot(x-cx,y-cy)))*DIAL_R/1.4;   // R : bord de l'écran (les zones sont à ~1,4 unité du centre, l'écran à 1,98)
   if(dist>R*AZ_REACH||dist<R*SECT_DEAD)return dist<R*SECT_DEAD?sectorKey:null;   // portée : tout autour de la montre (pas seulement l'écran : en pratique la souris tourne autour du boîtier) ; centre : on garde le point en cours
@@ -3127,7 +3147,7 @@ function placeHot(p){
    dialGo.style.visibility=on||dialGo.classList.contains('fire')?'visible':'hidden'}
   sectorOn=loaded&&vis1>.5&&!staticMode&&(reduce||p<(LAY.sx>0?.035:.02));if(ptrIn||sectorKey)updateSector();   /* 30/11/2026 : l'aimantage aux points cardinaux s'arrête dès que l'aiguille prend le cap de L'atelier (sinon la carte « Ouest » s'ouvrait en plein passage) */
   if(!sectorOn&&(aimKey||pinnedKey||hoverKey)){pinnedKey=hoverKey=sectorKey=null;document.body.style.cursor='';refreshAim();if(hotEls.includes(document.activeElement))document.activeElement.blur()}   // étape suivante (zones masquées) : la carte se ferme toujours, même épinglée ou ouverte au clavier
-  if(hintState===0&&loaded&&vis1>.95&&!staticMode){hintState=1;hotEls.find(b=>b.dataset.k==='e').classList.add('hint');hintT=setTimeout(hintGone,HINT_MS)}
+  if(hintState===0&&loaded&&vis1>.95&&!staticMode&&/\balt-(end|skip)\b/.test(root.className)){   /* 02/12/2026 : l'anneau d'invitation attend que le texte du hero soit posé (pas de concurrence pendant l'entrée) */hintState=1;hotEls.find(b=>b.dataset.k==='e').classList.add('hint');hintT=setTimeout(hintGone,HINT_MS)}
 }
 
 /* ---------- Boutons du boîtier : chacun fait apparaître une carte de l'atelier (survol ou focus), le clic ouvre sa fiche ----------
@@ -3432,7 +3452,7 @@ addEventListener('keydown',e=>{
 });
 // une fenêtre ouverte (profil, carnet, réglages…) met le parcours en attente ; il reprend à sa fermeture
 if(window.HTMLDialogElement){const sm0=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){TOUR.hold++;this.addEventListener('close',()=>{TOUR.hold=Math.max(0,TOUR.hold-1)},{once:true});return sm0.call(this)}}
-cta.addEventListener('click',()=>{if(!loaded)return;if(staticMode){document.getElementById('s2').scrollIntoView({behavior:'auto'});return}startTour()});
+cta.addEventListener('click',()=>{window.__loopTour=0;root.classList.remove('tour-wait');if(staticMode){document.getElementById('s2').scrollIntoView({behavior:'auto'});return}if(!loaded)finishLoad();startTour()});   /* 02/12/2026 : plus d'attente du calage de l'aiguille, le bouton est actif dès que la boucle tourne */
 
 let parcAlt=null;
 const PARC=(()=>{
@@ -4722,8 +4742,12 @@ function frame(ts){
     draw(pS,dt);updateExtras(pS,pr);stepSounds(pS);
     if(soundOn&&windG&&tNow-lastWind>.3){lastWind=tNow;windG.gain.setTargetAtTime(.16*(1-.9*sm(.8,.9,pS)),actx.currentTime,.3)}
   }
+  if(!readyMk){readyMk=true;root.classList.add('loop-ready');   /* 02/12/2026 : première image dessinée → fin de l'indicateur de progression du hero (.hload) */
+    if(window.__loopTour){window.__loopTour=0;root.classList.remove('tour-wait');if(!staticMode){finishLoad();startTour()}}   // « Explorer le portfolio » cliqué pendant le chargement : la visite part maintenant
+    else if(location.hash.length>1&&!loaded)finishLoad()}   // lien profond (ou « Voir les réalisations » cliqué pendant le chargement) : la scène s'ouvre sans attendre le calage
   requestAnimationFrame(frame);
 }
+let readyMk=false;
 requestAnimationFrame(t=>{last=t;loadT0=t;frame(t)});
 
   return {destroy(){

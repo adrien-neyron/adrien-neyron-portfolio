@@ -62,8 +62,10 @@ useHead({
     { property: 'og:image:alt', content: 'Adrien Neyron, développeur front-end' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ],
-  // Thème posé avant le premier affichage (pas de clignotement avant l'hydratation)
-  script: [{ key: 'loop-alt', innerHTML: "(function(){var h=document.documentElement;try{if(sessionStorage.getItem('cordee-alt')){h.classList.add('alt-skip');return}sessionStorage.setItem('cordee-alt','1')}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('alt-skip');return}h.classList.add('alt-run');var d=0,ev=['pointerdown','touchstart','wheel','keydown'];function out(){if(d)return;d=1;h.classList.add('alt-out');ev.forEach(function(t){removeEventListener(t,out,true)});setTimeout(function(){h.classList.add('alt-gone')},420);setTimeout(function(){h.classList.add('alt-end')},1400)}ev.forEach(function(t){addEventListener(t,out,true)});setTimeout(out,1200)})()" }, { key: 'loop-theme', innerHTML: "try{var cm=localStorage.getItem('color-mode');var th=cm==='dark'||cm==='light'?cm:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=th}catch(e){}" }],
+  // Thème posé avant le premier affichage (pas de clignotement avant l'hydratation).
+  // loop-alt : préchargeur plafonné à 0,8 s (02/12/2026, était 1,2 s) ; un clic sur « Explorer le portfolio » avant que la boussole soit prête est
+  // mis en attente (__loopTour, html.tour-wait : loop.js lance la visite à la première image) ; « Voir les réalisations » pose #ascension (ouvert par gotoHash).
+  script: [{ key: 'loop-alt', innerHTML: "(function(){var h=document.documentElement;document.addEventListener('click',function(e){if(h.classList.contains('loop-ready')||!e.target||!e.target.closest)return;if(e.target.closest('#cta')){window.__loopTour=1;h.classList.add('tour-wait');return}if(e.target.closest('#ctaAlt')&&e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){e.preventDefault();history.replaceState(null,'','#ascension')}},true);try{if(sessionStorage.getItem('cordee-alt')){h.classList.add('alt-skip');return}sessionStorage.setItem('cordee-alt','1')}catch(e){}if(matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('alt-skip');return}h.classList.add('alt-run');var d=0,ev=['pointerdown','touchstart','wheel','keydown'];function out(){if(d)return;d=1;h.classList.add('alt-out');ev.forEach(function(t){removeEventListener(t,out,true)});setTimeout(function(){h.classList.add('alt-gone')},420);setTimeout(function(){h.classList.add('alt-end')},1300)}ev.forEach(function(t){addEventListener(t,out,true)});setTimeout(out,800)})()" }, { key: 'loop-theme', innerHTML: "try{var cm=localStorage.getItem('color-mode');var th=cm==='dark'||cm==='light'?cm:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=th}catch(e){}" }],
   // Styles de la boucle intégrés au HTML (environ 12 Ko compressés) : pas de feuille de style à attendre avant l'affichage
   style: [{ key: 'loop-css', textContent: loopCss }],
   // Police des titres (Cormorant Garamond, servie par le site) : préchargée, c'est elle qui dessine le titre du premier écran
@@ -121,6 +123,7 @@ async function start() {
   if (started) return
   started = true
   WAKE.forEach((t) => removeEventListener(t, onWake))
+  document.documentElement.classList.add('loop-wake')   // progression du hero (.hload) : téléchargement de la 3D en cours
   const [THREE, { initLoop }, { GLTFLoader }, content] = await prepare()
   if (gone) return   // page quittée pendant le téléchargement
   document.documentElement.classList.add('loop-live')
@@ -157,7 +160,7 @@ onBeforeUnmount(() => {
   stopRelief?.()
   stopClean?.()
   stopRelief = stopClean = null
-  document.documentElement.classList.remove('loop-on', 'loop-live', 'alt-run', 'alt-out', 'alt-gone', 'alt-end')
+  document.documentElement.classList.remove('loop-on', 'loop-wake', 'loop-live', 'loop-ready', 'tour-wait', 'alt-run', 'alt-out', 'alt-gone', 'alt-end')
 })
 </script>
 

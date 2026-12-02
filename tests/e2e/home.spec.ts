@@ -32,9 +32,11 @@ test.describe('Accueil : arrivée sur la montre', () => {
     expect(await page.evaluate(() => (window as unknown as { __min: number }).__min)).toBe(1)
   })
 
-  test('le bouton de la visite guidée suit le paragraphe d’accroche', async ({ page }) => {
+  test('les deux actions du hero suivent le paragraphe d’accroche, la visite en premier', async ({ page }) => {
     await gotoReady(page, '/')
-    await expect(page.locator('#head1 .lede + #cta')).toBeAttached()
+    await expect(page.locator('#head1 .lede + .hacts > #cta + #ctaAlt')).toBeAttached()
+    await expect(page.locator('#head1 .role')).toBeVisible()
+    await expect(page.locator('#ctaAlt')).toHaveAttribute('href', '/projects')
   })
 
   test('pas d’écran de chargement : on défile dès que la montre est là, sans attendre l’aiguille', async ({ page }) => {

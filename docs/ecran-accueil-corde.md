@@ -709,3 +709,33 @@ Aligné :
 Inchangés : onglet « Adrien Neyron — développeur front-end · Vue 3, TypeScript, accessibilité », sur-titre, titre « Trouver le cap. Concevoir le chemin. » (accroche), JSON-LD.
 
 Note : une fois, le HTML serveur contenait le texte du hero par défaut au lieu de celui de la base ; trois essais suivants étaient corrects (incident passager, à surveiller).
+
+## Identité en moins de 5 secondes (02/12/2026, corrections 01 à 04)
+
+Objectif : comprendre qui est Adrien et ce qu'il fait sans déchiffrer la métaphore, tout en donnant envie d'explorer.
+
+**01, hiérarchie du métier** (`assets/loop/loop.html`, `#head1`) :
+1. surtitre « Adrien Neyron · Développement web » (`.who`, admin `loopEyebrow`) ;
+2. accroche « Trouver le cap. Concevoir le chemin. » (`h1`, inchangée) ;
+3. **ligne métier** « Développeur front-end · Vue 3 · TypeScript » (`p.role`, nouvelle : Inter 600, palier 20 px, 16 px sur mobile, 14 px sous 370 px ; séparateurs orange `--cta-line` décoratifs, `aria-hidden`, virgules `.sr-only` pour la lecture vocale). Texte fixe dans `loop.html`, pas de champ admin ;
+4. promesse « Je conçois des interfaces web accessibles et des applications métier fiables, de la conception à la mise en production. » (`.lede`, admin `loopLede`) ;
+5. deux actions (`.hacts`) : « Explorer le portfolio » (`#cta`, bouton fantôme existant = visite guidée, libellé court « Explorer » sous 900 px, nom accessible « Explorer le portfolio en visite guidée ») puis « Voir les réalisations → » (`#ctaAlt`, lien souligné secondaire : vrai lien `/projects` sans JavaScript ou ouvert dans un nouvel onglet, sinon vol direct vers l'étape 03 de la boucle, même cible que le menu Étapes).
+
+**Attention** : les textes du surtitre et de la promesse enregistrés dans /admin › Profil (`loopEyebrow`, `loopLede`) priment sur ces valeurs par défaut. Le 02/12/2026, la base contenait encore les anciens textes : il faut les remplacer (ou vider les deux champs) dans /admin › Profil pour que le site en ligne change. Les valeurs par défaut (`data/loopTexts.ts`) sont à jour.
+
+**02, moins de concurrence avec le texte** :
+- relief au curseur (`utils/heroRelief.ts`) : derrière le bloc `#head1` (uniform `uTxt`, bords fondus), la lumière tombe à 12 % ; le relief vit autour de la boussole, plus sous le titre ;
+- aimantage du cadran (`sectorAt` → `overHeadText` dans `loop.js`) : la souris sur le texte (marge 24 px) n'ouvre plus de carte HUD. Avant, la colonne de gauche étant à l'azimut « O », la carte Ouest recouvrait la fin du titre ;
+- l'anneau d'invitation sur « E » et l'invitation à défiler `#scue` attendent la fin de l'entrée du texte (`alt-end` / `alt-skip`).
+
+**03, démarrage** :
+- préchargeur plafonné à **0,8 s** (était 1,2 s ; compteur et barre .75 s), toujours interrompu au premier geste ; entrée en cascade : surtitre, lignes du titre, métier (.3 s), promesse (.4 s), actions (.52 s) ;
+- 3D toujours chargée après le contenu (démarrage différé de 1,2 s ou au premier geste, scènes suivantes préparées à l'approche : inchangé) ;
+- **indication de progression réelle** `.hload` sous les actions (`aria-hidden`, en absolu : aucun décalage) : `loop-on` (page montée, 30 %) → `loop-wake` (téléchargement de la 3D, 60 %) → `loop-live` (boucle lancée, 85 %) → `loop-ready` (première image dessinée, 100 %, puis fondu). Libellé « Boussole en préparation » ;
+- **le bouton n'attend plus** : il était masqué jusqu'au calage de l'aiguille (`LOAD_MS`, ≈ 5 s mesurées) ; il est visible dès l'entrée du texte. Cliqué pendant le chargement, il est mis en attente (`window.__loopTour`, `html.tour-wait`, libellé « La visite démarre dès que la boussole est prête ») et la visite part à la première image. « Voir les réalisations » cliqué pendant le chargement pose `#ascension`, ouvert dès la première image ;
+- **passer l'introduction / aller directement aux sections** : « Voir les réalisations » saute toute l'introduction (premier écran, atelier, plongée) jusqu'aux projets ; le menu « Étapes » reste l'accès direct à chaque scène ; tout geste interrompt le préchargeur.
+
+**04, premier écran mobile** : `layoutTools` (`loop.js`) pose la boussole **sous** le bloc de texte (bas de `#head1` + 16 px) au lieu d'une hauteur fixe (57 % de l'écran), et la réduit si la bande libre manque (rayon visible ≈ ,68 × `Rs`). Sous 700 px de haut (Safari avec ses barres), l'invitation `#scue` est masquée. Mesuré (haut → bas du bloc texte + actions, hauteur utile) : iPhone 13 Safari 390 × 664 → 70–337 px ; iPhone SE Safari 375 × 548 → 70–357 px ; Android 360 × 640 → 70–354 px ; nom, titre, métier et les deux actions sont visibles sans défiler partout, actions sur une seule rangée.
+
+Vérifié (dev, Chromium) : captures 1440 × 900, 1280 × 720, 390 × 844 / 664, 375 × 667 / 548, 360 × 640, jour et nuit ; clic précoce sur les deux actions (visite lancée, carte ouverte) ; souris sur le texte (pas de carte, pas de lumière) et sur la photo (relief actif) ; axe sur `#head1` : 0 violation (contraste « à vérifier » à cause de la photo) ; contraste mesuré sur les pixels, ordinateur : métier 18,2:1 nuit / 15,5:1 jour, lien secondaire 18,0 / 15,0, surtitre 11,8 / 5,7, promesse 12,6 / 7,5 ; cibles 318 × 56 et 189 × 44 (150 × 56 et 168 × 44 sur mobile) ; `npm test` 293/293, lint 0 erreur.
+Non vérifié : Lighthouse (LCP avec le préchargeur raccourci), vrai iPhone / Android, VoiceOver et NVDA, `npm run test:e2e` (le test du hero a été mis à jour : `.lede + .hacts > #cta + #ctaAlt`).

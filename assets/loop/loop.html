@@ -57,11 +57,18 @@
     <svg id="toolLines" aria-hidden="true" hidden></svg>
     <div class="tip" id="tip" role="tooltip" aria-hidden="true"><span class="tip-k" id="tipK" aria-hidden="true"></span><b class="tip-t" id="tipT" aria-hidden="true"></b><span class="tip-l" id="tipL"></span><span class="tip-d" id="tipD"></span></div>
     <div class="head" id="head1">
-      <p class="eyebrow who">Adrien Neyron · Développeur front-end Vue 3 · Accessibilité RGAA</p>
+      <p class="eyebrow who">Adrien Neyron · Développement web</p>
       <h1 id="h1"><span class="ln">Trouver le cap.</span> <span class="ln">Concevoir le chemin.</span></h1>
-      <p class="lede">Je développe des interfaces Vue 3 et TypeScript accessibles (RGAA, WCAG), de la maquette à la mise en production.</p>
-      <button type="button" class="cta" id="cta" aria-label="Lancer la visite guidée interactive du portfolio" aria-describedby="ctaDesc"><svg class="play" aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="20" height="20"><path d="M5 3.4v13.2c0 .8.9 1.3 1.6.9l10.4-6.6c.6-.4.6-1.3 0-1.7L6.6 2.5C5.9 2.1 5 2.6 5 3.4z" fill="currentColor"/></svg><span class="txt"><span class="lg">Lancer la visite guidée</span><span class="sm">Visite guidée</span></span></button>
-      <span id="ctaDesc" hidden>Lance un parcours guidé de toute la boucle. Vous pouvez le mettre en pause ou reprendre la main à tout moment.</span>
+      <p class="role">Développeur front-end<span class="rs" aria-hidden="true"> · </span><span class="sr-only">, </span>Vue 3<span class="rs" aria-hidden="true"> · </span><span class="sr-only">, </span>TypeScript</p>
+      <p class="lede">Je conçois des interfaces web accessibles et des applications métier fiables, de la conception à la mise en production.</p>
+      <!-- Actions du hero (02/12/2026, correction 01) : « Explorer le portfolio » = visite guidée (visible dès le premier affichage ; un clic avant la 3D est mis en attente, voir LoopHome.vue) ;
+           « Voir les réalisations » = lien réel vers /projects, intercepté par loop.js pour aller à l'étape 03 de la boucle. -->
+      <div class="hacts" id="hacts">
+        <button type="button" class="cta" id="cta" aria-label="Explorer le portfolio en visite guidée" aria-describedby="ctaDesc"><svg class="play" aria-hidden="true" focusable="false" viewBox="0 0 20 20" width="20" height="20"><path d="M5 3.4v13.2c0 .8.9 1.3 1.6.9l10.4-6.6c.6-.4.6-1.3 0-1.7L6.6 2.5C5.9 2.1 5 2.6 5 3.4z" fill="currentColor"/></svg><span class="txt"><span class="lg">Explorer le portfolio</span><span class="sm">Explorer</span></span></button>
+        <a class="cta-alt" id="ctaAlt" href="/projects">Voir les réalisations<span class="ar" aria-hidden="true">→</span></a>
+        <p class="hload" aria-hidden="true"><span class="hl-bar"><i></i></span><span class="hl-t">Boussole en préparation</span><span class="hl-w">La visite démarre dès que la boussole est prête</span></p>
+      </div>
+      <span id="ctaDesc" hidden>Visite guidée de tout le portfolio, de l'atelier au contact. Vous pouvez la mettre en pause ou reprendre la main à tout moment.</span>
     </div>
     <!-- Invitation à poursuivre (EVOL Compas, 22/11/2026) : ligne verticale centrale, point terracotta qui descend, capsule translucide et flèche.
          Vrai bouton (clavier, 44 px), mène à « L'atelier » ; visible seulement au premier écran (html.at-hero), absent en vue statique. -->

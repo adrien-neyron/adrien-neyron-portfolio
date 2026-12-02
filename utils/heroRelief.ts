@@ -10,12 +10,14 @@
  * rien n'est créé et la photo CSS reste telle quelle. À l'arrêt (lumière éteinte), le canvas est identique à la photo CSS.
  * Le canvas est décoratif (`aria-hidden`, hérité de #hphoto) : tout le contenu reste en HTML.
  * Coût : rendu à la demande seulement (curseur en mouvement ou lumière qui s'éteint), DPR ≤ 1,25, pause onglet masqué ou fond estompé.
+ * Texte prioritaire (02/12/2026) : derrière le bloc du hero (#head1, `uTxt`, bords fondus), la lumière est réduite à 12 % : le relief vit autour
+ * de la boussole, jamais sous le titre ni le paragraphe (contraste du texte constant quand la souris passe dessus).
  */
 
 const VERT = 'attribute vec2 p;varying vec2 vUv;void main(){vUv=p*.5+.5;gl_Position=vec4(p,0.,1.);}'
 
 const FRAG = `precision highp float;
-uniform sampler2D uImg;uniform vec2 uRes,uImgSize,uM,uPar;uniform float uS,uLight;
+uniform sampler2D uImg;uniform vec2 uRes,uImgSize,uM,uPar;uniform vec4 uTxt;uniform float uS,uLight;
 varying vec2 vUv;
 float H(vec2 t){return dot(texture2D(uImg,t).rgb,vec3(.299,.587,.114));}
 vec2 grad(vec2 t,float r){vec2 e=vec2(r)/uImgSize;return vec2(H(t+vec2(e.x,0.))-H(t-vec2(e.x,0.)),H(t+vec2(0.,e.y))-H(t-vec2(0.,e.y)));}
@@ -28,6 +30,8 @@ void main(){
   t+=uPar*(h0-.5)*.05*uS;                                 // parallaxe : ce qui est haut bouge plus que ce qui est bas
   vec3 alb=texture2D(uImg,t).rgb;
   vec2 g=grad(t,1.2)*.5+grad(t,3.5)*.35+grad(t,9.)*.25;  // relief fin, moyen, large
+  vec2 qt=max(vec2(0.),max(uTxt.xy-vUv,vUv-uTxt.zw))*vec2(asp,1.);
+  float S=uS*mix(.12,1.,smoothstep(0.,.09,length(qt)));   // bloc de texte : lumière retenue (bords fondus sur ≈ 9 % de la hauteur)
   vec3 n=normalize(vec3(-g*uLight*5.5,1.));
   vec2 d=(uM-vUv)*vec2(asp,1.);
   vec3 L=normalize(vec3(d,.32));
@@ -39,13 +43,13 @@ void main(){
   vec3 warm=mix(vec3(1.,.70,.44),vec3(1.,.82,.58),step(.5,uLight-1.));
   vec3 col=alb;
   if(uLight<1.5){   // nuit : l'extérieur de la lumière s'enfonce, l'intérieur s'éclaire et sculpte les arêtes
-    col*=1.-.24*uS*(1.-wide);
-    col+=alb*(.28*fall+relief*1.9*fall)*uS*warm;
-    col+=warm*spec*.34*uS*(.4+h0);
+    col*=1.-.24*S*(1.-wide);
+    col+=alb*(.28*fall+relief*1.9*fall)*S*warm;
+    col+=warm*spec*.34*S*(.4+h0);
   }else{            // jour : relief par ombrage (arêtes éclairées / ombrées), halo chaud discret
-    col*=1.-.07*uS*(1.-wide);
-    col*=1.+relief*1.35*fall*uS;
-    col+=warm*(spec*.22+fall*.045)*uS;
+    col*=1.-.07*S*(1.-wide);
+    col*=1.+relief*1.35*fall*S;
+    col+=warm*(spec*.22+fall*.045)*S;
   }
   gl_FragColor=vec4(clamp(col,0.,1.),1.);
 }`
@@ -94,7 +98,20 @@ export function initHeroRelief(): Cleanup {
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   const U = (n: string) => gl.getUniformLocation(prog, n)
-  const uRes = U('uRes'), uImgSize = U('uImgSize'), uM = U('uM'), uPar = U('uPar'), uS = U('uS'), uLight = U('uLight')
+  const uRes = U('uRes'), uImgSize = U('uImgSize'), uM = U('uM'), uPar = U('uPar'), uS = U('uS'), uLight = U('uLight'), uTxt = U('uTxt')
+  const txtEl = document.getElementById('head1')
+  const txt = [2, 2, 2, 2]   // bloc de texte en coordonnées du canvas (0–1, y vers le haut) ; hors champ par défaut
+  let txtAt = -1e9
+  function txtRect() {   // relu au plus toutes les 500 ms (pas de lecture de mise en page à chaque image)
+    const now = performance.now()
+    if (now - txtAt < 500) return
+    txtAt = now
+    if (!txtEl) return
+    const h = host!.getBoundingClientRect(), r = txtEl.getBoundingClientRect()
+    if (!h.width || !h.height || !r.width) { txt[0] = txt[1] = txt[2] = txt[3] = 2; return }
+    txt[0] = (r.left - h.left) / h.width; txt[2] = (r.right - h.left) / h.width
+    txt[1] = 1 - (r.bottom - h.top) / h.height; txt[3] = 1 - (r.top - h.top) / h.height
+  }
 
   const tex = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -124,6 +141,8 @@ export function initHeroRelief(): Cleanup {
     gl!.uniform2f(uPar, m.x - .5, m.y - .5)
     gl!.uniform1f(uS, m.s)
     gl!.uniform1f(uLight, light)
+    txtRect()
+    gl!.uniform4f(uTxt, txt[0], txt[1], txt[2], txt[3])
     gl!.drawArrays(gl!.TRIANGLES, 0, 3)
   }
 
@@ -197,7 +216,8 @@ export function initHeroRelief(): Cleanup {
   addEventListener('pointermove', onMove, { passive: true })
   document.addEventListener('pointerleave', off)
   addEventListener('blur', off)
-  addEventListener('resize', draw, { passive: true })
+  const onResize = () => { txtAt = -1e9; draw() }   // le bloc de texte change de place : relu tout de suite
+  addEventListener('resize', onResize, { passive: true })
   const onMq = () => { if (!usable()) { m.ts = 0; m.s = 0; draw(); cv.classList.remove('on') } else if (ready) cv.classList.add('on') }
   fine.addEventListener('change', onMq)
   reduce.addEventListener('change', onMq)
@@ -211,7 +231,7 @@ export function initHeroRelief(): Cleanup {
     removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerleave', off)
     removeEventListener('blur', off)
-    removeEventListener('resize', draw)
+    removeEventListener('resize', onResize)
     fine.removeEventListener('change', onMq)
     reduce.removeEventListener('change', onMq)
     wide.removeEventListener('change', onMq)
