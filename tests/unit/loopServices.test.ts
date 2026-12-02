@@ -45,7 +45,7 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
   })
 
   it('phrase-titre : une offre enregistrée avant le champ reprend celle de l’offre par défaut de même titre', () => {
-    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Automatiser une tâche répétitive, avec ou sans IA.')
+    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Moins de saisies manuelles, moins d’oublis : des flux automatisés là où ça compte.')
     expect(cleanServices([{ title: 'Autre', text: 'x', tags: [] }])[0].lead).toBe('')
     expect(cleanServices([{ title: 'Applications métier', lead: ' Mon accroche ', text: 'x', tags: [] }])[0].lead).toBe('Mon accroche')
   })
@@ -69,13 +69,13 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
   it('liens de cartes distincts (WCAG 2.4.4) et appel « Demander une remédiation » sur l’offre 02 (01/12/2026)', () => {
     const d = cleanServices(SERVICES_DEFAULT)
     const labels = d.map((x) => x.more)
-    expect(labels).toEqual(['Voir les prestations front-end', 'Voir la remédiation', 'Voir les applications', "Voir l'automatisation"])
+    expect(labels).toEqual(['Voir les prestations web', 'Voir la remédiation', 'Voir les applications', "Voir l'automatisation"])
     expect(new Set(labels).size).toBe(labels.length)
     // offre enregistrée avant l'ajout des champs : libellé et appel repris par titre
-    const old = cleanServices([{ title: 'Qualité & accessibilité numérique', text: 'x', tags: ['RGAA'] }])[0]
+    const old = cleanServices([{ title: 'Accessibilité & qualité', text: 'x', tags: ['RGAA'] }])[0]
     expect(old.more).toBe('Voir la remédiation'); expect(old.cta).toBe('Demander une remédiation')
     const h = servicesHtml(d)
-    expect(h).toContain('<summary>Voir la remédiation<span class="sr-only"> : Qualité &amp; accessibilité numérique</span></summary>')
+    expect(h).toContain('<summary>Voir la remédiation<span class="sr-only"> : Accessibilité &amp; qualité</span></summary>')
     expect(h).toContain('<p class="svc-a"><a href="/contact">Demander une remédiation</a></p>')
     expect(h.match(/class="svc-a"/g)).toHaveLength(1)
   })

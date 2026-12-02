@@ -32,9 +32,9 @@ test.describe('Accueil : arrivée sur la montre', () => {
     expect(await page.evaluate(() => (window as unknown as { __min: number }).__min)).toBe(1)
   })
 
-  test('les deux actions du hero suivent le paragraphe d’accroche, la visite en premier', async ({ page }) => {
+  test('les deux actions du hero suivent le paragraphe d’accroche, les réalisations en premier', async ({ page }) => {
     await gotoReady(page, '/')
-    await expect(page.locator('#head1 .lede + .hacts > #cta + #ctaAlt')).toBeAttached()
+    await expect(page.locator('#head1 .lede + .hacts > #ctaAlt + #cta')).toBeAttached()
     await expect(page.locator('#head1 .role')).toBeVisible()
     await expect(page.locator('#ctaAlt')).toHaveAttribute('href', '/projects')
   })

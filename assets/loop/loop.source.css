@@ -1389,7 +1389,7 @@ body.static #head1 .lede{opacity:1}
 button.cta-alt{border:0;background:transparent;cursor:pointer}
 body.static #ctaAlt.cta{display:inline-flex}
 body.static #cta{display:none}
-@media (max-width:899px){.cta-alt{font-size:var(--fs-14)}}
+@media (max-width:899px){.cta-alt{font-size:var(--fs-14);padding:0 4px}#head1 .hacts .cta{padding:0 12px 0 8px}.hacts{gap:8px}}   /* 02/12/2026 : « Réalisations » + « Explorer le parcours » sur une rangée à 390 px (marges internes resserrées) */
 @media (max-width:369px){#head1 .role{font-size:var(--fs-14)}.hacts{gap:8px 4px}#head1 .hacts .cta{padding-right:8px}}   /* 360 px (Android courant) : métier sur une ligne, deux actions sur une rangée */
 @media (prefers-reduced-motion:reduce){.cta-alt,.cta-alt .ar{transition:none}.cta-alt:hover .ar,.cta-alt:focus-visible .ar{transform:none}}
 .hload{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.84;visibility:hidden;pointer-events:none}

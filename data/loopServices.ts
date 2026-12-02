@@ -16,20 +16,20 @@ export interface LoopService {
   cta?: string;         // appel à l'action propre à l'offre, dans sa fiche (vide : « Décrire votre projet »)
 }
 
-export const SERVICES_TITLE_DEFAULT = "Ce que je peux construire pour vous.";   // choix d'Adri (23/11/2026) : cohérent avec le positionnement de développeur indépendant et Cordée
-export const SERVICES_NOTE_DEFAULT = "Mon cœur de métier : des interfaces front-end accessibles. Sur cette base, des applications métier et des automatisations pour votre activité.";
+export const SERVICES_TITLE_DEFAULT = "Du socle technique aux gains concrets.";   // 02/12/2026 (était « Ce que je peux construire pour vous. », choix d'Adri du 23/11/2026)   // choix d'Adri (23/11/2026) : cohérent avec le positionnement de développeur indépendant et Cordée
+export const SERVICES_NOTE_DEFAULT = "D’abord des interfaces accessibles et robustes. Ensuite des outils métier et des automatisations qui font gagner du temps chaque semaine.";
 
 export const SERVICES_DEFAULT: LoopService[] = [   // positionnement unique (27/11/2026) : front-end + accessibilité d'abord (offres prioritaires), offres métier ensuite
-  { title: "Interfaces front-end Vue 3 & TypeScript", more: "Voir les prestations front-end", priority: true, lead: "Des composants typés et réutilisables, que votre équipe peut reprendre.", text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
+  { title: "Interfaces & sites web", more: "Voir les prestations web", priority: true, lead: "Des interfaces Vue 3 et TypeScript lisibles, structurées et faciles à faire évoluer.", text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
     items: ["Applications et interfaces Vue 3 / Nuxt.", "Composants réutilisables et design system.", "Intégration de vos API et services externes.", "Modernisation d'interfaces existantes.", "Tests et fiabilisation front-end."],
     examples: "Exemples : mission front-end DGFiP, Hello Stay, Runfit Advisor.", tags: ["Vue.js", "Nuxt", "TypeScript", "Tailwind", "Vitest"] },
-  { title: "Qualité & accessibilité numérique", more: "Voir la remédiation", cta: "Demander une remédiation", priority: true, lead: "Audit, correction, tests : des interfaces utilisables par tous.", text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
+  { title: "Accessibilité & qualité", more: "Voir la remédiation", cta: "Demander une remédiation", priority: true, lead: "Une conformité RGAA et WCAG pensée dès la conception, pas bricolée à la fin.", text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
     items: ["Diagnostic et amélioration de l'accessibilité.", "Optimisation des interfaces.", "Composants réutilisables.", "Tests et fiabilisation front-end.", "Amélioration des performances."],
     examples: "Références : expérience OCTAVE, développement Vue.js et qualité front-end.", tags: ["RGAA", "WCAG", "ARIA", "Vue.js", "TypeScript", "Vitest"] },
-  { title: "Applications métier", more: "Voir les applications", lead: "Un outil interne simple, construit autour de votre façon de travailler.", text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
+  { title: "Applications métier", more: "Voir les applications", lead: "Des outils sur mesure alignés sur vos vrais usages, sans complexité superflue.", text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
     items: ["CRM et gestion de clientèle.", "Tableaux de bord et suivi d'activité.", "Espaces clients et collaborateurs.", "Applications métier et SaaS."],
     examples: "Exemples : C+Paie, StockPulse, CoachFlow.", tags: ["Vue.js", "React", "TypeScript", "Java", "Python", "PostgreSQL"] },
-  { title: "Automatisation & IA", more: "Voir l'automatisation", lead: "Automatiser une tâche répétitive, avec ou sans IA.", text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
+  { title: "Automatisation & IA", more: "Voir l'automatisation", lead: "Moins de saisies manuelles, moins d’oublis : des flux automatisés là où ça compte.", text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
     items: ["Automatisation administrative.", "Traitement et classement documentaire.", "Connexion entre applications et API.", "Workflows intelligents et assistants IA.", "Génération automatique de rapports."],
     examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"] },
 ];
