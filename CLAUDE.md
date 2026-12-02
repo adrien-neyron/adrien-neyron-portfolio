@@ -331,6 +331,9 @@ The hero drop is a raindrop that falls **far in front of the last stele** (`hero
 ### Downpour on the last cairn (19/11/2026)
 The last cairn gets a real downpour as soon as the camera rests on it (`rainStep` param `hv` = `stopW`: 240 drops/s vs 14 for the drizzle on the previous cairns, full far layer, a few near drops, stone 80 % wet), continuous into the hero sequence (no reset); slow motion starts later (`heroTS` .07 → .18). Details: `docs/admin-boucle.md`.
 
+### Realistic rain impacts on the last cairn (02/12/2026, branch `feat/impacts-pluie`)
+The thick flat rings (`RAIN.splash`) and the billboard sprite crowns (`RL.crowns`, `splashAtlas`) are no longer spawned (pools left empty). `IMP` module in `loop.js`: capillary ripple in the water film (bright crest + dark trough, damped second ring, contact glint; shader `IMP_RF`), short flared lamella on near-horizontal faces (`IMP_SV`/`IMP_SF`), ballistic secondary droplets (`InstancedMesh` with `RAIN.dmat`, motion-stretched, round in slow motion, die when crossing the surface plane). Surface kind from `rainSpawn` (`d.k`: 1 stone, 0 ground, 2 water), ripple radius fitted to the face by raycast probes (`impFit` → `d.rk`). `impStep` re-attaches the droplet mesh if it loses its parent (cause unknown). Details: `docs/admin-boucle.md`.
+
 ### Rain, cairn stones, living slow motion (19/11/2026)
 Cairn stones are smooth pebbles (fine icosphere + 3D noise, flattened top/bottom, merged smooth normals, per-vertex granite colours, slight tilt) instead of flat-shaded facets. During the hero drop: denser slow-motion rain with a real-time refill (`RAIN.vacc`), far rain layer anchored on the drop, ink rim by day; the drop keeps falling slowly on its own once the camera is on it (`HERO_FALL_S`, max of time and scroll, scrolling back brings it back) and its surface wobbles. Details: `docs/admin-boucle.md`.
 

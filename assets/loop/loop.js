@@ -4202,8 +4202,20 @@ function rainSpawn(d,bk,hk=0){
   d.x=bk.pos.x+Math.cos(a)*rr;d.z=bk.pos.z+Math.sin(a)*rr;d.y=bk.base+26+Math.random()*34;d.v=62+Math.random()*16;d.on=true;
   D.o3.set(d.x,bk.base+80,d.z);D.ray.set(D.o3,D.dn);
   const hit=D.ray.intersectObjects([bk.mesh,...bk.cairn.children],false)[0];
-  if(hit){d.hy=hit.point.y;d.hn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);d.k=1}else{d.hy=terrainAt(d.x,d.z)+.3;d.hn.set(0,1,0);d.k=0}}   // d.k : surface touchée (1 pierre, 0 sol ; les gouttes d.sm tombent dans l'eau : 2)
-function rainSplash(x,y,z,n,small,kind){impSplash(x,y,z,n,small?.45:1,kind==null?(small?2:0):kind,heroW>.02?.3:1)}   // pendant la goutte héroïne, les impacts ordinaires restent discrets (× .3)
+  d.rk=1;
+  if(hit){d.hy=hit.point.y;d.hn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);d.k=1;d.rk=impFit(hit.object,hit.point,d.hn,D.ray)}else{d.hy=terrainAt(d.x,d.z)+.3;d.hn.set(0,1,0);d.k=0}}   // d.k : surface touchée (1 pierre, 0 sol ; les gouttes d.sm tombent dans l'eau : 2) ; d.rk : part du rayon de l'onde qui reste sur la pierre
+/* l'onde et la lame ne débordent pas de la pierre (02/12/2026) : quatre sondes dans le plan de la face, à ,7 puis ,35 puis ,18 unité du point d'impact ;
+   chaque sonde relance un rayon vers la face (depuis ,4 au-dessus) ; le plus grand rayon dont les quatre sondes retombent sur la même face (à ,12 près) est gardé ;
+   aucune sonde valable (arête, coin) : onde minuscule (,12). Les gouttelettes, elles, peuvent sauter du bord. */
+const FIT_T1=OK?new THREE.Vector3():null,FIT_T2=OK?new THREE.Vector3():null,FIT_O=OK?new THREE.Vector3():null,FIT_N=OK?new THREE.Vector3():null;
+function impFit(obj,p,n,ray){
+  if(Math.abs(n.y)<.9)FIT_T1.set(0,1,0);else FIT_T1.set(1,0,0);FIT_T1.cross(n).normalize();FIT_T2.crossVectors(n,FIT_T1);FIT_N.copy(n).negate();
+  for(const f of [1,.5,.25]){let ok=true;
+    for(let j=0;j<4&&ok;j++){const t=j<2?FIT_T1:FIT_T2,sg=j%2?-1:1;FIT_O.copy(p).addScaledVector(t,.7*f*sg).addScaledVector(n,.4);ray.set(FIT_O,FIT_N);
+      const h=ray.intersectObject(obj,false)[0];if(!h||Math.abs(h.distance-.4)>.12)ok=false}
+    if(ok)return f}
+  return .12}
+function rainSplash(x,y,z,n,small,kind,rk=1){impSplash(x,y,z,n,small?.45:1,kind==null?(small?2:0):kind,heroW>.02?.3:1,rk)}   // pendant la goutte héroïne, les impacts ordinaires restent discrets (× .3)
 /* ---------- Impacts de pluie réalistes (02/12/2026, dernier cairn) ----------
    Ce que fait une vraie goutte sur une pierre couverte d'un film d'eau, en trois temps qui se recouvrent :
    1. lame : une collerette d'eau très fine, évasée, qui monte et retombe en ≈ 0,1 s (bord lumineux, corps presque transparent ; Fresnel) ;
@@ -4233,13 +4245,13 @@ function impInit(){if(IMP.im)return;
   IMP.im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),RAIN.dmat,ND);   // même matière que les gouttes qui tombent (Phong spéculaire) : les gouttelettes accrochent la lumière comme ellesIMP.im.frustumCulled=false;IMP.im.renderOrder=13;IMP.im.count=0;IMP.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(IMP.im);
   IMP.o=new THREE.Object3D();IMP.up=new THREE.Vector3(0,1,0);IMP.t1=new THREE.Vector3();IMP.t2=new THREE.Vector3();IMP.v=new THREE.Vector3()}
 /* kind : 1 pierre, 0 sol meuble, 2 eau ; s : taille (1 ou ,45 pour les petites gouttes) ; fade : atténuation globale */
-function impSplash(x,y,z,n,s,kind,fade){
+function impSplash(x,y,z,n,s,kind,fade,rk=1){
   if(!IMP.im)impInit();const L=theme==='light';
-  {const m=IMP.rip.find(q=>q.userData.t<0);if(m){const u=m.userData,U=m.material.uniforms,R=s*(kind===2?.9:kind===1?.7:.36);   // onde capillaire
+  {const m=IMP.rip.find(q=>q.userData.t<0);if(m){const u=m.userData,U=m.material.uniforms,R=s*rk*(kind===2?.9:kind===1?.7:.36);   // onde capillaire (rk : ne déborde pas de la pierre)
     u.t=0;u.life=kind===2?.75:kind===1?.45:.32;u.a=(kind===2?.85:kind===1?.75:.35)*fade;U.uW.value=kind===2?.035:.045;
     U.uC.value.setHex(L?0xF7FAFC:0xB9D0DE);U.uD.value.setHex(L?0x2C3A45:0x030508);   // crête : reflet du ciel ; creux : la pierre mouillée vue à travers l'eau, plus sombre
     m.scale.setScalar(R*2);m.position.set(x+n.x*.015,y+n.y*.015,z+n.z*.015);m.lookAt(x+n.x,y+n.y,z+n.z);m.visible=true}}
-  if(n.y>.5&&kind!==0){const m=IMP.sh.find(q=>q.userData.t<0);if(m){const u=m.userData;u.t=0;u.s=s*(kind===2?1.15:1)*(.8+.4*Math.random());u.a=fade;   // lame
+  if(n.y>.5&&kind!==0){const m=IMP.sh.find(q=>q.userData.t<0);if(m){const u=m.userData;u.t=0;u.s=s*Math.min(1,rk*1.4)*(kind===2?1.15:1)*(.8+.4*Math.random());u.a=fade;   // lame
     m.position.set(x,y,z);m.quaternion.setFromUnitVectors(IMP.up,n);m.rotateY(Math.random()*6.2832);m.scale.setScalar(.001);m.material.uniforms.uC.value.setHex(L?0xEAF2F6:0xC8DEEA);m.visible=true}}
   const cnt=Math.round((kind===1?6+Math.random()*7:kind===2?3+Math.random()*3:2+Math.random()*2)*(s<.6?.55:1)*(fade<1?.5:1));   // gouttelettes secondaires
   const t1=IMP.t1,t2=IMP.t2,P=IMP.dp;if(Math.abs(n.y)<.9)t1.set(0,1,0);else t1.set(1,0,0);t1.cross(n).normalize();t2.crossVectors(n,t1);
@@ -4283,7 +4295,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
     if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk,r>=HERO_C[0]?hk:0)}   // 01/12/2026 : plus de disque de pluie autour de la goutte pendant le vol (il faisait une colonne dense au milieu de l'écran) ; la pluie de fond (rvStep) reste homogène
     if(!d.on)continue;
     d.y-=d.v*tdt;
-    if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm,d.sm?2:d.k);continue}
+    if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm,d.sm?2:d.k,d.sm?1:d.rk);continue}
     if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<100)continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
     if(kS>.01){const dd=cam.position.distanceTo(v3.set(d.x,d.y,d.z));rlPut(M,km++,d.x,d.y,d.z,Math.max(.001,d.v*ts*.032*clamp(dd/24,.5,3)),1.3,(L?.42:.5)*.8*kS)}   // même trait que le volume de pluie (pluie homogène, 24/11/2026)
     if(kS>.99)continue;if(d.sm&&hNear<.02)continue;D.o.position.set(d.x,d.y,d.z);{const q=Math.min(ts,1),hs=d.sm?hNear:1;D.o.scale.set(lerp(1,.75,q)*hs,lerp(1,2.2,q)*hs,lerp(1,.75,q)*hs)}D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}   // au ralenti, plus de traînée : la goutte redevient ronde
