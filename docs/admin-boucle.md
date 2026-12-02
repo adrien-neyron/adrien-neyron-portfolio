@@ -1347,3 +1347,18 @@ Idée retenue : **la boussole de fortune**. En montagne, une aiguille aimantée 
 Réglages : longueur `FN_S` 2,3 ; dans cette scène, teinte de la laque × .58 et reflets × .5 (la lumière dorée de la flaque la virait au jaune). Mouvement réduit et vue statique : l'aiguille est posée à sa place dès le départ, simple pivot au passage, puis s'efface.
 
 Vérifié sur captures (nuit et jour) : sortie de la goutte, dérive, flottaison avec les chaussures, rotation, lancement du chemin, effacement, arrivée au bivouac ; aucune erreur dans la console. Non vérifié : mouvement réduit en situation, téléphone.
+
+## Impacts de pluie réalistes sur le dernier cairn (02/12/2026, branche `feat/impacts-pluie`)
+
+Avant : un anneau plat épais (jusqu'à 2,4 unités de rayon, pour des gouttes de ≈ 0,1) posé 0,15 au-dessus de la face, plus une couronne en planche d'images toujours face caméra : de gros « beignets » gris, identiques sous tous les angles. Remplacés par le module `IMP` de `loop.js` (`impInit`, `impSplash`, `impStep`, `impHide`, appelés par `rainSplash` / `rainStep` / `rainHide`) :
+
+- **Onde capillaire** dans le film d'eau (shader `IMP_RF` sur un plan collé à la face, `polygonOffset`) : crête claire (reflet du ciel), creux sombre juste derrière (la pierre vue à travers l'eau), seconde onde plus faible, amortie ; éclat bref au contact (la goutte s'écrase et renvoie la lumière). Rayon 0,7 sur pierre, 0,36 sur sol, 0,9 dans l'eau.
+- **Lame** (collerette évasée, cône ouvert `IMP_SV`/`IMP_SF`, Fresnel + bord lumineux) : ≈ 0,12 s, seulement sur une face à peu près horizontale (n.y > ,5), jamais sur le sol meuble.
+- **Gouttelettes secondaires** (`InstancedMesh`, même matière que les gouttes qui tombent `RAIN.dmat`) : 6–13 par impact sur pierre, 3–6 dans l'eau, 2–4 sur sol ; éjectées presque à l'horizontale (pierre 10–35°, eau 35–65°), gravité, étirées dans le sens de la vitesse par le flou de bougé (déplacement par image / rayon) : rondes au ralenti de la goutte héroïne (même horloge `tdt`). Elles disparaissent en retraversant le plan de la surface.
+- **Selon la surface** : `rainSpawn` note la surface touchée (`d.k` : 1 pierre, 0 sol ; les gouttes `d.sm` tombent dans l'eau : 2).
+- **Pas de débordement** : `impFit` sonde quatre points dans le plan de la face (0,7 puis 0,35 puis 0,18 unité) par lancer de rayon ; l'onde et la lame prennent le plus grand rayon qui reste sur la même face (`d.rk`) ; les gouttelettes, elles, peuvent sauter du bord.
+- Réserves fixes selon la qualité (`QC.tier`) : 64/48/28 ondes, 40/30/18 lames, 420/300/180 gouttelettes ; un impact sans place libre est ignoré. Rien sous mouvement réduit (inchangé : `rainStep` s'arrête avant).
+- **Point ouvert** : le maillage des gouttelettes s'est trouvé détaché de la scène en cours de séquence (cause non identifiée) ; `impStep` le raccroche s'il n'a plus de parent (vérifié : ≈ 400 gouttelettes affichées et rattachées).
+
+Vérifié en local (Chromium, 1440 × 900 ×2, jour et nuit) : ondes fines à l'échelle des gouttes, sans débordement de la stèle ; gouttelettes visibles autour des impacts et aux arêtes ; contrôle de forme à ×4 / ×5 (ondes, lames, jets de gouttelettes). Non mesuré : coût en images par seconde (≈ 100–150 impacts/s sur le dernier cairn), rendu sur téléphone.
+Les anneaux gris de la flaque de l'étape 4 relèvent d'un autre module (`SHOE`) : non modifiés.
