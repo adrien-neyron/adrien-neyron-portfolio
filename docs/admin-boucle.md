@@ -1362,3 +1362,16 @@ Avant : un anneau plat épais (jusqu'à 2,4 unités de rayon, pour des gouttes d
 
 Vérifié en local (Chromium, 1440 × 900 ×2, jour et nuit) : ondes fines à l'échelle des gouttes, sans débordement de la stèle ; gouttelettes visibles autour des impacts et aux arêtes ; contrôle de forme à ×4 / ×5 (ondes, lames, jets de gouttelettes). Non mesuré : coût en images par seconde (≈ 100–150 impacts/s sur le dernier cairn), rendu sur téléphone.
 Les anneaux gris de la flaque de l'étape 4 relèvent d'un autre module (`SHOE`) : non modifiés.
+
+
+## L'atelier : affinage UI et texte (02/12/2026, brief étape 02)
+
+- **Chapeau** : « Je conçois des interfaces accessibles et des outils métier fiables. De l'architecture front-end à l'intégration, je livre des bases simples à faire évoluer. »
+- **Carte 01** : titre, ligne de technologies et phrase en italique inchangés ; 4e point « Qualité, tests et accessibilité. » ; bouton « Découvrir mon approche → ».
+- **Cartes 02 à 04** : une phrase courte juste sous le titre, avant les technologies et « Découvrir → » : « Conformité, audits et expérience inclusive. », « Outils sur mesure alignés sur vos usages. », « Fluidifier les processus et réduire les tâches manuelles. ». Elle n'est plus masquée sur les écrans bas ni sur téléphone.
+- **Technologies sans orphelin** : lignes équilibrées (`text-wrap: balance`) et espace insécable avant chaque « · » (`servicesHtml`) : une ligne ne commence jamais par « · Python ».
+- **Pictogrammes** : même taille (24 px) et même trait (1,5 px, non mis à l'échelle) dans les quatre cartes ; alignés sur la marge intérieure de chaque carte (`--pt`, `--pr`), centrés sur la ligne du numéro.
+- **Hauteur** : colonne de 560 px (42 vw) ; sur les écrans de 820 px de haut ou moins, 600 px (46 vw) et bloc remonté sous l'en-tête, car le bas de l'écran porte la brume de la scène 3D, qui pâlit le texte.
+- **Base de production** mise à jour (chapeau, phrases, point).
+
+Vérifié : captures 1440 × 900 (jour, nuit), 1280 × 720, 390 × 844 ; axe sur `#head2`, 0 violation de jour et de nuit ; lint ; tests unitaires (294). `nuxi typecheck` : 44 erreurs antérieures, aucune dans les fichiers modifiés. Les captures ont été faites avec une correction temporaire de `loop.js`, appliquée dans le navigateur de test seulement : une édition en cours d'une autre session y neutralisait la déclaration de `lastBlinkOn` par un commentaire `//`.

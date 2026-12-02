@@ -2046,7 +2046,7 @@ html.loop-on .svc-sub.svc-prio::before{display:none}
 /* écrans bas : on resserre (la grille ne doit pas atteindre le pied de page) */
 @media (min-width:1000px) and (max-height:940px){html.loop-on .svc-main{padding:12px 20px 12px}html.loop-on .svc-main .svc-t{font-size:var(--fs-28)}html.loop-on .svc-main .svc-h{font-size:var(--fs-20);margin-bottom:8px}html.loop-on .svc-sub{padding:12px 16px}html.loop-on .svc-sub .svc-h{margin-bottom:4px}html.loop-on .svc-s{margin-bottom:4px}html.loop-on .svc-r{padding-top:4px;margin-bottom:4px}html.loop-on .svc-p{margin-bottom:4px}}
 @media (min-width:1000px) and (max-height:820px){html.loop-on .svc-main{padding:12px 20px}html.loop-on .svc-main .svc-t{font-size:var(--fs-20)}html.loop-on .svc-main .svc-h{font-size:var(--fs-16);margin-bottom:4px}html.loop-on .svc-p{font-size:var(--fs-12);gap:2px 16px;margin-bottom:4px}html.loop-on .svc-r{padding-top:4px;margin-bottom:4px}html.loop-on .svc-sub{padding:12px}html.loop-on .svc-sub .svc-t{font-size:var(--fs-16)}html.loop-on .svc-sub .svc-h{font-size:var(--fs-12);margin-bottom:4px}html.loop-on .svc-s{margin-bottom:4px}html.loop-on .svc-main .svc-ic{width:28px;height:28px}}
-@media (min-width:1000px) and (max-height:760px){html.loop-on .svc-r{display:none}html.loop-on .svc-sub .svc-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (min-width:1000px) and (max-height:760px){html.loop-on .svc-r{display:none}}   /* 02/12/2026 : la phrase des offres compactes reste visible (elle leur donne leur consistance) */
 /* téléphones et tablettes : offre principale, puis les trois autres en lignes compactes (pictogramme à gauche) */
 @media (max-width:999px){
   html.loop-on .svc{grid-template-columns:1fr;gap:8px}
@@ -2056,12 +2056,12 @@ html.loop-on .svc-sub.svc-prio::before{display:none}
   html.loop-on .svc-p,html.loop-on .svc-r{display:none}   /* dans la fiche */
   html.loop-on .svc-main .svc-go{align-self:center}
   html.loop-on .svc-sub{display:grid;grid-template-columns:24px 1fr auto;column-gap:12px;align-items:center;padding:8px 16px;text-align:left}
-  html.loop-on .svc-sub .svc-ic{position:static;grid-row:1/3}
+  html.loop-on .svc-sub .svc-ic{position:static;grid-row:1/4;align-self:center}
   html.loop-on .svc-sub .svc-t{grid-column:2;margin:0;padding:0;font-size:var(--fs-16)}
   html.loop-on .svc-sub .svc-t .svc-n{display:inline;margin-right:8px}
   html.loop-on .svc-sub .svc-s{grid-column:2;margin:0}
-  html.loop-on .svc-sub .svc-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/3;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
+  html.loop-on .svc-sub .svc-h{grid-column:2;margin:2px 0 2px;font-size:var(--fs-12);line-height:1.4}
+  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
   html.loop-on .svc-sub .svc-go .svc-ar{font-size:var(--fs-16)}
 }
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-ic .ic-m{transition:none}html.loop-on .svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}html.loop-on .svc-i .svc-go .svc-ar{transition:none}html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:none}}
@@ -2117,3 +2117,22 @@ html.loop-on #head1 .hacts .cta .play{width:16px;height:16px;color:var(--cta-lin
 @media (min-width:1000px){html.loop-on.hero-split #head1 .hacts>:first-child,html.loop-on:not(.loop-live) #head1 .hacts>:first-child{margin-left:-12px}}   /* l'icône ▶ s'aligne sur la colonne du texte */
 @media (max-width:899px){html.loop-on #head1 .hacts{gap:8px 12px}html.loop-on #head1 .hacts :is(.cta,.cta-alt){padding:0 8px;font-size:var(--fs-14)}}
 @media (max-width:369px){html.loop-on #head1 .hacts{gap:8px 4px}}
+
+/* ===== L'atelier, affinage (02/12/2026, brief étape 02) =====
+   Pictogrammes : même taille (24 px) et même trait (1,5 px, non mis à l'échelle) dans les quatre cartes, alignés sur la marge intérieure de la carte et centrés
+   sur la première ligne (surtitre ou numéro). Technologies : lignes équilibrées, jamais de « · Python » seul en début de ligne (espace insécable dans le balisage).
+   Offres compactes : la phrase descriptive sous le titre, puis les technologies. */
+html.loop-on .svc-main{--pt:16px;--pr:24px}html.loop-on .svc-sub{--pt:16px;--pr:16px}
+html.loop-on .svc-i.svc-main,html.loop-on .svc-i.svc-sub{padding:var(--pt) var(--pr) 12px}
+html.loop-on .svc-i .svc-ic,html.loop-on .svc-main .svc-ic{top:calc(var(--pt) - 4px);right:var(--pr);width:24px;height:24px}
+html.loop-on .svc-ic svg *{vector-effect:non-scaling-stroke}
+html.loop-on .svc-ic svg{stroke-width:1.5}
+html.loop-on .svc-s{text-wrap:balance}
+html.loop-on .svc-sub .svc-s{margin:0 0 8px}
+html.loop-on .svc-sub .svc-h{margin:0 0 4px;text-wrap:pretty}
+@media (min-width:1000px) and (max-height:940px){html.loop-on .svc-main{--pt:12px;--pr:20px}html.loop-on .svc-sub{--pt:12px;--pr:16px}}
+@media (min-width:1000px) and (max-height:820px){html.loop-on .svc-main{--pt:12px;--pr:20px}html.loop-on .svc-sub{--pt:12px;--pr:12px}html.loop-on .svc-sub .svc-h{font-size:var(--fs-12)}}
+@media (min-width:1000px){html.loop-on #head2{width:min(560px,42vw)}}   /* chapeau sur deux lignes à 1280 px */
+@media (min-width:1000px) and (max-height:820px){html.loop-on #head2{width:min(600px,46vw);top:calc(var(--hh) + 4px)}}   /* écrans bas : colonne plus large, titres et technologies des offres compactes sur une ligne, l'ensemble remonte (le bas de l'écran porte la brume de la scène) */
+@media (min-width:1000px) and (max-height:760px){html.loop-on .svc-main .svc-h{font-size:var(--fs-16)}html.loop-on .svc-p{font-size:var(--fs-12)}html.loop-on .svc-sub .svc-t{font-size:var(--fs-16)}html.loop-on .svc-sub .svc-t .svc-n{margin-bottom:2px}html.loop-on .svc-i.svc-main,html.loop-on .svc-i.svc-sub{padding-bottom:8px}html.loop-on .svc-sub .svc-h{font-size:var(--fs-12);line-height:1.35}html.loop-on .svc-sub .svc-s{margin-bottom:4px}html.loop-on .svc-cta{margin-top:8px}html.loop-on .svc-note{margin-bottom:8px}}
+@media (max-width:999px){html.loop-on .svc-main{--pt:12px;--pr:16px}html.loop-on .svc-i.svc-sub{padding:8px 16px}html.loop-on .svc-sub .svc-s{margin:0;padding:0}}

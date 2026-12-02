@@ -24,24 +24,24 @@ export interface LoopService {
    l'offre principale (grande carte : numéro et surtitre, titre, technologies, phrase, quatre points, références, « Découvrir mon approche ») ; les trois suivantes
    sont compactes (titre, technologies, une phrase, « Découvrir »). Description, prestations, exemples et technologies détaillées passent dans la fiche. */
 export const SERVICES_TITLE_DEFAULT = "Des outils construits pour le terrain.";
-export const SERVICES_NOTE_DEFAULT = "Je conçois des interfaces accessibles et des applications métier fiables. De l'architecture front-end à l'intégration des services, je transforme les besoins du terrain en outils simples à utiliser et à faire évoluer.";
+export const SERVICES_NOTE_DEFAULT = "Je conçois des interfaces accessibles et des outils métier fiables. De l'architecture front-end à l'intégration, je livre des bases simples à faire évoluer.";   // 02/12/2026 (brief étape 02)
 
 export const SERVICES_DEFAULT: LoopService[] = [
   { title: "Interfaces front-end", kicker: "Offre principale", stack: "Vue 3 · TypeScript · Nuxt", more: "Découvrir mon approche", priority: true,
     lead: "Des interfaces robustes, accessibles et pensées pour durer.",
-    points: ["Conception et intégration.", "Composants réutilisables.", "Connexion aux API.", "Tests et fiabilisation."], refs: "DGFiP · Hello Stay · RunFit Advisor",
+    points: ["Conception et intégration.", "Composants réutilisables.", "Connexion aux API.", "Qualité, tests et accessibilité."], refs: "DGFiP · Hello Stay · RunFit Advisor",
     text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
     items: ["Applications et interfaces Vue 3 / Nuxt.", "Composants réutilisables et design system.", "Intégration de vos API et services externes.", "Modernisation d'interfaces existantes.", "Tests et fiabilisation front-end."],
     examples: "Exemples : mission front-end DGFiP, Hello Stay, RunFit Advisor.", tags: ["Vue.js", "Nuxt", "TypeScript", "Tailwind", "Vitest"] },
-  { title: "Accessibilité", stack: "RGAA · WCAG · ARIA", more: "Découvrir", cta: "Demander une remédiation", lead: "Diagnostic, correction et tests.",
+  { title: "Accessibilité", stack: "RGAA · WCAG · ARIA", more: "Découvrir", cta: "Demander une remédiation", lead: "Conformité, audits et expérience inclusive.",
     text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
     items: ["Diagnostic et amélioration de l'accessibilité.", "Optimisation des interfaces.", "Composants réutilisables.", "Tests et fiabilisation front-end.", "Amélioration des performances."],
     examples: "Références : expérience OCTAVE, développement Vue.js et qualité front-end.", tags: ["RGAA", "WCAG", "ARIA", "Vue.js", "TypeScript", "Vitest"] },
-  { title: "Applications métier", stack: "Vue · React · Java · Python", more: "Découvrir", lead: "Outils métier et applications sur mesure.",
+  { title: "Applications métier", stack: "Vue · React · Java · Python", more: "Découvrir", lead: "Outils sur mesure alignés sur vos usages.",
     text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
     items: ["CRM et gestion de clientèle.", "Tableaux de bord et suivi d'activité.", "Espaces clients et collaborateurs.", "Applications métier et SaaS."],
     examples: "Exemples : C+Paie, StockPulse, CoachFlow.", tags: ["Vue.js", "React", "TypeScript", "Java", "Python", "PostgreSQL"] },
-  { title: "Automatisation & IA", stack: "Make · API · Python · LLM", more: "Découvrir", lead: "Automatisation des processus et connexion des outils.",
+  { title: "Automatisation & IA", stack: "Make · API · Python · LLM", more: "Découvrir", lead: "Fluidifier les processus et réduire les tâches manuelles.",
     text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
     items: ["Automatisation administrative.", "Traitement et classement documentaire.", "Connexion entre applications et API.", "Workflows intelligents et assistants IA.", "Génération automatique de rapports."],
     examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"] },

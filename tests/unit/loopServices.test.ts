@@ -39,19 +39,21 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
   it('carte (02/12/2026) : offre principale (surtitre, titre, pictogramme, technologies, phrase, points, références, bouton « Découvrir mon approche ») ; détails dans la fiche', () => {
     const h = servicesHtml([{ title: 'A & B', kicker: 'Offre principale', stack: 'Vue · TS', priority: true, lead: 'Faire <bien>.', points: ['P1.'], refs: 'X · Y', text: '<b>x</b>', items: ['Un.'], examples: 'Exemples : X.', tags: ['Vue.js'], more: 'Découvrir mon approche' }])
     expect(h.startsWith('<li class="svc-i svc-main svc-o1 svc-prio"><p class="svc-kk"><span class="svc-n">01</span> · Offre principale</p><h3 class="svc-t">A &amp; B</h3><span class="svc-ic" aria-hidden="true"><svg')).toBe(true)
-    expect(h).toContain('<p class="svc-s"><span class="sr-only">Technologies : </span>Vue · TS</p><p class="svc-h">Faire &lt;bien&gt;.</p><ul class="svc-p"><li>P1.</li></ul><p class="svc-r"><span class="sr-only">Références : </span>X · Y</p>')
+    expect(h).toContain('<p class="svc-s"><span class="sr-only">Technologies : </span>Vue\u00a0· TS</p><p class="svc-h">Faire &lt;bien&gt;.</p><ul class="svc-p"><li>P1.</li></ul><p class="svc-r"><span class="sr-only">Références : </span>X · Y</p>')
     expect(h).toContain('<button type="button" class="svc-go" aria-haspopup="dialog">Découvrir mon approche<span class="sr-only"> : A &amp; B</span><span class="svc-ar" aria-hidden="true">→</span></button>')
     expect(h).toContain('<details class="svc-x"><summary>Découvrir mon approche<span class="sr-only"> : A &amp; B</span></summary><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p><ul class="svc-l"><li>Un.</li></ul>')
     // offres suivantes : compactes (numéro dans le titre, ni points ni références sur la carte)
     const sub = servicesHtml([{ title: 'Z', text: '', tags: [] }, { title: 'Accessibilité', stack: 'RGAA', lead: 'L.', points: ['ignoré'], refs: 'ignoré', text: 'T', tags: [] }])
     expect(sub).toContain('<li class="svc-i svc-sub svc-o2"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">02</span> Accessibilité</h3>')
     expect(sub).not.toContain('ignoré')
+    // offre compacte : phrase descriptive sous le titre, puis les technologies (02/12/2026)
+    expect(sub).toMatch(/<\/h3><span class="svc-ic"[\s\S]*?<\/span><p class="svc-h">L\.<\/p><p class="svc-s">/)
     const bare = servicesHtml([{ title: 'Sans', text: '', tags: [] }])
     expect(bare).not.toContain('svc-h'); expect(bare).not.toContain('<details')
   })
 
   it('phrase-titre : une offre enregistrée avant le champ reprend celle de l’offre par défaut de même titre', () => {
-    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Automatisation des processus et connexion des outils.')
+    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Fluidifier les processus et réduire les tâches manuelles.')
     expect(cleanServices([{ title: 'Autre', text: 'x', tags: [] }])[0].lead).toBe('')
     expect(cleanServices([{ title: 'Applications métier', lead: ' Mon accroche ', text: 'x', tags: [] }])[0].lead).toBe('Mon accroche')
   })
@@ -72,6 +74,13 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     expect(cleanServices(Array.from({ length: 6 }, (_, i) => ({ title: 'S' + i, text: '', tags: [] })))).toHaveLength(4)
     expect(cleanServices(null)).toEqual([])
   })
+  it('brief étape 02 (02/12/2026) : chapeau, 4e point de l’offre principale, phrases des offres compactes ; technologies sans « · » en début de ligne', () => {
+    expect(SERVICES_NOTE_DEFAULT).toBe("Je conçois des interfaces accessibles et des outils métier fiables. De l'architecture front-end à l'intégration, je livre des bases simples à faire évoluer.")
+    expect(SERVICES_DEFAULT[0].points?.[3]).toBe('Qualité, tests et accessibilité.')
+    expect(SERVICES_DEFAULT.slice(1).map((s) => s.lead)).toEqual(['Conformité, audits et expérience inclusive.', 'Outils sur mesure alignés sur vos usages.', 'Fluidifier les processus et réduire les tâches manuelles.'])
+    expect(servicesHtml(SERVICES_DEFAULT)).not.toMatch(/class="svc-s">(?:(?!<\/p>).)* ·/)
+  })
+
   it('boutons harmonisés « Découvrir… », nom distinct par carte (WCAG 2.4.4 / 2.5.3) et « Demander une remédiation » sur l’offre 02', () => {
     const d = cleanServices(SERVICES_DEFAULT)
     expect(d.map((x) => x.more)).toEqual(['Découvrir mon approche', 'Découvrir', 'Découvrir', 'Découvrir'])
