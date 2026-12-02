@@ -3082,15 +3082,16 @@ function railMark(i){
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
   $$('#railJump button').forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
   {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */rail.querySelectorAll('.tk').forEach((t,j)=>t.classList.toggle('past',j<i));rail.classList.toggle('last',i>=n-1)}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
-  rail.classList.toggle('map',i===2);   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
+  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
-const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null;
+const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null,railAlv=null;
 const RAIL_J=parseFloat(($$('.altrail .tk')[2]||{style:{top:'41%'}}).style.top)||41;   // repère 03 « L'ascension » sur la barre globale : point de jonction de la ligne des cairns
 const HW=[$('#h1'),$('#head2 h2'),$('#h-map'),$('#h-flaque'),$('#h-biv')];
 function updateExtras(p,pr){
   const skew=(reduce||paused)?0:clamp((pr-p)*500,-8,8);
   {const r=mapRail?mapRail(p):null;   // zone de la carte : la barre globale se fige sur le repère 03 et la ligne secondaire des cairns se déploie (trkSet, plus bas)
-   {const tv=r?lerp(p*100,RAIL_J,r.zk):p*100,tp=tv.toFixed(2)+'%';railDot.style.top=tp;railDone.style.height=tp;railDot.classList.toggle('up',tv>55)}
+   {const tv=r?lerp(p*100,RAIL_J,r.zk):p*100,tp=tv.toFixed(2)+'%';railDot.style.top=tp;railDone.style.height=tp;railDot.classList.toggle('up',tv>55);
+    {const A=railAlv||(railAlv=$$('.altrail .alv').map(e=>[e,parseFloat(e.style.top)]));A.forEach(([e,t])=>e.classList.toggle('near',Math.abs(t-tv)<6))}}   // altimètre : l'altitude que croise le curseur s'efface (sa pastille la recouvrirait)
    if(trkSet)trkSet(r);}
   if(!reduce){
     const W=[[HW[0],p<.5?lerp(800,350,sm(0,.05,p)):lerp(350,800,sm(.95,1,p))],[HW[1],lerp(800,350,sm(.06,.14,p))],[HW[2],lerp(800,350,sm(.27,.36,p))],[HW[3],lerp(800,350,sm(.51,.6,p))],[HW[4],lerp(800,350,sm(.79,.86,p))]];

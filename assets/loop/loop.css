@@ -2136,3 +2136,49 @@ html.loop-on .svc-sub .svc-h{margin:0 0 4px;text-wrap:pretty}
 @media (min-width:1000px) and (max-height:820px){html.loop-on #head2{width:min(600px,46vw);top:calc(var(--hh) + 4px)}}   /* écrans bas : colonne plus large, titres et technologies des offres compactes sur une ligne, l'ensemble remonte (le bas de l'écran porte la brume de la scène) */
 @media (min-width:1000px) and (max-height:760px){html.loop-on .svc-main .svc-h{font-size:var(--fs-16)}html.loop-on .svc-p{font-size:var(--fs-12)}html.loop-on .svc-sub .svc-t{font-size:var(--fs-16)}html.loop-on .svc-sub .svc-t .svc-n{margin-bottom:2px}html.loop-on .svc-i.svc-main,html.loop-on .svc-i.svc-sub{padding-bottom:8px}html.loop-on .svc-sub .svc-h{font-size:var(--fs-12);line-height:1.35}html.loop-on .svc-sub .svc-s{margin-bottom:4px}html.loop-on .svc-cta{margin-top:8px}html.loop-on .svc-note{margin-bottom:8px}}
 @media (max-width:999px){html.loop-on .svc-main{--pt:12px;--pr:16px}html.loop-on .svc-i.svc-sub{padding:8px 16px}html.loop-on .svc-sub .svc-s{margin:0;padding:0}}
+
+/* ===== Altimètre (barre de progression, 03/12/2026, brief d'Adri « montagne alpine et instruments de précision ») =====
+   Même logique qu'avant (repères, curseur, liste au survol, repères cliquables .railjump, ligne des cairns de la carte) : seul le rendu change.
+   - Échelle retournée : l'altitude monte. Le rail, ses repères cliquables et la ligne des cairns sont retournés ensemble (scale 1 -1, positions JS inchangées) ;
+     leurs textes sont redressés un à un (origine sur leur ligne d'accroche, pour rester centrés sur leur repère). Début du parcours en bas, fin en haut.
+   - Rail en laiton brossé, graduations topographiques (100 m / 400 m), altitudes 800 → 2 000 m (décoratives, aria-hidden comme toute la barre).
+   - Repères d'étapes en relief (laiton bombé), cuivrés une fois passés ; curseur = aiguille cuivrée à halo ambré.
+   - Lumière dorée de fin d'après-midi : reflets chauds en haut des volumes (le dégradé est inversé pour compenser le retournement).
+   Couleurs : rôles --al-* définis ici pour les deux thèmes. Visible dès le premier écran (le brief le montre au départ du parcours). */
+html.loop-on .altrail{--al-1:#4A2E1A;--al-2:#B7814F;--al-3:#F4D39E;--al-4:#7E5231;--al-glow:rgba(255,170,90,.55);--al-ink:#E3CDAE;--al-tick:rgba(232,201,160,.8)}
+html.loop-on[data-theme="light"] .altrail{--al-1:#5E3B22;--al-2:#A86F3E;--al-3:#F0CF97;--al-4:#6E4426;--al-glow:rgba(214,120,40,.42);--al-ink:#5E4030;--al-tick:rgba(94,64,48,.8)}
+html.loop-on .altrail,html.loop-on .railjump,html.loop-on .pl-stages{scale:1 -1}
+html.loop-on .altrail :is(.wl,.rcap,.alv),html.loop-on .pl-stages .stip{scale:1 -1;transform-origin:50% 0}
+html.loop-on .altrail .wcur,html.loop-on .pl-stages .trk-h{scale:1 -1}
+/* rail : laiton brossé (stries fines + modelé cylindrique), parcours fait en cuivre lumineux */
+html.loop-on .altrail .ln{width:3px;margin-left:-1.5px;opacity:1;border-radius:2px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,var(--al-1),var(--al-3) 42%,var(--al-2) 62%,var(--al-4));box-shadow:0 0 0 .5px rgba(0,0,0,.28)}
+html.loop-on[data-theme="light"] .altrail .ln{opacity:1}
+html.loop-on .altrail .ln.done{width:3px;margin-left:-1.5px;background:linear-gradient(90deg,var(--al-2),var(--al-3) 50%,var(--al-2));box-shadow:0 0 8px var(--al-glow)}
+/* graduations : petites tous les 100 m, longues tous les 400 m, côté contenu */
+html.loop-on .altrail .grad{position:absolute;top:0;bottom:0;right:50%;margin-right:3px;width:9px;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,var(--al-tick) 0 1px,transparent 1px calc(100% / 12)) right top/4px 100% no-repeat,repeating-linear-gradient(to bottom,var(--al-tick) 0 1px,transparent 1px calc(100% / 3)) right top/9px 100% no-repeat}
+html.loop-on .altrail .alv{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--al-ink);opacity:1;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg);transition:opacity var(--t-ui) var(--ease)}
+html.loop-on .altrail:hover .alv,html.loop-on .railjump:is(:hover,:focus-within)+.altrail .alv{opacity:0}
+html.loop-on .altrail:is(.map,.biv) .alv,html.loop-on .altrail .alv.near{opacity:0}   /* carte : la ligne des cairns occupe cette bande ; bivouac : la carte du texte la longe ; curseur : sa pastille couvrirait le chiffre */   /* la liste des étapes prend leur place au survol */
+/* repères d'étapes : laiton bombé (reflet en haut), cuivre lumineux une fois franchis */
+html.loop-on .altrail .tk{width:10px;height:10px;margin:-5px 0 0 -5px;border:1px solid var(--al-4);background:radial-gradient(circle at 35% 70%,var(--al-3),var(--al-2) 55%,var(--al-1));box-shadow:0 -1px 2px rgba(0,0,0,.35),inset 0 1px 1px rgba(0,0,0,.25);opacity:var(--tk,1)}
+html.loop-on .altrail .tk.past{border-color:var(--al-2);background:radial-gradient(circle at 35% 70%,#FFF1D6,var(--al-3) 45%,var(--al-2));box-shadow:0 0 7px var(--al-glow),inset 0 1px 1px rgba(0,0,0,.2)}
+html.loop-on .railjump button:hover i,html.loop-on .railjump button:focus-visible i{border-color:var(--al-3,var(--acc));box-shadow:0 0 10px var(--al-glow,transparent)}
+html.loop-on .railjump button[aria-current="step"] i{border-color:var(--al-2,var(--acc))}
+html.loop-on .railjump{--al-2:#B7814F;--al-3:#F4D39E;--al-glow:rgba(255,170,90,.55)}
+html.loop-on[data-theme="light"] .railjump{--al-2:#A86F3E;--al-3:#C98B4E;--al-glow:rgba(214,120,40,.42)}
+/* curseur : aiguille cuivrée posée en travers du rail, pointe vers le contenu, halo ambré */
+html.loop-on .altrail .dot{width:12px;height:12px;margin:-6px 0 0 -6px}
+html.loop-on .altrail .rmk{inset:auto;left:-14px;top:2px;width:26px;height:8px;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 5px var(--al-glow)) drop-shadow(0 -1px 1px rgba(0,0,0,.4))}
+html.loop-on .altrail .rmk::before{content:"";position:absolute;inset:0;clip-path:polygon(0 50%,62% 0,100% 50%,62% 100%);background:linear-gradient(0deg,var(--al-3),var(--al-2) 50%,var(--al-4))}
+html.loop-on .altrail .rmk::after{content:"";position:absolute;left:calc(62% - 2.5px);top:1.5px;width:5px;height:5px;border-radius:50%;background:#F5EBDA;box-shadow:0 0 0 1px var(--al-4)}   /* pivot ivoire, comme l'aiguille signature */
+html.loop-on .altrail .rcap{border-color:var(--al-2);right:calc(100% + 18px)}   /* laisse la place à la pointe de l'aiguille */
+html.loop-on .altrail .grad{filter:drop-shadow(0 0 2px var(--bg))}
+/* visible dès le premier écran : début du parcours, curseur en bas de l'échelle */
+html.loop-on.loop-live.at-hero .altrail{opacity:1}
+html.loop-on.loop-live.at-hero:not(.wf-nav) .railjump{opacity:1;visibility:visible}
+html.loop-on.loop-live.at-hero:not(.wf-nav) .altrail .rcap{pointer-events:auto}
+@media (max-width:899px){html.loop-on .altrail .alv,html.loop-on .altrail .grad{display:none}html.loop-on .altrail .rmk{left:-10px;width:22px}}
+@media (max-width:899px){html.loop-on.at-hero .altrail{opacity:0}}   /* téléphone : premier écran laissé au titre (la barre longe le contenu) */
+@media (prefers-reduced-motion:reduce){html.loop-on .altrail .alv{transition:none}}
+
