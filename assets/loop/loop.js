@@ -4189,10 +4189,8 @@ function rainInit(){
   RAIN.geo=g;RAIN.mat=m;RAIN.dgeo=decoTearGeo();RAIN.dmat=new THREE.MeshPhongMaterial({color:0xCFEFFF,specular:0xffffff,shininess:120,transparent:true,opacity:.6,depthWrite:false});
   const im=new THREE.InstancedMesh(RAIN.dgeo,RAIN.dmat,DN);im.frustumCulled=false;im.renderOrder=12;im.count=0;scene.add(im);   /* gouttes décoratives : la larme de l'étape 4 (25/11/2026, demande d'Adri) ; la goutte héroïne et ses éclaboussures gardent l'eau réfractive (RAIN.geo, RAIN.mat) */
   RAIN.drops={im,p:Array.from({length:DN},()=>({on:false,x:0,y:0,z:0,v:0,hy:0,hn:new THREE.Vector3(0,1,0)})),o:new THREE.Object3D(),ray:new THREE.Raycaster(),dn:new THREE.Vector3(0,-1,0),o3:new THREE.Vector3()};
-  const rg=new THREE.RingGeometry(.55,.8,28);RAIN.rgs=[rg,new THREE.RingGeometry(.92,1,48)];   // anneau fin pour les gouttes de la flaque : vues de près, les anneaux épais faisaient des « beignets » gris
-  for(let i=0;i<34;i++){const r=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xCFE8F2,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));r.visible=false;r.renderOrder=12;r.userData.t=-1;scene.add(r);RAIN.splash.push(r)}
   RL.mid=rlMake(DN,12,false);rvInit();   // gouttes qui touchent la stèle + volume de pluie autour de la caméra (loin et près)
-  for(let i=0;i<40;i++)RL.crowns.push(crownMake(scene,1.6));   // couronnes d'éclaboussure (planche d'images)
+  impInit();   /* 02/12/2026 : impacts réalistes (IMP) à la place des anneaux épais et des couronnes en planche d'images (RAIN.splash, RL.crowns, restés vides) */
   RAIN.on=true}
 function rainSpawn(d,bk,hk=0){
   const D=RAIN.drops;
@@ -4204,11 +4202,67 @@ function rainSpawn(d,bk,hk=0){
   d.x=bk.pos.x+Math.cos(a)*rr;d.z=bk.pos.z+Math.sin(a)*rr;d.y=bk.base+26+Math.random()*34;d.v=62+Math.random()*16;d.on=true;
   D.o3.set(d.x,bk.base+80,d.z);D.ray.set(D.o3,D.dn);
   const hit=D.ray.intersectObjects([bk.mesh,...bk.cairn.children],false)[0];
-  if(hit){d.hy=hit.point.y;d.hn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld)}else{d.hy=terrainAt(d.x,d.z)+.3;d.hn.set(0,1,0)}}
-function rainSplash(x,y,z,n,small){
-  const r=RAIN.splash.find(s=>s.userData.t<0);if(!r)return;r.userData.k=small?.32:1;r.geometry=RAIN.rgs[small?1:0];
-  r.position.set(x+n.x*.15,y+n.y*.15,z+n.z*.15);r.lookAt(x+n.x,y+n.y,z+n.z);r.userData.t=0;r.visible=true;
-  if(n.y>.55&&heroW<=.02){const c=RL.crowns.find(q=>q.userData.t<0);if(c){c.position.set(x,y,z);c.scale.setScalar((small?.28:1)*(.75+.5*Math.random()));c.userData.t=0;c.userData.f=-1;c.visible=true}}}   // sur une face à peu près horizontale (dessus de la pierre, sol, eau) : une couronne d'éclaboussure
+  if(hit){d.hy=hit.point.y;d.hn.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);d.k=1}else{d.hy=terrainAt(d.x,d.z)+.3;d.hn.set(0,1,0);d.k=0}}   // d.k : surface touchée (1 pierre, 0 sol ; les gouttes d.sm tombent dans l'eau : 2)
+function rainSplash(x,y,z,n,small,kind){impSplash(x,y,z,n,small?.45:1,kind==null?(small?2:0):kind,heroW>.02?.3:1)}   // pendant la goutte héroïne, les impacts ordinaires restent discrets (× .3)
+/* ---------- Impacts de pluie réalistes (02/12/2026, dernier cairn) ----------
+   Ce que fait une vraie goutte sur une pierre couverte d'un film d'eau, en trois temps qui se recouvrent :
+   1. lame : une collerette d'eau très fine, évasée, qui monte et retombe en ≈ 0,1 s (bord lumineux, corps presque transparent ; Fresnel) ;
+      seulement sur une face à peu près horizontale (dessus de la stèle, pierres, eau), jamais sur le sol meuble ;
+   2. gouttelettes secondaires : éjectées presque à l'horizontale (pierre 10–35°, eau 35–65°), balistiques (gravité), étirées dans le sens de la vitesse
+      par le flou de bougé (déplacement par image / rayon), donc rondes au ralenti de la goutte héroïne (elles suivent le temps de la pluie, tdt) ;
+      elles disparaissent en retraversant le plan de la surface ; même eau réfractive que les gouttes (RAIN.mat) ;
+   3. onde capillaire dans le film : crête claire, creux sombre juste derrière (lecture de réfraction), deuxième onde plus faible, amortie (shader IMP_RF).
+   Échelle : une goutte fait ≈ 0,1 unité ; onde ≤ 0,5 (pierre), lame ≤ 0,26, gouttelettes à 0,3–0,9 de l'impact. Les anciens anneaux montaient à 2,4.
+   Réserves de taille fixe selon la qualité (QC.tier) : un impact sans place libre est simplement ignoré. Rien sous mouvement réduit (rainStep s'arrête avant). */
+const IMP={rip:[],sh:[],dp:null,dn:0,im:null,o:null,up:null,t1:null,t2:null,v:null};
+const IMP_RV='varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const IMP_RF='uniform float uT,uA,uW;uniform vec3 uC,uD;varying vec2 vU;void main(){float r=length(vU);if(r>1.)discard;float R=.12+.85*sqrt(uT),w=uW*(.6+.8*uT);'+
+  'float cr=exp(-pow((r-R)/w,2.)),tr=exp(-pow((r-R+1.7*w)/w,2.)),R2=R*.58,c2=exp(-pow((r-R2)/(w*.75),2.))*.5*smoothstep(.2,.45,uT);'+
+  'float fl=exp(-r*r/.012)*(1.-smoothstep(0.,.12,uT))*1.6;'+   // éclat au contact : la goutte s'écrase et renvoie la lumière pendant quelques centièmes de seconde
+  'float l=cr+c2+fl,a=l*uA,d=tr*uA*.35;vec3 c=mix(uD,uC,l/(l+d+1e-4));gl_FragColor=vec4(c,clamp(a+d,0.,1.)*(1.-smoothstep(.8,1.,r)));}';
+const IMP_SV='varying vec3 vN;varying vec3 vV;varying float vY;void main(){vY=uv.y;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
+const IMP_SF='uniform float uA;uniform vec3 uC;varying vec3 vN;varying vec3 vV;varying float vY;void main(){vec3 n=normalize(vN),v=normalize(vV);float f=pow(1.-abs(dot(n,v)),1.6),rim=smoothstep(.72,1.,vY),'+
+  'sp=pow(max(abs(dot(n,normalize(v+vec3(-.4,.75,.3)))),0.),40.);gl_FragColor=vec4(uC*(.75+.35*f)+sp*.6,uA*clamp(.06+.55*f+.8*rim+sp,0.,1.)*smoothstep(0.,.12,vY));}';
+function impInit(){if(IMP.im)return;
+  const NR=[64,48,28][QC.tier]||48,NS=[40,30,18][QC.tier]||30,ND=[420,300,180][QC.tier]||300,pg=new THREE.PlaneGeometry(1,1),sg=new THREE.CylinderGeometry(1,.5,1,28,1,true);sg.translate(0,.5,0);   // lame : cône ouvert, base (rayon ,5) au point d'impact, bord (rayon 1) en haut
+  for(let i=0;i<NR;i++){const m=new THREE.Mesh(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide,
+    uniforms:{uT:{value:0},uA:{value:0},uW:{value:.06},uC:{value:new THREE.Color()},uD:{value:new THREE.Color()}},vertexShader:IMP_RV,fragmentShader:IMP_RF}));m.visible=false;m.renderOrder=12;m.userData={t:-1,life:.4,a:0};scene.add(m);IMP.rip.push(m)}
+  for(let i=0;i<NS;i++){const m=new THREE.Mesh(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uA:{value:0},uC:{value:new THREE.Color()}},vertexShader:IMP_SV,fragmentShader:IMP_SF}));
+    m.visible=false;m.renderOrder=13;m.userData={t:-1,s:1,a:1};scene.add(m);IMP.sh.push(m)}
+  IMP.dn=ND;IMP.dp=new Float32Array(ND*14);   // par gouttelette : position (3), vitesse (3), rayon, vie restante, point d'impact (3), normale (3)
+  IMP.im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),RAIN.dmat,ND);   // même matière que les gouttes qui tombent (Phong spéculaire) : les gouttelettes accrochent la lumière comme ellesIMP.im.frustumCulled=false;IMP.im.renderOrder=13;IMP.im.count=0;IMP.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(IMP.im);
+  IMP.o=new THREE.Object3D();IMP.up=new THREE.Vector3(0,1,0);IMP.t1=new THREE.Vector3();IMP.t2=new THREE.Vector3();IMP.v=new THREE.Vector3()}
+/* kind : 1 pierre, 0 sol meuble, 2 eau ; s : taille (1 ou ,45 pour les petites gouttes) ; fade : atténuation globale */
+function impSplash(x,y,z,n,s,kind,fade){
+  if(!IMP.im)impInit();const L=theme==='light';
+  {const m=IMP.rip.find(q=>q.userData.t<0);if(m){const u=m.userData,U=m.material.uniforms,R=s*(kind===2?.9:kind===1?.7:.36);   // onde capillaire
+    u.t=0;u.life=kind===2?.75:kind===1?.45:.32;u.a=(kind===2?.85:kind===1?.75:.35)*fade;U.uW.value=kind===2?.035:.045;
+    U.uC.value.setHex(L?0xF7FAFC:0xB9D0DE);U.uD.value.setHex(L?0x2C3A45:0x030508);   // crête : reflet du ciel ; creux : la pierre mouillée vue à travers l'eau, plus sombre
+    m.scale.setScalar(R*2);m.position.set(x+n.x*.015,y+n.y*.015,z+n.z*.015);m.lookAt(x+n.x,y+n.y,z+n.z);m.visible=true}}
+  if(n.y>.5&&kind!==0){const m=IMP.sh.find(q=>q.userData.t<0);if(m){const u=m.userData;u.t=0;u.s=s*(kind===2?1.15:1)*(.8+.4*Math.random());u.a=fade;   // lame
+    m.position.set(x,y,z);m.quaternion.setFromUnitVectors(IMP.up,n);m.rotateY(Math.random()*6.2832);m.scale.setScalar(.001);m.material.uniforms.uC.value.setHex(L?0xEAF2F6:0xC8DEEA);m.visible=true}}
+  const cnt=Math.round((kind===1?6+Math.random()*7:kind===2?3+Math.random()*3:2+Math.random()*2)*(s<.6?.55:1)*(fade<1?.5:1));   // gouttelettes secondaires
+  const t1=IMP.t1,t2=IMP.t2,P=IMP.dp;if(Math.abs(n.y)<.9)t1.set(0,1,0);else t1.set(1,0,0);t1.cross(n).normalize();t2.crossVectors(n,t1);
+  for(let i=0,made=0;i<IMP.dn&&made<cnt;i++){const o=i*14;if(P[o+7]>0)continue;made++;
+    const a=Math.random()*6.2832,el=kind===2?.6+Math.random()*.55:.17+Math.random()*.45,sp=s*(kind===2?2.2:3)*(1+1.3*Math.random()),ce=Math.cos(el),se=Math.sin(el),ca=Math.cos(a),sa=Math.sin(a);
+    P[o]=x+n.x*.02;P[o+1]=y+n.y*.02;P[o+2]=z+n.z*.02;
+    P[o+3]=((t1.x*ca+t2.x*sa)*ce+n.x*se)*sp;P[o+4]=((t1.y*ca+t2.y*sa)*ce+n.y*se)*sp;P[o+5]=((t1.z*ca+t2.z*sa)*ce+n.z*se)*sp;
+    P[o+6]=s*(.018+.04*Math.random()*Math.random())*(kind===0?.8:1);P[o+7]=.7;P[o+8]=x;P[o+9]=y;P[o+10]=z;P[o+11]=n.x;P[o+12]=n.y;P[o+13]=n.z}}
+function impStep(tdt){
+  if(!IMP.im)return;
+  if(!IMP.im.parent)scene.add(IMP.im);   // 02/12/2026 : constaté détaché de la scène en cours de séquence (cause non identifiée) : on le raccroche
+  IMP.rip.forEach(m=>{const u=m.userData;if(u.t<0)return;u.t+=tdt/u.life;if(u.t>=1){u.t=-1;m.visible=false;return}const U=m.material.uniforms;U.uT.value=u.t;U.uA.value=u.a*Math.pow(1-u.t,1.6)});
+  IMP.sh.forEach(m=>{const u=m.userData;if(u.t<0)return;u.t+=tdt/.12;if(u.t>=1){u.t=-1;m.visible=false;return}
+    const k=u.t,r=u.s*(.07+.24*Math.sqrt(k)),h=u.s*.2*Math.sin(Math.PI*Math.min(1,k/.75));m.scale.set(r,Math.max(.001,h),r);m.material.uniforms.uA.value=.85*u.a*Math.pow(1-k,1.2)});
+  const P=IMP.dp,o3=IMP.o,v=IMP.v;let k=0;
+  for(let i=0;i<IMP.dn;i++){const o=i*14;if(P[o+7]<=0)continue;
+    P[o+4]-=26*tdt;P[o]+=P[o+3]*tdt;P[o+1]+=P[o+4]*tdt;P[o+2]+=P[o+5]*tdt;P[o+7]-=tdt;
+    const h=(P[o]-P[o+8])*P[o+11]+(P[o+1]-P[o+9])*P[o+12]+(P[o+2]-P[o+10])*P[o+13],r=P[o+6];
+    if(P[o+7]<=0||h<-r){P[o+7]=0;continue}   // retombée sur la surface (ou fin de vie) : la gouttelette rejoint le film d'eau
+    v.set(P[o+3],P[o+4],P[o+5]);const sp=v.length();if(sp>1e-4)v.multiplyScalar(1/sp);else v.set(0,1,0);
+    o3.position.set(P[o],P[o+1],P[o+2]);o3.quaternion.setFromUnitVectors(IMP.up,v);o3.scale.set(r,r*(1+Math.min(3,sp*tdt/(2*r))),r);o3.updateMatrix();IMP.im.setMatrixAt(k++,o3.matrix)}   // étirée par le flou de bougé : traînée = déplacement pendant l'image
+  IMP.im.count=k;IMP.im.instanceMatrix.needsUpdate=true}
+function impHide(){if(!IMP.im)return;IMP.rip.forEach(m=>{m.userData.t=-1;m.visible=false});IMP.sh.forEach(m=>{m.userData.t=-1;m.visible=false});IMP.dp.fill(0);IMP.im.count=0}
 function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès que la caméra s'y pose (0 → 1 avec stopW)
   const L=theme==='light',col=L?0x27465C:0xCFE8F2;   // jour : gouttes et anneaux à l'encre de la carte ; nuit : eau claire
   // la pierre se mouille : plus sombre et plus brillante (sans gouttes en mouvement réduit)
@@ -4229,7 +4283,7 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
     if(!d.on&&RAIN.acc>=1){RAIN.acc-=1;rainSpawn(d,bk,r>=HERO_C[0]?hk:0)}   // 01/12/2026 : plus de disque de pluie autour de la goutte pendant le vol (il faisait une colonne dense au milieu de l'écran) ; la pluie de fond (rvStep) reste homogène
     if(!d.on)continue;
     d.y-=d.v*tdt;
-    if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm);continue}
+    if(d.y<=d.hy){d.on=false;rainSplash(d.x,d.hy,d.z,d.hn,d.sm,d.sm?2:d.k);continue}
     if(heroW>.05&&cam.position.distanceToSquared(v3.set(d.x,d.y,d.z))<100)continue;   // pendant la goutte héroïne : pas de goutte ordinaire à moins de 3 unités de la caméra (elle deviendrait un grand éclat)
     if(kS>.01){const dd=cam.position.distanceTo(v3.set(d.x,d.y,d.z));rlPut(M,km++,d.x,d.y,d.z,Math.max(.001,d.v*ts*.032*clamp(dd/24,.5,3)),1.3,(L?.42:.5)*.8*kS)}   // même trait que le volume de pluie (pluie homogène, 24/11/2026)
     if(kS>.99)continue;if(d.sm&&hNear<.02)continue;D.o.position.set(d.x,d.y,d.z);{const q=Math.min(ts,1),hs=d.sm?hNear:1;D.o.scale.set(lerp(1,.75,q)*hs,lerp(1,2.2,q)*hs,lerp(1,.75,q)*hs)}D.o.updateMatrix();D.im.setMatrixAt(k++,D.o.matrix)}   // au ralenti, plus de traînée : la goutte redevient ronde
@@ -4237,11 +4291,8 @@ function rainStep(r,dt,bk,dz=0,hv=0){   // hv : averse du dernier cairn, dès qu
   {const rs=renderer.getSize(new THREE.Vector2());[RV.far,RL.mid,RV.near].forEach(q=>q.m.uniforms.uRes.value.copy(rs));
    RV.far.m.uniforms.uC.value.setHex(L?0x55707F:0xB8D0DC);M.m.uniforms.uC.value.setHex(L?0x27465C:0xCFE8F2);RV.near.m.uniforms.uC.value.setHex(L?0x46657A:0xDDEEF6);
    rvStep(r>0?1-sm(RAIN_OUT[0],RAIN_OUT[1],r):Math.max(dz,hv),tdt,ts,L)}   // volume de pluie : intensité de la bruine de l'avant-dernier cairn jusqu'à l'averse, puis s'éteint au raccord avec l'étape 4
-  RL.crowns.forEach(c=>{if(c.userData.t<0)return;c.userData.t+=tdt/.34;if(c.userData.t>=1){c.userData.t=-1;c.visible=false;return}crownFrame(c,c.userData.t*12);c.quaternion.copy(cam.quaternion)});
-  RAIN.splash.forEach(s=>{if(s.userData.t<0)return;s.userData.t+=tdt/.45;const u=s.userData.t;
-    if(u>=1){s.userData.t=-1;s.visible=false;return}
-    s.material.color.setHex(col);s.scale.setScalar((.6+2.4*u)*(s.userData.k||1));s.material.opacity=(L?.55:.7)*(1-u)*(1-u)*(heroW>.02?.3:1)})}
-function rainHide(){if(!RAIN.on)return;RAIN.drops.im.count=0;RAIN.drops.p.forEach(d=>d.on=false);RAIN.splash.forEach(s=>{s.userData.t=-1;s.visible=false});RAIN.acc=0;rlHide()}
+  impStep(tdt)}   // impacts : onde, lame, gouttelettes (même horloge que la pluie : ralentis avec elle)
+function rainHide(){if(!RAIN.on)return;RAIN.drops.im.count=0;RAIN.drops.p.forEach(d=>d.on=false);impHide();RAIN.acc=0;rlHide()}
 /* ---------- Pluie en trois couches + planche d'éclaboussure (19/11/2026) ----------
    La profondeur fait l'immersion, plus que la quantité :
    - loin (RV.far, volume de pluie dans le monde, rvStep) : beaucoup de traits fins et pâles ;
@@ -4338,7 +4389,7 @@ function rvStep(k,tdt,ts,L){
     {const dx=P[o]-cx;if(dx>BX)P[o]-=2*BX;else if(dx<-BX)P[o]+=2*BX;const dz=P[o+2]-cz;if(dz>BX)P[o+2]-=2*BX;else if(dz<-BX)P[o+2]+=2*BX}   // la boîte suit la caméra : une goutte qui en sort revient de l'autre côté
     const gy=terrainAt(P[o],P[o+2]);
     if(P[o+1]<gy||P[o+1]<cy-HD){
-      if(P[o+1]<gy&&Math.random()<.22){const dd=Math.hypot(P[o]-cp.x,P[o+2]-cp.z);if(dd<22&&dd>2.5)rainSplash(P[o],gy,P[o+2],RV_UP,true)}   // éclaboussure au sol, autour de la caméra
+      if(P[o+1]<gy&&Math.random()<.22){const dd=Math.hypot(P[o]-cp.x,P[o+2]-cp.z);if(dd<22&&dd>2.5)rainSplash(P[o],gy,P[o+2],RV_UP,true,0)}   // éclaboussure au sol, autour de la caméra
       P[o]=cx+(Math.random()*2-1)*BX;P[o+2]=cz+(Math.random()*2-1)*BX;P[o+1]=cy+HU-Math.random()*8}
     else if(P[o+1]>cy+HU)P[o+1]-=HU+HD;
     const ex=P[o]-cp.x,ey=P[o+1]-cp.y,ez=P[o+2]-cp.z;if(ex*fx+ey*fy+ez*fz<.5)continue;   // derrière la caméra : rien à dessiner
