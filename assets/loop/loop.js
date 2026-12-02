@@ -972,7 +972,7 @@ function preSync(){
   preEl.style.transform=`matrix(${(X[0]-O[0])*f},${(X[1]-O[1])*f},${(Y[0]-O[0])*f},${(Y[1]-O[1])*f},${ox-12},${oy-50})`;
 }
 let lastSpx=-1e9;const DIAL={r:0,cx:0,cy:0};   // rayon et centre du cadran à l'écran (px CSS), pour caler la carte sur les lignes du verre
-const tiltS={x:0,y:0,vx:0,vy:0},scrS={x:0,v:0,p:0},_emA=new THREE.Vector3(),_emB=new THREE.Vector3();let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
+const tiltS={x:0,y:0,vx:0,vy:0},scrS={x:0,v:0,p:0},_emA=new THREE.Vector3(),_emB=new THREE.Vector3();let emNow=1;   /* emNow : échelle de naissance du compas (05 → 01), lue par drawCapStar */let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
 function updateCompass(p,dt){
   if(!THREE_OK)return;
   if(preT0===-1&&preEl)nRot=preAngle();   // l'aiguille 3D repart de l'angle où se trouvait l'aiguille HTML
@@ -1009,7 +1009,7 @@ function updateCompass(p,dt){
   {const st=p>.989?0:p>.5?4:p<(LAY.sx>0&&!staticMode?.095:.07)?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
   /* 05 → 01 « l'étoile du cap » (02/12/2026) : le compas ne ressort plus du verre (zoom arrière 4,6 → 1, centré, qui sautait à droite au rebouclage) ;
      il naît de l'étoile vue du bivouac, à sa place exacte du premier écran (à droite sur la roche en grand écran), et grandit autour de son pivot (emS) */
-  const emS=p<.5?1:lerp(.04,1,1-Math.pow(1-sm(.962,.992,p),3));
+  const emS=p<.5?1:lerp(.04,1,1-Math.pow(1-sm(.962,.992,p),3));emNow=emS;
   const zi=sm(.2,.30,p),ant=reduce||staticMode||p>=.5?0:.07*Math.sin(Math.PI*clamp((p-.172)/.04)),scl=p<.5?lerp(1,4.6,zi)*(1-ant):(reduce||staticMode?1:emS);   /* 02 → 03 cinématique (01/12/2026) : anticipation, le compas recule de 7 % (p .172 → .212) comme on prend son élan, puis plonge */
   const hk=LAY.sx?(staticMode?1:(p<.5?1-sm(.075,.12,p):1)):0;   // fin de boucle : même pose que le premier écran (à droite, réduite de 14 %, de trois quarts), sinon le rebouclage à p = 0 la déplaçait d'un coup
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
@@ -1062,8 +1062,8 @@ function updateCompass(p,dt){
   stand.rotation.z=reduce||staticMode?0:(-tiltS.x*.1*mk+clamp(scrS.v*.05,-.12,.12))*face;   // roulis : penche du côté du curseur ; en se déplaçant au défilement, le haut traîne un peu derrière (poids)
   if(stand.userData.z0===undefined)stand.userData.z0=stand.position.z;stand.position.z=stand.userData.z0;   // x et y sont recalculés à chaque image, pas z : sans ça la correction ci-dessous s'accumulerait
   if(emS<.999){   /* l'étoile devient le compas : il grandit autour du pivot de l'aiguille, qui reste sur l'étoile (= centre du cadran au premier écran) */
-    const s0=stand.scale.x;stand.scale.setScalar(hs);stand.updateMatrixWorld(true);needle.getWorldPosition(_emA);
-    stand.scale.setScalar(s0);stand.updateMatrixWorld(true);needle.getWorldPosition(_emB);stand.position.add(_emA.sub(_emB))}
+    const s0=stand.scale.x,y0=stand.position.y;stand.scale.setScalar(hs);stand.position.y=sc.yD-FOOT*hs;stand.updateMatrixWorld(true);needle.getWorldPosition(_emA);   // pose finale (échelle 1, posé sur la roche)
+    stand.scale.setScalar(s0);stand.position.y=y0;stand.updateMatrixWorld(true);needle.getWorldPosition(_emB);stand.position.add(_emA.sub(_emB))}
   {const xs=LAY.sx?LAY.sx/(LAY.W||1)*vis*cam.aspect:0;   // grand écran : les cailloux restent posés au sol, mais ceux qui gêneraient le passage de la montre sont déplacés hors de son couloir (de x = 0 à x = xs)
    nearRocks.forEach((m,k)=>{const b=m.userData.b,a=xs&&m.userData.alt?m.userData.alt(xs):b;m.position.x=a[0];m.position.z=a[1]})}
   shadeDraw(shK);   // ombre du compas sur la roche de la photo (calque 2D en « produit », voir shadeDraw)
@@ -2548,7 +2548,7 @@ function drawNeedleHalo(Hw,W,H,q,cx,cy,t){   // le halo naît de l'aiguille : cu
 function drawCapStar(p,q,cx,cy,t){
   const a=sm(.943,.958,p),e=reduce?0:sm(.962,.99,p),f=1-sm(.978,.992,p),k=a*f;if(k<=.003)return;
   const L=theme==='light',tw=reduce||paused?0:.5+.5*Math.sin(t*2.3)*Math.sin(t*.9+1),
-    rFin=(DIAL.r>5?DIAL.r:120)*q,len=lerp(30*q,rFin*.92,1-Math.pow(1-e,2)),rot=Math.PI/4*(1-e),
+    rFin=(DIAL.r>0?DIAL.r/Math.max(emNow,.04):120)*q,   /* rayon du cadran une fois posé (DIAL.r est proportionnel à l'échelle du compas qui grandit) */len=lerp(30*q,rFin*.92,1-Math.pow(1-e,2)),rot=Math.PI/4*(1-e),
     ra=k*(1-sm(.55,1,e)),c1=L?'158,66,32':'255,246,232',c2=L?'232,168,56':'238,143,94';   // jour : encre cuivre sur halo doré ; nuit : blanc chaud sur halo cuivre
   wctx.save();wctx.globalCompositeOperation=L?'source-over':'lighter';
   const R=(34+14*tw)*q*(1-.55*e),g=wctx.createRadialGradient(cx,cy,0,cx,cy,R);   // halo
@@ -2565,7 +2565,8 @@ function drawWarp(p){
   const wEnd=p>.94&&p<.999?1:0,wHalo=transW(p),w=Math.max(wEnd,wHalo);   // fin de boucle : l'étoile du cap et l'onde du cap retrouvé ; plongée dans le verre : seulement le halo de l'aiguille
   if(w<=.001){if(warpOn){wctx.clearRect(0,0,warpCv.width,warpCv.height);warpOn=false}return}
   warpOn=true;
-  const W=warpCv.width,H=warpCv.height,q=W/innerWidth,cx=(DIAL.r>5?DIAL.cx:(LAY.cx||innerWidth/2))*q,cy=(DIAL.r>5?DIAL.cy:(LAY.cy||innerHeight/2))*q,R=Math.hypot(W,H)*.6   /* le halo suit le centre réel du cadran, qui se déplace en grand écran */,t=paused?0:tNow;
+  const dOK=DIAL.r>5||(p>.94&&DIAL.r>0);   // fin de boucle : le compas naissant fait moins de 5 px, son centre reste juste
+  const W=warpCv.width,H=warpCv.height,q=W/innerWidth,cx=(dOK?DIAL.cx:(LAY.cx||innerWidth/2))*q,cy=(dOK?DIAL.cy:(LAY.cy||innerHeight/2))*q,R=Math.hypot(W,H)*.6   /* le halo suit le centre réel du cadran, qui se déplace en grand écran */,t=paused?0:tNow;
   wctx.clearRect(0,0,W,H);
   if(wHalo>.001)drawNeedleHalo(wHalo,W,H,q,cx,cy,t);
   if(wEnd<=.001)return;
