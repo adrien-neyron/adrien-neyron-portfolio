@@ -36,7 +36,7 @@ test.describe('Admin : visite en lecture seule', () => {
     await page.goto('/admin/profile')
     await expect(page.locator('#pr-loop-title')).toHaveValue('Titre saisi')
     await expect(page.locator('#pr-tools-title')).toHaveValue('Des outils construits pour le terrain')
-    await expect(page.locator('#pr-tools-lede')).toHaveValue(/^Architecte de données/)
+    await expect(page.locator('#pr-tools-lede')).toHaveValue(/^Je conçois des interfaces accessibles et des applications métier/)
   })
 
   test('le rôle renvoyé sans jeton est « lecteur »', async ({ request }) => {

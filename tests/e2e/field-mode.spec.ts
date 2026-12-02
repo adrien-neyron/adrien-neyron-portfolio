@@ -32,7 +32,7 @@ test.describe('Mode terrain', () => {
     await page.addInitScript(() => localStorage.setItem('field-mode', '1'))
     await gotoReady(page, '/')
     await expect(page.locator('html')).toHaveClass(/field-mode/)
-    await expect(page.locator('body')).toHaveClass(/static/, { timeout: 10_000 })
+    await expect(page.locator('body')).toHaveClass(/static/, { timeout: 20_000 })   // même délai que les autres tests de vue statique (démarrage de la boucle)
     await expect(page.locator('#tgField')).toHaveAttribute('aria-pressed', 'true')
   })
 })

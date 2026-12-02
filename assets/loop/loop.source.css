@@ -1231,7 +1231,7 @@ body.static header.top{background:var(--bg);border-bottom:1px solid var(--line);
 body.static footer.perma{position:static;display:flex;gap:8px 16px;padding:16px var(--gut) calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--bg);border-top:1px solid var(--line)}
 body.static .stage::after{display:none}
 body.static footer.perma .copy{display:block;margin:0}
-body.static footer.perma nav{flex-wrap:wrap;justify-content:center}
+body.static footer.perma nav{display:flex;flex-wrap:wrap;justify-content:center}   /* 02/12/2026 : flex explicite ; sur mobile la grille à 4 colonnes du pied de page prenait le dessus et « Back-office (démo) » débordait (zoom 400 %, 320 px) */
 body.static footer.perma .ico:not(.lbl){gap:8px;padding:0 8px;color:var(--fg)}
 body.static footer.perma .ico:not(.lbl)::after{position:static;display:inline;padding:0;background:none;opacity:1;transform:none;font-size:var(--fs-14);color:inherit;box-shadow:none;border:0}
 
