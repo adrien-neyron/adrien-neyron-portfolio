@@ -23,14 +23,59 @@ const NDL_REFL_GLSL='uniform vec3 uNdN,uNdS;uniform float uNdK,uNdA,uNdZ;uniform
 const NDL_C={dN:0xEE8F5E,dS:0x7E98BE,lN:0xC9602F,lS:0x34496A};   // --needle-1 / --needle-3, nuit et jour
 /* « L'aiguille prisonnière de la goutte » (30/11/2026) : la vraie aiguille du compas, en volume (dropNeedle : losange à arête centrale, nord cuivre / sud ardoise ; ne pas confondre avec makeNeedle, l'aiguille du cadran,
    pivot ivoire), longueur 1 le long de +y, face vers +z. Utilisée par la carte (vol depuis le bout de la trace jusque dans la goutte) et par l'étape 4 (goutte jumelle). */
+/* Aiguille signature (02/12/2026, brief d'Adri « horlogerie alpine, aiguille Dauphine facettée ») : une seule aiguille pour le cadran, la carte, la goutte et la flaque.
+   Nord : Dauphine (large près du pivot, effilée), arête centrale marquée, deux facettes par côté + un chanfrein le long du bord, dos à deux pans ; laque orange satinée
+   sous vernis (MeshPhysicalMaterial, clearcoat). Sud : titane brossé (metalness .9, roughness .28), contrepoids ajouré d'un losange (cadre facetté autour de l'ouverture).
+   Pivot : bague en titane brossé + rubis sombre. Reflets nets : petit environnement « studio » dessiné au canvas (plafonnier, bandes latérales, bande rasante à l'horizon).
+   Unité : pointe nord à +.5, pointe sud à −.4, pivot à l'origine, face vers +z. Enfants : 0 nord, 1 sud, 2 bague, 3 rubis. */
+const NDL_G={N:.5,S:.4,W:.1,T:.03},NDL_LAQ={d:0xB04A1E,l:0xA8431C},NDL_TI={d:0xC3CDDB,l:0x8794A6};
+let ndlEnvT=null,ndlShT=null;
+function ndlEnv(){if(ndlEnvT)return ndlEnvT;
+  const mk=(a,b,boxes)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,128,128);
+    (boxes||[]).forEach(([bx,by,bw,bh,k])=>{const h=x.createLinearGradient(bx,0,bx+bw,0);h.addColorStop(0,'rgba(255,255,255,0)');h.addColorStop(.12,`rgba(255,252,246,${k})`);h.addColorStop(.88,`rgba(255,252,246,${k})`);h.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=h;x.fillRect(bx,by,bw,bh)});return c};
+  ndlEnvT=new THREE.CubeTexture([mk('#5A5E65','#23252A',[[6,56,116,9,.95]]),mk('#53575E','#202226',[[34,18,36,74,.55]]),mk('#6A6E75','#44474D',[[16,16,96,96,1]]),mk('#1E2024','#121316'),mk('#585C63','#222428',[[10,28,46,44,.85],[86,48,30,9,.65]]),mk('#4C5056','#1D1F23',[[4,62,120,6,.75]])]);
+  ndlEnvT.needsUpdate=true;return ndlEnvT}
+function ndlGeo(v){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g}   // triangles non indexés : chaque facette a sa normale (arêtes nettes)
+/* Corps d'une seule pièce (losange Dauphine), découpé en y = 0 entre laque (nord) et titane (sud). Contour NDL_OUT (demi-largeur selon y), ajour en losange
+   NDL_WIN dans le sud. À chaque y, de l'axe (ou du bord de l'ajour) vers le bord : crête, facette, chanfrein, bord ; la crête suit l'axe puis s'écarte
+   autour de l'ajour (deux barrettes), sa hauteur est proportionnelle à la largeur restante, donc tout s'effile vers les pointes sans marche. */
+const NDL_OUT=[[.5,0],[.06,.092],[.02,.1],[-.012,.098],[-.05,.088],[-.3,.05],[-.37,.026],[-.4,0]],NDL_WIN={y0:-.105,y1:-.275,w:.03};
+function ndlHalf(y){for(let i=0;i<NDL_OUT.length-1;i++){const [ya,xa]=NDL_OUT[i],[yb,xb]=NDL_OUT[i+1];if(y<=ya&&y>=yb)return xa+(xb-xa)*(ya-y)/(ya-yb)}return 0}
+function ndlWin(y){const {y0,y1,w}=NDL_WIN;if(y>y0||y<y1)return 0;const m=(y0+y1)/2;return w*(1-Math.abs(y-m)/((y0-y1)/2))}
+function ndlBody(yTop,yBot){const T=NDL_G.T,Wm=.1,ys=new Set();NDL_OUT.forEach(q=>ys.add(q[0]));[NDL_WIN.y0,(NDL_WIN.y0+NDL_WIN.y1)/2,NDL_WIN.y1,0].forEach(y=>ys.add(y));for(let y=-.4;y<.5;y+=.0125)ys.add(+y.toFixed(4));   // rangées serrées : facettes régulières autour de l'ajour
+  const Y=[...ys].filter(y=>y<=yTop+1e-9&&y>=yBot-1e-9).sort((a,b)=>b-a),v=[],tri=(a,b,c)=>v.push(...a,...b,...c),quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d)};
+  /* facettes planes : hauteur du dessus z = T/Wm × (xo − .9 |x|) jusqu'au chanfrein (80 % de la demi-largeur), puis chanfrein jusqu'au bord ; xo varie linéairement
+     avec y sur chaque segment du contour, donc chaque facette est un vrai plan. L'ajour ne fait que traverser ces plans (biseau autour de l'ouverture), sans les déformer. */
+  const zf=(xo,x)=>T/Wm*(xo-.9*x),row=(y,sg)=>{const xo=ndlHalf(y),xi=ndlWin(y),k=xi/NDL_WIN.w,xb=Math.min(xi*1.4,xo*.7),xk=xo*.8;
+    return{I:[sg*xi,y,zf(xo,xi)*(1-.5*k)],O:[sg*xb,y,zf(xo,xb)],K:[sg*xk,y,zf(xo,xk)],E:[sg*xo,y,0],J:[sg*xi,y,-.3*zf(xo,xi)]}};
+  for(const sg of [1,-1])for(let i=0;i<Y.length-1;i++){const a=row(Y[i],sg),b=row(Y[i+1],sg),q=sg>0?quad:(p1,p2,p3,p4)=>quad(p4,p3,p2,p1);
+    q(a.I,b.I,b.O,a.O);q(a.O,b.O,b.K,a.K);q(a.K,b.K,b.E,a.E);q(a.E,b.E,b.J,a.J);q(a.J,b.J,b.I,a.I)}
+  return ndlGeo(v)}
+/* moyeu usiné (tour) : collet en titane brossé à bord chanfreiné, gorge, sertissure polie ; rubis en cabochon serti dedans */
+function ndlHub(){const T=NDL_G.T,pr=[[0,-T*.55],[.058,-T*.55],[.064,-T*.35],[.064,T*.95],[.058,T*1.25],[.038,T*1.25],[.034,T*1.1],[.03,T*1.1],[.029,T*1.32],[.024,T*1.38],[0,T*1.38]].map(([r,h])=>new THREE.Vector2(r,h));
+  const g=new THREE.LatheGeometry(pr,48);g.rotateX(Math.PI/2);return g}
 function dropNeedle(){
-  const g=new THREE.Group(),W=.13,T=.04,mk=(tip,col)=>{const R=[W,0,0],Lf=[-W,0,0],F=[0,0,T],B=[0,0,-T],v=[...tip,...F,...R,...tip,...Lf,...F,...tip,...B,...Lf,...tip,...R,...B],geo=new THREE.BufferGeometry();
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));geo.computeVertexNormals();
-    return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.35,metalness:.3,roughness:.38,side:THREE.DoubleSide,transparent:true}))};
-  const n=mk([0,.5,0],NDL_C.dN),so=mk([0,-.5,0],NDL_C.dS),pv=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),new THREE.MeshStandardMaterial({color:0xF5EBDA,emissive:0xF5EBDA,emissiveIntensity:.3,roughness:.4,transparent:true}));
-  g.add(n,so,pv);return g}   // enfants : 0 nord, 1 sud, 2 pivot (userData est réécrit ailleurs sur les objets de la scène)
-function needleTheme(g,light,op){const u={n:g.children[0],s:g.children[1]};u.n.material.color.setHex(light?NDL_C.lN:NDL_C.dN);u.n.material.emissive.setHex(light?NDL_C.lN:NDL_C.dN);u.s.material.color.setHex(light?NDL_C.lS:NDL_C.dS);u.s.material.emissive.setHex(light?NDL_C.lS:NDL_C.dS);
-  g.children.forEach(m=>{m.material.opacity=op})}
+  const T=NDL_G.T,env=ndlEnv();
+  const north=new THREE.Mesh(ndlBody(.5,0),new THREE.MeshPhysicalMaterial({color:NDL_LAQ.d,roughness:.4,metalness:0,clearcoat:1,clearcoatRoughness:.06,envMap:env,envMapIntensity:.9,emissive:NDL_LAQ.d,emissiveIntensity:.15,side:THREE.DoubleSide,transparent:true}));
+  const south=new THREE.Mesh(ndlBody(0,-.4),new THREE.MeshPhysicalMaterial({color:NDL_TI.d,metalness:.9,roughness:.28,envMap:env,envMapIntensity:1.6,emissive:NDL_TI.d,emissiveIntensity:.08,side:THREE.DoubleSide,transparent:true}));
+  const ring=new THREE.Mesh(ndlHub(),new THREE.MeshPhysicalMaterial({color:0xBFC4CB,metalness:.92,roughness:.3,clearcoat:.4,clearcoatRoughness:.2,envMap:env,envMapIntensity:1.15,side:THREE.DoubleSide,transparent:true}));
+  const ruby=new THREE.Mesh(new THREE.SphereGeometry(.024,24,16,0,TAU,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x5E0814,metalness:.05,roughness:.1,clearcoat:1,clearcoatRoughness:.03,envMap:env,envMapIntensity:1.3,emissive:0x2A0006,emissiveIntensity:.5,transparent:true}));
+  ruby.rotation.x=Math.PI/2;ruby.scale.y=.5;ruby.position.z=T*1.3;   // cabochon : demi-sphère aplatie, posée dans la sertissure
+  const g=new THREE.Group();g.add(north,south,ring,ruby);
+  g.children.forEach(m=>{m.material.userData.env=m.material.envMapIntensity});return g}
+/* ombre portée douce : silhouette de l'aiguille floutée (canvas), sur un plan de .4 × 1,2 unités centré en (0, .05) */
+function ndlShadowTex(){if(ndlShT)return ndlShT;const c=document.createElement('canvas');c.width=128;c.height=384;const x=c.getContext('2d'),P=(q)=>[(q[0]+.2)/.4*128,(.65-q[1])/1.2*384];
+  x.shadowColor='rgba(0,0,0,1)';x.shadowBlur=14;x.shadowOffsetX=1000;x.fillStyle='#000';x.translate(-1000,0);
+  x.beginPath();const o=[...NDL_OUT.map(([y,w])=>[w,y]),...NDL_OUT.slice().reverse().map(([y,w])=>[-w,y])];o.forEach((q,i)=>{const [a,b]=P(q);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fill();
+  {const [a,b]=P([0,0]);x.beginPath();x.arc(a,b,.064/.4*128,0,TAU);x.fill()}
+  ndlShT=new THREE.CanvasTexture(c);return ndlShT}
+function ndlShadow(col,k){const g=new THREE.PlaneGeometry(.4,1.2);g.translate(0,.05,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:ndlShadowTex(),color:col,transparent:true,depthWrite:false}));m.userData.k=k;return m}
+function needleTheme(g,light,op){const c=g.children,col=light?NDL_LAQ.l:NDL_LAQ.d,ti=light?NDL_TI.l:NDL_TI.d,ek=light?1:.45;
+  c[0].material.color.setHex(col);c[0].material.emissive.setHex(col);c[0].material.emissiveIntensity=light?.04:.32;
+  c[1].material.color.setHex(ti);c[1].material.emissive.setHex(ti);c[1].material.emissiveIntensity=light?0:.12;
+  c.forEach(m=>{const t=m.material;if(t.userData.env!==undefined)t.envMapIntensity=t.userData.env*ek;t.opacity=op*(m.userData.k||1)})}
+/* rotation « bain d'huile » : ressort amorti (inertie), frein visqueux linéaire + traînée du fluide (∝ v²), pas de 1/120 s ; renvoie l'angle */
+function oilStep(o,target,dt,K,C,Q){let n=Math.max(1,Math.ceil(Math.min(dt,.1)*120)),h=Math.min(dt,.1)/n;while(n--){const d=Math.atan2(Math.sin(target-o.a),Math.cos(target-o.a));o.w+=(K*d-C*o.w-Q*o.w*Math.abs(o.w))*h;o.a+=o.w*h}return o.a}
 const sm=(a,b,x)=>ease(clamp((x-a)/(b-a)));
 const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
 /* Le défilement brut est étiré : la scène des projets (progression 0,30 à 0,555, pluie sur le dernier cairn comprise) occupe la moitié de la page */
@@ -543,6 +588,7 @@ function initThree(){
   const l1=new THREE.PointLight(0xFFD9B0,.9,34);l1.position.set(-6,3,4);scene3.add(l1);
   const l2=new THREE.PointLight(0xE26D3B,1.1,34);l2.position.set(6,1,3);scene3.add(l2);   // contre-jour cuivré à droite (la roche de la photo)
   const l3=new THREE.PointLight(0xC8743E,.5,24);l3.position.set(0,-5,4);scene3.add(l3);
+  const graze=new THREE.DirectionalLight(0xFFF2E2,.45);graze.position.set(-7,1.4,.9);scene3.add(graze);   // lumière rasante (02/12/2026) : presque dans le plan du cadran, elle allume les facettes de l'aiguille d'un côté et laisse l'autre dans l'ombre
   scene3.children.filter(o=>o.isLight).forEach(o=>{o.userData.i=o.intensity;caseLights.push(o)});   // nuit : éclairage du compas atténué (applyDialTheme), scène au clair de lune
   const env=makeWarmEnv(),brushed=makeBrushed();
   /* Objet horloger : boîtier épais et arrondi en bronze satiné, lunette polie en relief avec un plat gravé, colliers et poussoirs en bronze ;
@@ -606,17 +652,10 @@ function initThree(){
   buildScenery();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{applyDialTheme();makeBezel();bezelTex.needsUpdate=true;if(staticMode)drawStatic()});
 }
-function makeNeedle(){
-  const g=new THREE.Group(),mk=(pts,col)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(q=>sh.lineTo(q[0],q[1]));sh.closePath();return new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:col,transparent:true}))};
-  const W=.12,N=.38,S=.30;
-  g.add(mk([[0,N],[-W,0],[0,0]],0xF59A5C));g.add(mk([[0,N],[0,0],[W,0]],0xD4581F));   // nord, deux facettes
-  g.add(mk([[0,-S],[0,0],[-W,0]],0xDDE3E7));g.add(mk([[0,-S],[W,0],[0,0]],0x9AA3AA));   // sud
-  const piv=new THREE.Mesh(new THREE.CircleGeometry(.035,20),new THREE.MeshBasicMaterial({color:0x0B0D10,transparent:true}));piv.position.z=.004;g.add(piv);
-  /* EVOL Compas (22/11/2026) : ombre portée de l'aiguille sur le cadran (relief) ; enfant n° 5, après les quatre facettes et le pivot que
-     applyDialTheme recolore ; userData.k règle son opacité relative (update multiplie l'opacité de l'aiguille par k) */
-  {const sh=new THREE.Shape();sh.moveTo(0,N);sh.lineTo(-W,0);sh.lineTo(0,-S);sh.lineTo(W,0);sh.closePath();
-   const s=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshBasicMaterial({color:0x2A1A0E,transparent:true,depthWrite:false}));
-   s.position.set(.028,-.04,-.012);s.scale.setScalar(1.06);s.userData.k=.28;s.renderOrder=-1;g.add(s)}
+const NDL_DIAL=1;   /* 02/12/2026 : pointe nord à .5 du pivot (était .38) : à .38 la finition de l'aiguille ne se voyait pas */
+function makeNeedle(){   // aiguille du cadran = l'aiguille signature (dropNeedle) à l'échelle du cadran (pointe nord à .5 × NDL_DIAL), dans un groupe que update fait grandir ; ombre portée douce sur le cadran
+  const g=new THREE.Group(),inner=dropNeedle();inner.scale.setScalar(NDL_DIAL);g.add(inner);g.userData.inner=inner;
+  const sh=ndlShadow(0x1E140C,.42);sh.scale.setScalar(NDL_DIAL*1.05);sh.position.z=-.028;sh.renderOrder=-1;g.add(sh);g.userData.sh=sh;   // posée juste au-dessus du cadran (z .05) ; décalée vers le bas à droite (lumière clé en haut à gauche), recalée à chaque image (updateCompass)
   return g;
 }
 function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
@@ -625,7 +664,7 @@ function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoBuilt&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
-  if(needle){const L=theme==='light',cols=L?[0xC9602F,0x9E4220,0x34496A,0x1C2B45]:[0xFFAA78,0xF07A44,0xC6D6EC,0x93ABCC];   /* nuit éclaircie le 01/12/2026 (revue : aiguille presque invisible sur le verre noir sous le reflet du saphir) : nord cuivre clair, sud acier pâle */cols.forEach((h,i)=>needle.children[i].material.color.setHex(h));needle.children[4].material.color.setHex(L?0xB07A4A:0xC89466)}   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
+  if(needle){needleTheme(needle.userData.inner,theme==='light',1);needle.userData.sh.material.color.setHex(theme==='light'?0x3A2414:0x000000)}   /* 02/12/2026 : aiguille signature (laque, titane, rubis), même habillage que celle de la carte */   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
 }
 /* ---------- Décor de l'accueil : sol rocheux, rochers, massif en fil de fer lumineux (cyan à gauche, cuivre à droite) ---------- */
 const FOOT=4.23,PITCH=3.1*Math.PI/180,MNX=110,MNZ=64,MU0=1.35;
@@ -925,11 +964,11 @@ function preSync(){
   if(t>PRE_TRAVEL+.6){preEl.classList.remove('sync');preBox.classList.add('done');preT0=-2;return}
   needle.updateWorldMatrix(true,false);cam.updateMatrixWorld();
   const r=cv.getBoundingClientRect(),P=(x,y)=>{_preV.set(x,y,0);needle.localToWorld(_preV);_preV.project(cam);return[r.left+(_preV.x*.5+.5)*r.width,r.top+(.5-_preV.y*.5)*r.height]};
-  const O=P(0,0),X=P(.01,0),Y=P(0,-.01);   // 1 unité du dessin SVG = 0,01 de l'espace de l'aiguille ; le dessin a son pivot en (12 px, 38 px)
+  const O=P(0,0),X=P(.01,0),Y=P(0,-.01);   // 1 unité du dessin SVG = 0,01 de l'espace de l'aiguille ; le dessin a son pivot en (12 px, 50 px)
   const k=PRE_TRAVEL?clamp(t/PRE_TRAVEL):1,e=k*k*(3-2*k);
   const f=lerp(PRE_S0/Math.max(1e-3,Math.hypot(X[0]-O[0],X[1]-O[1])),1,e);   // taille : celle du centre de l'écran -> celle du cadran
   const ox=lerp(innerWidth/2,O[0],e),oy=lerp(innerHeight/2,O[1],e);   // pivot : centre de l'écran -> centre du cadran
-  preEl.style.transform=`matrix(${(X[0]-O[0])*f},${(X[1]-O[1])*f},${(Y[0]-O[0])*f},${(Y[1]-O[1])*f},${ox-12},${oy-38})`;
+  preEl.style.transform=`matrix(${(X[0]-O[0])*f},${(X[1]-O[1])*f},${(Y[0]-O[0])*f},${(Y[1]-O[1])*f},${ox-12},${oy-50})`;
 }
 let lastSpx=-1e9;const DIAL={r:0,cx:0,cy:0};   // rayon et centre du cadran à l'écran (px CSS), pour caler la carte sur les lignes du verre
 const tiltS={x:0,y:0,vx:0,vy:0},scrS={x:0,v:0,p:0};let lastBlinkOn=false;const MAP_LINE=new THREE.Color(0xE26D3B);
@@ -957,9 +996,11 @@ function updateCompass(p,dt){
     const k=preT0===-2?1:preT0<0?0:clamp((tNow-preT0)/.9,0,1),e=k*k*(3-2*k);
     nRot+=dt*(3.7+(11+Math.sin(tNow*3)*4-3.7)*e)}
   else{
-    const k=110,c=9;nVel+=(-k*(nRot-target)-c*nVel)*dt;nRot+=nVel*dt;
+    /* bain d'huile (02/12/2026) : plus d'inertie et un amortissement visqueux (était k 110 / c 9, vif et rebondissant) ; la traînée ∝ v² calme les grands élans */
+    {const o={a:nRot,w:nVel};const d=target-nRot;o.a=nRot;oilStep(o,nRot+d,dt,46,8.4,.9);nRot=o.a;nVel=o.w}
   }
-  needle.rotation.z=nRot+(loaded&&!paused?Math.sin(tNow*2.1)*.018:0);
+  needle.rotation.z=nRot+(loaded&&!paused&&!reduce?Math.sin(tNow*1.3)*.008:0);   // dérive lente dans l'huile (était un tremblement de .018 à 2,1 rad/s)
+  if(needle.userData.sh){const r=-needle.rotation.z,ox=.026,oy=-.04;needle.userData.sh.position.x=ox*Math.cos(r)-oy*Math.sin(r);needle.userData.sh.position.y=ox*Math.sin(r)+oy*Math.cos(r)}   // l'ombre garde la direction de la lumière quand l'aiguille tourne
   drawReadout(((-nRot*180/Math.PI)%360+360)%360);   // lecture sans le léger tremblement de l'aiguille (sinon les chiffres clignotent)
   {const st=p>.989?0:p>.5?4:p<(LAY.sx>0&&!staticMode?.095:.07)?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
   const zi=sm(.2,.30,p),ant=reduce||staticMode||p>=.5?0:.07*Math.sin(Math.PI*clamp((p-.172)/.04)),scl=p<.5?lerp(1,4.6,zi)*(1-ant):lerp(4.6,1,sm(.95,1,p));   /* 02 → 03 cinématique (01/12/2026) : anticipation, le compas recule de 7 % (p .172 → .212) comme on prend son élan, puis plonge */
@@ -1019,7 +1060,7 @@ function updateCompass(p,dt){
   const nf=p<.5?1-sm(.29,.33,p):sm(.96,1,p),tf=p<.5?sm(.19,.26,p):1-sm(.96,1,p);
   const tw=transW(p),bk=needleBlink(tNow),no=nf*(1-tw*(1-bk));   // pendant la transition, l'aiguille reste visible et clignote : c'est elle qui fait le halo
   NDL.w=nf;   // la carte ne recopie l'aiguille du cadran que tant qu'elle est visible
-  needle.children.forEach(m=>{m.material.opacity=no*(m.userData.k||1)});needle.visible=no>.01&&!preTraveling();needle.scale.setScalar(1+.4*(1-nf)+tw*.18*bk);   // elle grandit autour de son pivot, posé sur le départ de la trace : en grandissant, elle recouvre un peu plus la trace
+  needle.traverse(m=>{if(m.material)m.material.opacity=no*(m.userData.k||1)});needle.visible=no>.01&&!preTraveling();needle.scale.setScalar(1+.4*(1-nf)+tw*.18*bk);   // elle grandit autour de son pivot, posé sur le départ de la trace : en grandissant, elle recouvre un peu plus la trace
   {const on=tw>.2&&bk>.5;if(on&&!lastBlinkOn&&!paused&&!reduce)tickSoft();lastBlinkOn=on}
   roMesh.material.opacity=p<.5?1-sm(.17,.22,p):sm(.96,1,p);
   if(tf>.01)topoEnsure();
@@ -1030,7 +1071,7 @@ function updateCompass(p,dt){
   {stand.updateMatrixWorld(true);const e=new THREE.Vector3(1.98,0,.053),c0=new THREE.Vector3(0,0,.053);group.localToWorld(e);group.localToWorld(c0);e.project(cam);c0.project(cam);
    DIAL.r=Math.abs(e.x-c0.x)*LAY.W/2;DIAL.cx=(c0.x*.5+.5)*LAY.W;DIAL.cy=(.5-c0.y*.5)*LAY.H;
    if(LAY.sx&&Math.abs(DIAL.cx-lastSpx)>1){lastSpx=DIAL.cx;const sp=$('#spot');sp.style.setProperty('--spx',DIAL.cx.toFixed(0)+'px')}
-   e.set(0,.38,0);c0.set(0,0,0);needle.updateWorldMatrix(true,false);needle.localToWorld(e);needle.localToWorld(c0);e.project(cam);c0.project(cam);
+   e.set(0,.5*NDL_DIAL,0);c0.set(0,0,0);needle.updateWorldMatrix(true,false);needle.localToWorld(e);needle.localToWorld(c0);e.project(cam);c0.project(cam);
    NDL.tip[0]=(e.x*.5+.5)*LAY.W;NDL.tip[1]=(.5-e.y*.5)*LAY.H;NDL.piv[0]=(c0.x*.5+.5)*LAY.W;NDL.piv[1]=(.5-c0.y*.5)*LAY.H;NDL.ok=true}
   if(!atOn&&atelierEl&&!staticMode&&!reduce&&p>.01){atOn=true;atelierEl.classList.add('on')}   /* la photo de l'établi ne se télécharge qu'au premier défilement (hors budget du premier écran) */
   {const k=+atK.toFixed(3),l=+(atL*atK).toFixed(3),key=k+'|'+l+'|'+Math.round(DIAL.cx)+'|'+Math.round(DIAL.cy)+'|'+Math.round(DIAL.r);   // établi : présence, levée, position du compas (ombre portée)
@@ -3595,7 +3636,7 @@ function fatLine(geo,o){const m=new THREE.ShaderMaterial({transparent:true,depth
       uLen:{value:geo.userData.len},uDash:{value:o.dash||0},uH0:{value:0},uH1:{value:0},uV0:{value:0},uV1:{value:1},uVF:{value:.004},uGlow:{value:o.glow?1:0},uTime:{value:0},uBoost:{value:o.boost||1}}});
   m.userData.cw=o.w;m.userData.o=o;FATS.push(m);const mesh=new THREE.Mesh(geo,m);mesh.frustumCulled=false;mesh.renderOrder=o.order||2;scene.add(mesh);return mesh}
 const CLEAR=8.6,GAP=.28,SMALL_K=.62,NEEDLE_OUT=[.004,.03],NEEDLE_SUB=1;   // NEEDLE_OUT : entre ces abscisses le triangle de l'aiguille passe de l'opacité pleine à NEEDLE_SUB, puis reste, discret, en tête du faisceau jusqu'au dernier cairn   // SMALL_K : échelle du marqueur de bivouac (pierre gravée et cairn)   // hauteur de la pierre gravée au-dessus du wire ; jeu entre les pierres où passe le wire (≈ 3 px à l'arrêt)
-const blocks=[];let heroW=0,rake=null,pulse=null,nextHalo=null;   // {holder,mesh,shadow,pole,proj,base,lift,stopIdx,tex,canvas}
+const blocks=[];let heroW=0,rake=null,pulse=null,nextHalo=null,mapNdl=null,mapSh=null;const OIL={a:0,w:0,on:false},oilQ=new THREE.Quaternion();   // {holder,mesh,shadow,pole,proj,base,lift,stopIdx,tex,canvas}
 /* année gravée : période du projet, sinon un statut daté de la fiche (« 2026 – en cours »), sinon rien */
 function yearOf(pr){const f=PROJECT_INFO[pr.id],st=f&&f.st||'';return pr.when||(/\d{4}/.test(st)?st:'')}
 function paintBlock(b){
@@ -3716,7 +3757,9 @@ function initScene(){
     const face=(a,b,c,col)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c],3));return new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,transparent:true}))};
     const tip=[0,0,N],l=[-W,0,0],r=[W,0,0],c=[0,R,0];   // +z : direction de la trace (lookAt), +y : vers le ciel
     [face(tip,l,c,0xF59A5C),face(tip,c,r,0xD4581F)].forEach(m=>ball.add(m));
-    scene.add(ball)}
+    scene.add(ball);
+    mapNdl=dropNeedle();mapNdl.visible=false;mapNdl.children.forEach(m=>{m.renderOrder=4});scene.add(mapNdl);
+    mapSh=ndlShadow(0x000000,1);mapSh.visible=false;mapSh.renderOrder=3;mapSh.material.polygonOffset=true;mapSh.material.polygonOffsetFactor=-2;mapSh.material.polygonOffsetUnits=-2;scene.add(mapSh)}   // ombre portée douce de l'aiguille sur le sol (02/12/2026)   /* 02/12/2026 (Adri) : sur la carte, l'aiguille reste en 3D, celle de la signature (nord cuivre, sud ardoise, pivot ivoire) ; le triangle plat ne sert plus qu'au relais avec le cadran pendant la plongée */
   /* tête de trace : deux anneaux qui pulsent au sol autour du triangle (un seul, fixe, en mouvement réduit) ;
      cairn suivant : un halo doux qui respire au-dessus de lui, l'indice de la prochaine étape (18/11/2026) */
   {const rg=new THREE.RingGeometry(.82,1,56);pulse=[0,1].map(()=>{const m=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xF59A5C,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=4;scene.add(m);return m});
@@ -4380,13 +4423,26 @@ function rig(p,dt,snap,intro=0){
   /* l'aiguille redevient complète en approchant du dernier cairn (30/11/2026, demande d'Adri : « pas de transformation à la fin ») : pendant la seconde moitié
      du trajet vers lui, le triangle laisse la place à l'aiguille 3D couchée au même endroit (nord = le triangle), dont la moitié sud et le pivot apparaissent ;
      au repos sur le dernier cairn elle est entière, et la séquence de la goutte n'a plus qu'à la soulever (heroNeedle). Mouvement réduit : le triangle reste. */
+  /* cap de l'aiguille 3D « en bain d'huile » (02/12/2026) : elle suit la direction de la trace avec inertie et amortissement visqueux (léger dépassement dans les virages,
+     puis elle se pose) ; exacte pendant le relais avec le cadran (vue de dessus), en mouvement réduit, et après un saut (lien direct) */
+  {nv1.set(0,0,1).applyQuaternion(ball.quaternion).normalize();const tg=Math.atan2(nv1.x,nv1.z),fy=nv1.y,jump=OIL.on&&Math.abs(Math.atan2(Math.sin(tg-OIL.a),Math.cos(tg-OIL.a)))>2.2;
+   if(!OIL.on||snap||intro>.001||reduce||jump){OIL.a=tg;OIL.w=0;OIL.on=true}else oilStep(OIL,tg,dt,30,6.5,.8);
+   const hz=Math.sqrt(Math.max(0,1-fy*fy));nv1.set(Math.sin(OIL.a)*hz,fy,Math.cos(OIL.a)*hz);nv3.set(0,1,0);nv4.crossVectors(nv1,nv3).normalize();nv3.crossVectors(nv4,nv1).normalize();nm.makeBasis(nv4,nv1,nv3);oilQ.setFromRotationMatrix(nm)}
   {const tp=NS>1?STOPS[NS-2].t:0,ak=!reduce&&!staticMode&&NS>1&&rainR<NDL_T0?sm(.45,.95,clamp((t-tp)/Math.max(1e-6,1-tp))):0;
    if(ak>0&&!HERO){const end=blocks.find(x=>x.t>=1);if(end)heroInit(end)}
    if(HERO){const n=HERO.ndl;
     if(ak>0){ball.visible=false;n.visible=true;HERO.trail.visible=false;n.position.copy(ball.position);
-     nv1.set(0,0,1).applyQuaternion(ball.quaternion).normalize();nv3.set(0,1,0);nv4.crossVectors(nv1,nv3).normalize();nv3.crossVectors(nv4,nv1).normalize();nm.makeBasis(nv4,nv1,nv3);n.quaternion.setFromRotationMatrix(nm);
-     n.scale.setScalar(2*ball.userData.n*ball.scale.x);needleTheme(n,theme==='light',1);n.children[1].material.opacity=ak;n.children[2].material.opacity=ak}
+     n.quaternion.copy(oilQ);
+     n.scale.setScalar(2*ball.userData.n*ball.scale.x);needleTheme(n,theme==='light',1);n.children[1].material.opacity=1;n.children[2].material.opacity=1}   /* 02/12/2026 : l'aiguille 3D est déjà entière sur toute la carte (mapNdl) : plus d'apparition du sud */
     else if(rainR<NDL_T0)n.visible=false}}
+  /* aiguille 3D de la carte (02/12/2026) : couchée sur la trace à la place du triangle (pivot = base du triangle, nord = le triangle), dès l'arrivée sur la carte, Départ compris
+     (elle a, comme l'aiguille du cadran, un nord et un sud : le relais de la plongée reste juste) ; au dernier cairn, l'aiguille de la goutte (HERO.ndl) prend le relais au même endroit, à l'identique */
+  if(mapNdl){const w=1,hand=!!(HERO&&HERO.ndl.visible),show=ball.visible&&!hand;mapNdl.visible=show;
+   {const top=!!ball.userData.top;if(mapNdl.userData.top!==top){mapNdl.userData.top=top;mapNdl.children.forEach(m=>{m.material.depthTest=!top;m.renderOrder=top?11:4})}}   // vue de dessus du Départ : devant la pierre gravée, comme le triangle
+   if(show){const sc=2*ball.userData.n*ball.scale.x,lift=ball.userData.top?0:sc*.05;mapNdl.position.copy(ball.position);mapNdl.position.y+=lift;mapNdl.quaternion.copy(oilQ);   // soulevée d'un rien (sauf en vue de dessus, relais exact avec le cadran) : l'ombre la détache du sol
+    mapNdl.scale.setScalar(sc);needleTheme(mapNdl,theme==='light',nv*w);
+    ball.children.forEach(m=>{m.material.opacity=nv*(1-w)});if(1-w<.01)ball.visible=false}
+   if(mapSh){const on=mapNdl.visible&&!ball.userData.top;mapSh.visible=on;if(on){const sc=mapNdl.scale.x;mapSh.quaternion.copy(oilQ);mapSh.scale.setScalar(sc*1.05);mapSh.position.copy(ball.position);mapSh.position.x+=sc*.07;mapSh.position.z-=sc*.05;mapSh.position.y+=sc*.004;mapSh.material.opacity=nv*(theme==='light'?.3:.55)}}}   // ombre décalée à l'opposé de la lumière principale (dl, en haut à gauche)
   const tg0=tB,hB=tB,hT=tt;   // tant que le triangle est là, la lueur s'arrête à sa base et rien n'est dessiné dessous
   // tronçon visible : du cairn où l'on est (ou que l'on vient de quitter) au suivant ; à la dernière étape, de l'avant-dernier cairn au bout. Il glisse en douceur d'un tronçon au suivant
   {const L=curve.getLength(),eps=12/L;let k=0;for(let i=0;i<NS;i++)if(STOPS[i].t<=tt+eps)k=i;
@@ -4625,7 +4681,7 @@ function staticView(){
   const cx=(bx0+bx1)/2,cz=(bz0+bz1)/2,tn=Math.tan(14*Math.PI/180),hs=Math.max(900,(bz1-bz0-2*pad)*.74/tn,(bx1-bx0-2*pad)*.74/(tn*cam.aspect));camPos.set(cx,hs,cz+70);camTgt.set(cx,0,cz);   // emprise entière de la trace, dans le bandeau comme sur téléphone
  cam.position.copy(camPos);cam.lookAt(camTgt);cam.fov=28;cam.updateProjectionMatrix();
   FATS.forEach(m=>{const u=m.uniforms;u.uT.value=1;u.uTime.value=0;u.uV0.value=0;u.uV1.value=1;u.uH0.value=u.uH1.value=0});   // vue statique : toute la trace, sans aiguille
-  if(ball)ball.visible=false;
+  if(ball)ball.visible=false;if(mapNdl)mapNdl.visible=false;if(mapSh)mapSh.visible=false;
   blocks.forEach(b=>{b.lift=0;b.holder.position.y=b.base});
   renderer.render(scene,cam);
 }

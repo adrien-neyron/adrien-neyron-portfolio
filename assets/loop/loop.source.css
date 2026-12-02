@@ -821,7 +821,7 @@ footer.perma nav{gap:8px}
 .preload{position:fixed;inset:0;z-index:450;pointer-events:none;opacity:0;transition:opacity var(--t-scene) var(--ease)}
 /* Aiguille : mêmes facettes et mêmes couleurs que l'aiguille 3D de la montre. Avant le démarrage elle tourne seule au centre de
    l'écran (sens anti-horaire, comme la 3D) ; ensuite loop.js (preSync) la fait glisser jusqu'au centre du cadran de la montre 3D. */
-.pre-needle{position:absolute;left:50%;top:50%;width:24px;height:68px;margin:-38px 0 0 -12px;scale:.46;overflow:visible;transform-origin:12px 38px;animation:preSpin 1.7s linear infinite}
+.pre-needle{position:absolute;left:50%;top:50%;width:24px;height:90px;margin:-50px 0 0 -12px;scale:.46;overflow:visible;transform-origin:12px 50px;animation:preSpin 1.7s linear infinite}   /* 02/12/2026 : dessin de l'aiguille signature (Dauphine, ajour, moyeu, rubis), pivot en (12 px, 50 px) */
 .pre-needle.sync{left:0;top:0;margin:0;scale:none;animation:none}
 @keyframes preSpin{to{transform:rotate(-360deg)}}
 .preload.go{opacity:1;transition:none}
@@ -933,12 +933,12 @@ html:not(.loop-live) .preload{opacity:1}
 :root[data-theme="light"] .brand:hover .logo path:nth-of-type(3){stroke:#FCF7EE}
 .brand:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
 
-/* Aiguille de préchargement en mode jour : directement aux couleurs finales de l'aiguille 3D (pas de changement de teinte au relais) */
-:root[data-theme="light"] .pre-needle path:nth-of-type(1){fill:var(--needle-1)}
-.pre-needle path:nth-of-type(2){fill:var(--needle-2)}
-.pre-needle path:nth-of-type(3){fill:var(--needle-3)}
-.pre-needle path:nth-of-type(4){fill:var(--needle-4)}
-.pre-needle circle{fill:var(--needle-pivot)}
+/* Aiguille de préchargement = l'aiguille signature 3D dessinée à plat (02/12/2026) : laque orange (facette éclairée à gauche, ombrée à droite, chanfrein
+   plus clair), titane (deux pans), ajour en losange, moyeu en titane, gorge, rubis ; couleurs relevées sur le rendu 3D du cadran, jour et nuit (pas de changement au relais) */
+.pn-nl{fill:#F5B866}.pn-nr{fill:#E39340}.pn-cl{fill:#F9CC86}.pn-cr{fill:#D08335}.pn-sl{fill:#DCE1E7}.pn-sr{fill:#A2ABB7}
+.pn-hub{fill:#D3D7DC}.pn-gr{fill:#8E959D}.pn-ru{fill:#7A0C18}.pn-gl{fill:#F2B8C0;opacity:.75}
+:root[data-theme="light"] .pn-nl{fill:#F39A50}:root[data-theme="light"] .pn-nr{fill:#D46A24}:root[data-theme="light"] .pn-cl{fill:#F7AE6C}:root[data-theme="light"] .pn-cr{fill:#B9581C}
+:root[data-theme="light"] .pn-sl{fill:#B9C2CD}:root[data-theme="light"] .pn-sr{fill:#7D8898}
 
 /* Séparateur « Étapes | Outils » et soulignement des boutons : même ardoise que le logo en mode jour */
 
@@ -1383,6 +1383,12 @@ body.static #head1 .lede{opacity:1}
 .cta-alt:hover,.cta-alt:focus-visible{text-decoration-color:var(--cta-line);background:var(--cta-tint)}
 .cta-alt:hover .ar,.cta-alt:focus-visible .ar{transform:translateX(3px)}
 .cta-alt:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+/* 02/12/2026 : actions inversées (principale = lien « Voir les réalisations » au style .cta, secondaire = bouton de visite au style .cta-alt).
+   Le lien est utile dès le premier affichage (il ne dépend pas de la 3D) : visible d'office, et gardé en vue statique ; la visite, elle, n'existe pas en vue statique. */
+#ctaAlt.cta{visibility:visible;opacity:1;text-decoration:none}
+button.cta-alt{border:0;background:transparent;cursor:pointer}
+body.static #ctaAlt.cta{display:inline-flex}
+body.static #cta{display:none}
 @media (max-width:899px){.cta-alt{font-size:var(--fs-14)}}
 @media (max-width:369px){#head1 .role{font-size:var(--fs-14)}.hacts{gap:8px 4px}#head1 .hacts .cta{padding-right:8px}}   /* 360 px (Android courant) : métier sur une ligne, deux actions sur une rangée */
 @media (prefers-reduced-motion:reduce){.cta-alt,.cta-alt .ar{transition:none}.cta-alt:hover .ar,.cta-alt:focus-visible .ar{transform:none}}
