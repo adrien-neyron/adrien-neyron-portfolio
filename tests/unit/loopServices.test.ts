@@ -13,10 +13,13 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     expect(markup).toContain(`<p class="svc-note">${SERVICES_NOTE_DEFAULT.replace(/'/g, "'")}</p>`)
   })
 
-  it('deux offres prioritaires (01, 02) ; chaque offre a phrase-titre, prestations et technologies', () => {
-    expect(SERVICES_DEFAULT.map((s) => !!s.priority)).toEqual([true, true, false, false])
+  it('deux niveaux (02/12/2026) : une offre principale mise en avant, trois compactes ; chacune a technologies, phrase, prestations et fiche', () => {
+    expect(SERVICES_DEFAULT.map((s) => !!s.priority)).toEqual([true, false, false, false])
+    expect(SERVICES_DEFAULT[0].kicker).toBe('Offre principale')
+    expect(SERVICES_DEFAULT[0].points).toHaveLength(4)
+    expect(SERVICES_DEFAULT[0].refs).toBe('DGFiP · Hello Stay · RunFit Advisor')
     for (const s of SERVICES_DEFAULT) {
-      expect(s.lead).toBeTruthy()
+      expect(s.lead).toBeTruthy(); expect(s.stack).toBeTruthy()
       expect(s.items?.length).toBeGreaterThan(0)
       expect(s.tags.length).toBeGreaterThan(0)
     }
@@ -33,19 +36,22 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     for (const id of ['eqB', 'eqHud', 'eqWire', 'tools', 'toolLines']) expect(markup).toMatch(new RegExp(`id="${id}"[^>]*hidden`))
   })
 
-  it('carte entière cliquable (bouton = titre, flèche ↗ décorative), sans badge (mise en avant seule), phrase-titre, description, puis « Voir les prestations » (details)', () => {
-    const h = servicesHtml([{ title: 'A & B', priority: true, lead: 'Faire <bien>.', text: '<b>x</b>', items: ['Un.', 'Deux.'], examples: 'Exemples : X.', tags: ['Vue.js', 'RGAA'] }])
-    expect(h).toBe('<li class="svc-i svc-prio"><h3 class="svc-t"><button type="button" class="svc-go" aria-haspopup="dialog"><span class="svc-n" aria-hidden="true">01 — </span>A &amp; B</button></h3><span class="svc-ar" aria-hidden="true">↗</span>'
-      + '<p class="svc-h">Faire &lt;bien&gt;.</p><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p>'
-      + '<details class="svc-x"><summary>Voir les prestations<span class="sr-only"> : A &amp; B</span></summary>'
-      + '<ul class="svc-l"><li>Un.</li><li>Deux.</li></ul><p class="svc-e">Exemples : X.</p>'
-      + '<p class="svc-k"><span class="sr-only">Technologies : </span>Vue.js · RGAA</p></details></li>')
-    const bare = servicesHtml([{ title: 'Sans', text: 'T', tags: [] }])
-    expect(bare).not.toContain('svc-h'); expect(bare).not.toContain('svc-b'); expect(bare).not.toContain('<details')
+  it('carte (02/12/2026) : offre principale (surtitre, titre, pictogramme, technologies, phrase, points, références, bouton « Découvrir mon approche ») ; détails dans la fiche', () => {
+    const h = servicesHtml([{ title: 'A & B', kicker: 'Offre principale', stack: 'Vue · TS', priority: true, lead: 'Faire <bien>.', points: ['P1.'], refs: 'X · Y', text: '<b>x</b>', items: ['Un.'], examples: 'Exemples : X.', tags: ['Vue.js'], more: 'Découvrir mon approche' }])
+    expect(h.startsWith('<li class="svc-i svc-main svc-o1 svc-prio"><p class="svc-kk"><span class="svc-n">01</span> · Offre principale</p><h3 class="svc-t">A &amp; B</h3><span class="svc-ic" aria-hidden="true"><svg')).toBe(true)
+    expect(h).toContain('<p class="svc-s"><span class="sr-only">Technologies : </span>Vue · TS</p><p class="svc-h">Faire &lt;bien&gt;.</p><ul class="svc-p"><li>P1.</li></ul><p class="svc-r"><span class="sr-only">Références : </span>X · Y</p>')
+    expect(h).toContain('<button type="button" class="svc-go" aria-haspopup="dialog">Découvrir mon approche<span class="sr-only"> : A &amp; B</span><span class="svc-ar" aria-hidden="true">→</span></button>')
+    expect(h).toContain('<details class="svc-x"><summary>Découvrir mon approche<span class="sr-only"> : A &amp; B</span></summary><p class="svc-d">&lt;b&gt;x&lt;/b&gt;</p><ul class="svc-l"><li>Un.</li></ul>')
+    // offres suivantes : compactes (numéro dans le titre, ni points ni références sur la carte)
+    const sub = servicesHtml([{ title: 'Z', text: '', tags: [] }, { title: 'Accessibilité', stack: 'RGAA', lead: 'L.', points: ['ignoré'], refs: 'ignoré', text: 'T', tags: [] }])
+    expect(sub).toContain('<li class="svc-i svc-sub svc-o2"><h3 class="svc-t"><span class="svc-n" aria-hidden="true">02</span> Accessibilité</h3>')
+    expect(sub).not.toContain('ignoré')
+    const bare = servicesHtml([{ title: 'Sans', text: '', tags: [] }])
+    expect(bare).not.toContain('svc-h'); expect(bare).not.toContain('<details')
   })
 
   it('phrase-titre : une offre enregistrée avant le champ reprend celle de l’offre par défaut de même titre', () => {
-    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Moins de saisies manuelles, moins d’oublis : des flux automatisés là où ça compte.')
+    expect(cleanServices([{ title: 'automatisation & ia', text: 'x', tags: [] }])[0].lead).toBe('Automatisation des processus et connexion des outils.')
     expect(cleanServices([{ title: 'Autre', text: 'x', tags: [] }])[0].lead).toBe('')
     expect(cleanServices([{ title: 'Applications métier', lead: ' Mon accroche ', text: 'x', tags: [] }])[0].lead).toBe('Mon accroche')
   })
@@ -66,22 +72,22 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     expect(cleanServices(Array.from({ length: 6 }, (_, i) => ({ title: 'S' + i, text: '', tags: [] })))).toHaveLength(4)
     expect(cleanServices(null)).toEqual([])
   })
-  it('liens de cartes distincts (WCAG 2.4.4) et appel « Demander une remédiation » sur l’offre 02 (01/12/2026)', () => {
+  it('boutons harmonisés « Découvrir… », nom distinct par carte (WCAG 2.4.4 / 2.5.3) et « Demander une remédiation » sur l’offre 02', () => {
     const d = cleanServices(SERVICES_DEFAULT)
-    const labels = d.map((x) => x.more)
-    expect(labels).toEqual(['Voir les prestations web', 'Voir la remédiation', 'Voir les applications', "Voir l'automatisation"])
-    expect(new Set(labels).size).toBe(labels.length)
-    // offre enregistrée avant l'ajout des champs : libellé et appel repris par titre
-    const old = cleanServices([{ title: 'Accessibilité & qualité', text: 'x', tags: ['RGAA'] }])[0]
-    expect(old.more).toBe('Voir la remédiation'); expect(old.cta).toBe('Demander une remédiation')
+    expect(d.map((x) => x.more)).toEqual(['Découvrir mon approche', 'Découvrir', 'Découvrir', 'Découvrir'])
     const h = servicesHtml(d)
-    expect(h).toContain('<summary>Voir la remédiation<span class="sr-only"> : Accessibilité &amp; qualité</span></summary>')
+    const names = [...h.matchAll(/class="svc-go"[^>]*>([^<]*)<span class="sr-only">([^<]*)<\/span>/g)].map((m) => m[1] + m[2])
+    expect(new Set(names).size).toBe(4)   // libellé visible en tête du nom, puis le titre
     expect(h).toContain('<p class="svc-a"><a href="/contact">Demander une remédiation</a></p>')
     expect(h.match(/class="svc-a"/g)).toHaveLength(1)
+    // offres enregistrées avant le 02/12/2026 (anciens titres) : nouveaux champs repris de l'offre par défaut correspondante
+    const old = cleanServices([{ title: 'Qualité & accessibilité numérique', text: 'x', tags: ['RGAA'] }, { title: 'Interfaces front-end Vue 3 & TypeScript', text: 'x', tags: [] }])
+    expect(old[0].more).toBe('Découvrir'); expect(old[0].cta).toBe('Demander une remédiation'); expect(old[0].stack).toBe('RGAA · WCAG · ARIA')
+    expect(old[1].kicker).toBe('Offre principale'); expect(old[1].points).toHaveLength(4)
   })
-  it('titre : tiret insécable (pas de coupure « FRONT- / END ») et une seule zone de clic par carte (01/12/2026)', () => {
+  it('titre : tiret insécable (pas de coupure « FRONT- / END ») et une seule zone de clic par carte (bouton « Découvrir », son ::after couvre la carte)', () => {
     const h = servicesHtml([{ title: 'Interfaces front-end', text: 'x', tags: ['Vue.js'], items: ['Un.'] }])
-    expect(h).toContain('</span>Interfaces front\u2011end</button>')
+    expect(h).toContain('<h3 class="svc-t">Interfaces front\u2011end</h3>')
     expect(h.match(/<button /g)).toHaveLength(1)
   })
 })

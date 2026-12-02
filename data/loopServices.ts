@@ -6,36 +6,55 @@
  */
 export interface LoopService {
   title: string;
-  lead?: string;        // phrase-titre (bénéfice client)
-  text: string;         // description courte, sur la carte
-  tags: string[];       // technologies (dans la fiche « Voir les prestations »)
-  priority?: boolean;   // carte mise en avant (liseré cuivre) ; plus de badge « Offre prioritaire » depuis le 01/12/2026
+  lead?: string;        // phrase courte de la carte (bénéfice client)
+  text: string;         // description (dans la fiche, plus sur la carte depuis le 02/12/2026)
+  tags: string[];       // technologies (dans la fiche)
+  priority?: boolean;   // carte mise en avant (liseré cuivre)
   items?: string[];     // prestations (fiche)
   examples?: string;    // ligne libre « Exemples : … » ou « Références : … » (fiche)
-  more?: string;        // libellé du lien de la carte (01/12/2026, WCAG 2.4.4 : un libellé distinct par carte ; vide : « Voir les prestations »)
+  more?: string;        // libellé du bouton de la carte (02/12/2026 : « Découvrir mon approche » / « Découvrir » ; le titre est ajouté au nom lu)
   cta?: string;         // appel à l'action propre à l'offre, dans sa fiche (vide : « Décrire votre projet »)
+  kicker?: string;      // 02/12/2026 : surtitre de l'offre principale (« Offre principale »), après son numéro
+  stack?: string;       // 02/12/2026 : ligne courte de technologies visible sur la carte (« Vue 3 · TypeScript · Nuxt »)
+  points?: string[];    // 02/12/2026 : points visibles sur la carte de l'offre principale (4 au plus)
+  refs?: string;        // 02/12/2026 : références visibles sur la carte de l'offre principale (« DGFiP · Hello Stay · RunFit Advisor »)
 }
 
-export const SERVICES_TITLE_DEFAULT = "Du socle technique aux gains concrets.";   // 02/12/2026 (était « Ce que je peux construire pour vous. », choix d'Adri du 23/11/2026)   // choix d'Adri (23/11/2026) : cohérent avec le positionnement de développeur indépendant et Cordée
-export const SERVICES_NOTE_DEFAULT = "D’abord des interfaces accessibles et robustes. Ensuite des outils métier et des automatisations qui font gagner du temps chaque semaine.";
+/* L'atelier en deux niveaux (02/12/2026, brief d'Adri « faire comprendre ce que tu proposes, à qui et avec quelle valeur ajoutée ») : la première offre est
+   l'offre principale (grande carte : numéro et surtitre, titre, technologies, phrase, quatre points, références, « Découvrir mon approche ») ; les trois suivantes
+   sont compactes (titre, technologies, une phrase, « Découvrir »). Description, prestations, exemples et technologies détaillées passent dans la fiche. */
+export const SERVICES_TITLE_DEFAULT = "Des outils construits pour le terrain.";
+export const SERVICES_NOTE_DEFAULT = "Je conçois des interfaces accessibles et des applications métier fiables. De l'architecture front-end à l'intégration des services, je transforme les besoins du terrain en outils simples à utiliser et à faire évoluer.";
 
-export const SERVICES_DEFAULT: LoopService[] = [   // positionnement unique (27/11/2026) : front-end + accessibilité d'abord (offres prioritaires), offres métier ensuite
-  { title: "Interfaces & sites web", more: "Voir les prestations web", priority: true, lead: "Des interfaces Vue 3 et TypeScript lisibles, structurées et faciles à faire évoluer.", text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
+export const SERVICES_DEFAULT: LoopService[] = [
+  { title: "Interfaces front-end", kicker: "Offre principale", stack: "Vue 3 · TypeScript · Nuxt", more: "Découvrir mon approche", priority: true,
+    lead: "Des interfaces robustes, accessibles et pensées pour durer.",
+    points: ["Conception et intégration.", "Composants réutilisables.", "Connexion aux API.", "Tests et fiabilisation."], refs: "DGFiP · Hello Stay · RunFit Advisor",
+    text: "Je développe vos interfaces web en Vue 3 et TypeScript : composants réutilisables, typés, testés et accessibles dès la conception.",
     items: ["Applications et interfaces Vue 3 / Nuxt.", "Composants réutilisables et design system.", "Intégration de vos API et services externes.", "Modernisation d'interfaces existantes.", "Tests et fiabilisation front-end."],
-    examples: "Exemples : mission front-end DGFiP, Hello Stay, Runfit Advisor.", tags: ["Vue.js", "Nuxt", "TypeScript", "Tailwind", "Vitest"] },
-  { title: "Accessibilité & qualité", more: "Voir la remédiation", cta: "Demander une remédiation", priority: true, lead: "Une conformité RGAA et WCAG pensée dès la conception, pas bricolée à la fin.", text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
+    examples: "Exemples : mission front-end DGFiP, Hello Stay, RunFit Advisor.", tags: ["Vue.js", "Nuxt", "TypeScript", "Tailwind", "Vitest"] },
+  { title: "Accessibilité", stack: "RGAA · WCAG · ARIA", more: "Découvrir", cta: "Demander une remédiation", lead: "Diagnostic, correction et tests.",
+    text: "J'améliore vos interfaces existantes pour renforcer leur accessibilité, leur fiabilité et leur expérience utilisateur.",
     items: ["Diagnostic et amélioration de l'accessibilité.", "Optimisation des interfaces.", "Composants réutilisables.", "Tests et fiabilisation front-end.", "Amélioration des performances."],
     examples: "Références : expérience OCTAVE, développement Vue.js et qualité front-end.", tags: ["RGAA", "WCAG", "ARIA", "Vue.js", "TypeScript", "Vitest"] },
-  { title: "Applications métier", more: "Voir les applications", lead: "Des outils sur mesure alignés sur vos vrais usages, sans complexité superflue.", text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
+  { title: "Applications métier", stack: "Vue · React · Java · Python", more: "Découvrir", lead: "Outils métier et applications sur mesure.",
+    text: "Je conçois des applications web sur mesure pour simplifier votre gestion, centraliser vos données et structurer vos processus.",
     items: ["CRM et gestion de clientèle.", "Tableaux de bord et suivi d'activité.", "Espaces clients et collaborateurs.", "Applications métier et SaaS."],
     examples: "Exemples : C+Paie, StockPulse, CoachFlow.", tags: ["Vue.js", "React", "TypeScript", "Java", "Python", "PostgreSQL"] },
-  { title: "Automatisation & IA", more: "Voir l'automatisation", lead: "Moins de saisies manuelles, moins d’oublis : des flux automatisés là où ça compte.", text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
+  { title: "Automatisation & IA", stack: "Make · API · Python · LLM", more: "Découvrir", lead: "Automatisation des processus et connexion des outils.",
+    text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
     items: ["Automatisation administrative.", "Traitement et classement documentaire.", "Connexion entre applications et API.", "Workflows intelligents et assistants IA.", "Génération automatique de rapports."],
     examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"] },
 ];
 
+/* titres enregistrés avant le 02/12/2026 : rattachés à l'offre par défaut correspondante (ses nouveaux champs servent de valeur par défaut) */
+const TITLE_ALIAS: Record<string, string> = {
+  "interfaces front-end vue 3 & typescript": "Interfaces front-end", "interfaces & sites web": "Interfaces front-end",
+  "qualité & accessibilité numérique": "Accessibilité", "accessibilité & qualité": "Accessibilité",
+};
+
 /** Phrase-titre par défaut d'une offre portant l'un des titres par défaut (offres enregistrées dans l'admin avant l'ajout du champ). */
-const defOf = (title: string) => SERVICES_DEFAULT.find((d) => d.title.toLowerCase() === title.toLowerCase());
+const defOf = (title: string) => { const t = TITLE_ALIAS[title.toLowerCase()]?.toLowerCase() ?? title.toLowerCase(); return SERVICES_DEFAULT.find((d) => d.title.toLowerCase() === t) };
 const defaultLead = (title: string) => defOf(title)?.lead ?? "";
 const defaultMore = (title: string) => defOf(title)?.more ?? "";   // libellé du lien et appel à l'action par défaut (offres enregistrées avant l'ajout de ces champs, 01/12/2026)
 const defaultCta = (title: string) => defOf(title)?.cta ?? "";
@@ -57,9 +76,14 @@ export function cleanServices(list: unknown): LoopService[] {
         examples: String(s.examples ?? "").trim(),
         more: String(s.more ?? "").trim(),
         cta: String(s.cta ?? "").trim(),
+        kicker: String(s.kicker ?? "").trim(),
+        stack: String(s.stack ?? "").trim(),
+        points: strs(s.points, 4),
+        refs: String(s.refs ?? "").trim(),
       };
     })
     .filter((s) => s.title)
-    .map((s) => ({ ...s, lead: s.lead || defaultLead(s.title), more: s.more || defaultMore(s.title), cta: s.cta || defaultCta(s.title) }))
+    .map((s) => { const d = defOf(s.title); return { ...s, lead: s.lead || defaultLead(s.title), more: s.more || defaultMore(s.title), cta: s.cta || defaultCta(s.title),
+      kicker: s.kicker || d?.kicker || "", stack: s.stack || d?.stack || "", points: s.points.length ? s.points : (d?.points ?? []), refs: s.refs || d?.refs || "" } })
     .slice(0, 4);
 }

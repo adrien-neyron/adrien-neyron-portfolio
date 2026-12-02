@@ -48,7 +48,7 @@ export interface Profile {
   loopMapTitle?: string;
   loopServicesTitle?: string;
   loopServicesNote?: string;
-  loopServices?: { title: string; lead?: string; text: string; tags: string[]; priority?: boolean; items?: string[]; examples?: string }[];
+  loopServices?: { title: string; lead?: string; text: string; tags: string[]; priority?: boolean; items?: string[]; examples?: string; more?: string; cta?: string; kicker?: string; stack?: string; points?: string[]; refs?: string }[];
   trailStats?: { value: string; label: string }[];   // bandeau de chiffres de /projects
   url?: string;
   keywords?: string;

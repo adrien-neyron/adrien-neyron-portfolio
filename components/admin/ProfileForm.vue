@@ -24,8 +24,8 @@ const form = ref<Profile>({
 
 // Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
 const savedServices = cleanServices(props.initial.loopServices);
-const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "", more: s.more ?? "", cta: s.cta ?? "" })));
-while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "", more: "", cta: "" });
+const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "", more: s.more ?? "", cta: s.cta ?? "", kicker: s.kicker ?? "", stack: s.stack ?? "", points: (s.points ?? []).join("\n"), refs: s.refs ?? "" })));
+while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "", more: "", cta: "", kicker: "", stack: "", points: "", refs: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -50,7 +50,7 @@ function onSubmit() {
   form.value.trailStats = (form.value.trailStats ?? [])
     .map((s) => ({ value: s.value.trim(), label: s.label.trim() }))
     .filter((s) => s.value);
-  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples, more: s.more, cta: s.cta })));
+  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples, more: s.more, cta: s.cta, kicker: s.kicker, stack: s.stack, points: s.points.split(/\n/), refs: s.refs })));
   form.value.about = aboutInput.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -169,14 +169,14 @@ function onSubmit() {
         </fieldset>
         <fieldset class="space-y-4 border border-[var(--line,#ccc)] rounded p-4">
           <legend class="admin-label px-1">Étape 02 « L'atelier » : offres de service (quatre au plus)</legend>
-          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Une offre sans titre n'est pas affichée ; quatre au plus. Aucun tarif. La carte montre la phrase-titre et la description ; prestations, exemples et technologies s'ouvrent dans « Voir les prestations ».</p>
+          <p class="text-xs text-[var(--color-muted)]">Présentés comme des capacités : rien n'affirme qu'une offre a déjà été réalisée pour un client. Une offre sans titre n'est pas affichée ; quatre au plus. Aucun tarif. La première offre est l'offre principale (grande carte : surtitre, technologies, phrase, points, références) ; les trois autres sont compactes (technologies et une phrase). Description, prestations, exemples et technologies détaillées s'ouvrent dans la fiche.</p>
           <div>
             <label for="pr-svc-title" class="admin-label">Titre</label>
             <input id="pr-svc-title" v-model="form.loopServicesTitle" type="text" maxlength="70" class="admin-input" />
           </div>
           <div>
             <label for="pr-svc-note" class="admin-label">Phrase sous le titre</label>
-            <input id="pr-svc-note" v-model="form.loopServicesNote" type="text" maxlength="140" class="admin-input" />
+            <textarea id="pr-svc-note" v-model="form.loopServicesNote" rows="3" maxlength="240" class="admin-input resize-none" />
           </div>
           <div v-for="(svc, i) in servicesInput" :key="i" class="space-y-2 border-t border-[var(--line,#ccc)] pt-3">
             <p class="admin-label">Offre {{ String(i + 1).padStart(2, "0") }}</p>
@@ -188,12 +188,30 @@ function onSubmit() {
               <input :id="`pr-svc-${i}-p`" v-model="svc.priority" type="checkbox" class="h-5 w-5" />
               <label :for="`pr-svc-${i}-p`" class="admin-label !mb-0">Offre mise en avant (liseré cuivre sur la carte)</label>
             </div>
-            <div>
-              <label :for="`pr-svc-${i}-h`" class="admin-label">Phrase-titre (ex. « Concevoir des outils utiles. »)</label>
-              <input :id="`pr-svc-${i}-h`" v-model="svc.lead" type="text" maxlength="90" class="admin-input" />
+            <div v-if="i === 0">
+              <label :for="`pr-svc-${i}-kk`" class="admin-label">Surtitre de l'offre principale (après « 01 · », ex. « Offre principale »)</label>
+              <input :id="`pr-svc-${i}-kk`" v-model="svc.kicker" type="text" maxlength="30" class="admin-input" />
             </div>
             <div>
-              <label :for="`pr-svc-${i}-d`" class="admin-label">Description</label>
+              <label :for="`pr-svc-${i}-s`" class="admin-label">Technologies visibles sur la carte (ligne courte, ex. « Vue 3 · TypeScript · Nuxt »)</label>
+              <input :id="`pr-svc-${i}-s`" v-model="svc.stack" type="text" maxlength="40" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-h`" class="admin-label">Phrase courte de la carte (ex. « Diagnostic, correction et tests. »)</label>
+              <input :id="`pr-svc-${i}-h`" v-model="svc.lead" type="text" maxlength="90" class="admin-input" />
+            </div>
+            <template v-if="i === 0">
+              <div>
+                <label :for="`pr-svc-${i}-pt`" class="admin-label">Points visibles sur la carte de l'offre principale (un par ligne, 4 au plus)</label>
+                <textarea :id="`pr-svc-${i}-pt`" v-model="svc.points" rows="4" maxlength="200" class="admin-input" />
+              </div>
+              <div>
+                <label :for="`pr-svc-${i}-r`" class="admin-label">Références visibles sur la carte de l'offre principale (ex. « DGFiP · Hello Stay »)</label>
+                <input :id="`pr-svc-${i}-r`" v-model="svc.refs" type="text" maxlength="70" class="admin-input" />
+              </div>
+            </template>
+            <div>
+              <label :for="`pr-svc-${i}-d`" class="admin-label">Description (dans la fiche)</label>
               <textarea :id="`pr-svc-${i}-d`" v-model="svc.text" rows="2" maxlength="160" class="admin-input resize-none" />
             </div>
             <div>
@@ -205,11 +223,11 @@ function onSubmit() {
               <input :id="`pr-svc-${i}-e`" v-model="svc.examples" type="text" maxlength="120" class="admin-input" />
             </div>
             <div>
-              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus ; dans « Voir les prestations »)</label>
+              <label :for="`pr-svc-${i}-k`" class="admin-label">Technologies (séparées par « · » ou des virgules, 6 au plus ; dans la fiche)</label>
               <input :id="`pr-svc-${i}-k`" v-model="svc.tags" type="text" maxlength="90" class="admin-input" />
             </div>
             <div>
-              <label :for="`pr-svc-${i}-m`" class="admin-label">Libellé du détail, visible seulement sans JavaScript (la carte entière ouvre la fiche ; vide : « Voir les prestations »)</label>
+              <label :for="`pr-svc-${i}-m`" class="admin-label">Libellé du bouton de la carte (ex. « Découvrir mon approche », « Découvrir » ; le titre est ajouté au nom lu)</label>
               <input :id="`pr-svc-${i}-m`" v-model="svc.more" type="text" maxlength="40" class="admin-input" />
             </div>
             <div>

@@ -823,6 +823,7 @@ html.loop-on .preload{position:fixed;inset:0;z-index:450;pointer-events:none;opa
    l'écran (sens anti-horaire, comme la 3D) ; ensuite loop.js (preSync) la fait glisser jusqu'au centre du cadran de la montre 3D. */
 html.loop-on .pre-needle{position:absolute;left:50%;top:50%;width:24px;height:90px;margin:-50px 0 0 -12px;scale:.46;overflow:visible;transform-origin:12px 50px;animation:preSpin 1.7s linear infinite}   /* 02/12/2026 : dessin de l'aiguille signature (Dauphine, ajour, moyeu, rubis), pivot en (12 px, 50 px) */
 html.loop-on .pre-needle.sync{left:0;top:0;margin:0;scale:none;animation:none}
+@media (max-width:899px){html.loop-on .pre-needle:not(.sync){top:max(57%,490px)}}   /* 02/12/2026 : mobile, aiguille d'attente sous le texte du hero (le cadran s'y pose, layoutTools), plus sur les boutons d'action ; même point de départ dans preSync (loop.js) */
 @keyframes preSpin{to{transform:rotate(-360deg)}}
 html.loop-on .preload.go{opacity:1;transition:none}
 html.loop-on .pre-needle{transition:opacity var(--t-ui) var(--ease)}
@@ -1979,3 +1980,73 @@ html.loop-on .svc-cta .eq-cta{margin-left:0;padding:0 24px;border:1px solid var(
 html.loop-on .svc-cta .eq-cta .go{color:currentColor}
 html.loop-on .svc-cta .eq-cta:hover,html.loop-on .svc-cta .eq-cta:focus-visible{background:color-mix(in srgb,var(--acc-text) 86%,var(--fg));color:var(--brand-fill);transform:translateY(-1px);box-shadow:0 6px 16px -6px color-mix(in srgb,var(--acc-text) 55%,transparent)}
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-cta .eq-cta:hover,html.loop-on .svc-cta .eq-cta:focus-visible{transform:none}}
+
+/* ===== L'atelier en deux niveaux (02/12/2026, brief d'Adri : hiérarchie, densité, domaines différenciés) =====
+   Offre principale (.svc-main) sur toute la largeur : surtitre « 01 · Offre principale », titre serif, technologies, phrase, quatre points, références,
+   « Découvrir mon approche → ». Trois offres compactes (.svc-sub) côte à côte : numéro, titre, technologies, une phrase, « Découvrir → ».
+   Chaque domaine a son pictogramme (.svc-ic) et sa petite animation au survol ou au focus. Le bouton (.svc-go) est le libellé visible ; son ::after couvre la carte. */
+@media (min-width:1000px){html.loop-on #head2{width:min(540px,40vw)}}
+html.loop-on .svc{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:8px}
+html.loop-on .svc-main{grid-column:1/-1;padding:16px 24px 16px}
+html.loop-on .svc-sub{padding:16px 16px 12px}
+html.loop-on .svc-sub .svc-s{letter-spacing:0}
+html.loop-on .svc-kk{order:-1;margin:0 0 4px;font:600 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-kk .svc-n{font:inherit;letter-spacing:inherit;color:inherit}
+html.loop-on .svc-i .svc-t{padding-right:32px;letter-spacing:0;text-transform:none;color:var(--fg)}
+html.loop-on .svc-main .svc-t{margin:0 0 4px;font:italic 500 var(--fs-28)/1.08 'Cordée Serif',Georgia,serif}
+html.loop-on .svc-sub .svc-t{margin:0 0 4px;font:italic 500 var(--fs-20)/1.12 'Cordée Serif',Georgia,serif}
+html.loop-on .svc-sub .svc-t .svc-n{display:block;margin:0 0 4px;font:600 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;font-style:normal;letter-spacing:.14em;color:var(--acc-text)}
+html.loop-on .svc-s{margin:0 0 8px;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:var(--muted)}
+html.loop-on .svc-main .svc-h{margin:0 0 8px;font:italic 500 var(--fs-20)/1.25 'Cordée Serif',Georgia,serif;color:var(--fg)}
+html.loop-on .svc-sub .svc-h{margin:0 0 8px;font:400 var(--fs-14)/1.45 Inter,system-ui,sans-serif;color:var(--fg)}
+html.loop-on .svc-p{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;font:400 var(--fs-14)/1.4 Inter,system-ui,sans-serif;color:var(--fg)}
+html.loop-on .svc-p li{position:relative;padding-left:16px}
+html.loop-on .svc-p li::before{content:"";position:absolute;left:1px;top:.5em;width:5px;height:5px;background:var(--acc-text);rotate:45deg}
+html.loop-on .svc-r{margin:0 0 8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:var(--muted)}
+html.loop-on .svc-i .svc-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-height:24px;font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-i .svc-go .svc-ar{position:static;opacity:1;font:inherit;letter-spacing:0;transition:translate var(--t-ui) var(--ease)}
+html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:4px 0}
+html.loop-on .svc-i:hover .svc-go,html.loop-on .svc-i .svc-go:focus-visible{text-decoration:underline;text-underline-offset:4px}
+html.loop-on:not(.loop-live) .svc-go{display:none}   /* sans JavaScript : le <details> « Découvrir » déplie la fiche */
+/* pictogrammes */
+html.loop-on .svc-ic{position:absolute;top:16px;right:16px;width:24px;height:24px;color:var(--acc-text);pointer-events:none}
+html.loop-on .svc-main .svc-ic{top:16px;right:24px;width:32px;height:32px}
+html.loop-on .svc-ic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+html.loop-on .svc-ic .ic-m{transform-box:fill-box;transform-origin:50% 50%;transition:transform var(--t-ui) var(--ease)}
+html.loop-on .svc-o1:is(:hover,:focus-within) .ic-m{transform:rotate(16deg) scale(1.08)}   /* code : la barre oblique bascule */
+html.loop-on .svc-o2:is(:hover,:focus-within) .ic-m{animation:icPulse 1.4s var(--ease) infinite}   /* accessibilité : une onde autour de la silhouette */
+html.loop-on .svc-o3 .ic-b1,html.loop-on .svc-o3 .ic-b2,html.loop-on .svc-o3 .ic-b3{transform-origin:50% 100%}
+html.loop-on .svc-o3:is(:hover,:focus-within) .ic-m{animation:icBar .6s var(--ease) both}   /* application : les barres du tableau de bord se remplissent */
+html.loop-on .svc-o3:is(:hover,:focus-within) .ic-b2{animation-delay:.08s}html.loop-on .svc-o3:is(:hover,:focus-within) .ic-b3{animation-delay:.16s}
+html.loop-on .svc-o4 .ic-m{stroke-dasharray:2.5 2.5}
+html.loop-on .svc-o4:is(:hover,:focus-within) .ic-m{animation:icFlow .9s linear infinite}   /* automatisation : le flux circule entre les outils */
+@keyframes icPulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.18);opacity:.15}}
+@keyframes icBar{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@keyframes icFlow{to{stroke-dashoffset:-10}}
+/* l'offre principale porte le liseré cuivre ; les trois autres restent sobres */
+html.loop-on .svc-sub.svc-prio{border-color:color-mix(in srgb,var(--fg) 16%,transparent);background:color-mix(in srgb,var(--bg) 58%,transparent)}
+html.loop-on .svc-sub.svc-prio::before{display:none}
+/* écrans bas : on resserre (la grille ne doit pas atteindre le pied de page) */
+@media (min-width:1000px) and (max-height:940px){html.loop-on .svc-main{padding:12px 20px 12px}html.loop-on .svc-main .svc-t{font-size:var(--fs-28)}html.loop-on .svc-main .svc-h{font-size:var(--fs-20);margin-bottom:8px}html.loop-on .svc-sub{padding:12px 16px}html.loop-on .svc-sub .svc-h{margin-bottom:4px}html.loop-on .svc-s{margin-bottom:4px}html.loop-on .svc-r{padding-top:4px;margin-bottom:4px}html.loop-on .svc-p{margin-bottom:4px}}
+@media (min-width:1000px) and (max-height:820px){html.loop-on .svc-main{padding:12px 20px}html.loop-on .svc-main .svc-t{font-size:var(--fs-20)}html.loop-on .svc-main .svc-h{font-size:var(--fs-16);margin-bottom:4px}html.loop-on .svc-p{font-size:var(--fs-12);gap:2px 16px;margin-bottom:4px}html.loop-on .svc-r{padding-top:4px;margin-bottom:4px}html.loop-on .svc-sub{padding:12px}html.loop-on .svc-sub .svc-t{font-size:var(--fs-16)}html.loop-on .svc-sub .svc-h{font-size:var(--fs-12);margin-bottom:4px}html.loop-on .svc-s{margin-bottom:4px}html.loop-on .svc-main .svc-ic{width:28px;height:28px}}
+@media (min-width:1000px) and (max-height:760px){html.loop-on .svc-r{display:none}html.loop-on .svc-sub .svc-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* téléphones et tablettes : offre principale, puis les trois autres en lignes compactes (pictogramme à gauche) */
+@media (max-width:999px){
+  html.loop-on .svc{grid-template-columns:1fr;gap:8px}
+  html.loop-on #head2 .svc-note{max-width:calc(100% - 40px);margin-inline:auto}   /* l'onglet du rail recouvre le bord droit */
+  html.loop-on .svc-main{padding:12px 16px}html.loop-on .svc-main .svc-t{font-size:var(--fs-20)}html.loop-on .svc-main .svc-h{font-size:var(--fs-16);margin-bottom:4px}
+  html.loop-on .svc-main .svc-ic{width:24px;height:24px;right:16px;top:12px}
+  html.loop-on .svc-p,html.loop-on .svc-r{display:none}   /* dans la fiche */
+  html.loop-on .svc-main .svc-go{align-self:center}
+  html.loop-on .svc-sub{display:grid;grid-template-columns:24px 1fr auto;column-gap:12px;align-items:center;padding:8px 16px;text-align:left}
+  html.loop-on .svc-sub .svc-ic{position:static;grid-row:1/3}
+  html.loop-on .svc-sub .svc-t{grid-column:2;margin:0;padding:0;font-size:var(--fs-16)}
+  html.loop-on .svc-sub .svc-t .svc-n{display:inline;margin-right:8px}
+  html.loop-on .svc-sub .svc-s{grid-column:2;margin:0}
+  html.loop-on .svc-sub .svc-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/3;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
+  html.loop-on .svc-sub .svc-go .svc-ar{font-size:var(--fs-16)}
+}
+@media (prefers-reduced-motion:reduce){html.loop-on .svc-ic .ic-m{transition:none}html.loop-on .svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}html.loop-on .svc-i .svc-go .svc-ar{transition:none}html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:none}}
+html.loop-on body.static .svc{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+

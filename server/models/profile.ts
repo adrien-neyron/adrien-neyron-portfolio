@@ -47,7 +47,7 @@ export interface IProfile extends Document {
   loopMapTitle?: string;     // accueil, étape « L'ascension » : titre
   loopServicesTitle?: string; // accueil, étape 02 « L'atelier » : titre des domaines d'intervention
   loopServicesNote?: string;  // accueil, étape 02 : phrase sous ce titre
-  loopServices?: { title: string; lead?: string; text: string; tags: string[]; priority?: boolean; items?: string[]; examples?: string; more?: string; cta?: string }[]; // accueil, étape 02 : domaines d'intervention (4 au plus)
+  loopServices?: { title: string; lead?: string; text: string; tags: string[]; priority?: boolean; items?: string[]; examples?: string; more?: string; cta?: string; kicker?: string; stack?: string; points?: string[]; refs?: string }[]; // accueil, étape 02 : domaines d'intervention (4 au plus)
   trailStats?: { value: string; label: string }[]; // bandeau de chiffres sous le titre de /projects
   url?: string;
   keywords?: string;
@@ -89,7 +89,7 @@ const ProfileSchema = new Schema<IProfile>(
     loopMapTitle:   String,
     loopServicesTitle: String,
     loopServicesNote:  String,
-    loopServices:   { type: [{ title: String, lead: String, text: String, tags: [String], priority: Boolean, items: [String], examples: String, more: String, cta: String, _id: false }], default: undefined },   // lead : phrase-titre (23/11/2026)
+    loopServices:   { type: [{ title: String, lead: String, text: String, tags: [String], priority: Boolean, items: [String], examples: String, more: String, cta: String, kicker: String, stack: String, points: [String], refs: String, _id: false }], default: undefined },   // lead : phrase-titre (23/11/2026)
     trailStats:     { type: [{ value: String, label: String, _id: false }], default: undefined },
     url:            String,
     keywords:       String,

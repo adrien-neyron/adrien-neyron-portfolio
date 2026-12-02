@@ -1312,3 +1312,22 @@ Revue d'Adri appliquée :
 - /admin : le champ « Libellé du lien » devient « Libellé du détail, visible seulement sans JavaScript ».
 
 Tests : `loopServices.test.ts` (bouton titre, tiret insécable, une seule zone de clic). Vérifié : clic sur la description de la carte 04 → sa fiche ; Entrée sur le titre 01 au clavier → sa fiche ; captures jour et nuit. Non vérifié : lecteur d'écran réel, téléphone, Safari.
+
+
+## L'atelier en deux niveaux (02/12/2026, brief d'Adri)
+
+Objectif : faire comprendre ce qui est proposé, à qui et avec quelle valeur ajoutée, sans bloc de texte dense. Décision : garder les quatre offres, renforcer leur hiérarchie et réduire la densité de lecture.
+
+- **Offre principale** (première offre, `.svc-main`, toute la largeur) : « 01 · Offre principale », titre « Interfaces front-end », ligne de technologies « Vue 3 · TypeScript · Nuxt », phrase « Des interfaces robustes, accessibles et pensées pour durer. », quatre points (conception et intégration, composants réutilisables, connexion aux API, tests et fiabilisation), références « DGFiP · Hello Stay · RunFit Advisor », bouton « Découvrir mon approche → ».
+- **Trois offres compactes** (`.svc-sub`, côte à côte) : 02 Accessibilité (RGAA · WCAG · ARIA, « Diagnostic, correction et tests. »), 03 Applications métier (Vue · React · Java · Python), 04 Automatisation & IA (Make · API · Python · LLM), chacune avec « Découvrir → ». Sur téléphone : lignes compactes, pictogramme à gauche, flèche seule (le libellé reste lu).
+- **Détails dans la fiche** : description, prestations, exemples et technologies complètes ne sont plus sur la carte ; le bouton ouvre la fiche (`#dlgTool`), qui garde « Demander une remédiation » pour l'offre 02. Sans JavaScript, le `<details>` « Découvrir » les déplie.
+- **Boutons harmonisés** : un seul style (mono, cuivre, flèche), un seul verbe (« Découvrir »). Le nom lu commence par le libellé visible puis le titre (« Découvrir : Accessibilité »), donc distinct pour chaque carte.
+- **Domaines différenciés** : un pictogramme par domaine (code, accessibilité, tableau de bord, flux), décoratif, chacun avec sa petite animation au survol ou au focus (barre oblique qui bascule, onde, barres qui se remplissent, flux qui circule) ; rien sous mouvement réduit. Seule l'offre principale garde le liseré cuivre.
+- **Montre synchronisée** : au survol ou au focus d'une offre, l'aiguille se tourne vers la carte (azimut affiché sur le cadran) et revient à l'est en la quittant. Pas sous mouvement réduit.
+- **Texte d'introduction** : titre « Des outils construits pour le terrain. », paragraphe réécrit (« Je conçois des interfaces accessibles et des applications métier fiables. De l'architecture front-end à l'intégration des services, je transforme les besoins du terrain en outils simples à utiliser et à faire évoluer. »), repris aussi dans `loopToolsLede`.
+- **Admin** (/admin › Profil) : nouveaux champs par offre `stack` (technologies visibles) et, pour la première, `kicker`, `points`, `refs` ; la phrase sous le titre passe à 240 caractères. Les offres enregistrées avec les anciens titres (« Interfaces front-end Vue 3 & TypeScript », « Qualité & accessibilité numérique »…) reprennent les nouveaux champs de l'offre par défaut correspondante (`TITLE_ALIAS`).
+- **Base de production** mise à jour le 02/12/2026 (titre, phrase, offres, `loopToolsLede`).
+
+Non retenu : les « instruments » de la montre restent retirés (`ATELIER_TOOLS = false`) ; le brief recommande de ne pas en faire un catalogue de logos, ce qui est déjà le cas.
+
+Vérifié : captures 1440 × 900 (jour, nuit), 1280 × 720 et 390 × 844 ; survol et focus clavier (l'aiguille suit, la fiche s'ouvre à Entrée) ; axe sur `#head2`, 0 violation de jour et de nuit ; tests unitaires. Non vérifié : lecteur d'écran réel. Limite antérieure, inchangée : sans JavaScript, le bloc de L'atelier reste invisible (`#head2` est en `opacity:0` dans le HTML).

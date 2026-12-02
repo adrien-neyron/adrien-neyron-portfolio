@@ -80,25 +80,40 @@ const PLIST_OPEN = '<ol class="pl-list" id="pList" aria-label="Étapes du parcou
 /** Nombre d'outils affichés par /ai-tools : ceux de la base, ou la liste de secours si la base est vide ou indisponible (comme stores/aiTools.ts). */
 /** Domaines d'intervention de l'étape 02 (« L'atelier ») : une carte par domaine, numéro, titre, phrase, technologies. Textes échappés.
  *  Sert au HTML par défaut de loop.html (test tests/unit/loopServices.test.ts) et aux textes saisis dans /admin. */
+/* pictogrammes des domaines (02/12/2026, décoratifs) : un par offre, dans l'ordre ; chacun a sa petite animation au survol (loop.source.css, .svc-ic) */
+const SVC_ICONS = [
+  '<path d="M8.5 7 4 12l4.5 5"/><path d="M15.5 7 20 12l-4.5 5"/><path class="ic-m" d="m13.4 5-2.8 14"/>',   // code
+  '<circle class="ic-m" cx="12" cy="12" r="9"/><circle cx="12" cy="7.4" r="1.4"/><path d="M7.5 10.2 12 11l4.5-.8M12 11v3.2l-2.4 4M12 14.2l2.4 4"/>',   // accessibilité
+  '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path class="ic-m ic-b1" d="M8 16v-3"/><path class="ic-m ic-b2" d="M12 16V9.5"/><path class="ic-m ic-b3" d="M16 16v-5"/>',   // application
+  '<circle cx="5.5" cy="6.5" r="2"/><circle cx="18.5" cy="12" r="2"/><circle cx="5.5" cy="17.5" r="2"/><path class="ic-m" d="m7.4 7.3 9.2 3.9M7.4 16.7l9.2-3.9"/>',   // flux
+]
 export function servicesHtml(list: LoopService[]): string {
-  // carte d'offre (23/11/2026) : surtitre « 01 — Offre » (le h3, numéro décoratif), phrase-titre, description ;
-  // prestations, exemples et technologies dans un <details> « Voir les prestations » (contenu 100 % HTML ; loop.js l'ouvre en fiche)
+  /* L'atelier en deux niveaux (02/12/2026) : la première offre est l'offre principale (svc-main : numéro et surtitre, titre, technologies, phrase, points,
+     références, « Découvrir mon approche ») ; les suivantes sont compactes (svc-sub : numéro et titre, technologies, phrase, « Découvrir »).
+     Le bouton de la carte (svc-go, nom = libellé visible + titre) ouvre la fiche ; son ::after couvre la carte. Description, prestations, exemples et
+     technologies détaillées sont dans le <details> (fiche avec JavaScript, dépliable sans). Tiret insécable dans le titre (U+2011). */
   return list.map((s, i) => {
-    const more = (s.items?.length || s.examples || s.tags.length)
-      ? `<details class="svc-x"><summary>${escHtml(s.more || 'Voir les prestations')}<span class="sr-only"> : ${escHtml(s.title)}</span></summary>`   // libellé propre à chaque carte (01/12/2026)
+    const main = i === 0, nn = String(i + 1).padStart(2, '0'), nb = escHtml(s.title).replace(/(\w)-(\w)/g, '$1‑$2')
+    const more = (s.text || s.items?.length || s.examples || s.tags.length)
+      ? `<details class="svc-x"><summary>${escHtml(s.more || 'Découvrir')}<span class="sr-only"> : ${escHtml(s.title)}</span></summary>`
+        + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
         + (s.items?.length ? `<ul class="svc-l">${s.items.map((x) => `<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
         + (s.examples ? `<p class="svc-e">${escHtml(s.examples)}</p>` : '')
         + (s.tags.length ? `<p class="svc-k"><span class="sr-only">Technologies : </span>${s.tags.map(escHtml).join(' · ')}</p>` : '')
-        + (s.cta ? `<p class="svc-a"><a href="/contact">${escHtml(s.cta)}</a></p>` : '')   // appel propre à l'offre (sans JavaScript : dans le détail ; avec : bouton de la fiche)
+        + (s.cta ? `<p class="svc-a"><a href="/contact">${escHtml(s.cta)}</a></p>` : '')
         + '</details>'
       : ''
-    /* carte entière cliquable (01/12/2026, revue d'Adri) : le titre est le bouton (une seule zone de clic, nom accessible = titre, ouvre la fiche) ; son ::after couvre
-       la carte ; flèche ↗ décorative en coin. Le <details> « Voir … » ne sert plus que sans JavaScript (masqué quand la boucle tourne). Tiret insécable dans le titre (U+2011). */
-    const nb = escHtml(s.title).replace(/(\w)-(\w)/g, '$1\u2011$2')
-    return `<li class="svc-i${s.priority ? ' svc-prio' : ''}"><h3 class="svc-t"><button type="button" class="svc-go" aria-haspopup="dialog"><span class="svc-n" aria-hidden="true">${String(i + 1).padStart(2, '0')} — </span>${nb}</button></h3><span class="svc-ar" aria-hidden="true">↗</span>`
-      // badge « Offre prioritaire » retiré le 01/12/2026 (demande d'Adri) : la carte prioritaire garde seulement sa mise en avant (svc-prio)
+    const icon = `<span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false">${SVC_ICONS[i % SVC_ICONS.length]}</svg></span>`
+    return `<li class="svc-i ${main ? 'svc-main' : 'svc-sub'} svc-o${i + 1}${s.priority ? ' svc-prio' : ''}">`
+      + (main
+        ? `<p class="svc-kk"><span class="svc-n">${nn}</span>${s.kicker ? ` · ${escHtml(s.kicker)}` : ''}</p><h3 class="svc-t">${nb}</h3>`
+        : `<h3 class="svc-t"><span class="svc-n" aria-hidden="true">${nn}</span> ${nb}</h3>`)
+      + icon
+      + (s.stack ? `<p class="svc-s"><span class="sr-only">Technologies : </span>${escHtml(s.stack)}</p>` : '')
       + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
-      + (s.text ? `<p class="svc-d">${escHtml(s.text)}</p>` : '')
+      + (main && s.points?.length ? `<ul class="svc-p">${s.points.map((x) => `<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
+      + (main && s.refs ? `<p class="svc-r"><span class="sr-only">Références : </span>${escHtml(s.refs)}</p>` : '')
+      + `<button type="button" class="svc-go" aria-haspopup="dialog">${escHtml(s.more || 'Découvrir')}<span class="sr-only"> : ${escHtml(s.title)}</span><span class="svc-ar" aria-hidden="true">→</span></button>`
       + more + '</li>'
   }).join('')
 }

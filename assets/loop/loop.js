@@ -167,7 +167,7 @@ const ATELIER_TOOLS=false;
    redimensionnement gardent leur lecture directe (elles s'exécutent avant que l'observateur ne se mette à jour). */
 const SZ=new WeakMap(),SZRO=typeof ResizeObserver!=='undefined'?new ResizeObserver(es=>{for(const e of es){const r=e.contentRect;SZ.set(e.target,[r.width,r.height])}}):null;
 function sz(el){let v=SZ.get(el);if(!v){v=[el.clientWidth,el.clientHeight];if(SZRO){SZ.set(el,v);SZRO.observe(el)}}return v}
-let poutKey='',panKey='',mapCardOK=true,mapArrK=1,bivArr=false,lastP45=0;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
+let poutKey='',panKey='',mapCardOK=true,mapArrK=1,bivArr=false,lastP45=0;let eqAB=0;const eqAEl=$('#eqA'),eqBEl=$('#eqB');const svcListEl=$('#svcList');let svcT=0,svcAimEl=null;   // offres de L'atelier : apparition en cascade (classes svc-anim, in, done)   // L'atelier : domaines d'intervention (A), puis « Mes instruments » (B) ; eqAB = part du second temps
 const hint=$('#hint'),live=$('#live');
 const isMobile=()=>innerWidth<900;
 
@@ -967,7 +967,8 @@ function preSync(){
   const O=P(0,0),X=P(.01,0),Y=P(0,-.01);   // 1 unité du dessin SVG = 0,01 de l'espace de l'aiguille ; le dessin a son pivot en (12 px, 50 px)
   const k=PRE_TRAVEL?clamp(t/PRE_TRAVEL):1,e=k*k*(3-2*k);
   const f=lerp(PRE_S0/Math.max(1e-3,Math.hypot(X[0]-O[0],X[1]-O[1])),1,e);   // taille : celle du centre de l'écran -> celle du cadran
-  const ox=lerp(innerWidth/2,O[0],e),oy=lerp(innerHeight/2,O[1],e);   // pivot : centre de l'écran -> centre du cadran
+  const oy0=innerWidth<900?Math.max(innerHeight*.57,490):innerHeight/2;   /* 02/12/2026 : sur mobile, l'aiguille d'attente est posée sous le texte du hero (CSS .pre-needle, même calcul), là où arrive le cadran ; au centre de l'écran, elle recouvrait les boutons d'action */
+  const ox=lerp(innerWidth/2,O[0],e),oy=lerp(oy0,O[1],e);   // pivot : point de départ -> centre du cadran
   preEl.style.transform=`matrix(${(X[0]-O[0])*f},${(X[1]-O[1])*f},${(Y[0]-O[0])*f},${(Y[1]-O[1])*f},${ox-12},${oy-50})`;
 }
 let lastSpx=-1e9;const DIAL={r:0,cx:0,cy:0};   // rayon et centre du cadran à l'écran (px CSS), pour caler la carte sur les lignes du verre
@@ -990,6 +991,9 @@ function updateCompass(p,dt){
   }
   {const sp=LAY.sx>0&&!staticMode,cap=reduce||staticMode||p>=.5?0:ease(sp?sm(.035,.095,p):sm(.02,.07,p))*(1-ease(sm(.18,.205,p)));   /* 01 → 02 (30/11/2026) : l'aiguille quitte la souris et pivote vers l'est, côté où arrive L'atelier ; elle revient au nord avant la plongée (la trace de la carte part sous son pivot) */
    if(cap>0)target=lerp(target,-Math.PI/2,cap)}
+  /* L'atelier (02/12/2026, « synchroniser les interactions de la montre ») : l'aiguille se tourne vers l'offre survolée ou au focus (centre de la carte vu du centre
+     du cadran), l'azimut du cadran suit ; elle revient à l'est en quittant la carte. Pas pendant la sortie de L'atelier ni sous mouvement réduit (aiguille fixe à l'est). */
+  if(svcAimEl&&!reduce&&!staticMode&&p>.08&&p<.17&&DIAL.r>5&&(+head2.style.opacity||0)>.5){const r=svcAimEl.getBoundingClientRect();target=-Math.atan2(r.left+r.width/2-DIAL.cx,-(r.top+r.height/2-DIAL.cy))}
   if(aimKey&&HOT[aimKey])target=-HOT[aimKey].b*Math.PI/180;
   else if(toolAim>=0&&TOOLS[toolAim])target=-TOOLS[toolAim].a*Math.PI/180;
   if(!loaded){   // vitesse : part de celle de l'aiguille HTML (2π/1,7 s) puis monte en douceur vers celle du chargement (pas de coup d'accélérateur au relais)
@@ -2363,9 +2367,10 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
 /* Offres de L'atelier (23/11/2026) : « Voir les prestations » est un <details> (contenu lisible sans JavaScript) ; avec JavaScript, il ouvre la fiche
    (même dialogue que les projets) : surtitre « L'atelier · Offre 01 », phrase-titre (plus de statut « Offre prioritaire » depuis le 01/12/2026) et description, prestations,
    technologies, exemples ; action « Décrire votre projet » vers le bivouac (contact). Le contenu est relu dans le balisage (admin compris). */
+{const L=$('#svcList');if(L){const set=e=>{svcAimEl=e.target.closest&&e.target.closest('.svc-i')||null};L.addEventListener('pointerover',set);L.addEventListener('focusin',set);L.addEventListener('pointerleave',()=>{svcAimEl=document.activeElement&&L.contains(document.activeElement)?document.activeElement.closest('.svc-i'):null});L.addEventListener('focusout',e=>{if(!L.contains(e.relatedTarget))svcAimEl=null})}}   // offre visée (aiguille, updateCompass)
 $('#svcList')?.addEventListener('click',e=>{
   const sm=e.target.closest('.svc-go,summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();   // 01/12/2026 : la carte entière (bouton titre) ouvre la fiche
-  const h=li.querySelector('.svc-t'),n=(h.querySelector('.svc-n')||{}).textContent||'',t=h.textContent.replace(n,'').trim();
+  const h=li.querySelector('.svc-t'),n=(li.querySelector('.svc-n')||{}).textContent||'',t=[...h.childNodes].filter(x=>!(x.classList&&x.classList.contains('svc-n'))).map(x=>x.textContent).join('').trim();   // 02/12/2026 : le numéro de l'offre principale est dans son surtitre
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
   showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
     ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}]},sm,'Revenir aux offres');
