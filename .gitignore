@@ -32,3 +32,6 @@ logs
 test-results/
 playwright-report/
 coverage/
+
+# sorties locales des sessions Claude (patchs, archives) : jamais dans le dépôt
+Claude outputs/

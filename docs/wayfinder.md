@@ -111,3 +111,18 @@ Audit : cibles de 18 × 18 px sur la frise (WCAG 2.5.8 : 24 px minimum, 44 recom
 
 La barre `.altrail` reste décorative (`aria-hidden`). Ses repères deviennent interactifs par une **nav sœur** `#railJump` (« Accès direct aux étapes »), créée par `railMark` dans `loop.js` et posée juste avant la barre : un `<button>` par repère, aligné sur le trait (cible 44 × 44), nom « Étape 02 sur 05 : L'atelier », `aria-current="step"` sur l'étape affichée (anneau orange `--wf-c`), clic délégué au bouton correspondant du menu « Étapes » (même saut, fin de la visite, vue statique). Survol ou focus d'un repère : la liste des noms `.wl` s'affiche (`.railjump:is(:hover,:focus-within)+.altrail`). `data-tip` = nom de l'étape, pour que le viseur n'ajoute pas d'étiquette en double. Visibles quand la barre l'est : jamais au premier écran avant la première navigation (`html.at-hero:not(.wf-nav)`), jamais en vue statique, ni sous 900 px ou sur écran tactile (le bouton « Menu » donne les étapes).
 Vérifié : Tab atteint les repères après le pied de page, Entrée sur « 04 » mène au parcours et déplace `aria-current` ; axe 0 violation, jour et nuit.
+
+
+## Altimètre (03/12/2026, brief d'Adri « montagne alpine et instruments de précision »)
+
+La barre de progression de droite devient un altimètre. La logique ne change pas (repères, curseur, liste des noms au survol, repères cliquables `.railjump`, ligne des cairns de la carte) : seul le rendu change.
+
+- **Rail en laiton brossé** (stries fines et modelé cylindrique), partie parcourue en cuivre lumineux. Rôles de couleur `--al-*` définis pour le jour et la nuit ; reflets chauds en haut des volumes, comme la lumière de fin d'après-midi sur la roche et la boussole.
+- **Graduations topographiques** côté contenu : petites tous les 100 m, longues tous les 400 m.
+- **Altitudes** 800, 1 200, 1 600 et 2 000, petites et discrètes (12 px, chiffres tabulaires, halo de lisibilité). Elles sont décoratives, comme toute la barre (`aria-hidden`). Elles s'effacent sur la carte (la ligne des cairns occupe cette bande), au bivouac (la carte « Posons le sac » longe la barre), là où passe le curseur, pendant l'affichage des noms au survol, et sous 900 px.
+- **Repères d'étapes** en laiton bombé, cuivrés et lumineux une fois franchis ; les boutons `.railjump` (44 px) gardent le saut direct, avec un halo au survol et au focus.
+- **Curseur** : aiguille cuivrée posée en travers du rail, pivot ivoire, halo ambré, pointe vers le contenu ; la pastille numérotée (`.rcap`) recule pour laisser la place à la pointe.
+- **L'altitude monte** : le rail, ses boutons et la ligne des cairns sont retournés ensemble (`scale: 1 -1`, positions calculées par `loop.js` inchangées). Le parcours commence en bas et finit en haut ; sur la carte, la ligne des cairns monte aussi depuis le Départ. Les textes sont redressés un à un, ancrés sur leur repère. L'ordre du clavier reste 01 → 05.
+- **Visible dès le premier écran** sur grand écran (le curseur y indique le départ du parcours) ; toujours masquée au premier écran sur téléphone.
+
+Vérifié : captures jour et nuit (premier écran, L'atelier, carte, étape 4, bivouac) ; noms au survol et focus clavier alignés sur les repères ; axe sur `.altrail` et `#railJump`, 0 violation de jour comme de nuit ; tests unitaires. Non vérifié : lecteur d'écran (la barre reste masquée aux technologies d'assistance, les boutons gardent leurs noms « Étape 0n sur 05 : … »), téléphone réel.

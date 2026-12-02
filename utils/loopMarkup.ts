@@ -109,8 +109,9 @@ export function servicesHtml(list: LoopService[]): string {
         ? `<p class="svc-kk"><span class="svc-n">${nn}</span>${s.kicker ? ` · ${escHtml(s.kicker)}` : ''}</p><h3 class="svc-t">${nb}</h3>`
         : `<h3 class="svc-t"><span class="svc-n" aria-hidden="true">${nn}</span> ${nb}</h3>`)
       + icon
-      + (s.stack ? `<p class="svc-s"><span class="sr-only">Technologies : </span>${escHtml(s.stack)}</p>` : '')
-      + (s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : '')
+      /* technologies : le point médian reste collé au mot qui le précède (espace insécable), une ligne ne commence jamais par « · » (02/12/2026) */
+      + (() => { const st = s.stack ? `<p class="svc-s"><span class="sr-only">Technologies : </span>${escHtml(s.stack).replace(/ · /g, '\u00a0· ')}</p>` : '', ld = s.lead ? `<p class="svc-h">${escHtml(s.lead)}</p>` : ''
+        return main ? st + ld : ld + st })()   // offres compactes : la phrase descriptive juste sous le titre, puis les technologies
       + (main && s.points?.length ? `<ul class="svc-p">${s.points.map((x) => `<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
       + (main && s.refs ? `<p class="svc-r"><span class="sr-only">Références : </span>${escHtml(s.refs)}</p>` : '')
       + `<button type="button" class="svc-go" aria-haspopup="dialog">${escHtml(s.more || 'Découvrir')}<span class="sr-only"> : ${escHtml(s.title)}</span><span class="svc-ar" aria-hidden="true">→</span></button>`

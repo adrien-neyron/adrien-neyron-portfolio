@@ -1359,7 +1359,7 @@ body.static .scue{display:none}
 #head1 h1{line-height:1.04;letter-spacing:-.01em}
 #head1 .lede{margin-top:24px;opacity:.84;text-wrap:pretty}   /* pretty : pas de mot seul en dernière ligne */
 #head1 .hacts{margin-top:32px}
-:root[data-theme="light"] #head1 .lede{opacity:.8}
+:root[data-theme="light"] #head1 .lede{opacity:.9}   /* 03/12/2026 : .8 → .9, contraste mesuré sur la photo ≥ 7:1 (AAA) au lieu de 6,1:1 sur mobile */
 @media (min-width:1000px){
   html.hero-split #head1,html:not(.loop-live) #head1{width:min(46vw,680px)}
   html.hero-split #head1 h1,html:not(.loop-live) #head1 h1{font-size:var(--fs-72)}
@@ -2046,7 +2046,7 @@ html:not(.loop-live) .svc-go{display:none}   /* sans JavaScript : le <details> �
 /* écrans bas : on resserre (la grille ne doit pas atteindre le pied de page) */
 @media (min-width:1000px) and (max-height:940px){.svc-main{padding:12px 20px 12px}.svc-main .svc-t{font-size:var(--fs-28)}.svc-main .svc-h{font-size:var(--fs-20);margin-bottom:8px}.svc-sub{padding:12px 16px}.svc-sub .svc-h{margin-bottom:4px}.svc-s{margin-bottom:4px}.svc-r{padding-top:4px;margin-bottom:4px}.svc-p{margin-bottom:4px}}
 @media (min-width:1000px) and (max-height:820px){.svc-main{padding:12px 20px}.svc-main .svc-t{font-size:var(--fs-20)}.svc-main .svc-h{font-size:var(--fs-16);margin-bottom:4px}.svc-p{font-size:var(--fs-12);gap:2px 16px;margin-bottom:4px}.svc-r{padding-top:4px;margin-bottom:4px}.svc-sub{padding:12px}.svc-sub .svc-t{font-size:var(--fs-16)}.svc-sub .svc-h{font-size:var(--fs-12);margin-bottom:4px}.svc-s{margin-bottom:4px}.svc-main .svc-ic{width:28px;height:28px}}
-@media (min-width:1000px) and (max-height:760px){.svc-r{display:none}.svc-sub .svc-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (min-width:1000px) and (max-height:760px){.svc-r{display:none}}   /* 02/12/2026 : la phrase des offres compactes reste visible (elle leur donne leur consistance) */
 /* téléphones et tablettes : offre principale, puis les trois autres en lignes compactes (pictogramme à gauche) */
 @media (max-width:999px){
   .svc{grid-template-columns:1fr;gap:8px}
@@ -2056,12 +2056,12 @@ html:not(.loop-live) .svc-go{display:none}   /* sans JavaScript : le <details> �
   .svc-p,.svc-r{display:none}   /* dans la fiche */
   .svc-main .svc-go{align-self:center}
   .svc-sub{display:grid;grid-template-columns:24px 1fr auto;column-gap:12px;align-items:center;padding:8px 16px;text-align:left}
-  .svc-sub .svc-ic{position:static;grid-row:1/3}
+  .svc-sub .svc-ic{position:static;grid-row:1/4;align-self:center}
   .svc-sub .svc-t{grid-column:2;margin:0;padding:0;font-size:var(--fs-16)}
   .svc-sub .svc-t .svc-n{display:inline;margin-right:8px}
   .svc-sub .svc-s{grid-column:2;margin:0}
-  .svc-sub .svc-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .svc-sub .svc-go{grid-column:3;grid-row:1/3;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
+  .svc-sub .svc-h{grid-column:2;margin:2px 0 2px;font-size:var(--fs-12);line-height:1.4}
+  .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
   .svc-sub .svc-go .svc-ar{font-size:var(--fs-16)}
 }
 @media (prefers-reduced-motion:reduce){.svc-ic .ic-m{transition:none}.svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}.svc-i .svc-go .svc-ar{transition:none}.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{translate:none}}
@@ -2101,3 +2101,84 @@ body.static .railjump{display:none}
 
 footer.perma .ico.lbl{gap:8px;padding:0 12px;font-size:var(--fs-12);letter-spacing:.04em;border-color:color-mix(in srgb,var(--acc-text) 40%,transparent)}
 footer.perma .ico.lbl svg{width:16px;height:16px}
+
+/* ---------- Hero : deux actions au même niveau (03/12/2026) ----------
+   « ▶ Explorer le parcours » (#cta, bouton) puis « Voir les réalisations → » (#ctaAlt, lien) : même police (Inter 16 px, 500, sans capitales),
+   même hauteur de cible (48 px), même marge interne, icône à 10 px du texte (▶ avant, → après), même soulignement au survol / focus
+   (+ voile --cta-tint, contour --focus 3 px au clavier). Remplace le contraste « capitales mono » / « texte » qui faisait lire deux niveaux différents. */
+#head1 .hacts{gap:8px 24px}
+#head1 .hacts :is(.cta,.cta-alt){display:inline-flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--fg);
+  font:500 var(--fs-16)/1.2 var(--sans);letter-spacing:0;text-transform:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:transparent}
+#head1 .hacts :is(.cta,.cta-alt):hover,#head1 .hacts :is(.cta,.cta-alt):focus-visible{background:var(--cta-tint);text-decoration-color:var(--cta-line)}
+#head1 .hacts :is(.cta,.cta-alt):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+#head1 .hacts .cta .txt::after{display:none}
+#head1 .hacts .cta-alt .pl{width:14px;height:14px}
+#head1 .hacts .cta .play{width:16px;height:16px;color:var(--cta-line)}
+@media (min-width:1000px){html.hero-split #head1 .hacts>:first-child,html:not(.loop-live) #head1 .hacts>:first-child{margin-left:-12px}}   /* l'icône ▶ s'aligne sur la colonne du texte */
+@media (max-width:899px){#head1 .hacts{gap:8px 12px}#head1 .hacts :is(.cta,.cta-alt){padding:0 8px;font-size:var(--fs-14)}}
+@media (max-width:369px){#head1 .hacts{gap:8px 4px}}
+
+/* ===== L'atelier, affinage (02/12/2026, brief étape 02) =====
+   Pictogrammes : même taille (24 px) et même trait (1,5 px, non mis à l'échelle) dans les quatre cartes, alignés sur la marge intérieure de la carte et centrés
+   sur la première ligne (surtitre ou numéro). Technologies : lignes équilibrées, jamais de « · Python » seul en début de ligne (espace insécable dans le balisage).
+   Offres compactes : la phrase descriptive sous le titre, puis les technologies. */
+.svc-main{--pt:16px;--pr:24px}.svc-sub{--pt:16px;--pr:16px}
+.svc-i.svc-main,.svc-i.svc-sub{padding:var(--pt) var(--pr) 12px}
+.svc-i .svc-ic,.svc-main .svc-ic{top:calc(var(--pt) - 4px);right:var(--pr);width:24px;height:24px}
+.svc-ic svg *{vector-effect:non-scaling-stroke}
+.svc-ic svg{stroke-width:1.5}
+.svc-s{text-wrap:balance}
+.svc-sub .svc-s{margin:0 0 8px}
+.svc-sub .svc-h{margin:0 0 4px;text-wrap:pretty}
+@media (min-width:1000px) and (max-height:940px){.svc-main{--pt:12px;--pr:20px}.svc-sub{--pt:12px;--pr:16px}}
+@media (min-width:1000px) and (max-height:820px){.svc-main{--pt:12px;--pr:20px}.svc-sub{--pt:12px;--pr:12px}.svc-sub .svc-h{font-size:var(--fs-12)}}
+@media (min-width:1000px){#head2{width:min(560px,42vw)}}   /* chapeau sur deux lignes à 1280 px */
+@media (min-width:1000px) and (max-height:820px){#head2{width:min(600px,46vw);top:calc(var(--hh) + 4px)}}   /* écrans bas : colonne plus large, titres et technologies des offres compactes sur une ligne, l'ensemble remonte (le bas de l'écran porte la brume de la scène) */
+@media (min-width:1000px) and (max-height:760px){.svc-main .svc-h{font-size:var(--fs-16)}.svc-p{font-size:var(--fs-12)}.svc-sub .svc-t{font-size:var(--fs-16)}.svc-sub .svc-t .svc-n{margin-bottom:2px}.svc-i.svc-main,.svc-i.svc-sub{padding-bottom:8px}.svc-sub .svc-h{font-size:var(--fs-12);line-height:1.35}.svc-sub .svc-s{margin-bottom:4px}.svc-cta{margin-top:8px}.svc-note{margin-bottom:8px}}
+@media (max-width:999px){.svc-main{--pt:12px;--pr:16px}.svc-i.svc-sub{padding:8px 16px}.svc-sub .svc-s{margin:0;padding:0}}
+
+/* ===== Altimètre (barre de progression, 03/12/2026, brief d'Adri « montagne alpine et instruments de précision ») =====
+   Même logique qu'avant (repères, curseur, liste au survol, repères cliquables .railjump, ligne des cairns de la carte) : seul le rendu change.
+   - Échelle retournée : l'altitude monte. Le rail, ses repères cliquables et la ligne des cairns sont retournés ensemble (scale 1 -1, positions JS inchangées) ;
+     leurs textes sont redressés un à un (origine sur leur ligne d'accroche, pour rester centrés sur leur repère). Début du parcours en bas, fin en haut.
+   - Rail en laiton brossé, graduations topographiques (100 m / 400 m), altitudes 800 → 2 000 m (décoratives, aria-hidden comme toute la barre).
+   - Repères d'étapes en relief (laiton bombé), cuivrés une fois passés ; curseur = aiguille cuivrée à halo ambré.
+   - Lumière dorée de fin d'après-midi : reflets chauds en haut des volumes (le dégradé est inversé pour compenser le retournement).
+   Couleurs : rôles --al-* définis ici pour les deux thèmes. Visible dès le premier écran (le brief le montre au départ du parcours). */
+.altrail{--al-1:#4A2E1A;--al-2:#B7814F;--al-3:#F4D39E;--al-4:#7E5231;--al-glow:rgba(255,170,90,.55);--al-ink:#E3CDAE;--al-tick:rgba(232,201,160,.8)}
+:root[data-theme="light"] .altrail{--al-1:#5E3B22;--al-2:#A86F3E;--al-3:#F0CF97;--al-4:#6E4426;--al-glow:rgba(214,120,40,.42);--al-ink:#5E4030;--al-tick:rgba(94,64,48,.8)}
+.altrail,.railjump,.pl-stages{scale:1 -1}
+.altrail :is(.wl,.rcap,.alv),.pl-stages .stip{scale:1 -1;transform-origin:50% 0}
+.altrail .wcur,.pl-stages .trk-h{scale:1 -1}
+/* rail : laiton brossé (stries fines + modelé cylindrique), parcours fait en cuivre lumineux */
+.altrail .ln{width:3px;margin-left:-1.5px;opacity:1;border-radius:2px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px),linear-gradient(90deg,var(--al-1),var(--al-3) 42%,var(--al-2) 62%,var(--al-4));box-shadow:0 0 0 .5px rgba(0,0,0,.28)}
+:root[data-theme="light"] .altrail .ln{opacity:1}
+.altrail .ln.done{width:3px;margin-left:-1.5px;background:linear-gradient(90deg,var(--al-2),var(--al-3) 50%,var(--al-2));box-shadow:0 0 8px var(--al-glow)}
+/* graduations : petites tous les 100 m, longues tous les 400 m, côté contenu */
+.altrail .grad{position:absolute;top:0;bottom:0;right:50%;margin-right:3px;width:9px;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,var(--al-tick) 0 1px,transparent 1px calc(100% / 12)) right top/4px 100% no-repeat,repeating-linear-gradient(to bottom,var(--al-tick) 0 1px,transparent 1px calc(100% / 3)) right top/9px 100% no-repeat}
+.altrail .alv{position:absolute;right:calc(100% + 8px);transform:translateY(-50%);font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--al-ink);opacity:1;white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg);transition:opacity var(--t-ui) var(--ease)}
+.altrail:hover .alv,.railjump:is(:hover,:focus-within)+.altrail .alv{opacity:0}
+.altrail:is(.map,.biv) .alv,.altrail .alv.near{opacity:0}   /* carte : la ligne des cairns occupe cette bande ; bivouac : la carte du texte la longe ; curseur : sa pastille couvrirait le chiffre */   /* la liste des étapes prend leur place au survol */
+/* repères d'étapes : laiton bombé (reflet en haut), cuivre lumineux une fois franchis */
+.altrail .tk{width:10px;height:10px;margin:-5px 0 0 -5px;border:1px solid var(--al-4);background:radial-gradient(circle at 35% 70%,var(--al-3),var(--al-2) 55%,var(--al-1));box-shadow:0 -1px 2px rgba(0,0,0,.35),inset 0 1px 1px rgba(0,0,0,.25);opacity:var(--tk,1)}
+.altrail .tk.past{border-color:var(--al-2);background:radial-gradient(circle at 35% 70%,#FFF1D6,var(--al-3) 45%,var(--al-2));box-shadow:0 0 7px var(--al-glow),inset 0 1px 1px rgba(0,0,0,.2)}
+.railjump button:hover i,.railjump button:focus-visible i{border-color:var(--al-3,var(--acc));box-shadow:0 0 10px var(--al-glow,transparent)}
+.railjump button[aria-current="step"] i{border-color:var(--al-2,var(--acc))}
+.railjump{--al-2:#B7814F;--al-3:#F4D39E;--al-glow:rgba(255,170,90,.55)}
+:root[data-theme="light"] .railjump{--al-2:#A86F3E;--al-3:#C98B4E;--al-glow:rgba(214,120,40,.42)}
+/* curseur : aiguille cuivrée posée en travers du rail, pointe vers le contenu, halo ambré */
+.altrail .dot{width:12px;height:12px;margin:-6px 0 0 -6px}
+.altrail .rmk{inset:auto;left:-14px;top:2px;width:26px;height:8px;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 0 5px var(--al-glow)) drop-shadow(0 -1px 1px rgba(0,0,0,.4))}
+.altrail .rmk::before{content:"";position:absolute;inset:0;clip-path:polygon(0 50%,62% 0,100% 50%,62% 100%);background:linear-gradient(0deg,var(--al-3),var(--al-2) 50%,var(--al-4))}
+.altrail .rmk::after{content:"";position:absolute;left:calc(62% - 2.5px);top:1.5px;width:5px;height:5px;border-radius:50%;background:#F5EBDA;box-shadow:0 0 0 1px var(--al-4)}   /* pivot ivoire, comme l'aiguille signature */
+.altrail .rcap{border-color:var(--al-2);right:calc(100% + 18px)}   /* laisse la place à la pointe de l'aiguille */
+.altrail .grad{filter:drop-shadow(0 0 2px var(--bg))}
+/* visible dès le premier écran : début du parcours, curseur en bas de l'échelle */
+html.loop-live.at-hero .altrail{opacity:1}
+html.loop-live.at-hero:not(.wf-nav) .railjump{opacity:1;visibility:visible}
+html.loop-live.at-hero:not(.wf-nav) .altrail .rcap{pointer-events:auto}
+@media (max-width:899px){.altrail .alv,.altrail .grad{display:none}.altrail .rmk{left:-10px;width:22px}}
+@media (max-width:899px){html.at-hero .altrail{opacity:0}}   /* téléphone : premier écran laissé au titre (la barre longe le contenu) */
+@media (prefers-reduced-motion:reduce){.altrail .alv{transition:none}}
+
