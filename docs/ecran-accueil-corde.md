@@ -596,6 +596,8 @@ La feuille topographique dessinée (canvas `#atMap`, `isoLines`) et le halo de l
 
 Vérifié : aiguille estompée sur une capture à p .17 (éclat en cours), luminosité du cadran qui varie à p .22 et .29, stable au repos à p .135 ; aucune erreur, tests unitaires.
 
+**Mise à jour du 02/12/2026 (Adri)** : le clignotement s'arrête au début de l'étape 3 : `transW` = trap(p, .14, .16, .245, .262), éteint quand la carte arrive (p .262) au lieu de .30 → .32. Sur la carte, l'aiguille ne clignote plus.
+
 
 ## Plongée 02 → 03 : la phrase entre dans le verre (30/11/2026)
 

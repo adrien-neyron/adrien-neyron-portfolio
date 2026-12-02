@@ -2433,7 +2433,7 @@ function gpuSleep(i,now){
   if(!gpuOff[i]){gpuOff[i]=now;return}
   if(!gpuZz[i]&&now-gpuOff[i]>GPU_IDLE){gpuZz[i]=true;GPU_SLEEP[i]()}
 }
-const transW=p=>p<.5?trap(p,.14,.16,.30,.32):0;   /* 30/11/2026 (demande d'Adri) : l'aiguille clignote pendant TOUTE la transition 02 → 03, dès qu'on quitte L'atelier (p .14 → .16) jusqu'à l'arrivée sur la carte (.30 → .32) ; avant : .20 → .32 */
+const transW=p=>p<.5?trap(p,.14,.16,.245,.262):0;   /* 02/12/2026 (Adri) : le clignotement s'arrête au début de l'étape 3 (arrivée de la carte, p .262) ; était .30 → .32 */   /* 30/11/2026 (demande d'Adri) : l'aiguille clignote pendant TOUTE la transition 02 → 03, dès qu'on quitte L'atelier (p .14 → .16) jusqu'à l'arrivée sur la carte (.30 → .32) ; avant : .20 → .32 */
    // fenêtre de la transition : l'aiguille clignote et fait le halo ; elle démarre avec le zoom vers le cadran (zi, p .20), pas dès l'arrivée sur « S'équiper » (était .10 → .15 avant le 18/11/2026)
 const BLINK_HZ=.55;   // un éclat toutes les 1,8 s environ
 const NEEDLE_BLINK=true;   /* éclat de l'aiguille pendant la transition 02 → 03 (false = aiguille et halo fixes, comme en mouvement réduit) */
@@ -4374,7 +4374,7 @@ function rig(p,dt,snap,intro=0){
    trWin[0]+=(v0-trWin[0])*kk;trWin[1]+=(v1-trWin[1])*kk;}
   FATS.forEach(m=>{const glow=m.uniforms.uMode.value>.5;m.uniforms.uT.value=tg0;m.uniforms.uH0.value=hB;m.uniforms.uH1.value=hT;m.uniforms.uTime.value=reduce?0:tNow;m.uniforms.uV0.value=glow?0:trWin[0];m.uniforms.uV1.value=trWin[1];m.uniforms.uVF.value=6/curve.getLength()});   // le fil parcouru reste dessiné depuis le départ (uV0 = 0) ; le câble mat ne montre que le tronçon jusqu'au prochain cairn   // uT : avancement du pulse, lié au défilement (param(p)) à chaque image
   curT=t;parcAlt=altAt(t);
-  if(pulse){const L=theme==='light',col=L?0xB23F27:0xF59A5C,show=intro<.1&&!staticMode&&rainR<.05,mid=curve.getPointAt(clamp((tB+tt)/2)),R=ball.userData.n*.42;
+  if(pulse){const L=theme==='light',col=L?0xB23F27:0xF59A5C,show=false&&intro<.1&&!staticMode&&rainR<.05,   /* 02/12/2026 (Adri) : les deux anneaux pulsants sous l'aiguille de la trace sont retirés */mid=curve.getPointAt(clamp((tB+tt)/2)),R=ball.userData.n*.42;
     pulse.forEach((m,i)=>{m.material.color.setHex(col);m.visible=show;if(!show)return;m.position.set(mid.x,mid.y-.6,mid.z);
       if(reduce){m.scale.setScalar(R*(i?0:1.6)||.001);m.material.opacity=i?0:.5}
       else{const ph=((tNow/1.6)+i*.5)%1;m.scale.setScalar(R*(1+1.1*ph));m.material.opacity=.6*(1-ph)*(1-ph)}});
