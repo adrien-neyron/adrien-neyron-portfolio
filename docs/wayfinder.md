@@ -143,3 +143,18 @@ Demande d'Adri : s'inspirer de la barre de progression de safeworld.ai (capture 
 Vérifié : captures jour et nuit (premier écran, L'atelier, carte, bivouac), liste au survol, boutons alignés sur les traits longs, axe sur `.altrail` et `#railJump` (0 violation), tests unitaires.
 
 Correctifs du même jour (retour d'Adri) : le survol ne réagissait que sur la règle elle-même (16 px) alors que les traits longs et les numéros dépassent à gauche ; la zone de survol de `.railjump` couvre maintenant tout l'instrument (`::before`, 44 px à gauche). Le nom de l'étape en cours (`.wcur`) reste affiché à la verticale en permanence, dès le premier écran et pendant le survol (avant : seulement après une première touche ou un premier défilement, masqué au survol). Vérifié au pointeur réel : règle, 12 px à gauche, zone des numéros, repères.
+
+
+## Barre de progression : la corde et ses nœuds de huit (03/12/2026, brief d'Adri ; remplace la règle graduée du même jour)
+
+Brief : une progression fondée sur le nœud de huit d'alpinisme, sans mousqueton ni échelle graduée ; la boussole reste le seul instrument de la scène. Choix d'Adri : noms d'étapes du site conservés (01 Le cap … 05 La prochaine cordée) ; en-tête et barre basse traités plus tard.
+
+**Comment le nœud de huit structure la progression** : la corde est le parcours. À chaque étape, la corde forme un nœud de huit : elle entre par le haut, sa boucle haute croise la boucle basse (dessus-dessous, un petit jour au croisement), puis elle ressort par le bas et continue vers l'étape suivante. Les nœuds ne sont pas des pastilles posées sur un trait : c'est le fil lui-même qui fait le nœud (la ligne de la corde est interrompue à l'intérieur de chaque nœud). Comme en cordée, chaque nœud est un point d'assurage : franchi, il passe en cuivre avec la corde ; celui de l'étape en cours est plus épais et légèrement lumineux ; les suivants restent discrets jusqu'à ce qu'on y arrive.
+
+- Corde : 1,25 px, cuivrée jusqu'au point atteint (`.ln.done`), ton atténué au-delà.
+- Nœuds : masque SVG (`.tk::after`), 1,25 px ; 1,75 px et halo pour l'étape en cours.
+- Numéros 01 → 05 à gauche des nœuds ; nom de l'étape en cours à la verticale, à gauche des numéros ; liste complète au survol.
+- « défiler ↓ » au bout de la corde : vrai bouton (« Défiler vers l'étape suivante », 44 px), même action que le menu « Étapes », masqué à la dernière étape ; il remplace l'invitation centrale sur grand écran (elle reste au téléphone, où la corde n'est pas interactive).
+- Lisibilité sans boîte : halo du voile de l'écran (`--hero-veil`) autour des traits, du ciel clair au rocher ocre.
+
+Vérifié : captures jour et nuit (premier écran, L'atelier, étape 4), clic sur « défiler » (mène à 02 L'atelier), axe sur `.altrail` et `#railJump` (0 violation), tests unitaires. Non vérifié : lecteur d'écran, téléphone réel.

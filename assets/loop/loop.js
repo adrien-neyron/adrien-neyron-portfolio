@@ -3077,7 +3077,9 @@ function railMark(i){
        même action que le menu « Étapes » (clic délégué : fin de la visite, vue statique, défilement). Survol ou focus d'un bouton : la liste des noms s'affiche (CSS). */
     {const nav=document.createElement('nav');nav.className='railjump';nav.id='railJump';nav.setAttribute('aria-label','Accès direct aux étapes');
      nav.innerHTML=ticks.map((t,j)=>'<button type="button" style="top:'+t.style.top+'" data-i="'+j+'" data-tip="'+esc(names[j]||'')+'" aria-label="Étape '+String(j+1).padStart(2,'0')+' sur '+String(ticks.length).padStart(2,'0')+' : '+esc(names[j]||'')+'"><i aria-hidden="true"></i></button>').join('');
-     rail.before(nav);nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=$$('#railNav button')[+b.dataset.i];if(m)m.click()})}
+     /* corde à nœuds de huit (03/12/2026) : en bas de la corde, « Défiler » mène à l'étape suivante (vrai bouton, même action que le menu « Étapes ») */
+     nav.insertAdjacentHTML('beforeend','<button type="button" class="rj-next" data-next="1" aria-label="Défiler vers l\'étape suivante"><span aria-hidden="true">Défiler</span><svg aria-hidden="true" focusable="false" viewBox="0 0 10 14" width="10" height="14"><path d="M5 0v12M1.5 8.5 5 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+     rail.before(nav);nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=$$('#railNav button')[b.dataset.next?railI+1:+b.dataset.i];if(m)m.click()})}
   }
   if(i===railI)return;railI=i;
   const n=railLbl.length,nm=$$('#railNav button .m')[i];
@@ -3085,7 +3087,7 @@ function railMark(i){
   $('#railName').textContent=nm?nm.textContent.trim():'';
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
   $$('#railJump button').forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);
+  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
    /* règle graduée (03/12/2026, inspiration SafeWorld) : un crochet encadre l'étape en cours, de son repère au suivant */
    const brk=rail.querySelector('.brk')||(()=>{const e=document.createElement('i');e.className='brk';rail.appendChild(e);return e})(),t0=parseFloat(tks[i].style.top),t1=i<n-1?parseFloat(tks[i+1].style.top):100;brk.style.top=t0+'%';brk.style.height=Math.max(2,t1-t0)+'%'}}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
   rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
