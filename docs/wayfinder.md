@@ -126,3 +126,20 @@ La barre de progression de droite devient un altimètre. La logique ne change pa
 - **Visible dès le premier écran** sur grand écran (le curseur y indique le départ du parcours) ; toujours masquée au premier écran sur téléphone.
 
 Vérifié : captures jour et nuit (premier écran, L'atelier, carte, étape 4, bivouac) ; noms au survol et focus clavier alignés sur les repères ; axe sur `.altrail` et `#railJump`, 0 violation de jour comme de nuit ; tests unitaires. Non vérifié : lecteur d'écran (la barre reste masquée aux technologies d'assistance, les boutons gardent leurs noms « Étape 0n sur 05 : … »), téléphone réel.
+
+
+## Barre de progression : règle graduée (03/12/2026, inspiration safeworld.ai, remplace le rendu « altimètre » du même jour)
+
+Demande d'Adri : s'inspirer de la barre de progression de safeworld.ai (capture du 03/12/2026). Ce qui est repris : une règle fine aux graduations serrées, un trait long et un numéro au début de chaque section, un crochet « [ » qui encadre la section en cours, les autres sections en ton atténué, le numéro au-dessus du nom.
+
+- **Graduations** tous les 7 px ; elles s'allument en cuivre (`--wf-c`) à mesure qu'on avance (`.ln.done`, hauteur posée par `loop.js` comme avant).
+- **Début de chaque étape** : trait long et numéro 01 → 05 (compteur CSS). Le numéro de l'étape en cours est cuivré et gras. Masqués sur la carte (la ligne des cairns occupe cette bande) et sous 900 px.
+- **Crochet cuivré** autour de l'étape en cours, de son repère au suivant (`.brk`, posé par `railMark`).
+- **Curseur** : un court trait cuivré. **Nom de l'étape en cours** : à la verticale le long de la règle, sur un voile.
+- **Survol ou focus** : tous les noms, le numéro au-dessus du nom (comme SafeWorld), l'étape en cours en cuivre ; les boutons `.railjump` (44 px) restent sur les traits longs.
+- **Sens de lecture** : de haut en bas (01 en haut), comme le menu « Étapes » et SafeWorld, puisque les numéros forment une liste. Le retournement, le laiton, les altitudes et l'aiguille de l'altimètre sont désactivés.
+- **Adaptation** : chez SafeWorld, les noms sont affichés en permanence dans une colonne dédiée ; ici la barre longe le contenu (cartes de L'atelier, carte du bivouac), donc seuls les numéros restent visibles en permanence.
+
+Vérifié : captures jour et nuit (premier écran, L'atelier, carte, bivouac), liste au survol, boutons alignés sur les traits longs, axe sur `.altrail` et `#railJump` (0 violation), tests unitaires.
+
+Correctifs du même jour (retour d'Adri) : le survol ne réagissait que sur la règle elle-même (16 px) alors que les traits longs et les numéros dépassent à gauche ; la zone de survol de `.railjump` couvre maintenant tout l'instrument (`::before`, 44 px à gauche). Le nom de l'étape en cours (`.wcur`) reste affiché à la verticale en permanence, dès le premier écran et pendant le survol (avant : seulement après une première touche ou un premier défilement, masqué au survol). Vérifié au pointeur réel : règle, 12 px à gauche, zone des numéros, repères.

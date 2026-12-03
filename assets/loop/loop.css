@@ -2209,3 +2209,39 @@ html.loop-on .altrail .grad{filter:drop-shadow(0 0 1.5px var(--hero-veil)) drop-
 html.loop-on .altrail .rmk{filter:drop-shadow(0 0 2px var(--hero-veil)) drop-shadow(0 0 5px var(--al-glow)) drop-shadow(0 -1px 1px rgba(0,0,0,.4))}
 html.loop-on .altrail .rcap{background:color-mix(in srgb,var(--hero-veil) 90%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 
+/* ===== Barre de progression : règle graduée (03/12/2026, inspiration safeworld.ai, remplace le rendu « altimètre » du même jour) =====
+   Règle fine et sobre : graduations serrées qui s'allument en cuivre à mesure qu'on avance (.ln / .ln.done) ; au début de chaque étape, un trait long et son
+   numéro (01 → 05, compteur CSS) ; un crochet cuivré encadre l'étape en cours (.brk, posé par railMark) ; curseur = trait cuivré ; nom de l'étape en cours à la
+   verticale le long de la règle (.wcur) ; au survol ou au focus, tous les noms, numéro au-dessus du nom (.wl). Lecture de haut en bas (01 en haut), comme le menu.
+   Les noms ne sont pas affichés en permanence à l'horizontale : contrairement à SafeWorld, la barre longe le contenu (cartes de L'atelier, carte du bivouac). */
+html.loop-on .altrail,html.loop-on .railjump,html.loop-on .pl-stages,html.loop-on .altrail :is(.wl,.rcap,.alv,.wcur),html.loop-on .pl-stages :is(.stip,.trk-h){scale:none}
+html.loop-on .altrail .alv,html.loop-on .altrail .grad,html.loop-on .altrail .rcap{display:none}
+html.loop-on .altrail{--rg-t:color-mix(in srgb,var(--fg) 34%,transparent);--rg-t2:color-mix(in srgb,var(--fg) 62%,transparent);--rg-on:var(--wf-c);counter-reset:rgn}
+html.loop-on .altrail .ln{width:7px;margin-left:-3.5px;border-radius:0;box-shadow:none;opacity:1;background:repeating-linear-gradient(to bottom,var(--rg-t) 0 1px,transparent 1px 7px)}
+html.loop-on[data-theme="light"] .altrail .ln{opacity:1}
+html.loop-on .altrail .ln.done{width:7px;margin-left:-3.5px;border-radius:0;box-shadow:none;background:repeating-linear-gradient(to bottom,var(--rg-on) 0 1px,transparent 1px 7px)}
+html.loop-on .altrail .tk{counter-increment:rgn;left:50%;width:16px;height:1.5px;margin:0 0 0 -12.5px;border:0;border-radius:0;background:var(--rg-t2);box-shadow:none;opacity:1}
+html.loop-on .altrail .tk.past{background:var(--rg-on)}
+html.loop-on .altrail .tk.on{background:var(--rg-on);height:2px}
+html.loop-on .altrail .tk::before{content:counter(rgn,decimal-leading-zero);position:absolute;right:calc(100% + 6px);top:-7px;font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--wf-fg);opacity:.55;text-shadow:0 0 3px var(--hero-veil),0 0 8px var(--hero-veil);transition:opacity var(--t-ui) var(--ease),color var(--t-ui) var(--ease)}
+html.loop-on .altrail .tk.past::before{opacity:.75}
+html.loop-on .altrail .tk.on::before{color:var(--rg-on);opacity:1;font-weight:700}
+html.loop-on .altrail .brk{position:absolute;left:calc(50% - 10px);width:12px;border:1.5px solid var(--rg-on);border-right:0;pointer-events:none;transition:top var(--t-ui) var(--ease),height var(--t-ui) var(--ease)}   /* crochet « [ » de l'étape en cours */
+html.loop-on .altrail .dot{width:12px;height:12px;margin:-6px 0 0 -6px}
+html.loop-on .altrail .rmk{inset:auto;left:-6px;top:5px;width:20px;height:2px;border-radius:1px;background:var(--rg-on);box-shadow:0 0 6px color-mix(in srgb,var(--rg-on) 55%,transparent);filter:none}
+html.loop-on .altrail .rmk::before,html.loop-on .altrail .rmk::after{display:none}
+html.loop-on .altrail .wcur{border:0;background:color-mix(in srgb,var(--hero-veil) 80%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--wf-fg);font-weight:600;letter-spacing:.14em}
+html.loop-on .altrail .wl{transform:none;top:auto;margin-top:-8px;padding:4px 8px;border:0;background:color-mix(in srgb,var(--hero-veil) 86%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);line-height:1.35;text-align:left}
+html.loop-on .altrail .wl b{display:block;font-weight:500;opacity:.6;letter-spacing:.04em}
+html.loop-on .altrail .wl.on{color:var(--rg-on)}html.loop-on .altrail .wl.on b{opacity:1}
+html.loop-on .railjump button i{display:none}
+html.loop-on .railjump button:hover~*,html.loop-on .railjump button:focus-visible{outline-offset:-10px}
+/* 03/12/2026 (retour d'Adri) : le survol ne réagissait que sur la règle (16 px) ; les traits longs et les numéros dépassent à gauche. La zone de survol couvre
+   maintenant tout l'instrument, numéros compris. Le nom de l'étape en cours reste affiché à la verticale en permanence (avant : seulement après une première
+   touche ou un premier défilement, et masqué au survol). */
+html.loop-on .railjump::before{content:"";position:absolute;top:-12px;bottom:-12px;left:-44px;right:-10px}
+html.loop-on.loop-live .altrail .wcur,html.loop-on .railjump:is(:hover,:focus-within)+.altrail .wcur,html.loop-on .altrail:hover .wcur{opacity:1;visibility:visible}
+html.loop-on .altrail.map .tk::before{opacity:0}   /* carte : la ligne des cairns occupe cette bande (ses points portent la numérotation locale) */
+@media (max-width:899px){html.loop-on .altrail .tk::before{display:none}html.loop-on .altrail .brk{left:calc(50% - 8px);width:9px}}
+@media (prefers-reduced-motion:reduce){html.loop-on .altrail .brk,html.loop-on .altrail .tk::before{transition:none}}
+
