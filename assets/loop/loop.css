@@ -2451,3 +2451,16 @@ html.loop-on.loop-live .altrail .wl{transition:none!important}   /* prioritaire 
   @keyframes menuInX{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
   html.loop-on.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 }
+
+/* ===== « Me contacter » : le bouton du pied de page accordé au hero (03/12/2026, demande d'Adri) =====
+   Libellé à la première personne, comme la voix du hero (« Je conçois… »). Même famille que les actions du hero (Inter demi-gras, pas de mono) ;
+   de jour, capsule crème chaude (--hero-veil, plus le gris bleuté de --card qui détonnait sur la roche) cernée de cuivre ; de nuit, verre sombre inchangé.
+   Le lien « CV » voisin prend la même police. Survol de jour inchangé (remplissage cuivre). */
+html.loop-on footer.perma #ftContact,html.loop-on footer.perma a.ico.lbl[data-cv]{font:600 var(--fs-14)/1 Inter,system-ui,sans-serif;letter-spacing:0}
+html.loop-on footer.perma #ftContact{padding:0 20px 0 16px;gap:8px}
+html.loop-on footer.perma #ftContact svg{width:18px;height:18px}
+html.loop-on[data-theme="light"] footer.perma #ftContact:not(:hover):not(:focus-visible){background:color-mix(in srgb,var(--hero-veil) 92%,transparent);border-color:color-mix(in srgb,var(--acc-text) 70%,transparent);color:var(--fg)}
+html.loop-on footer.perma #ftContact{white-space:nowrap}   /* jamais sur deux lignes */
+@media (max-width:899px){html.loop-on footer.perma nav{grid-template-columns:auto 1fr 44px 44px}html.loop-on footer.perma #ftContact{padding:0 14px}}   /* téléphone : la capsule prend sa largeur, « CV » la place restante */
+@media (max-width:359px){html.loop-on footer.perma #ftContact{padding:0 12px;font-size:var(--fs-12)}html.loop-on footer.perma #ftContact svg{display:none}}
+

@@ -637,3 +637,6 @@ Défilé, réversible. Bivouac : la carte monte et s'efface (.93 → .955), « R
 ### Home « Outils » menu top right (03/12/2026, Adri: the panel covered the hero trade line)
 Wide screens: « Outils » + legal icon sit at the top right of the header (`justify-content: flex-end`), `#menuTools` opens right-aligned (right 16 px) over the compass, with a light `--bg` scrim (`header.top::before` while `#burgerTools[aria-expanded="true"]`). 900–1023 px (centred hero, no free side): right drawer, full height under the bar, denser scrim (62 %, 2 px blur). Closing unchanged (outside click, Escape returns focus to the button, focus leaving). Skip link centred in the bar. Phones unchanged. Details: `docs/ecran-accueil-corde.md`.
 
+### Footer « Me contacter » (03/12/2026, Adri)
+The home footer button « Contact » (`#ftContact`) now reads « Me contacter » (first person like the hero), Inter 14 px semibold like the hero actions (CV link too), warm `--hero-veil` pill with copper edge by day (was bluish `--card`), dark glass at night unchanged. Never wraps: phones `auto 1fr 44px 44px`, icon hidden under 360 px. Details: `docs/ecran-accueil-corde.md`.
+
