@@ -3069,7 +3069,7 @@ function railMark(i){
   const rail=document.querySelector('.altrail');if(!rail)return;
   if(!railLbl){
     const names=$$('#railNav button .m').map(b=>b.textContent.trim()),ticks=[...rail.querySelectorAll('.tk')];ticks.forEach((t,j)=>{t.dataset.k=j});   // data-k : repère stable pour la mise en page de la carte (CSS)
-    railLbl=ticks.map((t,j)=>{const l=document.createElement('span');l.className='wl';l.style.top=t.style.top;
+    railLbl=ticks.map((t,j)=>{const l=document.createElement('span');l.className='wl';l.dataset.i=j;l.style.top=t.style.top;
       l.innerHTML='<b>'+String(j+1).padStart(2,'0')+'</b> '+esc(names[j]||'')+'<em> · suivant</em>';rail.appendChild(l);return l});
     rail.addEventListener('mouseleave',()=>rail.classList.remove('hush'));
     addEventListener('keydown',e=>{if(e.key==='Escape')rail.classList.add('hush')});   // pas d'arrêt de propagation : Échap garde son rôle ailleurs

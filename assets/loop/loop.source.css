@@ -2323,14 +2323,22 @@ html.loop-live .altrail .wcur,.railjump:is(:hover,:focus-within)+.altrail .wcur,
    le contenu (cartes et textes à ≥ 86 px du bord). Mode clair seulement, sur grand écran, et seulement quand la barre est visible. */
 .railmist{display:none}
 @media (min-width:900px){
-  :root[data-theme="light"] html.loop-live .railmist,:root[data-theme="light"].loop-live .railmist{display:block;position:fixed;top:0;bottom:0;right:0;width:clamp(96px,8vw,140px);z-index:12;pointer-events:none;
-    background:
-      radial-gradient(60% 18% at 78% 14%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 72%),
-      radial-gradient(70% 22% at 82% 38%,color-mix(in srgb,var(--hero-veil) 94%,transparent),transparent 74%),
-      radial-gradient(64% 20% at 76% 62%,color-mix(in srgb,var(--hero-veil) 95%,transparent),transparent 72%),
-      radial-gradient(72% 24% at 84% 86%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 74%),
-      linear-gradient(to left,color-mix(in srgb,var(--hero-veil) 88%,transparent) 0%,color-mix(in srgb,var(--hero-veil) 62%,transparent) 38%,transparent 100%);
+  /* 03/12/2026 (Adri : « pas assez naturelle ») : le bord gauche était une ligne verticale nette (dégradé linéaire + taches régulières).
+     Désormais : un cœur dense contre le bord (lisibilité de la corde inchangée), puis des volutes de nuage irrégulières (bruit fractal SVG en masque,
+     sans image externe) qui s'effilochent vers la gauche et dérivent très lentement vers le haut (90 s, figées sous mouvement réduit). */
+  :root[data-theme="light"] html.loop-live .railmist,:root[data-theme="light"].loop-live .railmist{display:block;position:fixed;top:0;bottom:0;right:0;width:clamp(200px,17vw,300px);z-index:12;pointer-events:none;
+    background:linear-gradient(to left,color-mix(in srgb,var(--hero-veil) 90%,transparent) 0,color-mix(in srgb,var(--hero-veil) 80%,transparent) 64px,color-mix(in srgb,var(--hero-veil) 40%,transparent) 120px,transparent 70%);
+    -webkit-mask-image:linear-gradient(to left,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);
     transition:opacity var(--t-scene) var(--ease)}
+  :root[data-theme="light"] html.loop-live .railmist::before,:root[data-theme="light"].loop-live .railmist::before{content:"";position:absolute;inset:-900px 0 0 0;background:color-mix(in srgb,var(--hero-veil) 92%,transparent);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-size:100% 900px;mask-size:100% 900px;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
+    animation:mistDrift 90s linear infinite}
+  :root[data-theme="light"] html.loop-live .railmist::after,:root[data-theme="light"].loop-live .railmist::after{content:"";position:absolute;inset:-900px 0 0 0;background:color-mix(in srgb,var(--hero-veil) 70%,transparent);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-size:130% 1170px;mask-size:130% 1170px;-webkit-mask-position:40% 0;mask-position:40% 0;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
+    animation:mistDrift 140s linear infinite reverse;opacity:.8}
+  @keyframes mistDrift{to{transform:translateY(900px)}}
+  .railmist:has(~.altrail.biv){width:clamp(96px,8vw,140px)}   /* bivouac : la carte « Posons le sac » va presque jusqu'au bord, la brume ne la voile pas */
+  @media (prefers-reduced-motion:reduce){.railmist::before,.railmist::after{animation:none!important}}
   :root[data-theme="light"] body.static .railmist{display:none}
   .railmist:has(~.altrail.map){opacity:0}   /* carte : la brume pâlissait le fil des cairns (dans la scène, sous la barre) ; le fond y est déjà clair */
 }
@@ -2399,4 +2407,26 @@ html:has(.skip:focus) header.top{translate:none}
 html.loop-live .altrail.nm-hover .wcur{opacity:0;visibility:hidden;transition:opacity var(--t-ui) var(--ease),visibility var(--t-ui)}
 html.loop-live .railjump:is(:hover,:has(:focus-visible))+.altrail.nm-hover .wcur,html.loop-live .altrail.nm-hover:hover .wcur{opacity:1;visibility:visible}
 @media (prefers-reduced-motion:reduce){html.loop-live .altrail.nm-hover .wcur{transition:none}}
+
+/* ===== Nom de chaque étape au survol de son numéro (03/12/2026, demande d'Adri) =====
+   Au survol d'un repère (numéro et nœud) ou à son focus clavier, seul le nom de cette étape s'affiche, en infobulle à gauche du repère
+   (.wl[data-i], posé par railMark). Remplace la liste complète au clavier. Sur la carte, les noms suivent les nœuds repliés. */
+html.loop-live .railjump:has(:focus-visible)+.altrail .wl{opacity:0;visibility:hidden}
+html.loop-live .railjump:has(button[data-i="0"]:is(:hover,:focus-visible))+.altrail .wl[data-i="0"],
+html.loop-live .railjump:has(button[data-i="1"]:is(:hover,:focus-visible))+.altrail .wl[data-i="1"],
+html.loop-live .railjump:has(button[data-i="2"]:is(:hover,:focus-visible))+.altrail .wl[data-i="2"],
+html.loop-live .railjump:has(button[data-i="3"]:is(:hover,:focus-visible))+.altrail .wl[data-i="3"],
+html.loop-live .railjump:has(button[data-i="4"]:is(:hover,:focus-visible))+.altrail .wl[data-i="4"]{opacity:1;visibility:visible}
+.altrail .wl{right:calc(100% + 30px)}.altrail .wl b{display:none}   /* infobulle à gauche du numéro, sans le répéter : le nom seul */
+/* modèle vertical (03/12/2026, Adri : « pourquoi elles ne s'affichent pas de la même façon ? ») : l'infobulle de survol prend exactement la forme du nom
+   de l'étape en cours (.wcur) : texte vertical, même plaque, même encre ; elle descend depuis son nœud. Pendant un survol, le nom courant s'efface. */
+.altrail .wl{writing-mode:vertical-rl;margin-top:-8px;padding:8px 4px;border:0;border-radius:4px;background:color-mix(in srgb,var(--hero-veil) 80%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--rail-ink);font:600 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;text-align:left}
+:root[data-theme="light"] .altrail .wl{background:color-mix(in srgb,var(--hero-veil) 92%,transparent)}
+.altrail .wl.on,.altrail .wl.past,.altrail .wl.next{color:var(--rail-ink)}.altrail .wl em,.altrail .wl.next em{display:none!important}   /* « · suivant » retiré : le nom seul */
+html.loop-live .railjump:is(:hover,:has(:focus-visible))+.altrail .wcur{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* 03/12/2026 (Adri : « deux noms qui se chevauchent ») : pendant le passage d'un repère à l'autre, l'infobulle quittée s'effaçait en fondu pendant que
+   la suivante apparaissait, et le nom courant revenait entre deux repères : deux noms superposés un instant. Désormais : un seul nom à la fois,
+   bascule instantanée, et le nom courant reste masqué tant que le pointeur est sur la barre (le nom du repère survolé le remplace). */
+html.loop-live .altrail .wl{transition:none!important}   /* prioritaire : aux étapes 01 et 02, la règle « nom au survol de la corde » l'emportait */
+@media (min-width:900px){.altrail.map .wl[data-i="0"]{top:2%!important}.altrail.map .wl[data-i="1"]{top:12%!important}.altrail.map .wl[data-i="2"]{top:22%!important}.altrail.map .wl[data-i="3"]{top:86%!important}.altrail.map .wl[data-i="4"]{top:96%!important}.altrail.map .wl{display:block}}
 
