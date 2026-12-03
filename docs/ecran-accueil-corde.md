@@ -795,3 +795,16 @@ Demande d'Adri : la ligne métier (« Interfaces accessibles · Applications mé
 - **Correctif** : au téléphone, l'altimètre apparaissait au premier écran (règle de masquage moins spécifique que la règle d'affichage).
 
 Vérifié : styles calculés (tailles, graisses, écarts) sur 1440 × 900 et 390 × 844, captures jour et nuit, mesures de contraste, axe sur `#head1`, tests unitaires.
+
+
+## Hero : boussole ancrée, reflets adoucis, altimètre lisible sur la roche (03/12/2026)
+
+Revue d'Adri : légère rupture d'intégration entre la boussole très nette et la photo voilée ; boussole qui paraît « posée en suspension » ; altitudes « 1200 » et indicateur perdus dans la texture de la pierre.
+
+- **Équilibre** : mesuré, la colonne de gauche est centrée à 450 px et la boussole à ≈ 455 px sur un écran de 900 px : l'alignement vertical est déjà juste. L'impression de suspension venait de l'ombre.
+- **Ancrage** (`shadeDraw`) : l'ombre portée, poussée vers la droite par le soleil rasant, se cachait presque entièrement derrière le boîtier. Ajouts : une pénombre ambiante sous le bord avant (indépendante du soleil), une occlusion de contact plus marquée (.6 → .8) et une traîne d'ombre allongée vers la droite ; ombre portée un peu plus dense (.40 / .36). Mesuré sur le calque `.rshade` : opacité 100 à 250 sur ≈ 30 px sous le bord, pénombre ≈ 60 % jusqu'à droite du boîtier.
+- **Lumière de jour** (`applyDialTheme`) : reflets du boîtier × .68 (était .85), lumières × .8 (était .88), cadran ivoire réchauffé d'un sable clair : la boussole prend la lumière douce et chaude du canyon au lieu d'éclater en blanc. La nuit ne change pas.
+- **Altimètre** : chaque altitude sur une petite plaque translucide (`--hero-veil`, flou de 3 px) ; graduations, aiguille et pastille numérotée cernées du même voile.
+- **Non retenu** : un filtre CSS de brume sur le canvas 3D (coût à chaque image) ; à envisager seulement si la rupture se voit encore.
+
+Vérifié : captures jour et nuit (1440 × 900), mesures de l'ombre sur le calque, tests unitaires.

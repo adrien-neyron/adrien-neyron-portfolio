@@ -2202,3 +2202,10 @@ html.loop-live.at-hero:not(.wf-nav) .altrail .rcap{pointer-events:auto}
 @media (min-width:900px){html.hero-split #head1 .lede,html:not(.loop-live) #head1 .lede{margin-top:40px;max-width:min(42ch,100%)}}
 @media (max-width:899px){#head1 .role{margin-top:8px}#head1 .lede{margin-top:24px;line-height:1.75}}
 
+/* ===== Altimètre sur la roche (03/12/2026, revue d'Adri : « 1200 » et l'indicateur se perdaient dans la texture de la pierre) =====
+   Chaque altitude sur une petite plaque translucide (voile de l'écran d'accueil --hero-veil, flou léger) ; graduations et aiguille du curseur cernées du même voile. */
+.altrail .alv{padding:2px 4px;border-radius:4px;background:color-mix(in srgb,var(--hero-veil) 72%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-shadow:none}
+.altrail .grad{filter:drop-shadow(0 0 1.5px var(--hero-veil)) drop-shadow(0 0 1.5px var(--hero-veil))}
+.altrail .rmk{filter:drop-shadow(0 0 2px var(--hero-veil)) drop-shadow(0 0 5px var(--al-glow)) drop-shadow(0 -1px 1px rgba(0,0,0,.4))}
+.altrail .rcap{background:color-mix(in srgb,var(--hero-veil) 90%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+

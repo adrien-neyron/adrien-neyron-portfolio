@@ -660,7 +660,7 @@ function makeNeedle(){   // aiguille du cadran = l'aiguille signature (dropNeedl
 }
 function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   if(!dialTex)return;
-  caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?.85:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?.88:.55)});   // jour : -12 à -15 % (revue du 23/11/2026, compas un peu trop lumineux)   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
+  caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?.68:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?.8:.55)});if(dialMesh)dialMesh.material.color.setHex(theme==='light'?0xECE2D2:0xFFFFFF);   /* 03/12/2026 (revue d'Adri : rupture entre la photo voilée et la boussole très nette) : de jour, reflets du boîtier .85 → .68, lumières .88 → .8, cadran ivoire réchauffé (multiplié par un sable clair) : l'objet prend la lumière douce et chaude du canyon au lieu d'éclater en blanc */   // jour : -12 à -15 % (revue du 23/11/2026, compas un peu trop lumineux)   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoBuilt&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
@@ -735,10 +735,14 @@ function shadeDraw(k){
      hors champ (décalée de OFF) et seule son ombre floue, ramenée par shadowOffsetX, se dépose sur la roche. */
   const OFF=W+4000,soft=(path,blur,al)=>{x.save();x.shadowColor=`rgba(${col},${al.toFixed(3)})`;x.shadowBlur=blur*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;x.fillStyle='#000';x.translate(-OFF,0);path();x.fill();x.restore()};
   const shape=()=>{x.beginPath();hp.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath()};
-  soft(shape,r*.16,.34*a);   // pénombre : large, douce
-  soft(shape,r*.05,.30*a);   // ombre plus nette
-  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.025,r*.6,r*.075,0,0,TAU)},Math.max(2,r*.04),.6*a);   // occlusion au contact : le boîtier écrase la roche
-  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.02,fS[1]+r*.008,r*.36,r*.024,0,0,TAU)},Math.max(1,r*.012),.6*a);   // trait de contact, presque net
+  soft(shape,r*.16,.40*a);   // pénombre : large, douce (03/12/2026 : .34 → .40)
+  soft(shape,r*.05,.36*a);   // ombre plus nette (.30 → .36)
+  /* 03/12/2026 (revue d'Adri : la boussole paraissait « posée en suspension ») : l'ombre portée, poussée à droite par le soleil rasant, se cache presque toute
+     derrière le boîtier ; une flaque d'ombre ambiante sous le bord avant, indépendante du soleil, ancre l'objet sur la roche, et l'occlusion de contact est plus marquée */
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.1,r*.9,r*.12,0,0,TAU)},Math.max(4,r*.1),.42*a);   // occlusion ambiante : pénombre qui déborde sous le bord avant
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.62,fS[1]-r*.06,r*.62,r*.15,-.08,0,TAU)},Math.max(6,r*.14),.3*a);   // ombre portée allongée vers la droite (soleil rasant à gauche, comme sur la photo) : elle sort du boîtier
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.025,r*.66,r*.08,0,0,TAU)},Math.max(2,r*.04),.8*a);   // occlusion au contact : le boîtier écrase la roche (.6 → .8, plus large)
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.02,fS[1]+r*.008,r*.4,r*.026,0,0,TAU)},Math.max(1,r*.012),.75*a);   // trait de contact, presque net
   x.restore();shadeOn=true;
 }
    // fond photographique du premier écran (opacité 1 → 0 pendant les premiers pixels de défilement)
