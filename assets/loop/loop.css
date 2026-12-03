@@ -14,8 +14,8 @@ html.loop-on[data-theme="dark"]{--bg:#050811;--fg:#E6F4F1;--muted:#A8B9C0;--line
 html.loop-on,html.loop-on[data-theme="dark"]{--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}
 @media (prefers-color-scheme: dark){html.loop-on:not([data-theme="light"]){--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}}
 html.loop-on[data-theme="light"]{--brand:#27465C;--brand-hover:#16303F;--brand-fill:#F2EEE6;--brand-halo:rgba(252,247,238,.9);--sep:#27465C;--underline:#27465C;--focus:#1B1712;--ft:235,195,156;--needle-1:#C9602F;--needle-2:#9E4220;--needle-3:#34496A;--needle-4:#1C2B45;--needle-pivot:#B07A4A;--muted:#435862}
-html.loop-on,html.loop-on[data-theme="dark"]{--at-table:#0D1220;--at-filter:brightness(.3) saturate(.8);--at-shadow:rgba(0,0,0,.55);--xline:#AFC3D6;--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-sky:#30344A;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
-html.loop-on[data-theme="light"]{--at-table:#F2ECE2;--at-filter:none;--at-shadow:rgba(70,48,28,.32);--xline:#FFFDF8;--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#70200F;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-sky:#D2DEE3;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
+html.loop-on,html.loop-on[data-theme="dark"]{--at-table:#0D1220;--at-filter:brightness(.3) saturate(.8);--at-shadow:rgba(0,0,0,.55);--xline:#AFC3D6;--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hero-veil:#050811;--rail-ink:#E2CCAD;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-sky:#30344A;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
+html.loop-on[data-theme="light"]{--at-table:#F2ECE2;--at-filter:none;--at-shadow:rgba(70,48,28,.32);--xline:#FFFDF8;--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#7C3A16;--hero-veil:#FCF7EE;--rail-ink:#5B3F2B;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-sky:#D2DEE3;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
 /* (ci-dessus) Bouton principal (CTA) et voile de profondeur de l'accueil : rôles propres, même cuivre profond dans les deux thèmes (le bouton est opaque) */
 /* Halo du menu (Étapes | Projets | Outils) : il doit se fondre dans ce qui est derrière l'en-tête. Partout c'est --bg, sauf au bivouac où le haut de l'écran est le ciel (--sky4-top) alors que --bg y passe au sable : sans ça, le halo dessinait un contour beige autour des lettres sur le ciel bleu (jour). --hdr-k = opacité de la scène du bivouac, posée par loop.js. */
 html.loop-on header.top{--hdr-halo:color-mix(in srgb,var(--sky4-top) calc(var(--hdr-k,0) * 100%),var(--bg))}
@@ -903,7 +903,7 @@ html.loop-on #head1 .who{font-size:var(--fs-12);font-weight:600;text-transform:u
 html.loop-on #head1 h1{font-size:var(--fs-44);line-height:1.12}   /* titre du hero sur petit écran : palier 44 (30 px à 360 px de large ; était 32–35 px) */
 html.loop-on #head1 .lede{max-width:min(520px,100%)}   /* 3 lignes équilibrées sur ordinateur */
 @media (min-width:900px){html.loop-on #head1 h1{font-size:var(--fs-44)}html.loop-on #head1 .lede{max-width:min(520px,100%);font-size:var(--fs-16);line-height:1.65;letter-spacing:.03em}}
-html.loop-on[data-theme="light"] #head1 .who{color:#9A4A1B}   /* cuivre brûlé */
+html.loop-on[data-theme="light"] #head1 .who{color:var(--hero-eyebrow)}   /* cuivre profond (03/12/2026 : rôle --hero-eyebrow, #7C3A16 ; était #9A4A1B en dur, 4,3:1 mesuré sur la photo au téléphone) */
 html.loop-on[data-theme="light"] #head1 .lede{color:#2C2825;opacity:.85}   /* anthracite bronze */
 /* scrim : lueur crème très douce derrière le texte (pas de boîte), pour isoler le texte du ciel et du sol 3D */
 html.loop-on #head1{isolation:isolate;z-index:4}   /* au-dessus des zones cliquables de la montre : sur petit écran, le bouton de la visite les chevauche */
@@ -2179,6 +2179,275 @@ html.loop-on.loop-live.at-hero .altrail{opacity:1}
 html.loop-on.loop-live.at-hero:not(.wf-nav) .railjump{opacity:1;visibility:visible}
 html.loop-on.loop-live.at-hero:not(.wf-nav) .altrail .rcap{pointer-events:auto}
 @media (max-width:899px){html.loop-on .altrail .alv,html.loop-on .altrail .grad{display:none}html.loop-on .altrail .rmk{left:-10px;width:22px}}
-@media (max-width:899px){html.loop-on.at-hero .altrail{opacity:0}}   /* téléphone : premier écran laissé au titre (la barre longe le contenu) */
+@media (max-width:899px){html.loop-on.loop-live.at-hero .altrail{opacity:0}}   /* 03/12/2026 : même spécificité que la règle d'affichage ci-dessus (avant : html.at-hero, plus faible, la barre restait visible au téléphone) */   /* téléphone : premier écran laissé au titre (la barre longe le contenu) */
 @media (prefers-reduced-motion:reduce){html.loop-on .altrail .alv{transition:none}}
 
+/* ===== Hero : contraste de la colonne de gauche (03/12/2026, demande d'Adri) =====
+   Mesuré pixel par pixel sur la photo (texte masqué, halo retiré, 5 % des pixels les plus défavorables) : le sur-titre de jour tombait à 4,3:1 au téléphone
+   (5,0:1 sur grand écran). Sur-titre : cuivre profond (--hero-eyebrow) ; paragraphe : opacité pleine de jour, .92 de nuit ; voile clair derrière la colonne un peu
+   plus dense. Rien ne change sur la photo elle-même. */
+html.loop-on[data-theme="light"] #head1 .lede{opacity:1}
+html.loop-on:not([data-theme="light"]) #head1 .lede{opacity:.92}
+html.loop-on[data-theme="light"] #head1::before{background:radial-gradient(ellipse closest-side at 50% 50%,color-mix(in srgb,var(--hero-veil) 92%,transparent) 0%,color-mix(in srgb,var(--hero-veil) 78%,transparent) 55%,color-mix(in srgb,var(--hero-veil) 0%,transparent) 100%)}   /* crème chaud (--hero-veil), pas --bg (#F4F8FA, bleuté sur la photo) */
+
+/* ===== Hero : rythme titre → ligne métier → paragraphe (03/12/2026, demande d'Adri) =====
+   Trois niveaux nets : titre serif italique (caractère) ; ligne métier = libellé (Inter 20 px demi-gras, couleur pleine, séparateurs cuivre, collée au titre) ;
+   paragraphe = texte courant (Inter 16 px normal, ton adouci, interligne 1,8, lignes plus courtes), séparé du groupe titre par un vrai blanc.
+   Contraste du paragraphe adouci mesuré sur la photo : ≥ 7:1 de jour comme de nuit (voir docs/ecran-accueil-corde.md). */
+html.loop-on #head1 .role{margin-top:12px;font-weight:600;letter-spacing:.005em;color:var(--fg)}
+html.loop-on #head1 .role .rs{color:var(--hero-eyebrow);font-weight:400}
+html.loop-on #head1 .lede{margin-top:40px;line-height:1.8;max-width:min(42ch,100%);text-wrap:pretty}
+html.loop-on[data-theme="light"] #head1 .lede{opacity:.86}
+html.loop-on:not([data-theme="light"]) #head1 .lede{opacity:.8}
+@media (min-width:900px){html.loop-on.hero-split #head1 .lede,html.loop-on:not(.loop-live) #head1 .lede{margin-top:40px;max-width:min(42ch,100%)}}
+@media (max-width:899px){html.loop-on #head1 .role{margin-top:8px}html.loop-on #head1 .lede{margin-top:24px;line-height:1.75}}
+
+/* ===== Altimètre sur la roche (03/12/2026, revue d'Adri : « 1200 » et l'indicateur se perdaient dans la texture de la pierre) =====
+   Chaque altitude sur une petite plaque translucide (voile de l'écran d'accueil --hero-veil, flou léger) ; graduations et aiguille du curseur cernées du même voile. */
+html.loop-on .altrail .alv{padding:2px 4px;border-radius:4px;background:color-mix(in srgb,var(--hero-veil) 72%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-shadow:none}
+html.loop-on .altrail .grad{filter:drop-shadow(0 0 1.5px var(--hero-veil)) drop-shadow(0 0 1.5px var(--hero-veil))}
+html.loop-on .altrail .rmk{filter:drop-shadow(0 0 2px var(--hero-veil)) drop-shadow(0 0 5px var(--al-glow)) drop-shadow(0 -1px 1px rgba(0,0,0,.4))}
+html.loop-on .altrail .rcap{background:color-mix(in srgb,var(--hero-veil) 90%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+
+/* ===== Barre de progression : règle graduée (03/12/2026, inspiration safeworld.ai, remplace le rendu « altimètre » du même jour) =====
+   Règle fine et sobre : graduations serrées qui s'allument en cuivre à mesure qu'on avance (.ln / .ln.done) ; au début de chaque étape, un trait long et son
+   numéro (01 → 05, compteur CSS) ; un crochet cuivré encadre l'étape en cours (.brk, posé par railMark) ; curseur = trait cuivré ; nom de l'étape en cours à la
+   verticale le long de la règle (.wcur) ; au survol ou au focus, tous les noms, numéro au-dessus du nom (.wl). Lecture de haut en bas (01 en haut), comme le menu.
+   Les noms ne sont pas affichés en permanence à l'horizontale : contrairement à SafeWorld, la barre longe le contenu (cartes de L'atelier, carte du bivouac). */
+html.loop-on .altrail,html.loop-on .railjump,html.loop-on .pl-stages,html.loop-on .altrail :is(.wl,.rcap,.alv,.wcur),html.loop-on .pl-stages :is(.stip,.trk-h){scale:none}
+html.loop-on .altrail .alv,html.loop-on .altrail .grad,html.loop-on .altrail .rcap{display:none}
+html.loop-on .altrail{--rg-t:color-mix(in srgb,var(--fg) 34%,transparent);--rg-t2:color-mix(in srgb,var(--fg) 62%,transparent);--rg-on:var(--wf-c);counter-reset:rgn}
+html.loop-on .altrail .ln{width:7px;margin-left:-3.5px;border-radius:0;box-shadow:none;opacity:1;background:repeating-linear-gradient(to bottom,var(--rg-t) 0 1px,transparent 1px 7px)}
+html.loop-on[data-theme="light"] .altrail .ln{opacity:1}
+html.loop-on .altrail .ln.done{width:7px;margin-left:-3.5px;border-radius:0;box-shadow:none;background:repeating-linear-gradient(to bottom,var(--rg-on) 0 1px,transparent 1px 7px)}
+html.loop-on .altrail .tk{counter-increment:rgn;left:50%;width:16px;height:1.5px;margin:0 0 0 -12.5px;border:0;border-radius:0;background:var(--rg-t2);box-shadow:none;opacity:1}
+html.loop-on .altrail .tk.past{background:var(--rg-on)}
+html.loop-on .altrail .tk.on{background:var(--rg-on);height:2px}
+html.loop-on .altrail .tk::before{content:counter(rgn,decimal-leading-zero);position:absolute;right:calc(100% + 6px);top:-7px;font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--wf-fg);opacity:.55;text-shadow:0 0 3px var(--hero-veil),0 0 8px var(--hero-veil);transition:opacity var(--t-ui) var(--ease),color var(--t-ui) var(--ease)}
+html.loop-on .altrail .tk.past::before{opacity:.75}
+html.loop-on .altrail .tk.on::before{color:var(--rg-on);opacity:1;font-weight:700}
+html.loop-on .altrail .brk{position:absolute;left:calc(50% - 10px);width:12px;border:1.5px solid var(--rg-on);border-right:0;pointer-events:none;transition:top var(--t-ui) var(--ease),height var(--t-ui) var(--ease)}   /* crochet « [ » de l'étape en cours */
+html.loop-on .altrail .dot{width:12px;height:12px;margin:-6px 0 0 -6px}
+html.loop-on .altrail .rmk{inset:auto;left:-6px;top:5px;width:20px;height:2px;border-radius:1px;background:var(--rg-on);box-shadow:0 0 6px color-mix(in srgb,var(--rg-on) 55%,transparent);filter:none}
+html.loop-on .altrail .rmk::before,html.loop-on .altrail .rmk::after{display:none}
+html.loop-on .altrail .wcur{border:0;background:color-mix(in srgb,var(--hero-veil) 80%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--wf-fg);font-weight:600;letter-spacing:.14em}
+html.loop-on .altrail .wl{transform:none;top:auto;margin-top:-8px;padding:4px 8px;border:0;background:color-mix(in srgb,var(--hero-veil) 86%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);line-height:1.35;text-align:left}
+html.loop-on .altrail .wl b{display:block;font-weight:500;opacity:.6;letter-spacing:.04em}
+html.loop-on .altrail .wl.on{color:var(--rg-on)}html.loop-on .altrail .wl.on b{opacity:1}
+html.loop-on .railjump button i{display:none}
+html.loop-on .railjump button:hover~*,html.loop-on .railjump button:focus-visible{outline-offset:-10px}
+/* 03/12/2026 (retour d'Adri) : le survol ne réagissait que sur la règle (16 px) ; les traits longs et les numéros dépassent à gauche. La zone de survol couvre
+   maintenant tout l'instrument, numéros compris. Le nom de l'étape en cours reste affiché à la verticale en permanence (avant : seulement après une première
+   touche ou un premier défilement, et masqué au survol). */
+html.loop-on .railjump::before{content:"";position:absolute;top:-12px;bottom:-12px;left:-44px;right:-10px}
+html.loop-on.loop-live .altrail .wcur,html.loop-on .railjump:is(:hover,:focus-within)+.altrail .wcur,html.loop-on .altrail:hover .wcur{opacity:1;visibility:visible}
+html.loop-on .altrail.map .tk::before{opacity:0}   /* carte : la ligne des cairns occupe cette bande (ses points portent la numérotation locale) */
+@media (max-width:899px){html.loop-on .altrail .tk::before{display:none}html.loop-on .altrail .brk{left:calc(50% - 8px);width:9px}}
+@media (prefers-reduced-motion:reduce){html.loop-on .altrail .brk,html.loop-on .altrail .tk::before{transition:none}}
+
+/* ===== Barre de progression : la corde et ses nœuds de huit (03/12/2026, brief d'Adri ; remplace la règle graduée du même jour) =====
+   Un fil continu (la corde, 1,25 px) ; à chaque étape, un nœud de huit en ligne claire que le fil traverse : il entre par le haut, la boucle haute croise la
+   boucle basse au centre, il ressort par le bas. La partie parcourue de la corde est cuivrée ; nœuds franchis cuivrés et fins, nœud de l'étape en cours cuivré,
+   plus épais et légèrement lumineux, nœuds à venir discrets. En bas de la corde, « Défiler ↓ » (bouton de .railjump, étape suivante) prolonge le fil.
+   Pas de boîte : un halo du voile de l'écran (--hero-veil) garde le trait net du ciel clair au rocher ocre. Graduations, crochet et curseur de la règle masqués. */
+html.loop-on .altrail{--rail-h:56vh;--rope:color-mix(in srgb,var(--fg) 46%,transparent);--rope-on:var(--wf-c);filter:drop-shadow(0 0 1px var(--hero-veil)) drop-shadow(0 0 3px color-mix(in srgb,var(--hero-veil) 70%,transparent))}
+html.loop-on .altrail .ln{width:1.25px;margin-left:-.625px;background:var(--rope);border-radius:0;box-shadow:none;opacity:1}
+html.loop-on .altrail .ln{-webkit-mask:linear-gradient(#000 0,#000 calc(2% - 12px),transparent calc(2% - 11px),transparent calc(2% + 11px),#000 calc(2% + 12px),#000 calc(19% - 12px),transparent calc(19% - 11px),transparent calc(19% + 11px),#000 calc(19% + 12px),#000 calc(41% - 12px),transparent calc(41% - 11px),transparent calc(41% + 11px),#000 calc(41% + 12px),#000 calc(67% - 12px),transparent calc(67% - 11px),transparent calc(67% + 11px),#000 calc(67% + 12px),#000 calc(84.5% - 12px),transparent calc(84.5% - 11px),transparent calc(84.5% + 11px),#000 calc(84.5% + 12px),#000 100%) 0 0/100% var(--rail-h,100%) no-repeat;mask:linear-gradient(#000 0,#000 calc(2% - 12px),transparent calc(2% - 11px),transparent calc(2% + 11px),#000 calc(2% + 12px),#000 calc(19% - 12px),transparent calc(19% - 11px),transparent calc(19% + 11px),#000 calc(19% + 12px),#000 calc(41% - 12px),transparent calc(41% - 11px),transparent calc(41% + 11px),#000 calc(41% + 12px),#000 calc(67% - 12px),transparent calc(67% - 11px),transparent calc(67% + 11px),#000 calc(67% + 12px),#000 calc(84.5% - 12px),transparent calc(84.5% - 11px),transparent calc(84.5% + 11px),#000 calc(84.5% + 12px),#000 100%) 0 0/100% var(--rail-h,100%) no-repeat}
+html.loop-on .altrail .ln.done{width:1.25px;margin-left:-.625px;background:var(--rope-on);box-shadow:none}
+html.loop-on .altrail .brk,html.loop-on .altrail .rmk{display:none}
+html.loop-on .altrail .tk,html.loop-on .altrail .tk.on,html.loop-on .altrail .tk.past{left:50%;width:16px;height:36px;margin:-18px 0 0 -8px;border:0;border-radius:0;background:none;box-shadow:none;opacity:1}
+html.loop-on .altrail .tk::after{content:"";position:absolute;inset:0;background:var(--rope);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 36'%3E%3Cpath d='M8 0V6.4M8 29.6V36M8 6C2.2 6 2.2 15 8 18C13.8 21 13.8 30 8 30M8 30C2.2 30 2.2 21 6.3 19.3M9.7 16.7C13.8 15 13.8 6 8 6' fill='none' stroke='%23000' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 36'%3E%3Cpath d='M8 0V6.4M8 29.6V36M8 6C2.2 6 2.2 15 8 18C13.8 21 13.8 30 8 30M8 30C2.2 30 2.2 21 6.3 19.3M9.7 16.7C13.8 15 13.8 6 8 6' fill='none' stroke='%23000' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:background-color var(--t-ui) var(--ease)}
+html.loop-on .altrail .tk.past::after{background:var(--rope-on)}
+html.loop-on .altrail .tk.on::after{background:var(--rope-on);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 36'%3E%3Cpath d='M8 0V6.4M8 29.6V36M8 6C2.2 6 2.2 15 8 18C13.8 21 13.8 30 8 30M8 30C2.2 30 2.2 21 6.3 19.3M9.7 16.7C13.8 15 13.8 6 8 6' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 36'%3E%3Cpath d='M8 0V6.4M8 29.6V36M8 6C2.2 6 2.2 15 8 18C13.8 21 13.8 30 8 30M8 30C2.2 30 2.2 21 6.3 19.3M9.7 16.7C13.8 15 13.8 6 8 6' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");filter:drop-shadow(0 0 3px color-mix(in srgb,var(--rope-on) 55%,transparent))}
+html.loop-on .altrail .tk::before{top:50%;right:calc(100% + 2px);transform:translateY(-50%)}
+html.loop-on .altrail .wcur{top:-6px;left:auto;right:calc(100% + 30px);transform:none}   /* nom de l'étape en cours : à la verticale, à gauche des numéros (il recouvrait le nœud suivant) */
+html.loop-on .railjump .rj-next{position:absolute;left:50%;top:calc(100% + 10px);width:44px;height:auto;min-height:44px;margin:0 0 0 -22px;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-radius:6px;background:transparent;color:var(--wf-fg);cursor:pointer;
+  font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:lowercase;text-shadow:0 0 3px var(--hero-veil),0 0 8px var(--hero-veil)}
+html.loop-on .railjump .rj-next span{writing-mode:vertical-rl}
+html.loop-on .railjump .rj-next svg{width:10px;height:14px;transition:translate var(--t-ui) var(--ease)}
+html.loop-on .railjump .rj-next:hover,html.loop-on .railjump .rj-next:focus-visible{color:var(--rope-on)}
+html.loop-on .railjump .rj-next:hover svg{translate:0 3px}
+html.loop-on .railjump .rj-next[hidden]{display:none}
+html.loop-on .railjump::before{bottom:-80px}
+@media (min-width:900px){html.loop-on.loop-live .scue{display:none}}
+@media (max-width:899px){html.loop-on .altrail{--rail-h:42vh}}   /* hauteur de la corde (masque des nœuds calé sur elle) */   /* l'invitation centrale laisse la place au « Défiler » de la corde */
+@media (prefers-reduced-motion:reduce){html.loop-on .altrail .tk::after,html.loop-on .railjump .rj-next svg{transition:none}}
+
+/* ===== Corde sur la carte (étape 03) : deux niveaux lisibles (03/12/2026, brief d'Adri) =====
+   Grand écran. Niveau principal : la corde garde ses cinq nœuds de huit, numéros horizontaux ; sur la carte elle se replie (01, 02, 03 en haut, 04, 05 en bas, 10 % de corde entre deux nœuds)
+   pour ouvrir la place du sous-niveau. Sous-niveau : les cairns, sur un fil secondaire plus fin, décalé de 22 px à gauche et rattaché au nœud 03 par un coude,
+   entre 03 et 04 (31 % → 77 % de la corde : zones de clic distinctes de celles des nœuds, 46 px entre deux cairns). Un seul repère actif : le nœud 03 (cuivre, plus épais) et son numéro ; plus d'étiquettes verticales (« DÉPART »,
+   « 03 / 05 LES RÉALISATIONS ») : la carte du cairn nomme déjà l'étape en cours. Marge nette entre la carte « Le camp de base » et la barre. */
+@media (min-width:900px){
+  html.loop-on .altrail.map .tk[data-k="0"]{top:2%!important}html.loop-on .altrail.map .tk[data-k="1"]{top:12%!important}html.loop-on .altrail.map .tk[data-k="2"]{top:22%!important}
+  html.loop-on .altrail.map .tk[data-k="3"]{top:86%!important}html.loop-on .altrail.map .tk[data-k="4"]{top:96%!important}
+  html.loop-on .railjump.map button[data-i="0"]{top:2%!important}html.loop-on .railjump.map button[data-i="1"]{top:12%!important}html.loop-on .railjump.map button[data-i="2"]{top:22%!important}
+  html.loop-on .railjump.map button[data-i="3"]{top:86%!important}html.loop-on .railjump.map button[data-i="4"]{top:96%!important}
+  html.loop-on .altrail.map .tk{transition:top var(--t-scene) var(--ease)}html.loop-on .altrail .tk{transition:top var(--t-scene) var(--ease)}
+  html.loop-on .altrail.map .tk::before{opacity:.55}html.loop-on .altrail.map .tk.past::before{opacity:.75}html.loop-on .altrail.map .tk.on::before{opacity:1}   /* numéros de nouveau visibles : le sous-niveau ne passe plus dessous */
+  html.loop-on .altrail.map .ln{-webkit-mask-image:linear-gradient(#000 0,#000 calc(2% - 12px),transparent calc(2% - 11px),transparent calc(2% + 11px),#000 calc(2% + 12px),#000 calc(12% - 12px),transparent calc(12% - 11px),transparent calc(12% + 11px),#000 calc(12% + 12px),#000 calc(22% - 12px),transparent calc(22% - 11px),transparent calc(22% + 11px),#000 calc(22% + 12px),#000 calc(86% - 12px),transparent calc(86% - 11px),transparent calc(86% + 11px),#000 calc(86% + 12px),#000 calc(96% - 12px),transparent calc(96% - 11px),transparent calc(96% + 11px),#000 calc(96% + 12px),#000 100%);mask-image:linear-gradient(#000 0,#000 calc(2% - 12px),transparent calc(2% - 11px),transparent calc(2% + 11px),#000 calc(2% + 12px),#000 calc(12% - 12px),transparent calc(12% - 11px),transparent calc(12% + 11px),#000 calc(12% + 12px),#000 calc(22% - 12px),transparent calc(22% - 11px),transparent calc(22% + 11px),#000 calc(22% + 12px),#000 calc(86% - 12px),transparent calc(86% - 11px),transparent calc(86% + 11px),#000 calc(86% + 12px),#000 calc(96% - 12px),transparent calc(96% - 11px),transparent calc(96% + 11px),#000 calc(96% + 12px),#000 100%)}
+  html.loop-on .altrail.map .ln.done{height:22%!important}   /* corde parcourue jusqu'au nœud 03 ; l'avancement dans les réalisations est porté par le fil secondaire */
+  html.loop-on .altrail.map .wcur{display:none}
+  html.loop-on .pl-stages{--trk-gap:22px!important;--trk-j:0%!important;right:calc(18px + 22px - 8px);top:calc(22vh + 56vh * .31);height:calc(56vh * .46)}   /* cibles de 44 px : aucun chevauchement avec les nœuds 03 et 04, 46 px entre deux cairns */
+  html.loop-on .pl-stages .trk-h{display:none}
+  html.loop-on .pl-stages .trk-ln{border-left-width:1px}
+  html.loop-on .pl-stages .trk-done{width:1.25px;margin-left:-.625px;box-shadow:none}
+  html.loop-on .pl-stages .trk-el{height:1.25px;margin-top:-.6px;box-shadow:none}
+  html.loop-on .pl-stages .trk-el::before{width:5px;height:5px;left:-2.5px;top:-2px}
+  html.loop-on .pl-stages .dot{width:9px;height:9px}
+  html.loop-on .pl-stages button[aria-current="true"] .dot{transform:scale(1.25)}
+  html.loop-on .stop-card{right:112px}   /* marge nette entre la carte du cairn et le fil des réalisations (≈ 40 px) */
+}
+
+/* ===== Barre de progression : plus de survol (03/12/2026, demande d'Adri) =====
+   La liste des noms ne s'affiche plus au passage de la souris (ni sur la corde, ni sur les nœuds) ; elle reste au clavier (focus visible), où elle sert de repère.
+   Le nom vertical de l'étape en cours reste affiché ; les nœuds restent cliquables. */
+html.loop-on .altrail:hover .wl,html.loop-on .railjump:hover+.altrail .wl,html.loop-on .railjump:is(:hover,:focus-within)+.altrail .wl{opacity:0;visibility:hidden}
+html.loop-on .railjump:has(:focus-visible)+.altrail .wl{opacity:1;visibility:visible}
+html.loop-on .altrail:hover .alv,html.loop-on .railjump:hover+.altrail .alv{opacity:inherit}
+html.loop-on .railjump .rj-next:hover{color:var(--wf-fg)}html.loop-on .railjump .rj-next:hover svg{translate:none}
+
+/* ===== Barre de progression en mode clair : contraste (03/12/2026, demande d'Adri) =====
+   Mesuré sur le fond réel (barre masquée), pire cas : corde et nœuds à venir 1,1 à 2,2:1 au premier écran, à l'étape 4 et au bivouac, numéros 1,2:1.
+   Corde et nœuds : encre (--fg) à 85 % au lieu de 46 %, halo crème renforcé ; numéros : encre pleine, opacité .9 (.75 franchis) ; nom vertical sur voile plus dense. Nuit inchangée. */
+html.loop-on[data-theme="light"] .altrail{--rope:color-mix(in srgb,var(--fg) 85%,transparent);filter:drop-shadow(0 0 1px var(--hero-veil)) drop-shadow(0 0 1px var(--hero-veil)) drop-shadow(0 0 3px color-mix(in srgb,var(--hero-veil) 80%,transparent))}
+html.loop-on[data-theme="light"] .altrail .tk::before{color:var(--fg);opacity:.9}
+html.loop-on[data-theme="light"] .altrail .tk.past::before{opacity:.9}
+html.loop-on[data-theme="light"] .altrail .tk.on::before{color:var(--rope-on);opacity:1}   /* le numéro de l'étape active reste cuivré */
+html.loop-on[data-theme="light"] .altrail .wcur{background:color-mix(in srgb,var(--hero-veil) 92%,transparent)}
+html.loop-on[data-theme="light"] .railjump .rj-next{color:var(--fg)}
+
+/* ===== Mode clair : la corde dans un banc de nuages (03/12/2026, demande d'Adri, d'après son image de référence) =====
+   Le bord droit de l'écran se fond dans une brume crème (--hero-veil) : plusieurs masses de nuages superposées, pleines contre le bord, qui s'effacent vers
+   la gauche ; la corde, ses nœuds et ses numéros se lisent dessus sans boîte. Décoratif (aria-hidden), sous la barre, au-dessus des scènes ; s'arrête avant
+   le contenu (cartes et textes à ≥ 86 px du bord). Mode clair seulement, sur grand écran, et seulement quand la barre est visible. */
+html.loop-on .railmist{display:none}
+@media (min-width:900px){
+  /* 03/12/2026 (Adri : « pas assez naturelle ») : le bord gauche était une ligne verticale nette (dégradé linéaire + taches régulières).
+     Désormais : un cœur dense contre le bord (lisibilité de la corde inchangée), puis des volutes de nuage irrégulières (bruit fractal SVG en masque,
+     sans image externe) qui s'effilochent vers la gauche et dérivent très lentement vers le haut (90 s, figées sous mouvement réduit). */
+  html.loop-on[data-theme="light"] html.loop-live .railmist,html.loop-on[data-theme="light"].loop-live .railmist{display:block;position:fixed;top:0;bottom:0;right:0;width:clamp(200px,17vw,300px);z-index:12;pointer-events:none;
+    background:linear-gradient(to left,color-mix(in srgb,var(--hero-veil) 90%,transparent) 0,color-mix(in srgb,var(--hero-veil) 80%,transparent) 64px,color-mix(in srgb,var(--hero-veil) 40%,transparent) 120px,transparent 70%);
+    -webkit-mask-image:linear-gradient(to left,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);mask-image:linear-gradient(to left,#000 0,#000 30%,rgba(0,0,0,.55) 62%,transparent 100%);
+    transition:opacity var(--t-scene) var(--ease)}
+  html.loop-on[data-theme="light"] html.loop-live .railmist::before,html.loop-on[data-theme="light"].loop-live .railmist::before{content:"";position:absolute;inset:-900px 0 0 0;background:color-mix(in srgb,var(--hero-veil) 92%,transparent);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-size:100% 900px;mask-size:100% 900px;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
+    animation:mistDrift 90s linear infinite}
+  html.loop-on[data-theme="light"] html.loop-live .railmist::after,html.loop-on[data-theme="light"].loop-live .railmist::after{content:"";position:absolute;inset:-900px 0 0 0;background:color-mix(in srgb,var(--hero-veil) 70%,transparent);
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='900'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");-webkit-mask-size:130% 1170px;mask-size:130% 1170px;-webkit-mask-position:40% 0;mask-position:40% 0;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;
+    animation:mistDrift 140s linear infinite reverse;opacity:.8}
+  @keyframes mistDrift{to{transform:translateY(900px)}}
+  html.loop-on .railmist:has(~.altrail.biv){width:clamp(96px,8vw,140px)}   /* bivouac : la carte « Posons le sac » va presque jusqu'au bord, la brume ne la voile pas */
+  @media (prefers-reduced-motion:reduce){html.loop-on .railmist::before,html.loop-on .railmist::after{animation:none!important}}
+  html.loop-on[data-theme="light"] body.static .railmist{display:none}
+  html.loop-on .railmist:has(~.altrail.map){opacity:0}   /* carte : la brume pâlissait le fil des cairns (dans la scène, sous la barre) ; le fond y est déjà clair */
+}
+
+/* ===== Barre de progression : couleur accordée à la page (03/12/2026, demande d'Adri) =====
+   L'encre bleutée (--fg) détonnait sur la palette chaude du premier écran : la corde, les nœuds à venir, les numéros, le nom vertical et « défiler »
+   prennent le rôle --rail-ink (jour : brun profond #5B3F2B, de la famille du sur-titre cuivré et du texte anthracite bronze ; nuit : sable doux #E2CCAD,
+   celui de la photo). Le cuivre de la progression (--wf-c) ne change pas. */
+html.loop-on .altrail{--rope:color-mix(in srgb,var(--rail-ink) 62%,transparent)}
+html.loop-on[data-theme="light"] .altrail{--rope:color-mix(in srgb,var(--rail-ink) 88%,transparent)}
+html.loop-on .altrail .tk::before,html.loop-on[data-theme="light"] .altrail .tk::before{color:var(--rail-ink)}
+html.loop-on .altrail .tk.on::before,html.loop-on[data-theme="light"] .altrail .tk.on::before{color:var(--rope-on)}
+html.loop-on .altrail .wcur{color:var(--rail-ink)}
+html.loop-on .railjump .rj-next,html.loop-on[data-theme="light"] .railjump .rj-next{color:var(--rail-ink)}
+
+/* ===== En-tête épuré (03/12/2026, demande d'Adri) : « Étapes » et « Projets » faisaient doublon =====
+   Grand écran, boucle en marche : la corde (repères cliquables, « défiler ») porte la navigation entre les étapes et « Voir les réalisations » mène
+   aux projets ; l'en-tête ne garde que la marque et « Outils ». Restent inchangés : la vue statique (mouvement réduit, mode terrain : la corde y est
+   masquée, le menu « Étapes » est la navigation), la page sans JavaScript (le lien « Projets » visible dès le premier affichage) et le téléphone
+   (bouton « Menu », la corde n'y est pas cliquable). Classes posées avant le premier affichage par le script d'en-tête : pas de clignotement.
+   Le menu « Étapes » reste dans le code (ses boutons servent aux repères de la corde). */
+@media (min-width:900px){html.loop-on:is(.alt-run,.alt-skip) body:not(.static) header.top :is(.hm-l,.top-link,.sep){display:none}}
+
+/* ===== Menu « Outils » : réglages, accessibilité et back-office au même endroit (03/12/2026, demande d'Adri) =====
+   Accessibilité (déclaration) et Back-office (démo) quittent le pied de page pour le menu « Outils » de l'en-tête, sous un intertitre « Site » ;
+   le pied de page garde le contact (CV, Contact) et les mentions légales. Au téléphone, le bouton « Menu » les montre avec le reste. */
+html.loop-on .menu .mh2{margin:8px 16px 4px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+html.loop-on .menu a.tg{color:inherit}
+
+/* ===== Mentions légales à côté de « Outils » (03/12/2026, demande d'Adri) =====
+   L'icône (balance) quitte le pied de page pour l'en-tête, juste après « Outils » : bouton de 44 px, nom « Mentions légales » (texte masqué),
+   infobulle au survol et au focus. Le pied de page ne garde que CV et Contact. Au téléphone, elle apparaît dans le panneau « Menu ». */
+html.loop-on .top-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:4px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--acc-text);cursor:pointer}
+html.loop-on .top-ico svg{width:20px;height:20px}
+html.loop-on .top-ico:hover,html.loop-on .top-ico:focus-visible{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+html.loop-on .top-ico:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html.loop-on .top-ico::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translate(-50%,-4px);padding:4px 8px;border-radius:4px;background:color-mix(in srgb,var(--wf-bg) 94%,transparent);color:var(--wf-fg);font:500 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--t-ui) var(--ease),transform var(--t-ui) var(--ease),visibility var(--t-ui)}
+html.loop-on .top-ico:hover::after,html.loop-on .top-ico:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (max-width:899px){html.loop-on.mnav-open #topnav .top-ico{width:calc(100% - 16px);height:auto;min-height:56px;margin:0 8px;padding:8px 16px;border-radius:8px;justify-content:flex-start;gap:16px;box-sizing:border-box}html.loop-on.mnav-open #topnav .top-ico .sr-only{position:static;width:auto;height:auto;clip:auto;clip-path:none;white-space:normal;font:500 var(--fs-16) 'JetBrains Mono',ui-monospace,monospace;color:var(--fg)}html.loop-on.mnav-open #topnav .top-ico::after{display:none}}   /* panneau « Menu » : icône et libellé visible */
+@media (prefers-reduced-motion:reduce){html.loop-on .top-ico::after{transition:none}}
+
+/* ===== Pied de page : « Contact » d'abord, « CV » en lien discret (03/12/2026, demande d'Adri) =====
+   L'action principale (Contact, capsule) vient en premier ; le CV n'a plus de capsule : lien texte avec son icône, souligné au survol et au focus
+   (cible de 44 px conservée). */
+html.loop-on footer.perma a.ico.lbl[data-cv],html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]{border-color:transparent;background:transparent;box-shadow:none;padding:0 8px}
+html.loop-on footer.perma a.ico.lbl[data-cv]:hover,html.loop-on footer.perma a.ico.lbl[data-cv]:focus-visible,html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:hover,html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:focus-visible{background:transparent;border-color:transparent;color:var(--fg);transform:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:hover svg,html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:focus-visible svg{color:var(--acc-text)}
+
+/* ===== « Aller au contenu » intégré à la barre d'en-tête (03/12/2026, demande d'Adri) =====
+   Avant : pastille sombre en haut à gauche et en-tête (et titre au téléphone) décalés de 60 px pendant le focus. Maintenant rien ne bouge :
+   grand écran, le lien apparaît dans la barre, à droite (place libre depuis le retrait de « Étapes » et « Projets »), dans le style de l'en-tête
+   (capitales espacées, liseré cuivre, capsule de 44 px) ; téléphone, il prend la forme de la barre et la recouvre le temps du focus. */
+html.loop-on:has(.skip:focus) header.top{translate:none}
+@media (max-width:899px){html.loop-on:has(.skip:focus) #head1{translate:none}}
+html.loop-on .skip{left:auto;right:16px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;height:44px;box-sizing:border-box;padding:0 16px;border:1px solid var(--acc-text);border-radius:999px;
+  background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg);
+  font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+html.loop-on .skip:focus{top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.loop-on .skip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:899px){html.loop-on .skip{left:8px;right:8px;border-radius:12px}}
+@media (prefers-reduced-motion:reduce){html.loop-on .skip{transition:none}}
+
+/* ===== Nom vertical de l'étape : au survol seulement aux étapes 01 et 02 (03/12/2026, proposition d'Adri) =====
+   « LE CAP » et « L'ATELIER » doublaient le titre de la scène, visible à l'écran : masqués au repos, ils apparaissent au survol de la corde
+   (zone des repères) ou au focus clavier d'un repère. Étapes 04 et 05 : inchangé (nom affiché) ; carte (03) : déjà masqué. */
+html.loop-on.loop-live .altrail.nm-hover .wcur{opacity:0;visibility:hidden;transition:opacity var(--t-ui) var(--ease),visibility var(--t-ui)}
+html.loop-on.loop-live .railjump:is(:hover,html.loop-on :has(:focus-visible))+.altrail.nm-hover .wcur,html.loop-on.loop-live .altrail.nm-hover:hover .wcur{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){html.loop-on.loop-live .altrail.nm-hover .wcur{transition:none}}
+
+/* ===== Nom de chaque étape au survol de son numéro (03/12/2026, demande d'Adri) =====
+   Au survol d'un repère (numéro et nœud) ou à son focus clavier, seul le nom de cette étape s'affiche, en infobulle à gauche du repère
+   (.wl[data-i], posé par railMark). Remplace la liste complète au clavier. Sur la carte, les noms suivent les nœuds repliés. */
+html.loop-on.loop-live .railjump:has(:focus-visible)+.altrail .wl{opacity:0;visibility:hidden}
+html.loop-on.loop-live .railjump:has(button[data-i="0"]:is(:hover,:focus-visible))+.altrail .wl[data-i="0"],html.loop-on.loop-live .railjump:has(button[data-i="1"]:is(:hover,:focus-visible))+.altrail .wl[data-i="1"],html.loop-on.loop-live .railjump:has(button[data-i="2"]:is(:hover,:focus-visible))+.altrail .wl[data-i="2"],html.loop-on.loop-live .railjump:has(button[data-i="3"]:is(:hover,:focus-visible))+.altrail .wl[data-i="3"],html.loop-on.loop-live .railjump:has(button[data-i="4"]:is(:hover,:focus-visible))+.altrail .wl[data-i="4"]{opacity:1;visibility:visible}
+html.loop-on .altrail .wl{right:calc(100% + 30px)}html.loop-on .altrail .wl b{display:none}   /* infobulle à gauche du numéro, sans le répéter : le nom seul */
+/* modèle vertical (03/12/2026, Adri : « pourquoi elles ne s'affichent pas de la même façon ? ») : l'infobulle de survol prend exactement la forme du nom
+   de l'étape en cours (.wcur) : texte vertical, même plaque, même encre ; elle descend depuis son nœud. Pendant un survol, le nom courant s'efface. */
+html.loop-on .altrail .wl{writing-mode:vertical-rl;margin-top:-8px;padding:8px 4px;border:0;border-radius:4px;background:color-mix(in srgb,var(--hero-veil) 80%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--rail-ink);font:600 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;text-align:left}
+html.loop-on[data-theme="light"] .altrail .wl{background:color-mix(in srgb,var(--hero-veil) 92%,transparent)}
+html.loop-on .altrail .wl.on,html.loop-on .altrail .wl.past,html.loop-on .altrail .wl.next{color:var(--rail-ink)}html.loop-on .altrail .wl em,html.loop-on .altrail .wl.next em{display:none!important}   /* « · suivant » retiré : le nom seul */
+html.loop-on.loop-live .railjump:is(:hover,html.loop-on :has(:focus-visible))+.altrail .wcur{opacity:0!important;visibility:hidden!important;transition:none!important}
+/* 03/12/2026 (Adri : « deux noms qui se chevauchent ») : pendant le passage d'un repère à l'autre, l'infobulle quittée s'effaçait en fondu pendant que
+   la suivante apparaissait, et le nom courant revenait entre deux repères : deux noms superposés un instant. Désormais : un seul nom à la fois,
+   bascule instantanée, et le nom courant reste masqué tant que le pointeur est sur la barre (le nom du repère survolé le remplace). */
+html.loop-on.loop-live .altrail .wl{transition:none!important}   /* prioritaire : aux étapes 01 et 02, la règle « nom au survol de la corde » l'emportait */
+@media (min-width:900px){html.loop-on .altrail.map .wl[data-i="0"]{top:2%!important}html.loop-on .altrail.map .wl[data-i="1"]{top:12%!important}html.loop-on .altrail.map .wl[data-i="2"]{top:22%!important}html.loop-on .altrail.map .wl[data-i="3"]{top:86%!important}html.loop-on .altrail.map .wl[data-i="4"]{top:96%!important}html.loop-on .altrail.map .wl{display:block}}
+
+
+/* ===== Menu « Outils » en haut à droite, sans collision avec le texte du hero (03/12/2026, demande d'Adri) =====
+   Le panneau, centré sous un bouton centré, recouvrait la fin de la ligne métier et du surtitre du premier écran. Grand écran : « Outils » et l'icône des
+   mentions légales passent en haut à droite (place habituelle des réglages), le panneau s'ouvre aligné sur ce bord, au-dessus de la boussole (décor) ;
+   la colonne de texte reste dégagée à toutes les largeurs ≥ 900 px. Un voile léger (--bg) atténue la page tant qu'il est ouvert (repère visuel ; clic
+   dehors, Échap et sortie du focus le ferment toujours, Échap rend le focus au bouton). Le lien d'évitement s'affiche au centre de la barre.
+   Téléphone (< 900 px) : inchangé (bouton « Menu »). */
+@media (min-width:900px){
+  html.loop-on.loop-live body:not(.static) header.top{justify-content:flex-end;padding-right:16px}
+  html.loop-on.loop-live body:not(.static) #menuTools{left:auto;right:16px;transform:none;animation:menuInR var(--t-ui) var(--ease)}
+  @keyframes menuInR{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  html.loop-on.loop-live body:not(.static) .top-ico::after{left:auto;right:0;transform:translate(0,-4px)}
+  html.loop-on.loop-live body:not(.static) .top-ico:is(:hover,:focus-visible)::after{transform:none}
+  html.loop-on.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) 24%,transparent);animation:scrimIn var(--t-ui) var(--ease)}
+  @keyframes scrimIn{from{opacity:0}}
+  html.loop-on .skip{right:auto;left:50%;translate:-50% 0}
+}
+@media (prefers-reduced-motion:reduce){html.loop-on.loop-live #menuTools,html.loop-on header.top::before{animation:none!important}}
+/* 900–1023 px : le hero y est centré, aucun côté n'est libre. Le panneau devient un tiroir latéral (bord droit, toute la hauteur sous la barre) et le voile
+   s'épaissit : la page passe clairement à l'arrière-plan pendant le réglage (même fermeture : clic dehors, Échap avec retour du focus, sortie du focus). */
+@media (min-width:900px) and (max-width:1023px){
+  html.loop-on.loop-live body:not(.static) #menuTools{top:var(--hh);right:0;bottom:0;max-height:none;overflow-y:auto;border-radius:22px 0 0 22px;border-right:0;animation:menuInX var(--t-ui) var(--ease)}
+  @keyframes menuInX{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  html.loop-on.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+}

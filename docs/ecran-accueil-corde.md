@@ -767,3 +767,86 @@ Vérifié : captures image par image du chargement (rotation au centre, glisseme
 - **Paragraphe** : « Spécialisé en Vue 3, TypeScript et conformité RGAA/WCAG, j’accompagne vos produits de la première ligne de code jusqu’en production — avec des bases saines et durables. » (`loop.html` + `data/loopTexts.ts`). Il ne reprend plus mot pour mot la ligne `.role` (« Interfaces accessibles · Applications métier · Automatisation », inchangée). **La valeur enregistrée dans /admin › Profil (`loopLede`) l’emporte** : la mettre à jour ou la vider pour voir le nouveau texte.
 - **Actions** : même niveau typographique (Inter 16 px / 14 px sous 900 px, 500, sans capitales), même cible (48 px de haut), même marge, icône à 10 px du texte, même soulignement + voile `--cta-tint` au survol / focus, contour `--focus` 3 px au clavier. Ordre du récit : « ▶ Explorer le parcours » (`#cta`, visite guidée) puis « Voir les réalisations → » (`#ctaAlt`, lien `/projects` ; flèche après le texte ; « Réalisations → » sur mobile). L’icône ▶ s’aligne sur la colonne de texte en grand écran. Vue statique : seul « Voir les réalisations » (pas de visite). CSS : bloc « Hero : deux actions au même niveau » à la fin de `loop.source.css`.
 - **Contraste mesuré sur les pixels de la photo** (fond capturé sans le texte, couleur et opacité réelles composées ; 1440 × 900 et 390 × 844) : paragraphe nuit ≥ 11,3:1 ; jour 6,1:1 au pire pixel à l’opacité .8 → **opacité portée à .9 en jour**, ≥ 8,0:1 (AAA) ; ligne `.role` ≥ 9,1:1 ; actions ≥ 10,7:1. Mesure faite avec l’ancien texte du paragraphe (même style, texte en base).
+
+
+## Hero : contraste de la colonne de gauche (03/12/2026)
+
+Demande d'Adri : le paragraphe d'accroche et le sur-titre en petites capitales reposent sur un dégradé sable proche de la couleur du texte ; garantir au moins 4,5:1.
+
+Mesure (pixel par pixel sur la photo réelle, texte masqué et halo retiré, 5 % des pixels les plus défavorables), avant → après :
+
+| Texte | Jour, 1440 × 900 | Jour, 1280 × 720 | Jour, 390 × 844 | Nuit (pire cas) |
+|---|---|---|---|---|
+| Sur-titre (« ADRIEN NEYRON · … ») | 5,0 → 6,9 | 4,9 → 6,7 | **4,3** → 5,9 | 7,9 (inchangé) |
+| Paragraphe d'accroche | 9,2 → 12,3 | 9,2 → 12,3 | 8,5 → 11,3 | 11,5 → 13,6 |
+
+Corrections : le sur-titre de jour passe par son rôle `--hero-eyebrow` (cuivre profond `#7C3A16`), qu'un `#9A4A1B` écrit en dur écrasait ; le paragraphe passe en opacité pleine de jour (.92 de nuit, était .84) ; le voile clair derrière la colonne (`#head1::before`) est un peu plus dense, dans un nouveau rôle crème chaud `--hero-veil` (`#FCF7EE`), car `--bg` (`#F4F8FA`) bleuissait la photo. La photo n'est pas modifiée.
+
+Vérifié : mesures ci-dessus, axe sur `#head1` (0 violation de jour et de nuit), captures, tests unitaires.
+
+
+## Hero : rythme titre → ligne métier → paragraphe (03/12/2026)
+
+Demande d'Adri : la ligne métier (« Interfaces accessibles · Applications métier · Automatisation ») avait presque le même poids visuel que le paragraphe ; la phrase d'intro, avec son tiret cadratin, était dense.
+
+- **Trois niveaux** : titre en serif italique (le caractère) ; ligne métier traitée en libellé (Inter 20 px demi-gras, couleur pleine, séparateurs « · » cuivre), collée au titre (12 px, 8 px au téléphone) ; paragraphe traité en texte courant (Inter 16 px normal, ton adouci, interligne 1,8, lignes de 42 caractères au plus), séparé du groupe titre par un blanc de 40 px (24 px au téléphone).
+- **Contraste du paragraphe adouci**, mesuré sur la photo (pire cas) : jour ≥ 7,8:1 (opacité .86), nuit ≥ 10,5:1 (.8).
+- **Texte allégé** : « Je conçois des produits web accessibles et faciles à faire évoluer. De la première ligne de code jusqu’en production. » Deux phrases courtes, sans tiret, qui ne répètent plus la ligne métier (texte par défaut dans `loop.html` et `data/loopTexts.ts`, et en base ; l'ancien texte de la base est sauvegardé).
+- **Correctif** : au téléphone, l'altimètre apparaissait au premier écran (règle de masquage moins spécifique que la règle d'affichage).
+
+Vérifié : styles calculés (tailles, graisses, écarts) sur 1440 × 900 et 390 × 844, captures jour et nuit, mesures de contraste, axe sur `#head1`, tests unitaires.
+
+
+## Hero : boussole ancrée, reflets adoucis, altimètre lisible sur la roche (03/12/2026)
+
+Revue d'Adri : légère rupture d'intégration entre la boussole très nette et la photo voilée ; boussole qui paraît « posée en suspension » ; altitudes « 1200 » et indicateur perdus dans la texture de la pierre.
+
+- **Équilibre** : mesuré, la colonne de gauche est centrée à 450 px et la boussole à ≈ 455 px sur un écran de 900 px : l'alignement vertical est déjà juste. L'impression de suspension venait de l'ombre.
+- **Ancrage** (`shadeDraw`) : l'ombre portée, poussée vers la droite par le soleil rasant, se cachait presque entièrement derrière le boîtier. Ajouts : une pénombre ambiante sous le bord avant (indépendante du soleil), une occlusion de contact plus marquée (.6 → .8) et une traîne d'ombre allongée vers la droite ; ombre portée un peu plus dense (.40 / .36). Mesuré sur le calque `.rshade` : opacité 100 à 250 sur ≈ 30 px sous le bord, pénombre ≈ 60 % jusqu'à droite du boîtier.
+- **Lumière de jour** (`applyDialTheme`) : reflets du boîtier × .68 (était .85), lumières × .8 (était .88), cadran ivoire réchauffé d'un sable clair : la boussole prend la lumière douce et chaude du canyon au lieu d'éclater en blanc. La nuit ne change pas.
+- **Altimètre** : chaque altitude sur une petite plaque translucide (`--hero-veil`, flou de 3 px) ; graduations, aiguille et pastille numérotée cernées du même voile.
+- **Non retenu** : un filtre CSS de brume sur le canvas 3D (coût à chaque image) ; à envisager seulement si la rupture se voit encore.
+
+Vérifié : captures jour et nuit (1440 × 900), mesures de l'ombre sur le calque, tests unitaires.
+
+
+## En-tête épuré : « Étapes » et « Projets » retirés sur grand écran (03/12/2026)
+
+Demande d'Adri : ces deux entrées faisaient doublon. Sur grand écran, boucle en marche, la corde de droite porte la navigation entre les étapes (repères cliquables, « défiler ») et « Voir les réalisations » mène aux projets : l'en-tête ne garde que la marque « Cordée » et « Outils ».
+
+Restent inchangés, pour l'accessibilité : la vue statique (mouvement réduit, mode terrain), où la corde est masquée et le menu « Étapes » reste la navigation ; la page sans JavaScript, où « Projets » est l'un des liens visibles dès le premier affichage ; le téléphone, où le bouton « Menu » regroupe tout (la corde n'y est pas cliquable). Le masquage s'appuie sur les classes posées avant le premier affichage par le script d'en-tête (`alt-run` / `alt-skip`) : pas de clignotement. Le menu « Étapes » reste dans le code : les repères de la corde déclenchent ses boutons. Le carnet reste accessible sur grand écran par la carte « Le Carnet » de l'étape 04 et la page /carnet.
+
+Vérifié : visibilité des entrées en grand écran, mouvement réduit, sans JavaScript et au téléphone ; capture de l'en-tête ; tests unitaires. Test e2e « ne clignotent pas » adapté (« Projets » retiré de la liste surveillée) ; tests e2e non relancés.
+
+
+## Menu « Outils » : réglages, accessibilité et back-office au même endroit (03/12/2026)
+
+Demande d'Adri (regard UX) : regrouper en haut l'accessibilité et les outils avec le back-office (démo). Le menu « Outils » de l'en-tête devient le point d'accès unique aux réglages et aux pages de service : « Instruments » (Pause, Mode nuit, Son, Réglages), puis un intertitre « Site » avec « Accessibilité » (ouvre la déclaration, `data-dlg="a11y"`) et « Back-office (démo) » (lien `/admin`, `data-site`). Le menu se referme quand on choisit l'une d'elles, comme pour « Réglages » ; nom du groupe : « Outils : réglages d'affichage, accessibilité et back-office ». Le pied de page ne garde que le contact (CV, Contact) et les mentions légales. Au téléphone, ces entrées apparaissent dans le panneau « Menu », sous Instruments.
+
+Cela revient sur la décision du 23/11/2026 (lien d'administration retiré du menu « Outils », gardé dans le pied de page). Les pages intérieures (`TrailNav.vue`, `AppFooter.vue`) ne changent pas.
+
+Vérifié : menu ouvert de jour et de nuit, ouverture de la déclaration d'accessibilité et fermeture du menu, lien `/admin`, pied de page, panneau du téléphone, axe sur le menu (0 violation), tests unitaires.
+
+**Mentions légales à côté de « Outils » (même jour, demande d'Adri)** : l'icône (balance) quitte le pied de page pour l'en-tête, juste après « Outils » (`.top-ico`, `data-dlg="legal"`) : bouton de 44 px, nom « Mentions légales » (texte masqué), infobulle au survol et au focus, contour de focus `--focus`. Au téléphone, elle apparaît en dernière ligne du panneau « Menu », avec son libellé. Le pied de page de l'accueil ne garde que CV et Contact. Vérifié : jour et nuit, ouverture des mentions légales, panneau du téléphone, axe sur l'en-tête (0 violation).
+
+**Pied de page : « Contact » puis « CV » (même jour, demande d'Adri)** : l'action principale vient en premier. « Contact » garde sa capsule ; « CV » devient un lien texte avec son icône, sans capsule (souligné au survol et au focus, cible de 44 px de haut conservée). Vérifié : grand écran jour et nuit, téléphone, axe sur le pied de page (0 violation).
+
+
+## « Aller au contenu » intégré à la barre d'en-tête (03/12/2026, demande d'Adri)
+
+En navigation au clavier, le lien d'évitement apparaissait en pastille sombre en haut à gauche et décalait l'en-tête (et le titre au téléphone) de 60 px. Désormais rien ne bouge : sur grand écran, le lien s'affiche dans la barre d'en-tête, à droite (place libre depuis le retrait de « Étapes » et « Projets »), dans le style de l'en-tête (capitales espacées en JetBrains Mono, liseré cuivre, capsule de 44 px, contour de focus `--focus`) ; au téléphone, il prend la forme de la barre et la recouvre le temps du focus. Entrée déplace toujours le focus sur le titre de la scène en cours. Remplace « Le lien d'évitement ne recouvre jamais le contenu » du 23/11/2026.
+
+Vérifié : positions de l'en-tête et du titre avant et pendant le focus (inchangées), grand écran jour et nuit, téléphone, Entrée → titre, axe (0 violation).
+
+
+
+## Cadran : lettres N E S O centrées sur leurs azimuts (03/12/2026)
+
+Les lettres cardinales du cadran étaient décalées par rapport aux graduations (vers le haut, et à droite au premier dessin). Cause : dans `makeDial` (`loop.js`), l'instruction `x.textAlign='center';x.textBaseline='middle';` était placée après le commentaire `//` de la ligne précédente, donc jamais exécutée (le piège déjà noté dans `CLAUDE.md`). Correction : l'instruction est sur sa propre ligne, avant les lettres ; la ligne de base par défaut est rétablie juste après, pour l'azimut (« 000° N ») et l'étape (« 01 LE CAP »), positionnés pour elle. Vérifié sur capture : chaque lettre est centrée sur sa graduation cardinale, l'azimut et l'étape n'ont pas bougé.
+
+
+## Menu « Outils » en haut à droite, sans collision (03/12/2026)
+
+Le panneau « Outils », centré sous un bouton centré, recouvrait la fin de la ligne métier (« Interfaces accessibles · Applications métier · Au… ») et du surtitre. Grand écran (≥ 900 px) : « Outils » et l'icône des mentions légales passent en haut à droite de la barre (place habituelle des réglages) et le panneau s'ouvre aligné sur ce bord, au-dessus de la boussole (décor). Un voile léger (`--bg` 24 %, pseudo-élément `header.top::before`, sans élément ajouté) atténue la page tant qu'il est ouvert. Entre 900 et 1023 px, le hero est centré et aucun côté n'est libre : le panneau devient un tiroir latéral (bord droit, toute la hauteur sous la barre, entrée par la droite) sur un voile plus dense (62 %, flou 2 px). Fermeture inchangée : clic dehors, Échap (le focus revient au bouton « Outils »), sortie du focus au clavier. Le lien d'évitement s'affiche au centre de la barre (il ne couvre plus « Outils »). Téléphone : inchangé (bouton « Menu »).
+
+Vérifié : aucun texte du hero sous le panneau de 1024 à 1920 px (mesure ligne par ligne) ; Échap rend le focus au bouton ; Tab parcourt les six entrées du menu puis le ferme en sortant ; lien d'évitement sans chevauchement ; axe 0 violation sur la barre et le menu ; captures jour (1440, 1024, 960) et nuit (1200). Non vérifié : lecteur d'écran.

@@ -445,10 +445,11 @@ function makeDial(){   // écran MIP : boussole numérique ; nuit : fond noir, t
     x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke();
   }
   x.strokeStyle=P.ring;x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,490,0,TAU);x.stroke();
-  x.lineWidth=1;x.beginPath();x.arc(cx,cy,436,0,TAU);x.stroke();   // anneau de minuterie intérieur, fin  x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=1;x.beginPath();x.arc(cx,cy,436,0,TAU);x.stroke();   // anneau de minuterie intérieur, fin
+  x.textAlign='center';x.textBaseline='middle';   /* 03/12/2026 : cette instruction était placée après le commentaire // de la ligne précédente, donc jamais exécutée : N E S O étaient calées sur leur ligne de base (et, au premier dessin, à gauche) au lieu d'être centrées sur leur azimut */
   const at=(d,r)=>{const a=d*Math.PI/180-Math.PI/2;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
   [['N',0,'n'],['E',90,'e'],['S',180,'s'],['O',270,'o']].forEach(([l,d,k])=>{const on=k===dialAimK;x.font='700 '+(on?74:66)+'px "JetBrains Mono", monospace';x.fillStyle=d===0||on?P.N:P.card;const p=at(d,392);
-    if(on){x.save();x.shadowColor=P.N;x.shadowBlur=28;x.fillText(l,p[0],p[1]);x.shadowBlur=12;x.fillText(l,p[0],p[1]);x.restore()}else x.fillText(l,p[0],p[1])});   // point actif (souris à son azimut, focus, épinglé) : la lettre s'éclaire (orange, +12 %, halo), sans anneau ni balise
+    if(on){x.save();x.shadowColor=P.N;x.shadowBlur=28;x.fillText(l,p[0],p[1]);x.shadowBlur=12;x.fillText(l,p[0],p[1]);x.restore()}else x.fillText(l,p[0],p[1])});x.textBaseline='alphabetic';   // (03/12/2026 : ligne de base rétablie pour l'azimut et l'étape dessinés ensuite, positionnés pour elle)   // point actif (souris à son azimut, focus, épinglé) : la lettre s'éclaire (orange, +12 %, halo), sans anneau ni balise
   // cadran épuré (17/11/2026, piste 1) : plus d'intercardinaux ni de degrés ; restent les graduations, N E S O, le nom et l'aiguille (la ligne de métier a été retirée aussi)
   // champs de données
   // identité : le nom en grand en haut du cadran, puis le titre (les technologies sont dans la scène « S'équiper »)
@@ -660,7 +661,7 @@ function makeNeedle(){   // aiguille du cadran = l'aiguille signature (dropNeedl
 }
 function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   if(!dialTex)return;
-  caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?.85:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?.88:.55)});   // jour : -12 à -15 % (revue du 23/11/2026, compas un peu trop lumineux)   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
+  caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?.68:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?.8:.55)});if(dialMesh)dialMesh.material.color.setHex(theme==='light'?0xECE2D2:0xFFFFFF);   /* 03/12/2026 (revue d'Adri : rupture entre la photo voilée et la boussole très nette) : de jour, reflets du boîtier .85 → .68, lumières .88 → .8, cadran ivoire réchauffé (multiplié par un sable clair) : l'objet prend la lumière douce et chaude du canyon au lieu d'éclater en blanc */   // jour : -12 à -15 % (revue du 23/11/2026, compas un peu trop lumineux)   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoBuilt&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
   if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
@@ -735,10 +736,14 @@ function shadeDraw(k){
      hors champ (décalée de OFF) et seule son ombre floue, ramenée par shadowOffsetX, se dépose sur la roche. */
   const OFF=W+4000,soft=(path,blur,al)=>{x.save();x.shadowColor=`rgba(${col},${al.toFixed(3)})`;x.shadowBlur=blur*dpr;x.shadowOffsetX=OFF*dpr;x.shadowOffsetY=0;x.fillStyle='#000';x.translate(-OFF,0);path();x.fill();x.restore()};
   const shape=()=>{x.beginPath();hp.forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath()};
-  soft(shape,r*.16,.34*a);   // pénombre : large, douce
-  soft(shape,r*.05,.30*a);   // ombre plus nette
-  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.025,r*.6,r*.075,0,0,TAU)},Math.max(2,r*.04),.6*a);   // occlusion au contact : le boîtier écrase la roche
-  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.02,fS[1]+r*.008,r*.36,r*.024,0,0,TAU)},Math.max(1,r*.012),.6*a);   // trait de contact, presque net
+  soft(shape,r*.16,.40*a);   // pénombre : large, douce (03/12/2026 : .34 → .40)
+  soft(shape,r*.05,.36*a);   // ombre plus nette (.30 → .36)
+  /* 03/12/2026 (revue d'Adri : la boussole paraissait « posée en suspension ») : l'ombre portée, poussée à droite par le soleil rasant, se cache presque toute
+     derrière le boîtier ; une flaque d'ombre ambiante sous le bord avant, indépendante du soleil, ancre l'objet sur la roche, et l'occlusion de contact est plus marquée */
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.1,r*.9,r*.12,0,0,TAU)},Math.max(4,r*.1),.42*a);   // occlusion ambiante : pénombre qui déborde sous le bord avant
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.62,fS[1]-r*.06,r*.62,r*.15,-.08,0,TAU)},Math.max(6,r*.14),.3*a);   // ombre portée allongée vers la droite (soleil rasant à gauche, comme sur la photo) : elle sort du boîtier
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.08,fS[1]+r*.025,r*.66,r*.08,0,0,TAU)},Math.max(2,r*.04),.8*a);   // occlusion au contact : le boîtier écrase la roche (.6 → .8, plus large)
+  soft(()=>{x.beginPath();x.ellipse(fS[0]+r*.02,fS[1]+r*.008,r*.4,r*.026,0,0,TAU)},Math.max(1,r*.012),.75*a);   // trait de contact, presque net
   x.restore();shadeOn=true;
 }
    // fond photographique du premier écran (opacité 1 → 0 pendant les premiers pixels de défilement)
@@ -2902,13 +2907,14 @@ addEventListener('keydown',e=>{
 $('#railNav').addEventListener('click',()=>{if(TOUR.on)tourEnd(false)},true);   // choisir une étape reprend la main sur le parcours guidé
 $('#railNav').addEventListener('click',()=>closeMenus(null));
 $('#openSet').addEventListener('click',()=>closeMenus(null));
+$$('#menuTools [data-dlg],#menuTools a').forEach(b=>b.addEventListener('click',()=>closeMenus(null)));   // 03/12/2026 : Accessibilité et Back-office (démo) rejoignent le menu « Outils » ; le menu se ferme comme pour « Réglages »
 /* Menu mobile (27/11/2026, < 900 px) : un seul bouton « Menu » déplie #topnav (Étapes, Projets, Outils). Échap, un clic dehors ou le focus qui sort le referment ;
    choisir une étape, Projets, le Carnet ou Réglages aussi. À partir de 900 px, le bouton est masqué et le panneau revient à la barre habituelle. */
 const mnavBtn=$('#mnavBtn'),topnavEl=$('#topnav');
 function mnavSet(o,back){if(!mnavBtn)return;root.classList.toggle('mnav-open',o);mnavBtn.setAttribute('aria-expanded',String(o));if(!o&&back)mnavBtn.focus()}
 if(mnavBtn&&topnavEl){
   mnavBtn.addEventListener('click',()=>mnavSet(mnavBtn.getAttribute('aria-expanded')!=='true'));
-  topnavEl.addEventListener('click',e=>{if(root.classList.contains('mnav-open')&&e.target.closest('#railNav button,.sec-nav a,.top-link,#openSet'))mnavSet(false)});
+  topnavEl.addEventListener('click',e=>{if(root.classList.contains('mnav-open')&&e.target.closest('#railNav button,.sec-nav a,.top-link,#openSet,#menuTools [data-dlg],#menuTools a,.top-ico'))mnavSet(false)});
   topnavEl.addEventListener('focusout',e=>{const n=e.relatedTarget;if(n&&!topnavEl.contains(n)&&n!==mnavBtn)mnavSet(false)});
   addEventListener('pointerdown',e=>{if(root.classList.contains('mnav-open')&&!e.target.closest('#topnav,#mnavBtn'))mnavSet(false)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('mnav-open')&&!document.querySelector('dialog[open]')){e.menuHandled=true;mnavSet(false,true)}});
@@ -3062,8 +3068,8 @@ let railLbl=null,railI=-1;
 function railMark(i){
   const rail=document.querySelector('.altrail');if(!rail)return;
   if(!railLbl){
-    const names=$$('#railNav button .m').map(b=>b.textContent.trim()),ticks=[...rail.querySelectorAll('.tk')];
-    railLbl=ticks.map((t,j)=>{const l=document.createElement('span');l.className='wl';l.style.top=t.style.top;
+    const names=$$('#railNav button .m').map(b=>b.textContent.trim()),ticks=[...rail.querySelectorAll('.tk')];ticks.forEach((t,j)=>{t.dataset.k=j});   // data-k : repère stable pour la mise en page de la carte (CSS)
+    railLbl=ticks.map((t,j)=>{const l=document.createElement('span');l.className='wl';l.dataset.i=j;l.style.top=t.style.top;
       l.innerHTML='<b>'+String(j+1).padStart(2,'0')+'</b> '+esc(names[j]||'')+'<em> · suivant</em>';rail.appendChild(l);return l});
     rail.addEventListener('mouseleave',()=>rail.classList.remove('hush'));
     addEventListener('keydown',e=>{if(e.key==='Escape')rail.classList.add('hush')});   // pas d'arrêt de propagation : Échap garde son rôle ailleurs
@@ -3073,7 +3079,9 @@ function railMark(i){
        même action que le menu « Étapes » (clic délégué : fin de la visite, vue statique, défilement). Survol ou focus d'un bouton : la liste des noms s'affiche (CSS). */
     {const nav=document.createElement('nav');nav.className='railjump';nav.id='railJump';nav.setAttribute('aria-label','Accès direct aux étapes');
      nav.innerHTML=ticks.map((t,j)=>'<button type="button" style="top:'+t.style.top+'" data-i="'+j+'" data-tip="'+esc(names[j]||'')+'" aria-label="Étape '+String(j+1).padStart(2,'0')+' sur '+String(ticks.length).padStart(2,'0')+' : '+esc(names[j]||'')+'"><i aria-hidden="true"></i></button>').join('');
-     rail.before(nav);nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=$$('#railNav button')[+b.dataset.i];if(m)m.click()})}
+     /* corde à nœuds de huit (03/12/2026) : en bas de la corde, « Défiler » mène à l'étape suivante (vrai bouton, même action que le menu « Étapes ») */
+     nav.insertAdjacentHTML('beforeend','<button type="button" class="rj-next" data-next="1" aria-label="Défiler vers l\'étape suivante"><span aria-hidden="true">Défiler</span><svg aria-hidden="true" focusable="false" viewBox="0 0 10 14" width="10" height="14"><path d="M5 0v12M1.5 8.5 5 12l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');
+     rail.before(nav);nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=$$('#railNav button')[b.dataset.next?railI+1:+b.dataset.i];if(m)m.click()})}
   }
   if(i===railI)return;railI=i;
   const n=railLbl.length,nm=$$('#railNav button .m')[i];
@@ -3081,8 +3089,10 @@ function railMark(i){
   $('#railName').textContent=nm?nm.textContent.trim():'';
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
   $$('#railJump button').forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */rail.querySelectorAll('.tk').forEach((t,j)=>t.classList.toggle('past',j<i));rail.classList.toggle('last',i>=n-1)}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
-  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
+  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
+   /* règle graduée (03/12/2026, inspiration SafeWorld) : un crochet encadre l'étape en cours, de son repère au suivant */
+   const brk=rail.querySelector('.brk')||(()=>{const e=document.createElement('i');e.className='brk';rail.appendChild(e);return e})(),t0=parseFloat(tks[i].style.top),t1=i<n-1?parseFloat(tks[i+1].style.top):100;brk.style.top=t0+'%';brk.style.height=Math.max(2,t1-t0)+'%'}}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
+  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);rail.classList.toggle('nm-hover',i<2);   /* 03/12/2026 (Adri) : étapes 01 et 02, le nom vertical doublait le titre de la scène : il n'apparaît qu'au survol (ou au focus clavier) */{const rj=$('#railJump');if(rj)rj.classList.toggle('map',i===2)}   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
 const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null,railAlv=null;
 const RAIL_J=parseFloat(($$('.altrail .tk')[2]||{style:{top:'41%'}}).style.top)||41;   // repère 03 « L'ascension » sur la barre globale : point de jonction de la ligne des cairns

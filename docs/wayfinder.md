@@ -126,3 +126,76 @@ La barre de progression de droite devient un altimètre. La logique ne change pa
 - **Visible dès le premier écran** sur grand écran (le curseur y indique le départ du parcours) ; toujours masquée au premier écran sur téléphone.
 
 Vérifié : captures jour et nuit (premier écran, L'atelier, carte, étape 4, bivouac) ; noms au survol et focus clavier alignés sur les repères ; axe sur `.altrail` et `#railJump`, 0 violation de jour comme de nuit ; tests unitaires. Non vérifié : lecteur d'écran (la barre reste masquée aux technologies d'assistance, les boutons gardent leurs noms « Étape 0n sur 05 : … »), téléphone réel.
+
+
+## Barre de progression : règle graduée (03/12/2026, inspiration safeworld.ai, remplace le rendu « altimètre » du même jour)
+
+Demande d'Adri : s'inspirer de la barre de progression de safeworld.ai (capture du 03/12/2026). Ce qui est repris : une règle fine aux graduations serrées, un trait long et un numéro au début de chaque section, un crochet « [ » qui encadre la section en cours, les autres sections en ton atténué, le numéro au-dessus du nom.
+
+- **Graduations** tous les 7 px ; elles s'allument en cuivre (`--wf-c`) à mesure qu'on avance (`.ln.done`, hauteur posée par `loop.js` comme avant).
+- **Début de chaque étape** : trait long et numéro 01 → 05 (compteur CSS). Le numéro de l'étape en cours est cuivré et gras. Masqués sur la carte (la ligne des cairns occupe cette bande) et sous 900 px.
+- **Crochet cuivré** autour de l'étape en cours, de son repère au suivant (`.brk`, posé par `railMark`).
+- **Curseur** : un court trait cuivré. **Nom de l'étape en cours** : à la verticale le long de la règle, sur un voile.
+- **Survol ou focus** : tous les noms, le numéro au-dessus du nom (comme SafeWorld), l'étape en cours en cuivre ; les boutons `.railjump` (44 px) restent sur les traits longs.
+- **Sens de lecture** : de haut en bas (01 en haut), comme le menu « Étapes » et SafeWorld, puisque les numéros forment une liste. Le retournement, le laiton, les altitudes et l'aiguille de l'altimètre sont désactivés.
+- **Adaptation** : chez SafeWorld, les noms sont affichés en permanence dans une colonne dédiée ; ici la barre longe le contenu (cartes de L'atelier, carte du bivouac), donc seuls les numéros restent visibles en permanence.
+
+Vérifié : captures jour et nuit (premier écran, L'atelier, carte, bivouac), liste au survol, boutons alignés sur les traits longs, axe sur `.altrail` et `#railJump` (0 violation), tests unitaires.
+
+Correctifs du même jour (retour d'Adri) : le survol ne réagissait que sur la règle elle-même (16 px) alors que les traits longs et les numéros dépassent à gauche ; la zone de survol de `.railjump` couvre maintenant tout l'instrument (`::before`, 44 px à gauche). Le nom de l'étape en cours (`.wcur`) reste affiché à la verticale en permanence, dès le premier écran et pendant le survol (avant : seulement après une première touche ou un premier défilement, masqué au survol). Vérifié au pointeur réel : règle, 12 px à gauche, zone des numéros, repères.
+
+
+## Barre de progression : la corde et ses nœuds de huit (03/12/2026, brief d'Adri ; remplace la règle graduée du même jour)
+
+Brief : une progression fondée sur le nœud de huit d'alpinisme, sans mousqueton ni échelle graduée ; la boussole reste le seul instrument de la scène. Choix d'Adri : noms d'étapes du site conservés (01 Le cap … 05 La prochaine cordée) ; en-tête et barre basse traités plus tard.
+
+**Comment le nœud de huit structure la progression** : la corde est le parcours. À chaque étape, la corde forme un nœud de huit : elle entre par le haut, sa boucle haute croise la boucle basse (dessus-dessous, un petit jour au croisement), puis elle ressort par le bas et continue vers l'étape suivante. Les nœuds ne sont pas des pastilles posées sur un trait : c'est le fil lui-même qui fait le nœud (la ligne de la corde est interrompue à l'intérieur de chaque nœud). Comme en cordée, chaque nœud est un point d'assurage : franchi, il passe en cuivre avec la corde ; celui de l'étape en cours est plus épais et légèrement lumineux ; les suivants restent discrets jusqu'à ce qu'on y arrive.
+
+- Corde : 1,25 px, cuivrée jusqu'au point atteint (`.ln.done`), ton atténué au-delà.
+- Nœuds : masque SVG (`.tk::after`), 1,25 px ; 1,75 px et halo pour l'étape en cours.
+- Numéros 01 → 05 à gauche des nœuds ; nom de l'étape en cours à la verticale, à gauche des numéros ; liste complète au survol.
+- « défiler ↓ » au bout de la corde : vrai bouton (« Défiler vers l'étape suivante », 44 px), même action que le menu « Étapes », masqué à la dernière étape ; il remplace l'invitation centrale sur grand écran (elle reste au téléphone, où la corde n'est pas interactive).
+- Lisibilité sans boîte : halo du voile de l'écran (`--hero-veil`) autour des traits, du ciel clair au rocher ocre.
+
+Vérifié : captures jour et nuit (premier écran, L'atelier, étape 4), clic sur « défiler » (mène à 02 L'atelier), axe sur `.altrail` et `#railJump` (0 violation), tests unitaires. Non vérifié : lecteur d'écran, téléphone réel.
+
+
+## Corde sur la carte : deux niveaux lisibles (03/12/2026, brief d'Adri)
+
+Sur « Un parcours, des projets » (étape 03), la barre porte une double navigation : les étapes (corde, nœuds 01 à 05) et les cairns de l'étape 03.
+
+- **Une seule étiquette active** : les deux étiquettes verticales empilées (« DÉPART » en haut, « 03 / 05 LES RÉALISATIONS » le long de la corde) sont retirées sur la carte. Le repère actif est le nœud 03, plus épais et cuivré, avec son numéro « 03 » en cuivre, à l'horizontale. La carte du cairn nomme déjà l'étape en cours.
+- **Niveau principal** : la corde garde ses cinq nœuds, numérotés à l'horizontale, avec un espacement constant ; sur la carte, elle se replie (01, 02, 03 en haut ; 04, 05 en bas) pour ouvrir la place du sous-niveau. Corde cuivrée jusqu'au nœud 03.
+- **Sous-niveau** : les cairns sur un fil secondaire plus fin, décalé de 22 px à gauche, rattaché au nœud 03 par un coude, entre 03 et 04. L'avancement dans les réalisations reste porté par ce fil (plein cuivré jusqu'au cairn atteint, pointillé au-delà).
+- **Cibles** : 44 × 44 px partout ; le sous-niveau occupe 31 % → 77 % de la corde, pour que les zones de clic des cairns ne chevauchent jamais celles des nœuds 03 et 04 (mesuré : 331 / 332 px et 608 / 609 px ; 46 à 47 px entre deux cairns). Noms accessibles : « Étape 03 sur 05 : Les réalisations », « Départ · Le camp de base, 2010–2021 »…
+- **Marges** : la carte du cairn passe à `right: 112px` (≈ 70 px entre sa bordure et le fil des réalisations).
+- **Défiler** : flèche descendante « ↓ » au bout de la corde (inchangée).
+
+Vérifié : captures jour et nuit, noms et cibles des boutons, axe (0 violation) sur la corde, les cairns et les boutons, tests unitaires. Non vérifié : téléphone (règles inchangées sous 900 px), lecteur d'écran réel.
+
+Plus de survol (03/12/2026, demande d'Adri) : la liste des noms ne s'affiche plus au passage de la souris sur la corde ni sur les nœuds ; elle reste affichée au clavier (focus visible sur un bouton d'étape), où elle sert de repère. « défiler » ne change plus au survol. Les nœuds restent cliquables et le nom vertical de l'étape en cours reste affiché. Vérifié au pointeur réel (corde, nœud) et au clavier.
+
+
+## Barre de progression en mode clair : contraste (03/12/2026, demande d'Adri)
+
+En mode clair, la corde et les nœuds à venir (encre à 46 %) se perdaient sur le ciel clair et le rocher ocre. Corrections, mode clair seulement : corde et nœuds à l'encre (`--fg`) à 85 %, halo crème (`--hero-veil`) renforcé autour des traits ; numéros à l'encre pleine (opacité .9) ; nom vertical sur un voile plus dense ; « défiler » à l'encre. La nuit ne change pas.
+
+Mesure (barre visible, chaque pixel de la corde comparé aux pixels voisins à 5 px, coupures volontaires dans les nœuds exclues), contraste médian en mode clair : premier écran 5,2:1, L'atelier 9,0:1, carte 9,1:1, étape 4 4,9:1, bivouac 4,2:1 (seuil WCAG 1.4.11 pour les éléments d'interface : 3:1). Nuit, pour comparaison : 3,8 à 7,6:1.
+
+Note de méthode : une première mesure (fond capturé barre masquée) donnait des valeurs fausses (lecture des couleurs `color(srgb …)` de `color-mix` et capture du fond peu fiable) ; elle a été remplacée par la mesure sur les pixels rendus.
+
+**Banc de nuages (même jour, préférence d'Adri, d'après son image de référence)** : en mode clair, sur grand écran, le bord droit de l'écran se fond dans une brume crème (`.railmist`, décorative : plusieurs masses de nuages en dégradés radiaux sur un fondu `--hero-veil`, pleines contre le bord, effacées vers la gauche, ≈ 96 à 140 px de large). La corde, ses nœuds et ses numéros se lisent dessus sans boîte, et la falaise du premier écran semble se perdre dans les nuages. La brume s'arrête avant le contenu ; elle est retirée sur la carte (elle pâlissait le fil des cairns, qui vit dans la scène, sous la barre ; le fond y est déjà clair). Le numéro de l'étape active reste cuivré en mode clair. Mesure (médiane, hors coupures des nœuds), mode clair : premier écran 9,1:1, L'atelier 9,6:1, carte 9,7:1, étape 4 5,0:1, bivouac 5,0:1.
+
+**Couleur accordée à la page (même jour, demande d'Adri)** : l'encre bleutée de la charte (`--fg`) détonnait sur la palette chaude du premier écran. Nouveau rôle `--rail-ink`, dans les deux palettes : jour, brun profond `#5B3F2B` (famille du sur-titre cuivré et du texte anthracite bronze) ; nuit, sable doux `#E2CCAD` (celui de la photo). La corde (88 % de jour, 62 % de nuit), les nœuds à venir, les numéros, le nom vertical et « défiler » le prennent ; le cuivre de la progression et du numéro actif ne change pas. Contraste médian de la corde, hors coupures des nœuds : jour 5,0 à 6,3:1, nuit 4,6 à 7,7:1 (seuil 3:1).
+
+**Nom vertical au survol aux étapes 01 et 02 (même jour, proposition d'Adri)** : « LE CAP » et « L'ATELIER » doublaient le titre de la scène, visible à l'écran. À ces deux étapes, le nom vertical est masqué au repos et apparaît au survol de la corde ou au focus clavier d'un repère (`.altrail.nm-hover`, posée par `railMark` pour les étapes 01 et 02). Étapes 04 et 05 : nom toujours affiché ; carte (03) : déjà masqué. Vérifié au pointeur et au clavier.
+
+Numéros toujours visibles (03/12/2026, précision d'Adri) : aux étapes 01 et 02, seul le nom vertical de l'étape passe au survol ; les numéros 01 → 05, la corde, les nœuds et « défiler » restent affichés.
+
+**Nom de chaque étape au survol de son numéro (même jour, demande d'Adri)** : au survol d'un repère (numéro et nœud) ou à son focus clavier, seul le nom de cette étape s'affiche, en infobulle sur la ligne du repère, à gauche du numéro, sans le répéter (`.wl[data-i]`, `data-i` posé par `railMark`, sélection CSS `:has(button[data-i]:is(:hover, :focus-visible))`). Remplace la liste complète qui s'affichait au clavier. Sur la carte, les infobulles suivent les nœuds repliés. Vérifié : survol des repères 01 et 04 (hors carte et sur la carte), pointeur ailleurs (rien), clavier sur 02, axe (0 violation).
+
+**Infobulles au modèle vertical (même jour, Adri : « pourquoi elles ne s'affichent pas de la même façon ? »)** : l'infobulle de survol d'un repère (`.wl`) reprend la forme du nom de l'étape en cours (`.wcur`) : texte vertical, même plaque `--hero-veil`, même encre `--rail-ink`, mono 12 px en capitales, à gauche des numéros ; elle descend depuis son nœud. Pendant le survol ou le focus d'un repère, le nom courant s'efface (règle prioritaire) : un seul nom vertical à la fois. Vérifié : étape 02 au repos, survol du repère 04, étape 04 au repos.
+
+**Un seul nom à la fois (même jour, Adri : « deux noms qui se chevauchent »)** : mesuré image par image en passant d'un repère à l'autre : l'infobulle quittée s'effaçait en fondu pendant que la suivante apparaissait, et le nom courant revenait entre deux repères (deux noms visibles un instant, à toutes les étapes). Correction : bascule instantanée des infobulles, nom courant masqué tant que le pointeur est sur la barre ou qu'un repère a le focus, « · suivant » retiré de l'infobulle. Mesure après correction : au plus un nom visible, à chaque image, sur 35 passages (5 étapes × 7 repères).
+
+**Brume plus naturelle (même jour, Adri : « pas assez naturelle »)** : le bord gauche de `.railmist` était une ligne verticale nette (dégradé linéaire + taches régulières), très visible à l'étape 04. Désormais : cœur dense contre le bord (lisibilité de la corde gardée), puis deux couches de volutes irrégulières (bruit fractal SVG `feTurbulence` en masque, sans image externe) qui s'effilochent vers la gauche et dérivent très lentement vers le haut (90 s et 140 s en sens inverse ; figées sous mouvement réduit). Largeur `clamp(200px, 17vw, 300px)` ; au bivouac, largeur d'origine (la carte « Posons le sac » va presque jusqu'au bord). Contraste de la corde mesuré (médiane, mode clair) : 5,0 à 6,3:1, identique ou meilleur qu'avant (4,96 à 6,32:1). Non mesuré : coût en images par seconde (masques animés sur un calque fixe).
