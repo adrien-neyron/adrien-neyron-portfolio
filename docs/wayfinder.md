@@ -174,3 +174,16 @@ Sur « Un parcours, des projets » (étape 03), la barre porte une double naviga
 Vérifié : captures jour et nuit, noms et cibles des boutons, axe (0 violation) sur la corde, les cairns et les boutons, tests unitaires. Non vérifié : téléphone (règles inchangées sous 900 px), lecteur d'écran réel.
 
 Plus de survol (03/12/2026, demande d'Adri) : la liste des noms ne s'affiche plus au passage de la souris sur la corde ni sur les nœuds ; elle reste affichée au clavier (focus visible sur un bouton d'étape), où elle sert de repère. « défiler » ne change plus au survol. Les nœuds restent cliquables et le nom vertical de l'étape en cours reste affiché. Vérifié au pointeur réel (corde, nœud) et au clavier.
+
+
+## Barre de progression en mode clair : contraste (03/12/2026, demande d'Adri)
+
+En mode clair, la corde et les nœuds à venir (encre à 46 %) se perdaient sur le ciel clair et le rocher ocre. Corrections, mode clair seulement : corde et nœuds à l'encre (`--fg`) à 85 %, halo crème (`--hero-veil`) renforcé autour des traits ; numéros à l'encre pleine (opacité .9) ; nom vertical sur un voile plus dense ; « défiler » à l'encre. La nuit ne change pas.
+
+Mesure (barre visible, chaque pixel de la corde comparé aux pixels voisins à 5 px, coupures volontaires dans les nœuds exclues), contraste médian en mode clair : premier écran 5,2:1, L'atelier 9,0:1, carte 9,1:1, étape 4 4,9:1, bivouac 4,2:1 (seuil WCAG 1.4.11 pour les éléments d'interface : 3:1). Nuit, pour comparaison : 3,8 à 7,6:1.
+
+Note de méthode : une première mesure (fond capturé barre masquée) donnait des valeurs fausses (lecture des couleurs `color(srgb …)` de `color-mix` et capture du fond peu fiable) ; elle a été remplacée par la mesure sur les pixels rendus.
+
+**Banc de nuages (même jour, préférence d'Adri, d'après son image de référence)** : en mode clair, sur grand écran, le bord droit de l'écran se fond dans une brume crème (`.railmist`, décorative : plusieurs masses de nuages en dégradés radiaux sur un fondu `--hero-veil`, pleines contre le bord, effacées vers la gauche, ≈ 96 à 140 px de large). La corde, ses nœuds et ses numéros se lisent dessus sans boîte, et la falaise du premier écran semble se perdre dans les nuages. La brume s'arrête avant le contenu ; elle est retirée sur la carte (elle pâlissait le fil des cairns, qui vit dans la scène, sous la barre ; le fond y est déjà clair). Le numéro de l'étape active reste cuivré en mode clair. Mesure (médiane, hors coupures des nœuds), mode clair : premier écran 9,1:1, L'atelier 9,6:1, carte 9,7:1, étape 4 5,0:1, bivouac 5,0:1.
+
+**Couleur accordée à la page (même jour, demande d'Adri)** : l'encre bleutée de la charte (`--fg`) détonnait sur la palette chaude du premier écran. Nouveau rôle `--rail-ink`, dans les deux palettes : jour, brun profond `#5B3F2B` (famille du sur-titre cuivré et du texte anthracite bronze) ; nuit, sable doux `#E2CCAD` (celui de la photo). La corde (88 % de jour, 62 % de nuit), les nœuds à venir, les numéros, le nom vertical et « défiler » le prennent ; le cuivre de la progression et du numéro actif ne change pas. Contraste médian de la corde, hors coupures des nœuds : jour 5,0 à 6,3:1, nuit 4,6 à 7,7:1 (seuil 3:1).
