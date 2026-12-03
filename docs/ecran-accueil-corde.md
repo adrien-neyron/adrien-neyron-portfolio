@@ -767,3 +767,19 @@ Vérifié : captures image par image du chargement (rotation au centre, glisseme
 - **Paragraphe** : « Spécialisé en Vue 3, TypeScript et conformité RGAA/WCAG, j’accompagne vos produits de la première ligne de code jusqu’en production — avec des bases saines et durables. » (`loop.html` + `data/loopTexts.ts`). Il ne reprend plus mot pour mot la ligne `.role` (« Interfaces accessibles · Applications métier · Automatisation », inchangée). **La valeur enregistrée dans /admin › Profil (`loopLede`) l’emporte** : la mettre à jour ou la vider pour voir le nouveau texte.
 - **Actions** : même niveau typographique (Inter 16 px / 14 px sous 900 px, 500, sans capitales), même cible (48 px de haut), même marge, icône à 10 px du texte, même soulignement + voile `--cta-tint` au survol / focus, contour `--focus` 3 px au clavier. Ordre du récit : « ▶ Explorer le parcours » (`#cta`, visite guidée) puis « Voir les réalisations → » (`#ctaAlt`, lien `/projects` ; flèche après le texte ; « Réalisations → » sur mobile). L’icône ▶ s’aligne sur la colonne de texte en grand écran. Vue statique : seul « Voir les réalisations » (pas de visite). CSS : bloc « Hero : deux actions au même niveau » à la fin de `loop.source.css`.
 - **Contraste mesuré sur les pixels de la photo** (fond capturé sans le texte, couleur et opacité réelles composées ; 1440 × 900 et 390 × 844) : paragraphe nuit ≥ 11,3:1 ; jour 6,1:1 au pire pixel à l’opacité .8 → **opacité portée à .9 en jour**, ≥ 8,0:1 (AAA) ; ligne `.role` ≥ 9,1:1 ; actions ≥ 10,7:1. Mesure faite avec l’ancien texte du paragraphe (même style, texte en base).
+
+
+## Hero : contraste de la colonne de gauche (03/12/2026)
+
+Demande d'Adri : le paragraphe d'accroche et le sur-titre en petites capitales reposent sur un dégradé sable proche de la couleur du texte ; garantir au moins 4,5:1.
+
+Mesure (pixel par pixel sur la photo réelle, texte masqué et halo retiré, 5 % des pixels les plus défavorables), avant → après :
+
+| Texte | Jour, 1440 × 900 | Jour, 1280 × 720 | Jour, 390 × 844 | Nuit (pire cas) |
+|---|---|---|---|---|
+| Sur-titre (« ADRIEN NEYRON · … ») | 5,0 → 6,9 | 4,9 → 6,7 | **4,3** → 5,9 | 7,9 (inchangé) |
+| Paragraphe d'accroche | 9,2 → 12,3 | 9,2 → 12,3 | 8,5 → 11,3 | 11,5 → 13,6 |
+
+Corrections : le sur-titre de jour passe par son rôle `--hero-eyebrow` (cuivre profond `#7C3A16`), qu'un `#9A4A1B` écrit en dur écrasait ; le paragraphe passe en opacité pleine de jour (.92 de nuit, était .84) ; le voile clair derrière la colonne (`#head1::before`) est un peu plus dense, dans un nouveau rôle crème chaud `--hero-veil` (`#FCF7EE`), car `--bg` (`#F4F8FA`) bleuissait la photo. La photo n'est pas modifiée.
+
+Vérifié : mesures ci-dessus, axe sur `#head1` (0 violation de jour et de nuit), captures, tests unitaires.
