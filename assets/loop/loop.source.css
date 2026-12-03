@@ -2430,3 +2430,28 @@ html.loop-live .railjump:is(:hover,:has(:focus-visible))+.altrail .wcur{opacity:
 html.loop-live .altrail .wl{transition:none!important}   /* prioritaire : aux étapes 01 et 02, la règle « nom au survol de la corde » l'emportait */
 @media (min-width:900px){.altrail.map .wl[data-i="0"]{top:2%!important}.altrail.map .wl[data-i="1"]{top:12%!important}.altrail.map .wl[data-i="2"]{top:22%!important}.altrail.map .wl[data-i="3"]{top:86%!important}.altrail.map .wl[data-i="4"]{top:96%!important}.altrail.map .wl{display:block}}
 
+
+/* ===== Menu « Outils » en haut à droite, sans collision avec le texte du hero (03/12/2026, demande d'Adri) =====
+   Le panneau, centré sous un bouton centré, recouvrait la fin de la ligne métier et du surtitre du premier écran. Grand écran : « Outils » et l'icône des
+   mentions légales passent en haut à droite (place habituelle des réglages), le panneau s'ouvre aligné sur ce bord, au-dessus de la boussole (décor) ;
+   la colonne de texte reste dégagée à toutes les largeurs ≥ 900 px. Un voile léger (--bg) atténue la page tant qu'il est ouvert (repère visuel ; clic
+   dehors, Échap et sortie du focus le ferment toujours, Échap rend le focus au bouton). Le lien d'évitement s'affiche au centre de la barre.
+   Téléphone (< 900 px) : inchangé (bouton « Menu »). */
+@media (min-width:900px){
+  html.loop-live body:not(.static) header.top{justify-content:flex-end;padding-right:16px}
+  html.loop-live body:not(.static) #menuTools{left:auto;right:16px;transform:none;animation:menuInR var(--t-ui) var(--ease)}
+  @keyframes menuInR{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  html.loop-live body:not(.static) .top-ico::after{left:auto;right:0;transform:translate(0,-4px)}
+  html.loop-live body:not(.static) .top-ico:is(:hover,:focus-visible)::after{transform:none}
+  html.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) 24%,transparent);animation:scrimIn var(--t-ui) var(--ease)}
+  @keyframes scrimIn{from{opacity:0}}
+  .skip{right:auto;left:50%;translate:-50% 0}
+}
+@media (prefers-reduced-motion:reduce){html.loop-live #menuTools,header.top::before{animation:none!important}}
+/* 900–1023 px : le hero y est centré, aucun côté n'est libre. Le panneau devient un tiroir latéral (bord droit, toute la hauteur sous la barre) et le voile
+   s'épaissit : la page passe clairement à l'arrière-plan pendant le réglage (même fermeture : clic dehors, Échap avec retour du focus, sortie du focus). */
+@media (min-width:900px) and (max-width:1023px){
+  html.loop-live body:not(.static) #menuTools{top:var(--hh);right:0;bottom:0;max-height:none;overflow-y:auto;border-radius:22px 0 0 22px;border-right:0;animation:menuInX var(--t-ui) var(--ease)}
+  @keyframes menuInX{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  html.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+}
