@@ -783,3 +783,15 @@ Mesure (pixel par pixel sur la photo réelle, texte masqué et halo retiré, 5 %
 Corrections : le sur-titre de jour passe par son rôle `--hero-eyebrow` (cuivre profond `#7C3A16`), qu'un `#9A4A1B` écrit en dur écrasait ; le paragraphe passe en opacité pleine de jour (.92 de nuit, était .84) ; le voile clair derrière la colonne (`#head1::before`) est un peu plus dense, dans un nouveau rôle crème chaud `--hero-veil` (`#FCF7EE`), car `--bg` (`#F4F8FA`) bleuissait la photo. La photo n'est pas modifiée.
 
 Vérifié : mesures ci-dessus, axe sur `#head1` (0 violation de jour et de nuit), captures, tests unitaires.
+
+
+## Hero : rythme titre → ligne métier → paragraphe (03/12/2026)
+
+Demande d'Adri : la ligne métier (« Interfaces accessibles · Applications métier · Automatisation ») avait presque le même poids visuel que le paragraphe ; la phrase d'intro, avec son tiret cadratin, était dense.
+
+- **Trois niveaux** : titre en serif italique (le caractère) ; ligne métier traitée en libellé (Inter 20 px demi-gras, couleur pleine, séparateurs « · » cuivre), collée au titre (12 px, 8 px au téléphone) ; paragraphe traité en texte courant (Inter 16 px normal, ton adouci, interligne 1,8, lignes de 42 caractères au plus), séparé du groupe titre par un blanc de 40 px (24 px au téléphone).
+- **Contraste du paragraphe adouci**, mesuré sur la photo (pire cas) : jour ≥ 7,8:1 (opacité .86), nuit ≥ 10,5:1 (.8).
+- **Texte allégé** : « Je conçois des produits web accessibles et faciles à faire évoluer. De la première ligne de code jusqu’en production. » Deux phrases courtes, sans tiret, qui ne répètent plus la ligne métier (texte par défaut dans `loop.html` et `data/loopTexts.ts`, et en base ; l'ancien texte de la base est sauvegardé).
+- **Correctif** : au téléphone, l'altimètre apparaissait au premier écran (règle de masquage moins spécifique que la règle d'affichage).
+
+Vérifié : styles calculés (tailles, graisses, écarts) sur 1440 × 900 et 390 × 844, captures jour et nuit, mesures de contraste, axe sur `#head1`, tests unitaires.

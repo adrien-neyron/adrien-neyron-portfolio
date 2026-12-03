@@ -2179,7 +2179,7 @@ html.loop-on.loop-live.at-hero .altrail{opacity:1}
 html.loop-on.loop-live.at-hero:not(.wf-nav) .railjump{opacity:1;visibility:visible}
 html.loop-on.loop-live.at-hero:not(.wf-nav) .altrail .rcap{pointer-events:auto}
 @media (max-width:899px){html.loop-on .altrail .alv,html.loop-on .altrail .grad{display:none}html.loop-on .altrail .rmk{left:-10px;width:22px}}
-@media (max-width:899px){html.loop-on.at-hero .altrail{opacity:0}}   /* téléphone : premier écran laissé au titre (la barre longe le contenu) */
+@media (max-width:899px){html.loop-on.loop-live.at-hero .altrail{opacity:0}}   /* 03/12/2026 : même spécificité que la règle d'affichage ci-dessus (avant : html.at-hero, plus faible, la barre restait visible au téléphone) */   /* téléphone : premier écran laissé au titre (la barre longe le contenu) */
 @media (prefers-reduced-motion:reduce){html.loop-on .altrail .alv{transition:none}}
 
 /* ===== Hero : contraste de la colonne de gauche (03/12/2026, demande d'Adri) =====
@@ -2189,4 +2189,16 @@ html.loop-on.loop-live.at-hero:not(.wf-nav) .altrail .rcap{pointer-events:auto}
 html.loop-on[data-theme="light"] #head1 .lede{opacity:1}
 html.loop-on:not([data-theme="light"]) #head1 .lede{opacity:.92}
 html.loop-on[data-theme="light"] #head1::before{background:radial-gradient(ellipse closest-side at 50% 50%,color-mix(in srgb,var(--hero-veil) 92%,transparent) 0%,color-mix(in srgb,var(--hero-veil) 78%,transparent) 55%,color-mix(in srgb,var(--hero-veil) 0%,transparent) 100%)}   /* crème chaud (--hero-veil), pas --bg (#F4F8FA, bleuté sur la photo) */
+
+/* ===== Hero : rythme titre → ligne métier → paragraphe (03/12/2026, demande d'Adri) =====
+   Trois niveaux nets : titre serif italique (caractère) ; ligne métier = libellé (Inter 20 px demi-gras, couleur pleine, séparateurs cuivre, collée au titre) ;
+   paragraphe = texte courant (Inter 16 px normal, ton adouci, interligne 1,8, lignes plus courtes), séparé du groupe titre par un vrai blanc.
+   Contraste du paragraphe adouci mesuré sur la photo : ≥ 7:1 de jour comme de nuit (voir docs/ecran-accueil-corde.md). */
+html.loop-on #head1 .role{margin-top:12px;font-weight:600;letter-spacing:.005em;color:var(--fg)}
+html.loop-on #head1 .role .rs{color:var(--hero-eyebrow);font-weight:400}
+html.loop-on #head1 .lede{margin-top:40px;line-height:1.8;max-width:min(42ch,100%);text-wrap:pretty}
+html.loop-on[data-theme="light"] #head1 .lede{opacity:.86}
+html.loop-on:not([data-theme="light"]) #head1 .lede{opacity:.8}
+@media (min-width:900px){html.loop-on.hero-split #head1 .lede,html.loop-on:not(.loop-live) #head1 .lede{margin-top:40px;max-width:min(42ch,100%)}}
+@media (max-width:899px){html.loop-on #head1 .role{margin-top:8px}html.loop-on #head1 .lede{margin-top:24px;line-height:1.75}}
 
