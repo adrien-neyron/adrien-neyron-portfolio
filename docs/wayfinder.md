@@ -172,3 +172,5 @@ Sur « Un parcours, des projets » (étape 03), la barre porte une double naviga
 - **Défiler** : flèche descendante « ↓ » au bout de la corde (inchangée).
 
 Vérifié : captures jour et nuit, noms et cibles des boutons, axe (0 violation) sur la corde, les cairns et les boutons, tests unitaires. Non vérifié : téléphone (règles inchangées sous 900 px), lecteur d'écran réel.
+
+Plus de survol (03/12/2026, demande d'Adri) : la liste des noms ne s'affiche plus au passage de la souris sur la corde ni sur les nœuds ; elle reste affichée au clavier (focus visible sur un bouton d'étape), où elle sert de repère. « défiler » ne change plus au survol. Les nœuds restent cliquables et le nom vertical de l'étape en cours reste affiché. Vérifié au pointeur réel (corde, nœud) et au clavier.

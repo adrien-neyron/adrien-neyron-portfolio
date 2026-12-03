@@ -2299,3 +2299,11 @@ html.loop-live .altrail .wcur,.railjump:is(:hover,:focus-within)+.altrail .wcur,
   .stop-card{right:112px}   /* marge nette entre la carte du cairn et le fil des réalisations (≈ 40 px) */
 }
 
+/* ===== Barre de progression : plus de survol (03/12/2026, demande d'Adri) =====
+   La liste des noms ne s'affiche plus au passage de la souris (ni sur la corde, ni sur les nœuds) ; elle reste au clavier (focus visible), où elle sert de repère.
+   Le nom vertical de l'étape en cours reste affiché ; les nœuds restent cliquables. */
+.altrail:hover .wl,.railjump:hover+.altrail .wl,.railjump:is(:hover,:focus-within)+.altrail .wl{opacity:0;visibility:hidden}
+.railjump:has(:focus-visible)+.altrail .wl{opacity:1;visibility:visible}
+.altrail:hover .alv,.railjump:hover+.altrail .alv{opacity:inherit}
+.railjump .rj-next:hover{color:var(--wf-fg)}.railjump .rj-next:hover svg{translate:none}
+
