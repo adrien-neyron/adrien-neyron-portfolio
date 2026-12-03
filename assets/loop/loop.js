@@ -445,10 +445,11 @@ function makeDial(){   // écran MIP : boussole numérique ; nuit : fond noir, t
     x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke();
   }
   x.strokeStyle=P.ring;x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,490,0,TAU);x.stroke();
-  x.lineWidth=1;x.beginPath();x.arc(cx,cy,436,0,TAU);x.stroke();   // anneau de minuterie intérieur, fin  x.textAlign='center';x.textBaseline='middle';
+  x.lineWidth=1;x.beginPath();x.arc(cx,cy,436,0,TAU);x.stroke();   // anneau de minuterie intérieur, fin
+  x.textAlign='center';x.textBaseline='middle';   /* 03/12/2026 : cette instruction était placée après le commentaire // de la ligne précédente, donc jamais exécutée : N E S O étaient calées sur leur ligne de base (et, au premier dessin, à gauche) au lieu d'être centrées sur leur azimut */
   const at=(d,r)=>{const a=d*Math.PI/180-Math.PI/2;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
   [['N',0,'n'],['E',90,'e'],['S',180,'s'],['O',270,'o']].forEach(([l,d,k])=>{const on=k===dialAimK;x.font='700 '+(on?74:66)+'px "JetBrains Mono", monospace';x.fillStyle=d===0||on?P.N:P.card;const p=at(d,392);
-    if(on){x.save();x.shadowColor=P.N;x.shadowBlur=28;x.fillText(l,p[0],p[1]);x.shadowBlur=12;x.fillText(l,p[0],p[1]);x.restore()}else x.fillText(l,p[0],p[1])});   // point actif (souris à son azimut, focus, épinglé) : la lettre s'éclaire (orange, +12 %, halo), sans anneau ni balise
+    if(on){x.save();x.shadowColor=P.N;x.shadowBlur=28;x.fillText(l,p[0],p[1]);x.shadowBlur=12;x.fillText(l,p[0],p[1]);x.restore()}else x.fillText(l,p[0],p[1])});x.textBaseline='alphabetic';   // (03/12/2026 : ligne de base rétablie pour l'azimut et l'étape dessinés ensuite, positionnés pour elle)   // point actif (souris à son azimut, focus, épinglé) : la lettre s'éclaire (orange, +12 %, halo), sans anneau ni balise
   // cadran épuré (17/11/2026, piste 1) : plus d'intercardinaux ni de degrés ; restent les graduations, N E S O, le nom et l'aiguille (la ligne de métier a été retirée aussi)
   // champs de données
   // identité : le nom en grand en haut du cadran, puis le titre (les technologies sont dans la scène « S'équiper »)
@@ -3091,7 +3092,7 @@ function railMark(i){
   {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
    /* règle graduée (03/12/2026, inspiration SafeWorld) : un crochet encadre l'étape en cours, de son repère au suivant */
    const brk=rail.querySelector('.brk')||(()=>{const e=document.createElement('i');e.className='brk';rail.appendChild(e);return e})(),t0=parseFloat(tks[i].style.top),t1=i<n-1?parseFloat(tks[i+1].style.top):100;brk.style.top=t0+'%';brk.style.height=Math.max(2,t1-t0)+'%'}}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
-  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);{const rj=$('#railJump');if(rj)rj.classList.toggle('map',i===2)}   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
+  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);rail.classList.toggle('nm-hover',i<2);   /* 03/12/2026 (Adri) : étapes 01 et 02, le nom vertical doublait le titre de la scène : il n'apparaît qu'au survol (ou au focus clavier) */{const rj=$('#railJump');if(rj)rj.classList.toggle('map',i===2)}   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
 const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null,railAlv=null;
 const RAIL_J=parseFloat(($$('.altrail .tk')[2]||{style:{top:'41%'}}).style.top)||41;   // repère 03 « L'ascension » sur la barre globale : point de jonction de la ligne des cairns

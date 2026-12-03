@@ -838,3 +838,8 @@ En navigation au clavier, le lien d'évitement apparaissait en pastille sombre e
 
 Vérifié : positions de l'en-tête et du titre avant et pendant le focus (inchangées), grand écran jour et nuit, téléphone, Entrée → titre, axe (0 violation).
 
+
+
+## Cadran : lettres N E S O centrées sur leurs azimuts (03/12/2026)
+
+Les lettres cardinales du cadran étaient décalées par rapport aux graduations (vers le haut, et à droite au premier dessin). Cause : dans `makeDial` (`loop.js`), l'instruction `x.textAlign='center';x.textBaseline='middle';` était placée après le commentaire `//` de la ligne précédente, donc jamais exécutée (le piège déjà noté dans `CLAUDE.md`). Correction : l'instruction est sur sa propre ligne, avant les lettres ; la ligne de base par défaut est rétablie juste après, pour l'azimut (« 000° N ») et l'étape (« 01 LE CAP »), positionnés pour elle. Vérifié sur capture : chaque lettre est centrée sur sa graduation cardinale, l'azimut et l'étape n'ont pas bougé.

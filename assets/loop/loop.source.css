@@ -2393,3 +2393,10 @@ html:has(.skip:focus) header.top{translate:none}
 @media (max-width:899px){.skip{left:8px;right:8px;border-radius:12px}}
 @media (prefers-reduced-motion:reduce){.skip{transition:none}}
 
+/* ===== Nom vertical de l'étape : au survol seulement aux étapes 01 et 02 (03/12/2026, proposition d'Adri) =====
+   « LE CAP » et « L'ATELIER » doublaient le titre de la scène, visible à l'écran : masqués au repos, ils apparaissent au survol de la corde
+   (zone des repères) ou au focus clavier d'un repère. Étapes 04 et 05 : inchangé (nom affiché) ; carte (03) : déjà masqué. */
+html.loop-live .altrail.nm-hover .wcur{opacity:0;visibility:hidden;transition:opacity var(--t-ui) var(--ease),visibility var(--t-ui)}
+html.loop-live .railjump:is(:hover,:has(:focus-visible))+.altrail.nm-hover .wcur,html.loop-live .altrail.nm-hover:hover .wcur{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){html.loop-live .altrail.nm-hover .wcur{transition:none}}
+
