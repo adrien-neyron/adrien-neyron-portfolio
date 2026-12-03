@@ -2906,13 +2906,14 @@ addEventListener('keydown',e=>{
 $('#railNav').addEventListener('click',()=>{if(TOUR.on)tourEnd(false)},true);   // choisir une étape reprend la main sur le parcours guidé
 $('#railNav').addEventListener('click',()=>closeMenus(null));
 $('#openSet').addEventListener('click',()=>closeMenus(null));
+$$('#menuTools [data-dlg],#menuTools a').forEach(b=>b.addEventListener('click',()=>closeMenus(null)));   // 03/12/2026 : Accessibilité et Back-office (démo) rejoignent le menu « Outils » ; le menu se ferme comme pour « Réglages »
 /* Menu mobile (27/11/2026, < 900 px) : un seul bouton « Menu » déplie #topnav (Étapes, Projets, Outils). Échap, un clic dehors ou le focus qui sort le referment ;
    choisir une étape, Projets, le Carnet ou Réglages aussi. À partir de 900 px, le bouton est masqué et le panneau revient à la barre habituelle. */
 const mnavBtn=$('#mnavBtn'),topnavEl=$('#topnav');
 function mnavSet(o,back){if(!mnavBtn)return;root.classList.toggle('mnav-open',o);mnavBtn.setAttribute('aria-expanded',String(o));if(!o&&back)mnavBtn.focus()}
 if(mnavBtn&&topnavEl){
   mnavBtn.addEventListener('click',()=>mnavSet(mnavBtn.getAttribute('aria-expanded')!=='true'));
-  topnavEl.addEventListener('click',e=>{if(root.classList.contains('mnav-open')&&e.target.closest('#railNav button,.sec-nav a,.top-link,#openSet'))mnavSet(false)});
+  topnavEl.addEventListener('click',e=>{if(root.classList.contains('mnav-open')&&e.target.closest('#railNav button,.sec-nav a,.top-link,#openSet,#menuTools [data-dlg],#menuTools a,.top-ico'))mnavSet(false)});
   topnavEl.addEventListener('focusout',e=>{const n=e.relatedTarget;if(n&&!topnavEl.contains(n)&&n!==mnavBtn)mnavSet(false)});
   addEventListener('pointerdown',e=>{if(root.classList.contains('mnav-open')&&!e.target.closest('#topnav,#mnavBtn'))mnavSet(false)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('mnav-open')&&!document.querySelector('dialog[open]')){e.menuHandled=true;mnavSet(false,true)}});

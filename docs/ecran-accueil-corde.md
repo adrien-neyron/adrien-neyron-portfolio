@@ -808,3 +808,33 @@ Revue d'Adri : légère rupture d'intégration entre la boussole très nette et 
 - **Non retenu** : un filtre CSS de brume sur le canvas 3D (coût à chaque image) ; à envisager seulement si la rupture se voit encore.
 
 Vérifié : captures jour et nuit (1440 × 900), mesures de l'ombre sur le calque, tests unitaires.
+
+
+## En-tête épuré : « Étapes » et « Projets » retirés sur grand écran (03/12/2026)
+
+Demande d'Adri : ces deux entrées faisaient doublon. Sur grand écran, boucle en marche, la corde de droite porte la navigation entre les étapes (repères cliquables, « défiler ») et « Voir les réalisations » mène aux projets : l'en-tête ne garde que la marque « Cordée » et « Outils ».
+
+Restent inchangés, pour l'accessibilité : la vue statique (mouvement réduit, mode terrain), où la corde est masquée et le menu « Étapes » reste la navigation ; la page sans JavaScript, où « Projets » est l'un des liens visibles dès le premier affichage ; le téléphone, où le bouton « Menu » regroupe tout (la corde n'y est pas cliquable). Le masquage s'appuie sur les classes posées avant le premier affichage par le script d'en-tête (`alt-run` / `alt-skip`) : pas de clignotement. Le menu « Étapes » reste dans le code : les repères de la corde déclenchent ses boutons. Le carnet reste accessible sur grand écran par la carte « Le Carnet » de l'étape 04 et la page /carnet.
+
+Vérifié : visibilité des entrées en grand écran, mouvement réduit, sans JavaScript et au téléphone ; capture de l'en-tête ; tests unitaires. Test e2e « ne clignotent pas » adapté (« Projets » retiré de la liste surveillée) ; tests e2e non relancés.
+
+
+## Menu « Outils » : réglages, accessibilité et back-office au même endroit (03/12/2026)
+
+Demande d'Adri (regard UX) : regrouper en haut l'accessibilité et les outils avec le back-office (démo). Le menu « Outils » de l'en-tête devient le point d'accès unique aux réglages et aux pages de service : « Instruments » (Pause, Mode nuit, Son, Réglages), puis un intertitre « Site » avec « Accessibilité » (ouvre la déclaration, `data-dlg="a11y"`) et « Back-office (démo) » (lien `/admin`, `data-site`). Le menu se referme quand on choisit l'une d'elles, comme pour « Réglages » ; nom du groupe : « Outils : réglages d'affichage, accessibilité et back-office ». Le pied de page ne garde que le contact (CV, Contact) et les mentions légales. Au téléphone, ces entrées apparaissent dans le panneau « Menu », sous Instruments.
+
+Cela revient sur la décision du 23/11/2026 (lien d'administration retiré du menu « Outils », gardé dans le pied de page). Les pages intérieures (`TrailNav.vue`, `AppFooter.vue`) ne changent pas.
+
+Vérifié : menu ouvert de jour et de nuit, ouverture de la déclaration d'accessibilité et fermeture du menu, lien `/admin`, pied de page, panneau du téléphone, axe sur le menu (0 violation), tests unitaires.
+
+**Mentions légales à côté de « Outils » (même jour, demande d'Adri)** : l'icône (balance) quitte le pied de page pour l'en-tête, juste après « Outils » (`.top-ico`, `data-dlg="legal"`) : bouton de 44 px, nom « Mentions légales » (texte masqué), infobulle au survol et au focus, contour de focus `--focus`. Au téléphone, elle apparaît en dernière ligne du panneau « Menu », avec son libellé. Le pied de page de l'accueil ne garde que CV et Contact. Vérifié : jour et nuit, ouverture des mentions légales, panneau du téléphone, axe sur l'en-tête (0 violation).
+
+**Pied de page : « Contact » puis « CV » (même jour, demande d'Adri)** : l'action principale vient en premier. « Contact » garde sa capsule ; « CV » devient un lien texte avec son icône, sans capsule (souligné au survol et au focus, cible de 44 px de haut conservée). Vérifié : grand écran jour et nuit, téléphone, axe sur le pied de page (0 violation).
+
+
+## « Aller au contenu » intégré à la barre d'en-tête (03/12/2026, demande d'Adri)
+
+En navigation au clavier, le lien d'évitement apparaissait en pastille sombre en haut à gauche et décalait l'en-tête (et le titre au téléphone) de 60 px. Désormais rien ne bouge : sur grand écran, le lien s'affiche dans la barre d'en-tête, à droite (place libre depuis le retrait de « Étapes » et « Projets »), dans le style de l'en-tête (capitales espacées en JetBrains Mono, liseré cuivre, capsule de 44 px, contour de focus `--focus`) ; au téléphone, il prend la forme de la barre et la recouvre le temps du focus. Entrée déplace toujours le focus sur le titre de la scène en cours. Remplace « Le lien d'évitement ne recouvre jamais le contenu » du 23/11/2026.
+
+Vérifié : positions de l'en-tête et du titre avant et pendant le focus (inchangées), grand écran jour et nuit, téléphone, Entrée → titre, axe (0 violation).
+

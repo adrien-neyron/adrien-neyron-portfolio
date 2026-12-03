@@ -2346,3 +2346,50 @@ html.loop-on .altrail .tk.on::before,html.loop-on[data-theme="light"] .altrail .
 html.loop-on .altrail .wcur{color:var(--rail-ink)}
 html.loop-on .railjump .rj-next,html.loop-on[data-theme="light"] .railjump .rj-next{color:var(--rail-ink)}
 
+/* ===== En-tête épuré (03/12/2026, demande d'Adri) : « Étapes » et « Projets » faisaient doublon =====
+   Grand écran, boucle en marche : la corde (repères cliquables, « défiler ») porte la navigation entre les étapes et « Voir les réalisations » mène
+   aux projets ; l'en-tête ne garde que la marque et « Outils ». Restent inchangés : la vue statique (mouvement réduit, mode terrain : la corde y est
+   masquée, le menu « Étapes » est la navigation), la page sans JavaScript (le lien « Projets » visible dès le premier affichage) et le téléphone
+   (bouton « Menu », la corde n'y est pas cliquable). Classes posées avant le premier affichage par le script d'en-tête : pas de clignotement.
+   Le menu « Étapes » reste dans le code (ses boutons servent aux repères de la corde). */
+@media (min-width:900px){html.loop-on:is(.alt-run,.alt-skip) body:not(.static) header.top :is(.hm-l,.top-link,.sep){display:none}}
+
+/* ===== Menu « Outils » : réglages, accessibilité et back-office au même endroit (03/12/2026, demande d'Adri) =====
+   Accessibilité (déclaration) et Back-office (démo) quittent le pied de page pour le menu « Outils » de l'en-tête, sous un intertitre « Site » ;
+   le pied de page garde le contact (CV, Contact) et les mentions légales. Au téléphone, le bouton « Menu » les montre avec le reste. */
+html.loop-on .menu .mh2{margin:8px 16px 4px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 14%,transparent);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+html.loop-on .menu a.tg{color:inherit}
+
+/* ===== Mentions légales à côté de « Outils » (03/12/2026, demande d'Adri) =====
+   L'icône (balance) quitte le pied de page pour l'en-tête, juste après « Outils » : bouton de 44 px, nom « Mentions légales » (texte masqué),
+   infobulle au survol et au focus. Le pied de page ne garde que CV et Contact. Au téléphone, elle apparaît dans le panneau « Menu ». */
+html.loop-on .top-ico{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:4px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--acc-text);cursor:pointer}
+html.loop-on .top-ico svg{width:20px;height:20px}
+html.loop-on .top-ico:hover,html.loop-on .top-ico:focus-visible{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+html.loop-on .top-ico:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+html.loop-on .top-ico::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translate(-50%,-4px);padding:4px 8px;border-radius:4px;background:color-mix(in srgb,var(--wf-bg) 94%,transparent);color:var(--wf-fg);font:500 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.06em;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--t-ui) var(--ease),transform var(--t-ui) var(--ease),visibility var(--t-ui)}
+html.loop-on .top-ico:hover::after,html.loop-on .top-ico:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media (max-width:899px){html.loop-on.mnav-open #topnav .top-ico{width:calc(100% - 16px);height:auto;min-height:56px;margin:0 8px;padding:8px 16px;border-radius:8px;justify-content:flex-start;gap:16px;box-sizing:border-box}html.loop-on.mnav-open #topnav .top-ico .sr-only{position:static;width:auto;height:auto;clip:auto;clip-path:none;white-space:normal;font:500 var(--fs-16) 'JetBrains Mono',ui-monospace,monospace;color:var(--fg)}html.loop-on.mnav-open #topnav .top-ico::after{display:none}}   /* panneau « Menu » : icône et libellé visible */
+@media (prefers-reduced-motion:reduce){html.loop-on .top-ico::after{transition:none}}
+
+/* ===== Pied de page : « Contact » d'abord, « CV » en lien discret (03/12/2026, demande d'Adri) =====
+   L'action principale (Contact, capsule) vient en premier ; le CV n'a plus de capsule : lien texte avec son icône, souligné au survol et au focus
+   (cible de 44 px conservée). */
+html.loop-on footer.perma a.ico.lbl[data-cv],html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]{border-color:transparent;background:transparent;box-shadow:none;padding:0 8px}
+html.loop-on footer.perma a.ico.lbl[data-cv]:hover,html.loop-on footer.perma a.ico.lbl[data-cv]:focus-visible,html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:hover,html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:focus-visible{background:transparent;border-color:transparent;color:var(--fg);transform:none;box-shadow:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:hover svg,html.loop-on[data-theme="light"] footer.perma a.ico.lbl[data-cv]:focus-visible svg{color:var(--acc-text)}
+
+/* ===== « Aller au contenu » intégré à la barre d'en-tête (03/12/2026, demande d'Adri) =====
+   Avant : pastille sombre en haut à gauche et en-tête (et titre au téléphone) décalés de 60 px pendant le focus. Maintenant rien ne bouge :
+   grand écran, le lien apparaît dans la barre, à droite (place libre depuis le retrait de « Étapes » et « Projets »), dans le style de l'en-tête
+   (capitales espacées, liseré cuivre, capsule de 44 px) ; téléphone, il prend la forme de la barre et la recouvre le temps du focus. */
+html.loop-on:has(.skip:focus) header.top{translate:none}
+@media (max-width:899px){html.loop-on:has(.skip:focus) #head1{translate:none}}
+html.loop-on .skip{left:auto;right:16px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;height:44px;box-sizing:border-box;padding:0 16px;border:1px solid var(--acc-text);border-radius:999px;
+  background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--fg);
+  font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+html.loop-on .skip:focus{top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.loop-on .skip:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (max-width:899px){html.loop-on .skip{left:8px;right:8px;border-radius:12px}}
+@media (prefers-reduced-motion:reduce){html.loop-on .skip{transition:none}}
+
