@@ -2273,3 +2273,29 @@ html.loop-on .railjump::before{bottom:-80px}
 @media (max-width:899px){html.loop-on .altrail{--rail-h:42vh}}   /* hauteur de la corde (masque des nœuds calé sur elle) */   /* l'invitation centrale laisse la place au « Défiler » de la corde */
 @media (prefers-reduced-motion:reduce){html.loop-on .altrail .tk::after,html.loop-on .railjump .rj-next svg{transition:none}}
 
+/* ===== Corde sur la carte (étape 03) : deux niveaux lisibles (03/12/2026, brief d'Adri) =====
+   Grand écran. Niveau principal : la corde garde ses cinq nœuds de huit, numéros horizontaux ; sur la carte elle se replie (01, 02, 03 en haut, 04, 05 en bas, 10 % de corde entre deux nœuds)
+   pour ouvrir la place du sous-niveau. Sous-niveau : les cairns, sur un fil secondaire plus fin, décalé de 22 px à gauche et rattaché au nœud 03 par un coude,
+   entre 03 et 04 (31 % → 77 % de la corde : zones de clic distinctes de celles des nœuds, 46 px entre deux cairns). Un seul repère actif : le nœud 03 (cuivre, plus épais) et son numéro ; plus d'étiquettes verticales (« DÉPART »,
+   « 03 / 05 LES RÉALISATIONS ») : la carte du cairn nomme déjà l'étape en cours. Marge nette entre la carte « Le camp de base » et la barre. */
+@media (min-width:900px){
+  html.loop-on .altrail.map .tk[data-k="0"]{top:2%!important}html.loop-on .altrail.map .tk[data-k="1"]{top:12%!important}html.loop-on .altrail.map .tk[data-k="2"]{top:22%!important}
+  html.loop-on .altrail.map .tk[data-k="3"]{top:86%!important}html.loop-on .altrail.map .tk[data-k="4"]{top:96%!important}
+  html.loop-on .railjump.map button[data-i="0"]{top:2%!important}html.loop-on .railjump.map button[data-i="1"]{top:12%!important}html.loop-on .railjump.map button[data-i="2"]{top:22%!important}
+  html.loop-on .railjump.map button[data-i="3"]{top:86%!important}html.loop-on .railjump.map button[data-i="4"]{top:96%!important}
+  html.loop-on .altrail.map .tk{transition:top var(--t-scene) var(--ease)}html.loop-on .altrail .tk{transition:top var(--t-scene) var(--ease)}
+  html.loop-on .altrail.map .tk::before{opacity:.55}html.loop-on .altrail.map .tk.past::before{opacity:.75}html.loop-on .altrail.map .tk.on::before{opacity:1}   /* numéros de nouveau visibles : le sous-niveau ne passe plus dessous */
+  html.loop-on .altrail.map .ln{-webkit-mask-image:linear-gradient(#000 0,#000 calc(2% - 12px),transparent calc(2% - 11px),transparent calc(2% + 11px),#000 calc(2% + 12px),#000 calc(12% - 12px),transparent calc(12% - 11px),transparent calc(12% + 11px),#000 calc(12% + 12px),#000 calc(22% - 12px),transparent calc(22% - 11px),transparent calc(22% + 11px),#000 calc(22% + 12px),#000 calc(86% - 12px),transparent calc(86% - 11px),transparent calc(86% + 11px),#000 calc(86% + 12px),#000 calc(96% - 12px),transparent calc(96% - 11px),transparent calc(96% + 11px),#000 calc(96% + 12px),#000 100%);mask-image:linear-gradient(#000 0,#000 calc(2% - 12px),transparent calc(2% - 11px),transparent calc(2% + 11px),#000 calc(2% + 12px),#000 calc(12% - 12px),transparent calc(12% - 11px),transparent calc(12% + 11px),#000 calc(12% + 12px),#000 calc(22% - 12px),transparent calc(22% - 11px),transparent calc(22% + 11px),#000 calc(22% + 12px),#000 calc(86% - 12px),transparent calc(86% - 11px),transparent calc(86% + 11px),#000 calc(86% + 12px),#000 calc(96% - 12px),transparent calc(96% - 11px),transparent calc(96% + 11px),#000 calc(96% + 12px),#000 100%)}
+  html.loop-on .altrail.map .ln.done{height:22%!important}   /* corde parcourue jusqu'au nœud 03 ; l'avancement dans les réalisations est porté par le fil secondaire */
+  html.loop-on .altrail.map .wcur{display:none}
+  html.loop-on .pl-stages{--trk-gap:22px!important;--trk-j:0%!important;right:calc(18px + 22px - 8px);top:calc(22vh + 56vh * .31);height:calc(56vh * .46)}   /* cibles de 44 px : aucun chevauchement avec les nœuds 03 et 04, 46 px entre deux cairns */
+  html.loop-on .pl-stages .trk-h{display:none}
+  html.loop-on .pl-stages .trk-ln{border-left-width:1px}
+  html.loop-on .pl-stages .trk-done{width:1.25px;margin-left:-.625px;box-shadow:none}
+  html.loop-on .pl-stages .trk-el{height:1.25px;margin-top:-.6px;box-shadow:none}
+  html.loop-on .pl-stages .trk-el::before{width:5px;height:5px;left:-2.5px;top:-2px}
+  html.loop-on .pl-stages .dot{width:9px;height:9px}
+  html.loop-on .pl-stages button[aria-current="true"] .dot{transform:scale(1.25)}
+  html.loop-on .stop-card{right:112px}   /* marge nette entre la carte du cairn et le fil des réalisations (≈ 40 px) */
+}
+

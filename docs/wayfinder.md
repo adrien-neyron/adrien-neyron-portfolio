@@ -158,3 +158,17 @@ Brief : une progression fondée sur le nœud de huit d'alpinisme, sans mousqueto
 - Lisibilité sans boîte : halo du voile de l'écran (`--hero-veil`) autour des traits, du ciel clair au rocher ocre.
 
 Vérifié : captures jour et nuit (premier écran, L'atelier, étape 4), clic sur « défiler » (mène à 02 L'atelier), axe sur `.altrail` et `#railJump` (0 violation), tests unitaires. Non vérifié : lecteur d'écran, téléphone réel.
+
+
+## Corde sur la carte : deux niveaux lisibles (03/12/2026, brief d'Adri)
+
+Sur « Un parcours, des projets » (étape 03), la barre porte une double navigation : les étapes (corde, nœuds 01 à 05) et les cairns de l'étape 03.
+
+- **Une seule étiquette active** : les deux étiquettes verticales empilées (« DÉPART » en haut, « 03 / 05 LES RÉALISATIONS » le long de la corde) sont retirées sur la carte. Le repère actif est le nœud 03, plus épais et cuivré, avec son numéro « 03 » en cuivre, à l'horizontale. La carte du cairn nomme déjà l'étape en cours.
+- **Niveau principal** : la corde garde ses cinq nœuds, numérotés à l'horizontale, avec un espacement constant ; sur la carte, elle se replie (01, 02, 03 en haut ; 04, 05 en bas) pour ouvrir la place du sous-niveau. Corde cuivrée jusqu'au nœud 03.
+- **Sous-niveau** : les cairns sur un fil secondaire plus fin, décalé de 22 px à gauche, rattaché au nœud 03 par un coude, entre 03 et 04. L'avancement dans les réalisations reste porté par ce fil (plein cuivré jusqu'au cairn atteint, pointillé au-delà).
+- **Cibles** : 44 × 44 px partout ; le sous-niveau occupe 31 % → 77 % de la corde, pour que les zones de clic des cairns ne chevauchent jamais celles des nœuds 03 et 04 (mesuré : 331 / 332 px et 608 / 609 px ; 46 à 47 px entre deux cairns). Noms accessibles : « Étape 03 sur 05 : Les réalisations », « Départ · Le camp de base, 2010–2021 »…
+- **Marges** : la carte du cairn passe à `right: 112px` (≈ 70 px entre sa bordure et le fil des réalisations).
+- **Défiler** : flèche descendante « ↓ » au bout de la corde (inchangée).
+
+Vérifié : captures jour et nuit, noms et cibles des boutons, axe (0 violation) sur la corde, les cairns et les boutons, tests unitaires. Non vérifié : téléphone (règles inchangées sous 900 px), lecteur d'écran réel.

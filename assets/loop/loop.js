@@ -3066,7 +3066,7 @@ let railLbl=null,railI=-1;
 function railMark(i){
   const rail=document.querySelector('.altrail');if(!rail)return;
   if(!railLbl){
-    const names=$$('#railNav button .m').map(b=>b.textContent.trim()),ticks=[...rail.querySelectorAll('.tk')];
+    const names=$$('#railNav button .m').map(b=>b.textContent.trim()),ticks=[...rail.querySelectorAll('.tk')];ticks.forEach((t,j)=>{t.dataset.k=j});   // data-k : repère stable pour la mise en page de la carte (CSS)
     railLbl=ticks.map((t,j)=>{const l=document.createElement('span');l.className='wl';l.style.top=t.style.top;
       l.innerHTML='<b>'+String(j+1).padStart(2,'0')+'</b> '+esc(names[j]||'')+'<em> · suivant</em>';rail.appendChild(l);return l});
     rail.addEventListener('mouseleave',()=>rail.classList.remove('hush'));
@@ -3090,7 +3090,7 @@ function railMark(i){
   {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
    /* règle graduée (03/12/2026, inspiration SafeWorld) : un crochet encadre l'étape en cours, de son repère au suivant */
    const brk=rail.querySelector('.brk')||(()=>{const e=document.createElement('i');e.className='brk';rail.appendChild(e);return e})(),t0=parseFloat(tks[i].style.top),t1=i<n-1?parseFloat(tks[i+1].style.top):100;brk.style.top=t0+'%';brk.style.height=Math.max(2,t1-t0)+'%'}}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
-  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
+  rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);{const rj=$('#railJump');if(rj)rj.classList.toggle('map',i===2)}   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
 }
 const railDot=$('#railDot'),railDone=$('#railDone');let mapRail=null,trkSet=null,railAlv=null;
 const RAIL_J=parseFloat(($$('.altrail .tk')[2]||{style:{top:'41%'}}).style.top)||41;   // repère 03 « L'ascension » sur la barre globale : point de jonction de la ligne des cairns
