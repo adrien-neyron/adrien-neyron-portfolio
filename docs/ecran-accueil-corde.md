@@ -850,3 +850,93 @@ Les lettres cardinales du cadran étaient décalées par rapport aux graduations
 Le panneau « Outils », centré sous un bouton centré, recouvrait la fin de la ligne métier (« Interfaces accessibles · Applications métier · Au… ») et du surtitre. Grand écran (≥ 900 px) : « Outils » et l'icône des mentions légales passent en haut à droite de la barre (place habituelle des réglages) et le panneau s'ouvre aligné sur ce bord, au-dessus de la boussole (décor). Un voile léger (`--bg` 24 %, pseudo-élément `header.top::before`, sans élément ajouté) atténue la page tant qu'il est ouvert. Entre 900 et 1023 px, le hero est centré et aucun côté n'est libre : le panneau devient un tiroir latéral (bord droit, toute la hauteur sous la barre, entrée par la droite) sur un voile plus dense (62 %, flou 2 px). Fermeture inchangée : clic dehors, Échap (le focus revient au bouton « Outils »), sortie du focus au clavier. Le lien d'évitement s'affiche au centre de la barre (il ne couvre plus « Outils »). Téléphone : inchangé (bouton « Menu »).
 
 Vérifié : aucun texte du hero sous le panneau de 1024 à 1920 px (mesure ligne par ligne) ; Échap rend le focus au bouton ; Tab parcourt les six entrées du menu puis le ferme en sortant ; lien d'évitement sans chevauchement ; axe 0 violation sur la barre et le menu ; captures jour (1440, 1024, 960) et nuit (1200). Non vérifié : lecteur d'écran.
+
+
+## « Me contacter » accordé au hero (03/12/2026)
+
+Le bouton « Contact » du pied de page de l'accueil devient « Me contacter » (première personne, comme la voix du hero : « Je conçois… » ; infobulle et nom accessible identiques). Typographie des actions du hero (Inter 14 px demi-gras, plus la mono 12 px) ; de jour, capsule crème chaude `--hero-veil` cernée de cuivre (`--acc-text` 70 %) au lieu du gris bleuté de `--card`, qui détonnait sur la roche ; de nuit, verre sombre inchangé ; survol de jour inchangé (remplissage cuivre). Le lien « CV » voisin prend la même police. Jamais sur deux lignes : sur téléphone la capsule prend sa largeur (`auto 1fr 44px 44px`), et sous 360 px l'enveloppe est masquée (texte 12 px). Vérifié à 320, 390 et 1440 px, jour et nuit : 44 px de haut, aucun débordement ni chevauchement, axe 0 violation sur le pied de page.
+
+
+## Bouton « Outils » en verre liquide (03/12/2026)
+
+Brief d'Adri « Liquid Glass » : une lentille de verre minéral posée sur la barre. Grand écran (≥ 900 px) : capsule `9999px`, `padding: 0 18px 0 14px`, `gap: 10px` ; fond translucide `--glass-bg` (jour `rgba(251,248,243,.58)`, nuit `rgba(18,24,34,.52)`) avec `backdrop-filter: blur(16px) saturate(160%)` ; liseré `--glass-edge`, reflet intérieur `inset 0 1px 1px --glass-hi`, ombre portée `0 4px 16px --glass-shadow`. Libellé « Outils » en Inter 13 px 500, `letter-spacing: .02em`, encre `--fg`. Icône : trois tirets de 4 × 1,5 px espacés de 2,5 px (`.dash`, `aria-hidden`) qui, à l'ouverture (`aria-expanded="true"`), s'étirent et fusionnent en un trait de 17 px (même largeur : aucun décalage), 280 ms `cubic-bezier(.22, 1, .36, 1)`, instantané sous mouvement réduit. Transparence réduite (`prefers-reduced-transparency`) et mode terrain : fond opaque `--glass-solid` (jour `#F7F3EC`).
+
+Écarts assumés avec le brief : hauteur 44 px au lieu de 40 (règle du projet : cibles ≥ 44 px) ; focus 3 px `--focus` comme les autres boutons de l'accueil (au clavier, le viseur WAYFINDER le remplace) ; couleurs posées en rôles `--glass-*` ; `aria-controls` garde l'identifiant existant `#menuTools`. Téléphone : inchangé (« Outils » est dans le panneau « Menu »).
+
+Vérifié : contraste du libellé mesuré sur les pixels de la capsule ≥ 14,7:1 de jour, ≥ 15,7:1 de nuit, sur quatre scènes ; 98 × 44 px fermé comme ouvert ; tirets 4/4/4 → 17/0/0 ; axe 0 violation sur la barre, jour et nuit. Non vérifié : `prefers-reduced-transparency` (non émulable dans le navigateur de test), coût du flou d'arrière-plan.
+
+
+## Hero fidèle à la maquette (03/12/2026 soir)
+
+Brief d'Adri : reprendre le premier écran pour tendre vers une maquette (image générée), en gardant la cohérence du site. Comparaison faite sur le rendu réel (1344 × 756, jour) : la montre, le titre, le rail en corde, la photo et le texte étaient déjà alignés ; quatre écarts ont été repris, tous dans le dernier bloc de `loop.source.css`.
+
+| Écart | Avant | Après |
+|---|---|---|
+| En-tête | transparent, ≈ 52 px | barre pleine au premier écran : voile `--hero-veil` 88 %, filet bas, 76 px ; fondu au défilement. La hauteur de 76 px vaut pour toutes les scènes (sans elle, logo et « Outils » sautaient en quittant le premier écran) |
+| Action principale | « ▶ Explorer le parcours » en texte, au même niveau que « Voir les réalisations → » | pastille cuivre pleine (`--cta-bg-1/-2`, texte `--cta-fg`), 44 px ; le lien reste secondaire |
+| Pied de page | « Me contacter » en pastille, « CV » en texte, sans fond commun | dock : capsule crème collée au bord bas, coins hauts arrondis, au premier écran seulement |
+| Texte | centré dans la hauteur de la fenêtre | descendu de 24 px (centré sous la barre plus haute) |
+
+Décisions : pas de `backdrop-filter` sur la barre ni sur le dock (au-dessus du canvas WebGL, coût à chaque image, cf. `docs/performance.md`) ; ni rôle nouveau pour la barre et le dock (on réutilise `--hero-veil`, `--rail-ink`), seuls les cinq rôles du bouton sont nouveaux (`--cta-bg-1`, `--cta-bg-2`, `--cta-fg`, `--cta-hi`, `--cta-sh`, jour et nuit) ; le bouton principal est un cuivre plus profond que celui de la maquette (`#BE5128` → `#A8401B` contre ≈ `#CF6944`) car le blanc sur `#CF6944` ne fait que 3,65:1 (AA exige 4,5:1).
+
+Non repris : compas ≈ 45 px plus bas (réglage lié à `sceneryCalc` et à l'ombre `shadeDraw` : à refaire avec ses mesures), trois pastilles ○ ● ▶ dans « Outils » (le brief « verre liquide » garde trois tirets), icône des mentions légales absente de la maquette (gardée), rail un peu plus court dans la maquette.
+
+Vérifié : captures 1344 × 756 jour et nuit, 375 × 812 jour ; menu « Outils » ouvert (panneau bien sous le bouton) ; défilement vers « L'atelier » (barre et dock s'effacent, aucun saut) ; contrastes du bouton calculés (jour 4,78 / 6,15, nuit 9,32 / 6,79, bord 5,76 jour / 7,18 nuit). Non vérifié : `npm test` et axe / Playwright (les modules natifs de `node_modules` sont ceux du Mac, pas ceux de la VM : à lancer sur ton poste), Lighthouse, lecteur d'écran, focus clavier à l'œil sur le nouveau bouton (règle `:focus-visible` 3 px `--focus` posée).
+
+## Outils ○ ● ▲ et invite à défiler (03/12/2026 soir)
+Deuxième maquette d'Adri. « Outils » : trois pictogrammes (cercle creux, cercle plein, triangle cuivre qui se retourne à l'ouverture) à la place des trois traits. Corde : « Défiler » (texte vertical) remplacé par piste pointillée + poignée cuivre animée + flèche (≥ 900 px ; poignée fixe sous `prefers-reduced-motion`). Nom accessible du bouton inchangé. Vérifié : captures jour / nuit. Non vérifié : axe, tests unitaires, Lighthouse, mobile.
+
+## « Outils » en réglette horizontale (03/12/2026 soir)
+Voir CLAUDE.md (même date). Remplace le panneau vertical et le tiroir 900–1023 px. Vérifié : clic et survol en jour. À vérifier : nuit, 900–1099 px, parcours clavier, axe.
+
+## Rangée légale du pied de page (03/12/2026 soir)
+Voir CLAUDE.md (même date). Liens : mentions légales, déclaration d'accessibilité, plan du site (nouvelle page). À vérifier : nuit grand écran, 900–1099 px, axe.
+
+## Carte du cadran en micro-étiquette (04/12/2026)
+Revue d'Adri : la carte s'ouvrait à droite de la boussole, chevauchait le rail `03`–`04` et portait trop de texte. Désormais : « EST · 090° » + mot-clé (« Écoute active »), posée sous le cadran, centrée, à 132 px au moins du bord droit. Le chapô et le paragraphe restent lus par les lecteurs d'écran (`aria-describedby`, masqués visuellement). Code : `HOT` / `placeHot` dans `loop.js`, `.tip` dans `loop.source.css` (puis `node scripts/scope-loop-css.cjs`).
+
+## Mentions légales en « ligne de cote » (04/12/2026)
+Plus de pilule : typographie brute alignée sur la marge du titre (voir CLAUDE.md). Vérifié : capture jour 1344 × 756, alignement à 48 px (frame 800) avec « Garder le cap ». Non vérifié : nuit, autres largeurs, contraste mesuré sur la photo, axe.
+
+## L'atelier : lisibilité de la colonne d'offres (04/12/2026)
+Voile doux derrière la colonne, cartes plus opaques, textes secondaires plus foncés (voir CLAUDE.md). Vérifié : capture jour 1344 × 756 à l'état de repos, contrastes calculés sur les couleurs calculées. Non vérifié : nuit, autres tailles d'écran, mesure pixel par pixel sur la carte, axe, Lighthouse.
+
+## L'atelier allégé (04/12/2026)
+Voir CLAUDE.md. Vérifié : capture jour (offre principale, flèche seule sur les cartes compactes). Non vérifié : nuit, mobile, tests unitaires (à lancer : `npm test`), axe, Lighthouse.
+Bouton « Décrire votre projet » en pilule cuivrée, casse naturelle (04/12/2026) : voir CLAUDE.md. Vérifié en capture jour ; nuit, mobile et axe non vérifiés.
+L'atelier : cadran et rail passent à 02 au même seuil (p .07), boussole décalée à gauche (xr −1,12) — 04/12/2026, voir CLAUDE.md. Vérifié en capture jour ; nuit, mobile, tests non vérifiés.
+Brume du rail réduite à 72 px dès L'atelier (cartes à nouveau nettes) — 04/12/2026, voir CLAUDE.md. Vérifié en capture jour 1344 × 756.
+Icônes des cartes de L'atelier : « </ > » alterné et barres en boucle au survol (04/12/2026), voir CLAUDE.md.
+L'atelier : « + » rotatif à la place des flèches (04/12/2026), voir CLAUDE.md.
+L'atelier : cartes plus premium, « + » fin sans rotation (04/12/2026), voir CLAUDE.md.
+Curseur personnalisé retiré (04/12/2026), pointeur système conservé : voir CLAUDE.md.
+
+## L'atelier descendu sous la bande « Outils » (04/12/2026)
+Voir CLAUDE.md : `#head2` descend de ≈ 16 px (`top` base `clamp(24px,4vh,48px)`, palier ≤ 820 px `+ 20px`) pour dégager la bande « Outils » dépliée. Vérifié en jour à 1344 × 756 ; nuit, mobile et hauteurs ≤ 760 px non vérifiés.
+
+## Offre principale : 4 points en bénéfices (04/12/2026)
+Voir CLAUDE.md. Les 4 points sont visibles sur la carte 01 ; `.svc-main .svc-p li:nth-child(n+4)` supprimé.
+
+## Étape 02 : passe accessibilité (04/12/2026)
+Voir CLAUDE.md : nom des boutons « + », étape courante du rail renforcée ; contrastes et cibles mesurés.
+
+## « Un cairn, un projet. » gravé sur le cadran (05/12/2026)
+Voir CLAUDE.md : phrase dessinée sur le cadran 3D (`drawMsg`) au lieu d'un overlay HTML.
+
+## « Un cairn, un projet. » plus haut et plus contrasté (05/12/2026)
+Voir CLAUDE.md : y .80, dessinée après le verre, halo + contour.
+
+## Carte des étapes : intitulé, noms de projets sur la ligne des cairns, recul (05/12/2026)
+Voir CLAUDE.md.
+
+## Carte : intitulé (anciens défauts) et ligne des cairns cliquable (05/12/2026)
+Voir CLAUDE.md.
+
+## Trace estompée sous le titre de la carte (05/12/2026)
+Voir CLAUDE.md (`FATMASK`, `FAT_F`).
+
+## Voile sans grain (05/12/2026)
+`.veil::after{display:none}` (`loop.source.css`, `loop.css` régénéré) : plus de grain animé sur le voile de `#s2` / `#s3`, notamment pendant la chute de la goutte (3 → 4). Le JS `veilInit` dessine encore le motif, inutilisé. Non vérifié visuellement.
+
+## Cairn Bivouac dans la ligne des cairns (06/12/2026)
+Suppression de `.pl-stages li.biv .dot` (×2) et `.pl-stages li.biv .pj{display:none}` dans `loop.source.css` : le bivouac a la taille et le libellé des autres points.

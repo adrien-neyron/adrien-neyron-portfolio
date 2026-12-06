@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { LOOP_TEXT_DEFAULTS as d } from '~/data/loopTexts'
+import { LOOP_TEXT_DEFAULTS as d, LEGACY_MAP_TEXTS, unlegacy } from '~/data/loopTexts'
 import { titleHtml } from '~/utils/loopMarkup'
 
 const markup = readFileSync(new URL('../../assets/loop/loop.html', import.meta.url), 'utf8')
@@ -27,5 +27,15 @@ describe('titre du hero : une phrase par ligne', () => {
   })
   it('un titre sans ponctuation reste une ligne', () => {
     expect(titleHtml('  Trouver le cap  ')).toBe('<span class="ln">Trouver le cap</span>')
+  })
+})
+
+describe('anciens textes de la carte (05/12/2026)', () => {
+  it('un ancien défaut enregistré ne compte plus comme saisie ; un texte retapé reste', () => {
+    expect(unlegacy('Un parcours, des projets', LEGACY_MAP_TEXTS)).toBe('')
+    expect(unlegacy(' Les réalisations · Projets et études de cas ', LEGACY_MAP_TEXTS)).toBe('')
+    expect(unlegacy('Mon titre', LEGACY_MAP_TEXTS)).toBe('Mon titre')
+    expect(LEGACY_MAP_TEXTS).not.toContain(d.loopMapTitle)
+    expect(LEGACY_MAP_TEXTS).not.toContain(d.loopMapEyebrow)
   })
 })

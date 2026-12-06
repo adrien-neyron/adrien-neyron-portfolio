@@ -32,9 +32,9 @@ test.describe('Accueil : arrivée sur la montre', () => {
     expect(await page.evaluate(() => (window as unknown as { __min: number }).__min)).toBe(1)
   })
 
-  test('les deux actions du hero suivent le paragraphe d’accroche, les réalisations en premier', async ({ page }) => {
+  test('les deux actions du hero suivent le paragraphe d’accroche, « Explorer le parcours » en premier (03/12/2026)', async ({ page }) => {
     await gotoReady(page, '/')
-    await expect(page.locator('#head1 .lede + .hacts > #ctaAlt + #cta')).toBeAttached()
+    await expect(page.locator('#head1 .lede + .hacts > #cta + #ctaAlt')).toBeAttached()
     await expect(page.locator('#head1 .role')).toBeVisible()
     await expect(page.locator('#ctaAlt')).toHaveAttribute('href', '/projects')
   })
@@ -58,7 +58,7 @@ test.describe('Accueil : arrivée sur la montre', () => {
       Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '2g' }, configurable: true })
     })
     await gotoReady(page, '/')
-    await expect(page.locator('body')).toHaveClass(/static/, { timeout: 20_000 })
+    await expect(page.locator('body')).toHaveClass(/static/, { timeout: 30_000 })   // 06/12/2026 : la vue statique n'est posée qu'après le chargement de la boucle (rendu 3D logiciel en test) : même délai que stages.spec
   })
 })
 

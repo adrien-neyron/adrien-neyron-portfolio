@@ -14,8 +14,8 @@
 :root,:root[data-theme="dark"]{--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand:#EE9468;--brand-hover:#F5B08C;--brand-fill:#1A0E08;--brand-halo:rgba(5,8,17,.0);--sep:rgba(226,140,100,.5);--underline:#E26D3B;--focus:#E26D3B;--ft:5,8,17;--needle-1:#EE8F5E;--needle-2:#C85A2C;--needle-3:#7E98BE;--needle-4:#51698F;--needle-pivot:#C89466}}
 :root[data-theme="light"]{--brand:#27465C;--brand-hover:#16303F;--brand-fill:#F2EEE6;--brand-halo:rgba(252,247,238,.9);--sep:#27465C;--underline:#27465C;--focus:#1B1712;--ft:235,195,156;--needle-1:#C9602F;--needle-2:#9E4220;--needle-3:#34496A;--needle-4:#1C2B45;--needle-pivot:#B07A4A;--muted:#435862}
-:root,:root[data-theme="dark"]{--at-table:#0D1220;--at-filter:brightness(.3) saturate(.8);--at-shadow:rgba(0,0,0,.55);--xline:#AFC3D6;--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hero-veil:#050811;--rail-ink:#E2CCAD;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-sky:#30344A;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
-:root[data-theme="light"]{--at-table:#F2ECE2;--at-filter:none;--at-shadow:rgba(70,48,28,.32);--xline:#FFFDF8;--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#7C3A16;--hero-veil:#FCF7EE;--rail-ink:#5B3F2B;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-sky:#D2DEE3;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
+:root,:root[data-theme="dark"]{--cta-bg-1:#F5A36E;--cta-bg-2:#E87F3F;--cta-fg:#1A0E08;--cta-hi:rgba(255,255,255,.35);--cta-sh:rgba(240,138,75,.5);--glass-bg:rgba(18,24,34,.52);--glass-edge:rgba(255,255,255,.16);--glass-hi:rgba(255,255,255,.14);--glass-shadow:rgba(0,0,0,.28);--glass-solid:#121822;--at-table:#0D1220;--at-filter:brightness(.3) saturate(.8);--at-shadow:rgba(0,0,0,.55);--xline:#AFC3D6;--holo-a:rgba(240,138,75,.16);--holo-b:rgba(120,200,230,.14);--holo-edge:rgba(230,244,241,.28);--hero-top:#2B3045;--wpt:#F08A4B;--sky4-top:#070A14;--cta-line:#F08A4B;--cta-tint:rgba(240,138,75,.12);--cta-ring:rgba(240,138,75,.30);--vignette:rgba(5,8,17,.62);--hero-photo:url(/loop/hero-roc-dark.webp);--hero-photo-m:url(/loop/hero-roc-dark-m.webp);--hero-scrim:5,8,17;--hero-a1:.90;--hero-a2:.78;--hero-eyebrow:#FFB880;--hero-veil:#050811;--rail-ink:#E2CCAD;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#1B2533;--veil-sky:#30344A;--veil-pud:#2B2530;--veil-ink:rgba(207,232,242,.55);--veil-grainc:rgba(220,235,245,.85)}
+:root[data-theme="light"]{--cta-bg-1:#BE5128;--cta-bg-2:#A8401B;--cta-fg:#FFFFFF;--cta-hi:rgba(255,255,255,.28);--cta-sh:rgba(168,64,27,.5);--glass-bg:rgba(251,248,243,.58);--glass-edge:rgba(255,255,255,.65);--glass-hi:rgba(255,255,255,.8);--glass-shadow:rgba(42,33,24,.06);--glass-solid:#F7F3EC;--at-table:#F2ECE2;--at-filter:none;--at-shadow:rgba(70,48,28,.32);--xline:#FFFDF8;--holo-a:rgba(168,64,27,.10);--holo-b:rgba(39,70,92,.10);--holo-edge:rgba(39,70,92,.30);--hero-top:#DFD4C9;--wpt:#B5481F;--sky4-top:#BCD7EA;--cta-line:#A8401B;--cta-tint:rgba(168,64,27,.08);--cta-ring:rgba(168,64,27,.24);--vignette:rgba(244,236,222,.55);--hero-photo:url(/loop/hero-roc-light.webp);--hero-photo-m:url(/loop/hero-roc-light-m.webp);--hero-scrim:244,236,222;--hero-a1:.92;--hero-a2:.82;--hero-eyebrow:#7C3A16;--hero-veil:#FCF7EE;--rail-ink:#5B3F2B;--hud-bg:28,25,23;--hud-a:.6;--hud-fg:#F5F5F4;--hud-muted:#D6D3D1;--hud-badge:#FFC89A;--hud-dot:#F08A4B;--hud-edge:rgba(240,138,75,.30);--hud-glow:rgba(240,138,75,.42);--hud-shadow:rgba(0,0,0,.55);--veil-map:#D3DEE6;--veil-sky:#D2DEE3;--veil-pud:#EDCFB2;--veil-ink:rgba(39,70,92,.5);--veil-grainc:rgba(60,58,70,.85)}
 /* (ci-dessus) Bouton principal (CTA) et voile de profondeur de l'accueil : rôles propres, même cuivre profond dans les deux thèmes (le bouton est opaque) */
 /* Halo du menu (Étapes | Projets | Outils) : il doit se fondre dans ce qui est derrière l'en-tête. Partout c'est --bg, sauf au bivouac où le haut de l'écran est le ciel (--sky4-top) alors que --bg y passe au sable : sans ça, le halo dessinait un contour beige autour des lettres sur le ciel bleu (jour). --hdr-k = opacité de la scène du bivouac, posée par loop.js. */
 header.top{--hdr-halo:color-mix(in srgb,var(--sky4-top) calc(var(--hdr-k,0) * 100%),var(--bg))}
@@ -248,7 +248,7 @@ body.static .eq-hud,body.static .eq-wire{display:none}
 /* Infobulle des zones du cadran : HUD flottant en verre sombre (identique jour et nuit : un instrument, pas une carte de page).
    Fond pierre sombre à 60 % (--hud-bg / --hud-a) + flou ; le backdrop-filter assombrit aussi ce qui passe derrière (brightness .62) :
    pire cas fond blanc → titre ≥ 7:1, description ≥ 5,4:1, badge ≥ 5,3:1 (test loopTokens ; mesuré sur le rendu : ≥ 5,8:1 jour, ≥ 10:1 nuit). Sans backdrop-filter, le fond monte à 88 %. */
-.tip{position:absolute;z-index:5;width:max-content;max-width:250px;padding:16px 16px 16px;color:var(--hud-fg);border-radius:14px;pointer-events:none;opacity:0;visibility:hidden;
+.tip{position:absolute;z-index:5;width:max-content;max-width:250px;padding:10px 16px 11px;color:var(--hud-fg);border-radius:14px;pointer-events:none;opacity:0;visibility:hidden;
   --tx:-50%;--ty:0%;--lead:14px;transform-origin:50% calc(-1 * var(--lead));
   transform:translate(var(--tx),var(--ty)) perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(10px) scale(.985);transition:opacity var(--t-scene) var(--ease),visibility var(--t-scene) var(--ease),transform var(--t-scene) var(--ease),box-shadow var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease);
   background:rgba(var(--hud-bg),var(--hud-a));   /* ton éditorial (23/11/2026) : plus de reflet holographique ni de lignes de balayage, un verre sombre calme */
@@ -408,6 +408,7 @@ body.static #parcCanvas{height:66svh;height:66vh}
 .veil i::before,.veil::after{content:"";position:absolute;-webkit-mask-repeat:repeat;mask-repeat:repeat;will-change:transform}
 .veil i::before{inset:-256px 0 0 0;background:var(--veil-ink);-webkit-mask-image:var(--veil-rain);mask-image:var(--veil-rain);-webkit-mask-size:256px 256px;mask-size:256px 256px;opacity:.5;animation:veilRain .5s linear infinite}
 .veil i::before{display:none}   /* plus de traits de bruine dans le voile (25/11/2026) : une seule pluie sur tous les écrans, les larmes 3D ; brume et grain restent */
+.veil::after{display:none}   /* plus de grain sur le voile (05/12/2026, Adri : le grain gênait pendant la chute de la goutte, 3 → 4) ; brume et ciel restent */
 .veil::after{inset:-128px 0 0 -128px;background:var(--veil-grainc);-webkit-mask-image:var(--veil-grain);mask-image:var(--veil-grain);-webkit-mask-size:128px 128px;mask-size:128px 128px;opacity:.16;animation:veilGrain .32s steps(1) infinite}
 @keyframes veilRain{to{transform:translate3d(0,256px,0)}}
 @keyframes veilGrain{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(37px,71px,0)}50%{transform:translate3d(83px,19px,0)}75%{transform:translate3d(11px,103px,0)}}
@@ -916,7 +917,7 @@ html:not(.loop-live) .preload{opacity:1}
   #head1 h1{font-size:var(--fs-44)}
   :root[data-theme="light"] #head1::before{inset:-52px -90px -96px -64px}
   /* « S'équiper » : symétrique de l'accueil, texte à droite, montre à gauche */
-  #head2{left:auto;right:clamp(48px,6vw,120px);top:calc(var(--hh) + clamp(8px,3vh,40px));transform:none;width:min(440px,34vw);text-align:left;isolation:isolate}
+  #head2{left:auto;right:clamp(48px,6vw,120px);top:calc(var(--hh) + clamp(24px,4vh,48px));transform:none;width:min(440px,34vw);text-align:left;isolation:isolate}
   #head2 .sub{margin-inline:0;max-width:min(440px,100%);font-size:var(--fs-16);line-height:1.65}
   :root[data-theme="light"] #head2::before{content:"";position:absolute;z-index:-1;inset:-52px -64px -96px -90px;pointer-events:none;background:radial-gradient(ellipse closest-side at 50% 50%,rgba(252,247,238,.88) 0%,rgba(252,247,238,.7) 50%,rgba(252,247,238,0) 100%)}
 }
@@ -1189,7 +1190,6 @@ body.static .stop-card{display:none}
 /* « Voir la fiche » est désormais un lien */
 .pl-more{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* rail des étapes : le bivouac, petit marqueur, n'est pas une étape */
-.pl-stages li.biv .dot{transform:scale(.6)}
 
 /* Liens « voir la page » des scènes (cohérence accueil ↔ pages, docs/audit-coherence.md) */
 a.cnt{display:inline-flex;align-items:center;text-decoration:none}
@@ -1448,7 +1448,6 @@ html.wf-nav.at-hero .altrail{opacity:1}   /* navigation au clavier : la barre re
 .pl-stages button.past .dot{background:color-mix(in srgb,var(--wf-c) 55%,var(--wf-halo))}
 .pl-stages button[aria-current="true"] .dot{background:var(--wf-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--wf-halo) 80%,transparent),0 0 14px color-mix(in srgb,var(--wf-c) 70%,transparent);transform:scale(1.3)}
 .pl-stages button:hover .dot,.pl-stages button:focus-visible .dot{background:color-mix(in srgb,var(--wf-c) 75%,var(--wf-halo));transform:scale(1.15)}
-.pl-stages li.biv .dot{transform:scale(.75)}
 .pl-stages .stip{right:40px;gap:8px;align-items:baseline;padding:8px 8px;border:1px solid transparent;border-radius:6px;background:color-mix(in srgb,var(--wf-bg) 94%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.16);text-shadow:none;transition:opacity var(--wf-t,.18s) var(--ease),transform var(--wf-t,.18s) var(--ease)}
 .pl-stages button[aria-current="true"] .stip{border-color:var(--wf-c)}
 .pl-stages .stip i{font:600 var(--fs-12) 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--wf-c)}
@@ -1803,7 +1802,7 @@ body.static #s3 .pcard{align-items:flex-start;text-align:left}
 
 /* Plongée dans le cadran (28/11/2026) : pendant le passage où le verre remplit l'écran (quasi noir la nuit, laiteux le jour), un texte HTML nomme
    l'étape qui arrive et donne la clé de lecture de la carte. Décoratif (aria-hidden) : le titre de la carte et l'annonce de scène portent l'information. */
-.dmsg{position:absolute;left:var(--dmx,50%);top:var(--dmy,30%);z-index:6;width:calc(var(--dmr,280px) * 1.3);margin:0;text-align:center;pointer-events:none;visibility:hidden;
+.dmsg{display:none!important;position:absolute;left:var(--dmx,50%);top:var(--dmy,30%);z-index:6;width:calc(var(--dmr,280px) * 1.3);margin:0;text-align:center;pointer-events:none;visibility:hidden;
   opacity:var(--dm-k,0);transform:translate(-50%,calc(-50% + (1 - var(--dm-k,0)) * 8px))}   /* 30/11/2026 : posée dans le verre, entre le N et l'aiguille (centre et rayon du cadran posés par loop.js), plus jamais sur la lunette cuivrée */
 .dmsg.on{visibility:visible}
 .dmsg .dm-q{display:block;font:italic 500 clamp(28px,calc(var(--dmr,280px) * .15),56px)/1.15 var(--serif);color:var(--fg);text-wrap:balance;text-shadow:0 0 12px var(--bg),0 0 2px var(--bg)}
@@ -1975,8 +1974,8 @@ body.static .evap{display:none!important}
 .sc-imgs li:hover img{transform:scale(1.04);filter:saturate(1.08) brightness(1.03)}
 .sc-imgs li:hover figcaption{color:var(--acc-text)}
 @media (prefers-reduced-motion:reduce){.sc-imgs li:hover img{transform:none}}
-/* Boutons d'action : le curseur devient une petite flèche de direction (cuivre, liseré clair ; repli : main) */
-:is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 4 L24 11 L15 14 L12 23 Z' fill='%23C9602F' stroke='%23FFF7EE' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='15' cy='14' r='1.6' fill='%23FFF7EE'/%3E%3C/svg%3E") 4 4,pointer}
+/* Boutons d'action : curseur natif « main » (le curseur cuivre personnalisé est retiré le 04/12/2026, accessibilité : le pointeur reste celui du système) */
+:is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:pointer}
 
 /* Appel propre à une offre (01/12/2026, ex. « Demander une remédiation ») : visible dans le détail sans JavaScript ; avec JavaScript, c'est le bouton de la fiche */
 .svc-a{margin:8px 0 0}.svc-a a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
@@ -1985,7 +1984,7 @@ body.static .evap{display:none!important}
    nom accessible = titre. La ligne « Voir … » (<details>) ne sert plus qu'à la lecture sans JavaScript : masquée quand la boucle tourne. */
 .svc{grid-auto-rows:1fr}
 .svc-t{padding-right:24px}   /* pas de text-wrap: balance : il isolait « 01 — » sur sa ligne ; le tiret insécable suffit */
-.svc-go{all:unset;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 4 L24 11 L15 14 L12 23 Z' fill='%23C9602F' stroke='%23FFF7EE' stroke-width='1.6' stroke-linejoin='round'/%3E%3Ccircle cx='15' cy='14' r='1.6' fill='%23FFF7EE'/%3E%3C/svg%3E") 4 4,pointer;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left}
+.svc-go{all:unset;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left}
 .svc-go::after{content:"";position:absolute;inset:0;z-index:2;border-radius:12px}
 .svc-go:focus-visible::after{outline:3px solid var(--focus);outline-offset:2px}
 .svc-ar{position:absolute;top:12px;right:14px;font:600 var(--fs-16)/1 'JetBrains Mono',ui-monospace,monospace;color:var(--acc-text);opacity:.4;transition:opacity var(--t-ui) var(--ease),translate var(--t-ui) var(--ease);pointer-events:none}
@@ -2030,15 +2029,17 @@ html:not(.loop-live) .svc-go{display:none}   /* sans JavaScript : le <details> �
 .svc-main .svc-ic{top:16px;right:24px;width:32px;height:32px}
 .svc-ic svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .svc-ic .ic-m{transform-box:fill-box;transform-origin:50% 50%;transition:transform var(--t-ui) var(--ease)}
-.svc-o1:is(:hover,:focus-within) .ic-m{transform:rotate(16deg) scale(1.08)}   /* code : la barre oblique bascule */
+.svc-o1 .ic-m{opacity:0}   /* code : au repos « < > », au survol la barre oblique apparaît et disparaît en alternance (« </ > ») tant que la souris ou le focus est sur la carte (04/12/2026) */
+.svc-o1:is(:hover,:focus-within) .ic-m{animation:icSlash 1.6s var(--ease) infinite}
 .svc-o2:is(:hover,:focus-within) .ic-m{animation:icPulse 1.4s var(--ease) infinite}   /* accessibilité : une onde autour de la silhouette */
 .svc-o3 .ic-b1,.svc-o3 .ic-b2,.svc-o3 .ic-b3{transform-origin:50% 100%}
-.svc-o3:is(:hover,:focus-within) .ic-m{animation:icBar .6s var(--ease) both}   /* application : les barres du tableau de bord se remplissent */
+.svc-o3:is(:hover,:focus-within) .ic-m{animation:icBar .7s var(--ease) infinite alternate}   /* application : les barres du tableau de bord montent et redescendent en continu tant que la carte est survolée ou a le focus (04/12/2026) */
 .svc-o3:is(:hover,:focus-within) .ic-b2{animation-delay:.08s}.svc-o3:is(:hover,:focus-within) .ic-b3{animation-delay:.16s}
 .svc-o4 .ic-m{stroke-dasharray:2.5 2.5}
 .svc-o4:is(:hover,:focus-within) .ic-m{animation:icFlow .9s linear infinite}   /* automatisation : le flux circule entre les outils */
 @keyframes icPulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.18);opacity:.15}}
 @keyframes icBar{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+@keyframes icSlash{0%,30%{opacity:0;transform:translateY(2px)}45%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-2px)}}
 @keyframes icFlow{to{stroke-dashoffset:-10}}
 /* l'offre principale porte le liseré cuivre ; les trois autres restent sobres */
 .svc-sub.svc-prio{border-color:color-mix(in srgb,var(--fg) 16%,transparent);background:color-mix(in srgb,var(--bg) 58%,transparent)}
@@ -2064,7 +2065,7 @@ html:not(.loop-live) .svc-go{display:none}   /* sans JavaScript : le <details> �
   .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
   .svc-sub .svc-go .svc-ar{font-size:var(--fs-16)}
 }
-@media (prefers-reduced-motion:reduce){.svc-ic .ic-m{transition:none}.svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}.svc-i .svc-go .svc-ar{transition:none}.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{translate:none}}
+@media (prefers-reduced-motion:reduce){.svc-ic .ic-m{transition:none}.svc-o1 .ic-m{opacity:1}.svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}.svc-i .svc-go .svc-ar{transition:none}.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{translate:none}}
 body.static .svc{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 
 
@@ -2133,7 +2134,7 @@ footer.perma .ico.lbl svg{width:16px;height:16px}
 @media (min-width:1000px) and (max-height:940px){.svc-main{--pt:12px;--pr:20px}.svc-sub{--pt:12px;--pr:16px}}
 @media (min-width:1000px) and (max-height:820px){.svc-main{--pt:12px;--pr:20px}.svc-sub{--pt:12px;--pr:12px}.svc-sub .svc-h{font-size:var(--fs-12)}}
 @media (min-width:1000px){#head2{width:min(560px,42vw)}}   /* chapeau sur deux lignes à 1280 px */
-@media (min-width:1000px) and (max-height:820px){#head2{width:min(600px,46vw);top:calc(var(--hh) + 4px)}}   /* écrans bas : colonne plus large, titres et technologies des offres compactes sur une ligne, l'ensemble remonte (le bas de l'écran porte la brume de la scène) */
+@media (min-width:1000px) and (max-height:820px){#head2{width:min(600px,46vw);top:calc(var(--hh) + 20px)}}   /* écrans bas : colonne plus large, titres et technologies des offres compactes sur une ligne, l'ensemble remonte (le bas de l'écran porte la brume de la scène) */
 @media (min-width:1000px) and (max-height:760px){.svc-main .svc-h{font-size:var(--fs-16)}.svc-p{font-size:var(--fs-12)}.svc-sub .svc-t{font-size:var(--fs-16)}.svc-sub .svc-t .svc-n{margin-bottom:2px}.svc-i.svc-main,.svc-i.svc-sub{padding-bottom:8px}.svc-sub .svc-h{font-size:var(--fs-12);line-height:1.35}.svc-sub .svc-s{margin-bottom:4px}.svc-cta{margin-top:8px}.svc-note{margin-bottom:8px}}
 @media (max-width:999px){.svc-main{--pt:12px;--pr:16px}.svc-i.svc-sub{padding:8px 16px}.svc-sub .svc-s{margin:0;padding:0}}
 
@@ -2454,4 +2455,293 @@ html.loop-live .altrail .wl{transition:none!important}   /* prioritaire : aux é
   html.loop-live body:not(.static) #menuTools{top:var(--hh);right:0;bottom:0;max-height:none;overflow-y:auto;border-radius:22px 0 0 22px;border-right:0;animation:menuInX var(--t-ui) var(--ease)}
   @keyframes menuInX{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
   html.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+}
+
+/* ===== « Me contacter » : le bouton du pied de page accordé au hero (03/12/2026, demande d'Adri) =====
+   Libellé à la première personne, comme la voix du hero (« Je conçois… »). Même famille que les actions du hero (Inter demi-gras, pas de mono) ;
+   de jour, capsule crème chaude (--hero-veil, plus le gris bleuté de --card qui détonnait sur la roche) cernée de cuivre ; de nuit, verre sombre inchangé.
+   Le lien « CV » voisin prend la même police. Survol de jour inchangé (remplissage cuivre). */
+footer.perma #ftContact,footer.perma a.ico.lbl[data-cv]{font:600 var(--fs-14)/1 Inter,system-ui,sans-serif;letter-spacing:0}
+footer.perma #ftContact{padding:0 20px 0 16px;gap:8px}
+footer.perma #ftContact svg{width:18px;height:18px}
+:root[data-theme="light"] footer.perma #ftContact:not(:hover):not(:focus-visible){background:color-mix(in srgb,var(--hero-veil) 92%,transparent);border-color:color-mix(in srgb,var(--acc-text) 70%,transparent);color:var(--fg)}
+footer.perma #ftContact{white-space:nowrap}   /* jamais sur deux lignes */
+@media (max-width:899px){footer.perma nav{grid-template-columns:auto 1fr 44px 44px}footer.perma #ftContact{padding:0 14px}}   /* téléphone : la capsule prend sa largeur, « CV » la place restante */
+@media (max-width:359px){footer.perma #ftContact{padding:0 12px;font-size:var(--fs-12)}footer.perma #ftContact svg{display:none}}
+
+/* ===== Bouton « Outils » en verre liquide (03/12/2026, brief d'Adri « Liquid Glass ») =====
+   Une lentille de verre minéral posée sur la barre : fond translucide qui diffuse la scène (flou 16 px, saturation 160 %), liseré spéculaire clair,
+   reflet intérieur en haut, ombre portée très douce. Libellé Inter 13 px 500 à l'encre (--fg), précédé de trois tirets qui, à l'ouverture, s'étirent
+   et fusionnent en un trait de 17 px (même largeur : aucun décalage). Écarts assumés avec le brief : hauteur 44 px (règle du projet : cibles ≥ 44 px,
+   pas 40) ; focus 3 px --focus comme tous les boutons de l'accueil (au lieu de 2 px) ; couleurs en rôles --glass-* (définis avec les autres jetons des deux palettes, en tête de fichier)
+    ; aria-controls garde l'identifiant existant (#menuTools). Transparence réduite demandée → fond opaque --glass-solid.
+   Grand écran seulement (sur téléphone, « Outils » vit dans le panneau « Menu »). */
+.burger .dash{display:none}
+@media (min-width:900px){
+  header.top #burgerTools{position:relative;box-sizing:border-box;height:44px;min-height:44px;padding:0 18px 0 14px;gap:10px;border:1px solid var(--glass-edge);border-radius:9999px;
+    background:var(--glass-bg);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+    box-shadow:inset 0 1px 1px var(--glass-hi),0 4px 16px var(--glass-shadow);
+    color:var(--fg);text-shadow:none;opacity:1;font:500 var(--fs-12)/1 Inter,system-ui,sans-serif;font-size:.8125rem;letter-spacing:.02em;text-transform:none;
+    transition:background var(--t-ui) var(--ease),box-shadow var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease)}
+  :root[data-theme="light"] header.top #burgerTools,:root[data-theme="light"] header.top #burgerTools .lbl,:root[data-theme="light"] header.top #burgerTools[aria-expanded="true"]{color:var(--fg)}
+  :root[data-theme="dark"] header.top #burgerTools[aria-expanded="true"]{color:var(--fg)}
+  header.top #burgerTools .lbl{margin-right:0}
+  header.top #burgerTools::after{display:none}   /* pas de soulignement : la capsule est le repère */
+  header.top #burgerTools:hover,header.top #burgerTools[aria-expanded="true"]{background:color-mix(in srgb,var(--glass-bg) 70%,var(--glass-solid));box-shadow:inset 0 1px 1px var(--glass-hi),0 6px 20px var(--glass-shadow)}
+  header.top #burgerTools:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  /* Trois repères à la place des trois tirets (maquette du 03/12/2026 soir) : anneau, disque, triangle cuivre. Décoratifs (aria-hidden) ; à l'ouverture le triangle se retourne (▲ → ▼), l'état reste porté par aria-expanded. */
+  header.top #burgerTools .dash{display:inline-flex;align-items:center;gap:7px;height:14px;flex:none}
+  header.top #burgerTools .dash i{display:block;flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:none}
+  header.top #burgerTools .dash i:nth-child(2){background:currentColor}
+  header.top #burgerTools .dash i:nth-child(3){width:0;height:0;border:0;border-radius:0;border-inline:5.5px solid transparent;border-bottom:10px solid var(--cta-line);background:none;transition:transform 280ms cubic-bezier(.22,1,.36,1)}
+  header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(3){transform:rotate(180deg)}
+}
+@media (min-width:900px) and (prefers-reduced-transparency:reduce){header.top #burgerTools{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){header.top #burgerTools .dash,header.top #burgerTools .dash i{transition:none!important}}
+html.field-mode header.top #burgerTools{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+
+
+/* ===== Hero fidèle à la maquette (03/12/2026 soir, brief d'Adri : « tendre vers l'image ci-jointe, conserver la cohérence globale ») =====
+   Quatre écarts repris de la maquette, sans toucher à la 3D, au contenu ni au rail :
+   1. barre d'en-tête pleine tant qu'on est sur le premier écran (html.at-hero) : voile crème --hero-veil + filet bas, 76 px, logo et « Outils » centrés dedans.
+      Elle s'efface au défilement (fondu, sans flou : pas de backdrop-filter sur un en-tête posé au-dessus du WebGL). La hauteur de 76 px est la même dans toutes
+      les scènes (seul le fond change) : rien ne saute quand on quitte le premier écran ;
+   2. « Explorer le parcours » (#cta) devient le bouton principal : pastille cuivre pleine, texte 16 px demi-gras, rôles --cta-bg-1 / --cta-bg-2 / --cta-fg
+      (texte ≥ 4,5:1 sur les deux bouts du dégradé, testé dans loopTokens.test.ts). « Voir les réalisations → » reste le lien secondaire. Cela remplace le style
+      « fantôme, même niveau » du 03/12/2026 : la maquette veut une action principale évidente ;
+   3. pied de page en dock : « Me contacter » + « CV » dans une capsule crème collée au bord bas (coins hauts arrondis), seulement au premier écran. La capsule
+      a toujours la même taille (marges négatives qui compensent son remplissage) : seul son fond apparaît / disparaît, les boutons ne bougent pas ;
+   4. bloc de texte descendu de 24 px pour se centrer dans l'espace sous la barre plus haute.
+   Grand écran (≥ 900 px) pour 1 et 3 ; téléphone inchangé hors bouton principal. Vue statique : inchangée. */
+
+/* 2. bouton principal */
+#head1 .hacts #cta{min-height:44px;margin:0;padding:0 22px 0 18px;gap:10px;border-radius:999px;background:linear-gradient(180deg,var(--cta-bg-1),var(--cta-bg-2));color:var(--cta-fg);font:600 var(--fs-16)/1 var(--sans);text-decoration:none;
+  box-shadow:inset 0 1px 0 var(--cta-hi),0 10px 22px -10px var(--cta-sh);transition:transform var(--t-ui) var(--ease),box-shadow var(--t-ui) var(--ease),filter var(--t-ui) var(--ease)}
+#head1 .hacts #cta .pl{width:14px;height:14px;color:currentColor}
+#head1 .hacts #cta:hover,#head1 .hacts #cta:focus-visible{background:linear-gradient(180deg,var(--cta-bg-1),var(--cta-bg-2));filter:brightness(1.07);transform:translateY(-1px);box-shadow:inset 0 1px 0 var(--cta-hi),0 14px 26px -10px var(--cta-sh)}
+#head1 .hacts #cta:active{transform:none;filter:none;box-shadow:inset 0 1px 0 var(--cta-hi),0 4px 10px -6px var(--cta-sh)}
+#head1 .hacts #cta:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media (max-width:899px){#head1 .hacts #cta{padding:0 16px 0 14px;font-size:var(--fs-14)}}
+@media (prefers-reduced-motion:reduce){#head1 .hacts #cta{transition:none}#head1 .hacts #cta:hover,#head1 .hacts #cta:focus-visible{transform:none}}
+
+/* 4. bloc de texte */
+@media (min-width:1000px){html.hero-split #head1,html:not(.loop-live) #head1{top:calc(50% + 24px)}}
+
+@media (min-width:900px){
+  /* 1. barre d'en-tête */
+  html.loop-live body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
+    transition:translate var(--t-ui) var(--ease),background-color var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease)}
+  html.loop-live body:not(.static) .brand{top:16px}
+  html.loop-live.at-hero body:not(.static) header.top{background:color-mix(in srgb,var(--hero-veil) 88%,transparent);border-bottom-color:color-mix(in srgb,var(--rail-ink) 22%,transparent)}
+  /* « Outils » sur la barre : le verre (--glass-bg) se fondait dans le voile crème ; sur la barre il prend un liseré d'encre et un fond plus plein pour rester un bouton lisible */
+  html.loop-live.at-hero body:not(.static) header.top #burgerTools{border-color:color-mix(in srgb,var(--rail-ink) 28%,transparent);background:color-mix(in srgb,var(--glass-solid) 72%,transparent)}
+  html.loop-live.at-hero body:not(.static) header.top #burgerTools:hover,html.loop-live.at-hero body:not(.static) header.top #burgerTools[aria-expanded="true"]{background:var(--glass-solid)}
+  /* 3. dock du pied de page */
+  html.loop-live body:not(.static) footer.perma nav{box-sizing:border-box;padding:8px 14px 9px;margin-inline:-14px;align-self:flex-end;border:1px solid transparent;border-bottom:0;border-radius:22px 22px 0 0;
+    transition:transform var(--t-scene) var(--ease),background-color var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease)}
+  html.loop-live.at-hero body:not(.static) footer.perma nav{background:color-mix(in srgb,var(--hero-veil) 84%,transparent);border-color:color-mix(in srgb,var(--rail-ink) 16%,transparent)}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){html.loop-live body:not(.static) header.top,html.loop-live body:not(.static) footer.perma nav{transition:none}}
+
+/* ===== Invite à défiler au bas de la corde (maquette du 03/12/2026 soir) =====
+   « Défiler » en texte vertical remplacé par un repère de défilement : piste pointillée, poignée cuivre qui descend en boucle, flèche en bas. Le bouton (.rj-next,
+   créé par railMark dans loop.js) garde son nom accessible « Défiler vers l'étape suivante » ; le mot visible disparaît, la poignée est décorative.
+   Grand écran seulement (la corde est masquée sous 900 px). Sous mouvement réduit : poignée fixe à mi-piste. */
+@media (min-width:900px){
+  .railjump .rj-next{min-height:124px;padding:0;gap:0;justify-content:flex-end}
+  .railjump .rj-next span{display:none}
+  .railjump .rj-next svg{margin-bottom:6px}
+  .railjump .rj-next::before{content:"";position:absolute;left:50%;top:4px;bottom:32px;width:0;border-left:1.5px dotted color-mix(in srgb,var(--rail-ink) 55%,transparent);translate:-50% 0;pointer-events:none}
+  .railjump .rj-next::after{content:"";position:absolute;left:50%;top:6px;width:7px;height:22px;margin-left:-3.5px;border-radius:999px;pointer-events:none;
+    background:linear-gradient(180deg,var(--cta-bg-1),var(--cta-bg-2));box-shadow:0 0 0 3px color-mix(in srgb,var(--hero-veil) 70%,transparent),0 4px 10px -3px var(--cta-sh);animation:rjCue 2.4s var(--ease) infinite}
+  @keyframes rjCue{0%{translate:0 0;opacity:0}15%{opacity:1}70%{translate:0 40px;opacity:1}100%{translate:0 50px;opacity:0}}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){.railjump .rj-next::after{animation:none;translate:0 30px;opacity:1}}
+
+/* ===== « Outils » : les réglages se déploient à l'horizontale dans la barre (03/12/2026 soir, demande d'Adri) =====
+   ≥ 900 px, boucle active : le panneau n'est plus une carte sous le bouton mais une réglette de la hauteur du bouton, collée à sa gauche, dans la barre.
+   Ouverture au clic, au clavier et au survol (souris seulement, JS). Plus de voile : la page reste lisible. Réglages à bascule : l'état se lit par le fond
+   cuivre (en plus de aria-pressed). En dessous de 1100 px, les libellés passent en sr-only (icônes seules, noms accessibles conservés). */
+@media (min-width:900px){
+  html.loop-live body:not(.static) .hm-r{position:relative}
+  html.loop-live body:not(.static) #menuTools{position:absolute;left:auto;right:calc(100% + 8px);top:50%;bottom:auto;width:auto;max-height:none;box-sizing:border-box;height:44px;padding:0 6px;flex-direction:row;align-items:center;gap:2px;overflow:visible;border-radius:999px;border:1px solid color-mix(in srgb,var(--rail-ink) 28%,transparent);background:var(--glass-solid);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:none;backdrop-filter:none;transform:translateY(-50%);transform-origin:right center;animation:menuInH var(--t-ui) var(--ease)}
+  html.loop-live body:not(.static) #menuTools[hidden]{display:none}
+  @keyframes menuInH{from{opacity:0;clip-path:inset(0 0 0 100% round 999px);transform:translate(14px,-50%)}to{opacity:1;clip-path:inset(0 round 999px);transform:translateY(-50%)}}
+  html.loop-live body:not(.static) #menuTools .mh{display:none}
+  html.loop-live body:not(.static) #menuTools .mh2{display:block;width:1px;height:20px;margin:0 6px;padding:0;overflow:hidden;font-size:0;background:color-mix(in srgb,var(--rail-ink) 30%,transparent)}
+  html.loop-live body:not(.static) #menuTools .tg{width:auto;margin:0;min-height:44px;padding:0 12px;display:inline-flex;gap:8px;align-items:center;white-space:nowrap;border-radius:999px;font:500 var(--fs-14)/1 var(--sans);text-decoration:none;color:var(--fg);transition:background-color var(--t-ui) var(--ease)}
+  html.loop-live body:not(.static) #menuTools .tg svg{width:18px;height:18px;flex:none;stroke:currentColor}
+  html.loop-live body:not(.static) #menuTools .tg:is(:hover,:focus-visible){background:color-mix(in srgb,var(--rail-ink) 12%,transparent)}
+  html.loop-live body:not(.static) #menuTools .tg:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+  html.loop-live body:not(.static) #menuTools .tg::after{display:none}
+  html.loop-live body:not(.static) #menuTools .tg[aria-pressed="true"]{background:linear-gradient(180deg,var(--cta-bg-1),var(--cta-bg-2));color:var(--cta-fg)}
+  html.loop-live body:not(.static) #menuTools .tg[aria-pressed="true"] svg{stroke:currentColor}
+  html.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{content:none;animation:none}
+}
+@media (min-width:900px) and (max-width:1099px){
+  html.loop-live body:not(.static) #menuTools .tg{padding:0 12px}
+  html.loop-live body:not(.static) #menuTools .tg span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){html.loop-live body:not(.static) #menuTools{animation:none!important}}
+
+/* ===== Rangée légale du pied de page : « Mentions légales · Déclaration d'accessibilité · Plan du site » (03/12/2026 soir, demande d'Adri) =====
+   Discrète (Inter 12 px, trait fin sous les liens) mais accessible : vraie navigation étiquetée, cibles de 44 px de haut, texte en --fg (≥ 7:1) avec le même
+   halo que le hero, focus 3 px. Écran large : à gauche du pied de page, avant le copyright (qui ne s'affiche qu'à partir de 1400 px et sort du flux sur le
+   premier écran, pour ne pas toucher la pastille centrale). Au premier écran, la rangée porte le même voile que la pastille « Me contacter ». 900–1099 px :
+   la pastille reste à droite (pas assez de place pour la centrer sans toucher la rangée). Téléphone : la rangée est dans le panneau « Menu ».
+   Vue statique : visible à toutes les largeurs, dans le flux. */
+.ft-l{display:flex;align-items:center;gap:16px;min-width:0}
+.ft-legal,.nav-legal{display:none}
+.ft-legal ul,.nav-legal ul{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0}
+.ft-legal li,.nav-legal li{display:flex;align-items:center}
+.ft-legal li+li::before,.nav-legal li+li::before{content:"";width:1px;height:14px;background:color-mix(in srgb,var(--fg) 35%,transparent)}
+footer.perma .ft-legal a,.nav-legal a{min-height:44px;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;font:500 var(--fs-12)/1 var(--sans);letter-spacing:.01em;color:var(--fg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--fg) 50%,transparent);text-shadow:0 0 6px var(--hero-veil),0 0 2px var(--hero-veil);background:none;border:0;border-radius:8px}
+footer.perma .ft-legal a:hover,.nav-legal a:hover{text-decoration-thickness:2px;text-decoration-color:currentColor}
+footer.perma .ft-legal a:focus-visible,.nav-legal a:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+@media (min-width:900px){
+  html.loop-live body:not(.static) .ft-legal{display:block;box-sizing:border-box;padding:8px 14px 9px;margin-inline:-14px;align-self:flex-end;border:1px solid transparent;border-bottom:0;border-radius:22px 22px 0 0;transition:background-color var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease)}
+  html.loop-live.at-hero body:not(.static) .ft-legal{background:color-mix(in srgb,var(--hero-veil) 84%,transparent);border-color:color-mix(in srgb,var(--rail-ink) 16%,transparent)}
+  footer.perma .copy{display:none}
+  html.at-hero footer.perma .copy{position:absolute;pointer-events:none}
+}
+@media (min-width:1400px){body:not(.static) footer.perma .copy{display:block}}
+@media (min-width:900px) and (max-width:1099px){html.at-hero footer.perma nav{transform:none}}
+@media (max-width:899px){html.mnav-open body:not(.static) .nav-legal{display:block;margin:4px 8px 0;padding:8px 0 0;border-top:1px solid var(--line)}html.mnav-open .nav-legal a{font-size:var(--fs-14);min-height:48px}}
+body.static .ft-legal{display:block}
+body.static .ft-l{flex-wrap:wrap;gap:0 16px}
+@media (prefers-reduced-motion:reduce){.ft-legal{transition:none!important}}
+@media (max-width:899px){.nav-legal ul{flex-direction:column;align-items:flex-start}.nav-legal li+li::before{display:none}.nav-legal a{padding:0 8px}}   /* téléphone : une ligne par lien (pas de séparateur orphelin au retour à la ligne) */
+
+/* « Outils » ouvert (clic, clavier ou survol : tous posent aria-expanded) : le triangle se retourne (déjà en place) et les deux ronds s'intervertissent, le plein devient creux et inversement (04/12/2026, Adri). */
+@media (min-width:900px){
+  header.top #burgerTools .dash i:nth-child(-n+2){transition:background-color 280ms cubic-bezier(.22,1,.36,1)}
+  header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(1){background:currentColor}
+  header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(2){background:transparent}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){header.top #burgerTools .dash i{transition:none!important}}
+
+/* ===== Plus de barre pleine en haut du premier écran ; un voile de brume en mode clair à la place (04/12/2026, Adri) =====
+   La barre crème et son trait du bas sont retirés (la barre garde sa hauteur : logo et « Outils » ne bougent pas). En mode clair, une brume douce descend du
+   haut de l'écran (trois nappes de dégradés flous, dérive très lente, fondu quand on quitte le premier écran) ; elle ne porte aucun texte. Mode nuit : rien
+   à la place (le haut du hero est déjà sombre). Pas de dérive sous mouvement réduit. Le texte de l'en-tête garde son halo pour rester lisible sur la brume. */
+@media (min-width:900px){
+  html.loop-live.at-hero body:not(.static) header.top{background:none;border-bottom-color:transparent}
+  header.top::after{content:"";position:absolute;left:0;right:0;top:0;height:168px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t-scene) var(--ease)}
+  :root[data-theme="light"].loop-live.at-hero body:not(.static) header.top::after{opacity:1}
+  :root[data-theme="light"] header.top::after{background:
+    radial-gradient(ellipse 46% 78% at 16% 0%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 72%),
+    radial-gradient(ellipse 52% 70% at 58% -8%,color-mix(in srgb,var(--hero-veil) 90%,transparent),transparent 74%),
+    radial-gradient(ellipse 40% 86% at 92% 0%,color-mix(in srgb,var(--hero-veil) 94%,transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--hero-veil) 92%,transparent) 0,color-mix(in srgb,var(--hero-veil) 55%,transparent) 38%,transparent 100%);
+    background-size:130% 100%,120% 100%,125% 100%,100% 100%;background-repeat:no-repeat;animation:mistDrift 46s ease-in-out infinite alternate}
+  @keyframes mistDrift{from{background-position:0 0,0 0,100% 0,0 0}to{background-position:12% 0,100% 0,88% 0,0 0}}
+}
+@media (min-width:900px) and (prefers-reduced-motion:reduce){:root[data-theme="light"] header.top::after{animation:none}}
+
+/* Finesse de l'invite à défiler (04/12/2026, Adri) : même épaisseur que le fil des étapes (≈ 1 px) ; poignée plus étroite et plus courte, ombre allégée, piste plus discrète, flèche plus fine. */
+@media (min-width:900px){
+  .railjump .rj-next::before{border-left-width:1px;border-left-color:color-mix(in srgb,var(--rail-ink) 42%,transparent)}
+  .railjump .rj-next::after{width:3px;height:16px;margin-left:-1.5px;box-shadow:0 0 0 2px color-mix(in srgb,var(--hero-veil) 60%,transparent),0 3px 8px -3px var(--cta-sh)}
+  .railjump .rj-next svg{width:9px;height:13px}
+  .railjump .rj-next svg path{stroke-width:1}
+}
+
+/* Carte du cadran en micro-étiquette (04/12/2026, revue d'Adri) : cap · degrés + mot-clé, rien d'autre à l'écran. Le chapô et le paragraphe restent
+   lus par les lecteurs d'écran (aria-describedby) mais ne sont plus affichés ; la carte se pose sous le cadran, loin du rail d'étapes. */
+.tip .tip-l,.tip .tip-d{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.tip .tip-k{margin:0 0 4px}
+.tip .tip-k::before{width:10px}
+.tip .tip-t{font-size:var(--fs-20);line-height:1.15;white-space:nowrap}
+
+/* Mentions légales en « ligne de cote » (04/12/2026, Adri : ni pilule ni bandeau) — bureau : typographie brute, sans boîte ni fond, alignée sur la marge
+   gauche du titre comme les coordonnées en pied d'une carte IGN ; points médians en séparateurs ; cibles 44 px et soulignement fin conservés. */
+@media (min-width:900px){
+  html.loop-live body:not(.static) .ft-legal,html.loop-live.at-hero body:not(.static) .ft-legal{padding:0;margin-inline:0;background:none;border:0;border-radius:0;transition:none}
+  html.loop-live body:not(.static) .ft-legal li+li::before{width:auto;height:auto;background:none;content:"·";color:var(--rail-ink);font:500 var(--fs-12)/1 var(--sans)}
+  html.loop-live body:not(.static) footer.perma .ft-legal a{padding:0 8px;letter-spacing:.04em;color:var(--fg);text-shadow:0 0 8px var(--hero-veil),0 0 3px var(--hero-veil),0 0 14px var(--hero-veil)}
+  html.loop-live body:not(.static) .ft-legal ul{margin-inline-start:var(--legal-x,0px)}
+}
+
+/* L'atelier : lisibilité de la colonne d'offres sur la carte et le carnet (04/12/2026, revue d'Adri) — un voile doux derrière toute la colonne (dégradé, pas de
+   backdrop-filter sur le canvas), cartes un peu plus opaques, textes secondaires plus foncés (jour) / plus clairs (nuit) via un mélange de --fg et --muted. */
+@media (min-width:1000px){
+  #head2::before{content:"";position:absolute;z-index:-1;inset:-28px -48px -32px -44px;pointer-events:none;border-radius:32px;
+    background:radial-gradient(120% 100% at 55% 45%,color-mix(in srgb,var(--hero-veil) 78%,transparent) 0%,color-mix(in srgb,var(--hero-veil) 62%,transparent) 55%,transparent 100%)}
+}
+.svc-note{opacity:1}
+.svc-i{background:color-mix(in srgb,var(--bg) 74%,transparent)}
+.svc-i:hover,.svc-i:focus-within{background-color:color-mix(in srgb,var(--bg) 84%,transparent)}
+.svc-s,.svc-r,.svc-k{color:color-mix(in srgb,var(--fg) 80%,var(--muted))}
+
+/* L'atelier, moins dense (04/12/2026, revue d'Adri) : l'offre principale montre 3 points au plus, son lien est en casse normale ; les trois offres compactes
+   ne gardent que titre, une ligne, quelques technologies et une seule flèche (la carte entière est le bouton, son nom lu reste « Découvrir : titre »). */
+.svc-main .svc-go{text-transform:none;letter-spacing:.02em;font-size:var(--fs-14);font-weight:600}
+@media (min-width:900px){
+  .svc-sub .svc-go{align-self:flex-end;margin-top:auto;padding-top:0;font-size:0;letter-spacing:0;min-height:0}
+  .svc-sub .svc-go .svc-ar{font:600 var(--fs-16)/1 var(--sans)}
+}
+
+/* « Décrire votre projet » : pilule cuivrée en casse naturelle, comme les actions de la hero (04/12/2026, revue d'Adri) ; mêmes couleurs (--acc-text / --brand-fill), cible 48 px. */
+.svc-cta .eq-cta{text-transform:none;letter-spacing:.01em;border-radius:999px;min-height:48px;padding:0 24px;font:600 var(--fs-16)/1 Inter,system-ui,sans-serif;gap:8px}
+
+/* L'atelier : la brume du bord droit ne voile plus les cartes (04/12/2026, revue d'Adri) — elle faisait 17 vw de large (228 px à 1344) et passait au-dessus des cartes,
+   qui vont jusqu'à 80 px du bord. Dès qu'on quitte le premier écran, elle se réduit à la seule barre (72 px), comme au bivouac. */
+:root[data-theme="light"].loop-live:not(.at-hero) .railmist:has(~.altrail.nm-hover){width:72px}
+:root[data-theme="light"].loop-live .railmist{transition:opacity var(--t-scene) var(--ease),width var(--t-scene) var(--ease)}
+
+/* L'atelier : le « + » remplace les flèches des cartes (04/12/2026, Adri) ; il fait un quart de tour au survol ou au focus de la carte (fixe sous prefers-reduced-motion). */
+.svc-i .svc-go .svc-ar{display:inline-block;font:500 var(--fs-20)/1 var(--sans);transform-origin:50% 50%;transition:rotate var(--t-scene) var(--ease)}
+.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{translate:none;rotate:90deg}
+@media (min-width:900px){.svc-sub .svc-go .svc-ar{font:500 var(--fs-20)/1 var(--sans)}}
+@media (prefers-reduced-motion:reduce){.svc-i .svc-go .svc-ar{transition:none}.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{rotate:none}}
+
+/* L'atelier, cartes plus premium (04/12/2026, Adri) : filet fin, léger dégradé de papier, reflet intérieur en haut, ombre diffuse en deux couches (tout par les jetons) ;
+   l'offre principale garde son filet cuivre, plus fin ; le « + » ne tourne plus et se dessine en traits de 1 px. */
+.svc-i{border:1px solid color-mix(in srgb,var(--fg) 11%,transparent);border-radius:14px;
+  background:linear-gradient(165deg,color-mix(in srgb,var(--hero-veil) 74%,transparent),color-mix(in srgb,var(--bg) 62%,transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hero-veil) 90%,transparent),0 1px 2px color-mix(in srgb,var(--fg) 8%,transparent),0 18px 36px -22px color-mix(in srgb,var(--fg) 38%,transparent);
+  transition:border-color var(--t-ui) var(--ease),box-shadow var(--t-scene) var(--ease),background-color var(--t-ui) var(--ease),transform var(--t-scene) var(--ease)}
+.svc-i.svc-prio{border-color:color-mix(in srgb,var(--acc-text) 38%,transparent)}
+.svc-i:hover,.svc-i:focus-within{border-color:color-mix(in srgb,var(--fg) 20%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hero-veil) 95%,transparent),0 2px 4px color-mix(in srgb,var(--fg) 8%,transparent),0 26px 44px -22px color-mix(in srgb,var(--fg) 46%,transparent)}
+.svc-i.svc-prio:hover,.svc-i.svc-prio:focus-within{border-color:color-mix(in srgb,var(--acc-text) 70%,transparent)}
+.svc-main .svc-t,.svc-sub .svc-t{letter-spacing:-.005em}
+.svc-sub .svc-s,.svc-main .svc-s{letter-spacing:.06em}
+/* « + » fin : deux traits de 1 px, sans rotation */
+.svc-i .svc-go .svc-ar{position:relative;top:auto;right:auto;display:inline-block;width:14px;height:14px;font-size:0;line-height:0;rotate:none;translate:none;transition:opacity var(--t-ui) var(--ease);opacity:.72}
+.svc-i .svc-go .svc-ar::before,.svc-i .svc-go .svc-ar::after{content:"";position:absolute;background:currentColor;border-radius:1px}
+.svc-i .svc-go .svc-ar::before{left:0;right:0;top:50%;height:1px;margin-top:-.5px}
+.svc-i .svc-go .svc-ar::after{top:0;bottom:0;left:50%;width:1px;margin-left:-.5px}
+.svc-i:hover .svc-go .svc-ar,.svc-i:focus-within .svc-go .svc-ar{rotate:none;translate:none;opacity:1}
+@media (min-width:900px){.svc-sub .svc-go .svc-ar{font-size:0}}
+
+/* Étape courante du rail, plus lisible (04/12/2026, audit accessibilité) : halo cuivré plein derrière le nœud actif, numéro plus grand et gras ; les étapes passées restent cuivrées mais sans halo. */
+.altrail .tk.on{background:radial-gradient(circle 13px at 50% 50%,color-mix(in srgb,var(--rope-on) 26%,transparent) 0 68%,transparent 72%)}
+.altrail .tk.on::before{font-size:var(--fs-14);font-weight:700}
+@media (forced-colors:active){.altrail .tk.on{outline:2px solid Highlight;outline-offset:-4px}}
+
+/* Noms des projets dans la ligne des cairns (05/12/2026, Adri) : chaque point porte, à sa gauche, le nom du projet de l'étape (ou le titre de l'étape sans projet) en petit libellé discret ; le point actif passe en cuivre et plein contraste ; au survol / focus la plaquette complète (numéro, années, nom) prend le relais. Le bouton reste l'accès direct au cairn. Larges écrans seulement (la fiche d'étape est reculée pour leur laisser la place). */
+.pl-stages .pj{display:none}
+@media (min-width:1200px){
+  .pl-stages .pj{display:block;position:absolute;right:40px;top:50%;transform:translateY(-50%);max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.02em;color:color-mix(in srgb,var(--wf-fg) 78%,transparent);text-shadow:0 0 3px var(--wf-halo),0 0 8px var(--wf-halo);pointer-events:none;transition:color var(--t-ui) var(--ease),opacity var(--t-ui) var(--ease)}
+  .pl-stages button.past .pj{color:color-mix(in srgb,var(--wf-fg) 86%,transparent)}
+  .pl-stages button[aria-current="true"] .pj{color:var(--wf-fg);font-weight:700}
+  .pl-stages button:hover .pj,.pl-stages button:focus-visible .pj{opacity:0}
+  .stop-card{right:208px}
+}
+@media (prefers-reduced-motion:reduce){.pl-stages .pj{transition:none}}
+
+/* Ligne des cairns cliquable (05/12/2026) : la zone de survol de .railjump (::before, 44 px de large autour de la corde) recouvrait les points des cairns et avalait leurs clics ; sur la carte, seuls les repères 01-05 de la corde restent cliquables. Le nom du projet est aussi une zone de clic. Sur le cairn affiché, une flèche annonce la fiche (2e clic). */
+.railjump.map{pointer-events:none}
+.railjump.map::before{display:none}
+.railjump.map button{pointer-events:auto}
+@media (min-width:1200px){
+  .pl-stages .pj{pointer-events:auto;cursor:pointer}
+  .pl-stages button[aria-current="true"][data-fiche] .pj::after{content:" →";color:var(--wf-c)}
+}
+
+/* Plus d'inscription au survol sur la ligne des cairns (05/12/2026, Adri) : le nom du projet est déjà affiché en permanence à côté du point ; la plaquette (numéro, années, nom) ne s'affiche plus au survol ni au focus. Elle reste dans le HTML, masquée visuellement : c'est elle qui donne son nom accessible au bouton. Sous 1200 px, où le nom permanent n'existe pas, la plaquette est conservée. */
+@media (min-width:1200px){
+  .pl-stages .stip,.pl-stages button:hover .stip,.pl-stages button:focus-visible .stip{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;transform:none;transition:none}
+  .pl-stages button:hover .pj,.pl-stages button:focus-visible .pj{opacity:1;color:var(--wf-fg)}
 }

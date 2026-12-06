@@ -444,7 +444,7 @@ function makeDial(){   // écran MIP : boussole numérique ; nuit : fond noir, t
     x.strokeStyle=d%90===0?P.N:big||mid?P.tickBig:P.tick;x.lineWidth=d%90===0?6:big?4.2:mid?2.4:1.3;   // repères cardinaux terracotta (image de référence)
     x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke();
   }
-  x.strokeStyle=P.ring;x.lineWidth=1.6;x.beginPath();x.arc(cx,cy,490,0,TAU);x.stroke();
+  x.strokeStyle=P.ring;x.lineWidth=2.8;x.beginPath();x.arc(cx,cy,490,0,TAU);x.stroke();
   x.lineWidth=1;x.beginPath();x.arc(cx,cy,436,0,TAU);x.stroke();   // anneau de minuterie intérieur, fin
   x.textAlign='center';x.textBaseline='middle';   /* 03/12/2026 : cette instruction était placée après le commentaire // de la ligne précédente, donc jamais exécutée : N E S O étaient calées sur leur ligne de base (et, au premier dessin, à gauche) au lieu d'être centrées sur leur azimut */
   const at=(d,r)=>{const a=d*Math.PI/180-Math.PI/2;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
@@ -513,6 +513,9 @@ function makeBrushed(){
 /* Bracelet retiré (EVOL Compas, 22/11/2026, demande d'Adri) : le compas est un objet seul, sans sangle, boucle ni passants
    (makeStrap, buildStrapRing, makeLoopStrap, makeStrapFade supprimés ; l'ancienne construction est décrite dans docs/ascension-boucle.md). */
 /* Lecture du cap (plaque transparente au centre de l'écran) */
+let msgMesh=null,msgCanvas=null,msgTex=null;   /* 05/12/2026 : « Un cairn, un projet. » gravée sur le cadran lui-même (demande d'Adri), au même endroit que l'azimut, qu'elle remplace pendant la plongée */
+function drawMsg(){if(!msgCanvas)return;const P=dialPal(),x=msgCanvas.getContext('2d');x.clearRect(0,0,512,256);x.textAlign='center';x.textBaseline='alphabetic';let f=96;const F=n=>'italic 700 '+n+'px "Cordée Serif", Georgia, serif',T='Un cairn, un projet.';x.font=F(f);while(x.measureText(T).width>460&&f>30){f-=3;x.font=F(f)}x.shadowColor=P.bg;x.shadowBlur=18;x.fillStyle=P.bg;for(let i=0;i<3;i++)x.fillText(T,256,150);x.shadowBlur=0;x.fillStyle=P.rTitle;x.strokeStyle=P.rTitle;x.lineWidth=2.8;x.lineJoin='round';x.strokeText(T,256,150);x.fillText(T,256,150);if(msgTex)msgTex.needsUpdate=true}   /* halo de la couleur du fond du cadran (efface les courbes sous le texte) + léger contour : contraste ≥ 4,5:1 même sur le relief et pendant le clignotement de l'aiguille (05/12/2026) */
+function makeMsg(){msgCanvas=document.createElement('canvas');msgCanvas.width=512;msgCanvas.height=256;msgTex=new THREE.CanvasTexture(msgCanvas);drawMsg();return msgTex}
 function makeReadout(){readCanvas=document.createElement('canvas');readCanvas.width=512;readCanvas.height=256;readTex=new THREE.CanvasTexture(readCanvas);drawReadout(0,true);return readTex}
 function drawReadout(deg,force){
   const az=(Math.round(deg)%360+360)%360,info=toolAim>=0&&TOOLS[toolAim]?{t:TOOLS[toolAim].n,d:TOOLS[toolAim].d}:null,key=info?'i:t'+toolAim:'a'+az;   // sans outil survolé : azimut en direct (« 342° NNO »), redessiné seulement quand le degré change   // cadran épuré : les zones du cadran s'expliquent dans l'infobulle HTML, plus sur l'écran   // survol d'un bouton du boîtier : l'écran de la montre affiche le contenu de la carte (titre et description), sans faire apparaître de nouvelle carte
@@ -610,7 +613,7 @@ function initThree(){
   const scr=new THREE.Mesh(new THREE.CircleGeometry(1.98,120),new THREE.MeshBasicMaterial({map:dialTex}));scr.position.z=.05;group.add(scr);dialMesh=scr;
   topoTex=new THREE.CanvasTexture(document.createElement('canvas'));   // relief gravé construit hors de la tâche de démarrage (topoEnsure, L7)
   topoMesh=new THREE.Mesh(new THREE.CircleGeometry(1.98,120),new THREE.MeshBasicMaterial({map:topoTex,transparent:true,opacity:0,depthWrite:false}));topoMesh.position.z=.053;topoMesh.visible=false;group.add(topoMesh);
-  const ro=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:makeReadout(),transparent:true,depthWrite:false}));ro.position.set(0,toolAim>=0?-.32:.70,.06);group.add(ro);roMesh=ro;
+  const ro=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:makeReadout(),transparent:true,depthWrite:false}));ro.position.set(0,toolAim>=0?-.32:.70,.06);group.add(ro);roMesh=ro;const mg=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.75),new THREE.MeshBasicMaterial({map:makeMsg(),transparent:true,depthWrite:false,depthTest:false,opacity:0}));mg.renderOrder=20;mg.position.set(0,.80,.065);mg.visible=false;group.add(mg);msgMesh=mg;
   // six boutons, un par carte de l'atelier : 10 h, 9 h, 8 h à gauche ; 2 h, 3 h, 4 h à droite (voir PUSH)
   const ledTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.3,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();   // halo des LED des poussoirs (teinté par la couleur du matériau)
   PUSH.forEach(clock=>{
@@ -664,7 +667,7 @@ function applyDialTheme(){   // cadran + aiguille + affichage selon le thème
   caseMats.forEach(m=>{m.envMapIntensity=m.userData.env*(theme==='light'?.68:.35)});caseLights.forEach(o=>{o.intensity=o.userData.i*(theme==='light'?.8:.55)});if(dialMesh)dialMesh.material.color.setHex(theme==='light'?0xECE2D2:0xFFFFFF);   /* 03/12/2026 (revue d'Adri : rupture entre la photo voilée et la boussole très nette) : de jour, reflets du boîtier .85 → .68, lumières .88 → .8, cadran ivoire réchauffé (multiplié par un sable clair) : l'objet prend la lumière douce et chaude du canyon au lieu d'éclater en blanc */   // jour : -12 à -15 % (revue du 23/11/2026, compas un peu trop lumineux)   // nuit : l'environnement chaud (ciel ivoire) ferait briller le bronze comme en plein jour
   makeDial();dialTex.needsUpdate=true;
   if(topoMesh&&topoBuilt&&topoDay!==(theme==='light')){const nt=makeTopoTex();topoMesh.material.map=nt;topoMesh.material.needsUpdate=true;topoTex.dispose();topoTex=nt}
-  if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);
+  if(readCanvas)drawReadout(((-(needle?needle.rotation.z:0)*180/Math.PI)%360+360)%360,true);drawMsg();
   if(needle){needleTheme(needle.userData.inner,theme==='light',1);needle.userData.sh.material.color.setHex(theme==='light'?0x3A2414:0x000000)}   /* 02/12/2026 : aiguille signature (laque, titane, rubis), même habillage que celle de la carte */   // EVOL Compas : nord terracotta, sud bleu nuit (éclairci la nuit pour se détacher du fond noir), pivot bronze
 }
 /* ---------- Décor de l'accueil : sol rocheux, rochers, massif en fil de fer lumineux (cyan à gauche, cuivre à droite) ---------- */
@@ -1011,7 +1014,7 @@ function updateCompass(p,dt){
   needle.rotation.z=nRot+(loaded&&!paused&&!reduce?Math.sin(tNow*1.3)*.008:0);   // dérive lente dans l'huile (était un tremblement de .018 à 2,1 rad/s)
   if(needle.userData.sh){const r=-needle.rotation.z,ox=.026,oy=-.04;needle.userData.sh.position.x=ox*Math.cos(r)-oy*Math.sin(r);needle.userData.sh.position.y=ox*Math.sin(r)+oy*Math.cos(r)}   // l'ombre garde la direction de la lumière quand l'aiguille tourne
   drawReadout(((-nRot*180/Math.PI)%360+360)%360);   // lecture sans le léger tremblement de l'aiguille (sinon les chiffres clignotent)
-  {const st=p>.989?0:p>.5?4:p<(LAY.sx>0&&!staticMode?.095:.07)?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
+  {const st=p>.989?0:p>.5?4:p<.07?0:(p>CSP+.03&&+head2.style.opacity<.05)?2:1;if(st!==dialStep&&dialTex){dialStep=st;makeDial();dialTex.needsUpdate=true}}   // la montre n'est visible qu'à la trace, à « S'équiper » et au bivouac ; dès que le paragraphe « S'équiper » a disparu, le cadran annonce « 03 L'ASCENSION » avant la plongée (18/11/2026)
   /* 05 → 01 « l'étoile du cap » (02/12/2026) : le compas ne ressort plus du verre (zoom arrière 4,6 → 1, centré, qui sautait à droite au rebouclage) ;
      il naît de l'étoile vue du bivouac, à sa place exacte du premier écran (à droite sur la roche en grand écran), et grandit autour de son pivot (emS) */
   const emS=p<.5?1:lerp(.04,1,1-Math.pow(1-sm(.962,.992,p),3));emNow=emS;
@@ -1020,7 +1023,7 @@ function updateCompass(p,dt){
   const hs=1-.14*hk;   // premier écran large : montre réduite de 14 % (hiérarchie titre > texte > action > montre), taille normale dès « S'équiper »
   const sc=sceneryCalc();stand.scale.setScalar(scl*hs);stand.position.y=sc.yD-FOOT*scl*hs+(staticMode||reduce||p>=.5?0:.55*scl*hs*Math.sin(Math.PI*clamp(LAY.sx>0?(p-.05)/.075:(p-.045)/.05)));   /* Le Cap → L'Atelier : léger arc pendant la traversée, posé à l'arrivée */const hk2=LAY.sx&&!staticMode&&p<.5?sm(.09,.125,p)*(1-sm(.17,.21,p)):0;hkMove=hk2;{let xr=hk*1.07-hk2;if(LAY.sx&&!staticMode&&p<.5){const t=clamp((p-.04)/.085),b=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* 01 → 02 cinématique (01/12/2026) : le compas part tôt (p .04), accélère doucement, traverse, dépasse un peu sa place et s'y stabilise (.125) ; il revient au centre avant le zoom comme avant */
       const u=clamp((p-.16)/.05),rc=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;   /* 02 → 03 cinématique (01/12/2026) : retour au centre p .16 → .21, départ doux, arrivée posée */
-      xr=lerp(1.07,-1,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-rc)}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect;
+      xr=lerp(1.07,-1.12,b+(reduce?0:.07*Math.sin(Math.PI*clamp((t-.6)/.4))))*(1-rc)}stand.position.x=xr*LAY.sx/(LAY.W||1)*vis*cam.aspect;
       {const tx=stand.position.x;if(reduce||staticMode||!loaded||!(dt>0)||Math.abs(p-scrS.p)>.05){scrS.x=tx;scrS.v=0}else{const h=Math.min(dt,.05);scrS.v+=((tx-scrS.x)*60-scrS.v*12)*h;scrS.x+=scrS.v*h}scrS.p=p;stand.position.x=scrS.x}}   /* inertie au défilement (01/12/2026) : la position suit sa cible par un ressort (≈ .6 s pour se poser) ; saut de défilement (lien direct, menu) : recalé net */   // « S'équiper » (grand écran) : la montre passe de l'autre côté (à gauche), le texte est à droite ; elle revient au centre avant le zoom
      // accueil large : la montre est à droite et le texte à gauche dès l'arrivée ; elle passe à gauche pour « S'équiper », puis revient au centre avant le zoom
     // le centre du cadran reste fixe pendant le zoom
@@ -1960,7 +1963,7 @@ const CAMP=(()=>{
       for(let i=0;i<3500;i++){x.fillStyle=r0()<.55?'rgba(25,12,4,'+(.12+r0()*.15)+')':'rgba(255,200,140,'+(.05+r0()*.08)+')';x.beginPath();x.arc(r0()*w,r0()*h,.5+r0()*1.4,0,6.283);x.fill()}
       const e=x.createLinearGradient(0,0,w,h);e.addColorStop(0,'rgba(255,210,150,.18)');e.addColorStop(.5,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,.22)');x.fillStyle=e;x.fillRect(0,0,w,h);
       for(let i=0;i<14;i++){x.strokeStyle='rgba(222,190,150,'+(.1+r0()*.2)+')';x.lineWidth=1+r0()*2;x.beginPath();const px=r0()*w,py=r0()*h;x.moveTo(px,py);x.lineTo(px+20+r0()*50,py+(r0()-.5)*30);x.stroke()}
-      x.setLineDash([7,5]);x.strokeStyle='rgba(232,216,184,.75)';x.lineWidth=1.6;x.strokeRect(12,12,w-24,h-24);x.setLineDash([]);
+      x.setLineDash([7,5]);x.strokeStyle='rgba(232,216,184,.75)';x.lineWidth=2.8;x.strokeRect(12,12,w-24,h-24);x.setLineDash([]);
       x.textAlign='center';x.font='italic 400 30px "Cordée Serif", Georgia, serif';x.fillStyle='rgba(255,230,190,.35)';x.fillText('Carnet',w/2+1,h/2+13);x.fillStyle='rgba(28,14,5,.8)';x.fillText('Carnet',w/2,h/2+12);
       x.strokeStyle='rgba(28,14,5,.7)';x.lineWidth=2;x.beginPath();x.arc(w/2,h/2-28,14,0,6.283);x.stroke();x.beginPath();x.moveTo(w/2,h/2-40);x.lineTo(w/2+4,h/2-28);x.lineTo(w/2,h/2-16);x.lineTo(w/2-4,h/2-28);x.closePath();x.stroke()},1);
     const side=new THREE.MeshStandardMaterial({color:0x4A2E1A,roughness:.85}),top=new THREE.MeshStandardMaterial({map:cover,roughness:.8});
@@ -2717,9 +2720,9 @@ function draw(p,dt){
   pal=palette(p);setVars(root,pal);updateBg(p);if(loaded)prewarm(p);
   setVisible(S[0],p>.9?sm(.94,.95,p):crisp(trap(p,-1,0,.24,.30)));   /* 05 → 01 (02/12/2026) : le premier écran est posé tôt SOUS le bivouac (z 3), invisible : le compas y est déjà calé et l'étoile connaît le centre du cadran ; ses textes ont leur propre fondu (head1, --lq) */
   S[0].inert=!staticMode&&p>.9&&p<.976;   // tant qu'il est caché sous le bivouac, rien du premier écran n'entre dans l'ordre de tabulation
-  {const fit=DIAL.r>5?sm(150,210,DIAL.r):0,dk=+(staticMode||!dmsgEl?0:trap(p,.212,.226,.244,.254)*fit*(1-sm(.03,.25,+head2.style.opacity||0))).toFixed(3);   /* plongée : phrase posée DANS le verre (30/11/2026) : entre le N et l'aiguille, à la taille du cadran, seulement quand le verre est assez grand pour la contenir */
-   if(dk!==dmsgK){dmsgK=dk;root.style.setProperty('--dm-k',String(dk));dmsgEl.classList.toggle('on',dk>.02)}
-   if(dk>.02){const key=Math.round(DIAL.cx)+'|'+Math.round(DIAL.cy)+'|'+Math.round(DIAL.r);if(key!==dmsgPos){dmsgPos=key;const st=dmsgEl.style;st.setProperty('--dmx',Math.round(DIAL.cx)+'px');st.setProperty('--dmy',Math.round(DIAL.cy-DIAL.r*.4)+'px');st.setProperty('--dmr',Math.round(DIAL.r)+'px')}}}
+  {const fit=DIAL.r>5?sm(40,100,DIAL.r):0,dk=+(staticMode||!dmsgEl?0:trap(p,.204,.216,.25,.258)*fit*(1-sm(.03,.25,+head2.style.opacity||0))).toFixed(3);   /* plongée : phrase posée DANS le verre (30/11/2026) : entre le N et l'aiguille, à la taille du cadran, seulement quand le verre est assez grand pour la contenir */
+   if(dk!==dmsgK){dmsgK=dk;if(msgMesh){msgMesh.material.opacity=dk;msgMesh.visible=dk>.01}}
+   }
   /* Passage 3 → 4 sans fondu visible (19/11/2026, revue d'Adri) : la caméra de la carte finit sur le cadrage exact de l'étape 4 (goutte héroïne, rainR .90 = p .5338),
      puis l'étape 4, qui est au-dessus, apparaît par-dessus en fondu linéaire (.5338 → .5372) pendant que la carte reste pleine ; la carte ne s'efface qu'ensuite,
      cachée derrière (.5372 → .5395). Avant, les deux s'échangeaient en même temps avec des courbes raides (crisp) : l'image se vidait un instant (creux sombre la nuit,
@@ -2899,6 +2902,17 @@ burgers.forEach(b=>{
   menuOf(b).addEventListener('focusout',e=>{const n=e.relatedTarget;if(n&&(menuOf(b).contains(n)||b.contains(n)))return;if(n)setMenu(b,false)});   // le focus quitte le menu : il se ferme
 });
 addEventListener('pointerdown',e=>{if(!e.target.closest('.menu,.burger'))closeMenus(null)});
+/* Survol (souris seulement, ≥ 900 px) : « Outils » se déplie à l'horizontale ; il se referme au départ du pointeur s'il n'a pas été épinglé par un clic ou le clavier. */
+{const lg=$('.ft-legal ul'),h1=$('#h1');   /* 04/12/2026 : la ligne de mentions légales s'aligne sur la marge gauche du titre (--legal-x) */
+ const alignLegal=()=>{if(!lg||!h1||!document.documentElement.classList.contains('at-hero'))return;lg.style.setProperty('--legal-x','0px');const a=lg.querySelector('a');if(!a)return;const x=h1.getBoundingClientRect().left-(a.getBoundingClientRect().left+parseFloat(getComputedStyle(a).paddingLeft));lg.style.setProperty('--legal-x',Math.max(0,x).toFixed(1)+'px')};
+ addEventListener('resize',alignLegal);setTimeout(alignLegal,1200);setTimeout(alignLegal,3500);document.fonts&&document.fonts.ready.then(alignLegal)}
+{const tb=$('#burgerTools'),wrap=tb&&tb.closest('.hm-r'),fine=matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)');let ho=false,tOpen=0,tShut=0;
+ if(wrap)(()=>{
+  wrap.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||!fine.matches||staticMode)return;clearTimeout(tShut);if(tb.getAttribute('aria-expanded')==='true')return;clearTimeout(tOpen);tOpen=setTimeout(()=>{closeMenus(tb);setMenu(tb,true);ho=true},120)});
+  wrap.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;clearTimeout(tOpen);if(!ho)return;tShut=setTimeout(()=>{if(ho&&!wrap.contains(document.activeElement)){setMenu(tb,false)}ho=false},260)});
+  tb.addEventListener('click',e=>{if(ho){ho=false;e.stopImmediatePropagation()}},true);   // clic pendant l'ouverture au survol : on épingle le panneau au lieu de le fermer
+  tb.addEventListener('keydown',()=>{ho=false});
+ })();}
 addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;const b=burgers.find(x=>x.getAttribute('aria-expanded')==='true');
   if(!b||document.querySelector('dialog[open]'))return;
@@ -3186,7 +3200,7 @@ function refreshAim(){
   aimKey=pinnedKey||hoverKey;
   hotEls.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.k===pinnedKey));if(b.dataset.k===aimKey)b.setAttribute('aria-describedby','tip');else b.removeAttribute('aria-describedby')});
   if(dialAimK!==aimKey&&dialTex){dialAimK=aimKey;makeDial();dialTex.needsUpdate=true}
-    if(aimKey){const H=HOT[aimKey];if(tipShown!==aimKey){tipShown=aimKey;tipK.textContent=H.k;tipT.textContent=H.t;tipL.textContent=H.d;tipD.textContent=H.x;
+    if(aimKey){const H=HOT[aimKey];if(tipShown!==aimKey){tipShown=aimKey;tipK.textContent=H.k+' · '+String(H.b).padStart(3,'0')+'°';tipT.textContent=H.t;tipL.textContent=H.d;tipD.textContent=H.x;
       tip.classList.remove('rv');void tip.offsetWidth;requestAnimationFrame(()=>{if(tipShown)tip.classList.add('rv')})}   // cascade rejouée à chaque nouveau point
       tip.classList.add('on')}else{tip.classList.remove('on','rv');tipShown=null}
 }
@@ -3256,11 +3270,10 @@ function placeHot(p){
       const k=b.dataset.k,ex=Math.sqrt(Math.max(0,TIP_DIAL_R*TIP_DIAL_R-H.p[1]*H.p[1]));   // demi-largeur du cadran (bord de la lunette) à la hauteur de la zone
       _pw.set(ex,H.p[1],.06);group.localToWorld(_pw);_pw.project(cam);const eR=(_pw.x*.5+.5)*w;
       _pw.set(-ex,H.p[1],.06);group.localToWorld(_pw);_pw.project(cam);const eL=(_pw.x*.5+.5)*w;
-      const tw=tip.offsetWidth,th=tip.offsetHeight,leadR=Math.max(TIP_LEAD,eR+16-(x+d/2)),leadL=Math.max(TIP_LEAD,(x-d/2)-(eL-16)),rx=x+d/2+leadR,lx=x-d/2-leadL;
-      const fitR=rx+tw<=w-16,fitL=lx-tw>=16,side=w<1000?'':k==='e'?(fitR?'r':''):k==='o'?(fitL?'l':''):(fitR?'r':fitL?'l':'');   // E à droite, O à gauche, N/S à droite (sinon gauche) : jamais par-dessus le cadran
-      tip.classList.toggle('side-r',side==='r');tip.classList.toggle('side-l',side==='l');
-      if(side){tip.style.setProperty('--lead',(side==='r'?leadR:leadL).toFixed(1)+'px');tip.style.left=(side==='r'?rx:lx).toFixed(1)+'px';tip.style.top=clamp(y,th/2+16,h-th/2-16).toFixed(1)+'px'}
-      else{tip.style.removeProperty('--lead');tip.style.left=clamp(x,tw/2+16,w-tw/2-16).toFixed(1)+'px';tip.style.top=(y+d/2+14).toFixed(1)+'px'}}
+      const tw=tip.offsetWidth,th=tip.offsetHeight;   /* 04/12/2026 : micro-étiquette de visée (cap · mot-clé), posée sous le cadran, jamais sur le rail d'étapes à droite ni sur le cadran ; mobile : sous la zone */
+      tip.classList.remove('side-r','side-l');tip.style.removeProperty('--lead');
+      if(w>=1000&&DIAL.r>5){const RAIL=132,cx=clamp(DIAL.cx,tw/2+16,w-tw/2-RAIL);tip.style.left=cx.toFixed(1)+'px';tip.style.top=Math.min(DIAL.cy+DIAL.r*1.14+10,h-th-16).toFixed(1)+'px'}
+      else{tip.style.left=clamp(x,tw/2+16,w-tw/2-16).toFixed(1)+'px';tip.style.top=(y+d/2+14).toFixed(1)+'px'}}
   });
   {const on=vis1>.5&&!staticMode&&!TOUR.on&&DIAL.r>5,d=Math.max(44,DIAL.r*.42);   // centre du cadran : déclencheur de la visite guidée
    dialGo.style.left=DIAL.cx.toFixed(1)+'px';dialGo.style.top=DIAL.cy.toFixed(1)+'px';dialGo.style.width=dialGo.style.height=d.toFixed(1)+'px';
@@ -3698,13 +3711,15 @@ const FAT_V='attribute vec3 aStart,aEnd;attribute float aSel,aSide,aT;uniform ve
   'vec2 sa=a.xy/a.w*uRes*.5,sb=b.xy/b.w*uRes*.5,d=sb-sa;float l=length(d);d=l>1e-4?d/l:vec2(1.,0.);bool e=aSel>.5;vec4 c=e?b:a;vec2 sc=e?sb:sa;float W=uW+1.;sc+=d*(e?1.:-1.)*uCap*W*.5;vec2 o=vec2(-d.y,d.x)*aSide*W*.5;gl_Position=vec4((sc+o)/(uRes*.5)*c.w,c.z,c.w);}';
 /* uH0..uH1 : portion de la trace recouverte par l'aiguille (de sa base à sa pointe), jamais dessinée : ni le câble ni la lueur ne dépassent de l'aiguille, même dans un virage ; au départ (uH0 = 0), le bout arrondi du câble avant la trace est masqué aussi */
 /* uV0..uV1 : tronçon visible de la trace, d'un cairn au suivant (fondu de uVF au-delà de chaque bout) ; le reste du tracé n'est pas dessiné */
-const FAT_F='precision highp float;uniform vec3 uColor,uC2;uniform float uAlpha,uT,uMode,uW,uGlow,uTime,uLen,uBoost,uH0,uH1,uV0,uV1,uVF,uDash;varying float vT,vSide,vS;'+
+const FAT_F='precision highp float;uniform vec3 uColor,uC2;uniform float uAlpha,uT,uMode,uW,uGlow,uTime,uLen,uBoost,uH0,uH1,uV0,uV1,uVF,uDash,uFe;uniform vec4 uMask;varying float vT,vSide,vS;'+
   'void main(){if(uMode>.5&&vT>uT)discard;if(vT<uH1&&(vT>uH0||uH0<=0.))discard;float vis=smoothstep(uV0-uVF,uV0,vT)*(1.-smoothstep(uV1,uV1+uVF,vT));if(vis<=.001)discard;float a=uAlpha*vis;vec3 col=uColor;'+
   'if(uGlow>.5){float d=abs(vSide),dh=max(0.,uT*uLen-vS);float core=exp(-d*d*70.),glow=exp(-d*d*9.)*.5,bloom=exp(-d*d*2.2)*.22;'+
   'float wave=.6+.4*smoothstep(.35,1.,sin(vS*.16-uTime*5.));'+
   'col=mix(uC2,uColor,smoothstep(0.,90.,dh))*uBoost;col=mix(min(col,vec3(1.)),vec3(1.),core*.3);a*=clamp((core+glow+bloom)*(.55*wave+.45),0.,1.);}'+
   'else{if(uDash>0.&&vT>uT&&fract(vS/uDash)>.22)discard;a*=clamp(uW*.5+.5-abs(vSide)*(uW+1.)*.5,0.,1.);}'+   // uDash : le chemin qui reste à parcourir est en pointillé (18/11/2026)
+  'if(uMask.z>uMask.x){vec2 g=gl_FragCoord.xy;float dm=max(max(uMask.x-g.x,g.x-uMask.z),max(uMask.y-g.y,g.y-uMask.w));a*=mix(.04,1.,smoothstep(0.,uFe,dm));}'+   /* 05/12/2026 : la trace s'efface sous le surtitre et le titre de la scène, comme les courbes de niveau (lisibilité, WCAG 1.4.3) */
   'if(a<=.003)discard;gl_FragColor=vec4(col,a);}';
+const FATMASK={uMask:{value:new THREE.Vector4(0,0,0,0)},uFe:{value:48}};
 const FATS=[];
 function fatGeo(pts){const m=pts.length-1,S=new Float32Array(m*12),E=new Float32Array(m*12),sel=new Float32Array(m*4),sd=new Float32Array(m*4),tt=new Float32Array(m*4),idx=[];   // un quadrilatère par segment, découpé au plan proche de la caméra dans le shader
   for(let i=0;i<m;i++){const a=pts[i],b=pts[i+1];for(let k=0;k<4;k++){const v=i*4+k;S.set([a.x,a.y,a.z],v*3);E.set([b.x,b.y,b.z],v*3);sel[v]=k>>1;sd[v]=k&1?1:-1;tt[v]=(i+(k>>1))/m}
@@ -3712,7 +3727,7 @@ function fatGeo(pts){const m=pts.length-1,S=new Float32Array(m*12),E=new Float32
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(S,3));g.setAttribute('aStart',new THREE.BufferAttribute(S,3));g.setAttribute('aEnd',new THREE.BufferAttribute(E,3));g.setAttribute('aSel',new THREE.BufferAttribute(sel,1));g.setAttribute('aSide',new THREE.BufferAttribute(sd,1));g.setAttribute('aT',new THREE.BufferAttribute(tt,1));g.setIndex(idx);g.userData.m=m;return g}
 function fatLine(geo,o){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,vertexShader:FAT_V,fragmentShader:FAT_F,
     uniforms:{uRes:{value:new THREE.Vector2(1,1)},uW:{value:o.w},uCap:{value:o.cap==null?1:o.cap},uColor:{value:new THREE.Color(o.c)},uC2:{value:new THREE.Color(o.c2||o.c)},uAlpha:{value:o.a},uT:{value:0},uMode:{value:o.mode},
-      uLen:{value:geo.userData.len},uDash:{value:o.dash||0},uH0:{value:0},uH1:{value:0},uV0:{value:0},uV1:{value:1},uVF:{value:.004},uGlow:{value:o.glow?1:0},uTime:{value:0},uBoost:{value:o.boost||1}}});
+      uLen:{value:geo.userData.len},uDash:{value:o.dash||0},uH0:{value:0},uH1:{value:0},uV0:{value:0},uV1:{value:1},uVF:{value:.004},uGlow:{value:o.glow?1:0},uTime:{value:0},uBoost:{value:o.boost||1},uMask:FATMASK.uMask,uFe:FATMASK.uFe}});
   m.userData.cw=o.w;m.userData.o=o;FATS.push(m);const mesh=new THREE.Mesh(geo,m);mesh.frustumCulled=false;mesh.renderOrder=o.order||2;scene.add(mesh);return mesh}
 const CLEAR=8.6,GAP=.28,SMALL_K=.62,NEEDLE_OUT=[.004,.03],NEEDLE_SUB=1;   // NEEDLE_OUT : entre ces abscisses le triangle de l'aiguille passe de l'opacité pleine à NEEDLE_SUB, puis reste, discret, en tête du faisceau jusqu'au dernier cairn   // SMALL_K : échelle du marqueur de bivouac (pierre gravée et cairn)   // hauteur de la pierre gravée au-dessus du wire ; jeu entre les pierres où passe le wire (≈ 3 px à l'arrêt)
 const blocks=[];let heroW=0,rake=null,pulse=null,nextHalo=null,mapNdl=null,mapSh=null;const OIL={a:0,w:0,on:false},oilQ=new THREE.Quaternion();   // {holder,mesh,shadow,pole,proj,base,lift,stopIdx,tex,canvas}
@@ -4488,7 +4503,7 @@ function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!OK)return
 const nT=OK?new THREE.Vector3():null,nP=OK?new THREE.Vector3():null,nQ=OK?new THREE.Quaternion():null,v1=OK?new THREE.Vector3():null,v2=OK?new THREE.Vector3():null,camA=OK?new THREE.PerspectiveCamera():null,camB=OK?new THREE.PerspectiveCamera():null,v3=OK?new THREE.Vector3():null;
 const trWin=[0,1];   // tronçon de trace affiché [début, fin], en abscisse t
 const CAIRN_NEXT=.5;   // opacité du cairn suivant (et du précédent, le temps de le quitter) ; les autres cairns sont masqués
-const STOP_ZOOM=[1.2,1.2],STOP_D=[70/STOP_ZOOM[0],80/STOP_ZOOM[1]],STOP_H=[26/STOP_ZOOM[0],26/STOP_ZOOM[1]],STOP_SIDE=.35,STOP_LOW=-9/STOP_ZOOM[1];   // 18/11/2026 : caméra 1,2 × plus proche (même angle) : avec la perspective, la stèle paraît ≈ 1,5 × plus grande (mesuré) et devient le seul point focal ; à 1,5 × elle sortait de l'écran sur grand écran   // cadrage aux arrêts : recul [grand écran, téléphone], hauteur, décalage latéral (part du recul) pour la carte de droite, visée plus basse sur téléphone (carte en bas)
+const STOP_ZOOM=[1.0,1.0],STOP_D=[70/STOP_ZOOM[0],80/STOP_ZOOM[1]],STOP_H=[26/STOP_ZOOM[0],26/STOP_ZOOM[1]],STOP_SIDE=.35,STOP_LOW=-9/STOP_ZOOM[1];   // 18/11/2026 : caméra 1,2 × plus proche (même angle) : avec la perspective, la stèle paraît ≈ 1,5 × plus grande (mesuré) et devient le seul point focal ; à 1,5 × elle sortait de l'écran sur grand écran   // cadrage aux arrêts : recul [grand écran, téléphone], hauteur, décalage latéral (part du recul) pour la carte de droite, visée plus basse sur téléphone (carte en bas)
 let mWave=null,mWaveStop=-1,stopW=0,curT=0,activeStop=0,hoverIdx=-1,pinnedIdx=-1,focusIdx=-1,ptrIdx=-1,ptr={x:0,y:0,in:false};
 function onPlane(q,o,y){   // point de l'écran (px) -> point du plan horizontal de hauteur y, vu par la caméra de la carte
   cam.updateMatrixWorld();o.set(q[0]/sz(cv)[0]*2-1,1-q[1]/sz(cv)[1]*2,.5).unproject(cam).sub(cam.position);return o.multiplyScalar((y-cam.position.y)/o.y).add(cam.position)}
@@ -4664,12 +4679,14 @@ const DIRS=['N','NE','E','SE','S','SO','O','NO'];
 function altAt(t){const f=clamp(t)*(P.length-1),i=Math.floor(f),u=f-i,j=Math.min(i+1,P.length-1);return lerp(P[i].alt,P[j].alt,u)}
 function bearingAt(t){const a=curve.getPointAt(clamp(t-.02)),b=curve.getPointAt(clamp(t+.02));return ((Math.atan2(b.x-a.x,-(b.z-a.z))*180/Math.PI)%360+360)%360}
 const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+const pjName=sg=>{const t=String((sg.links&&sg.links[0]&&sg.links[0].title)||sg.title||sg.label||'').trim();return t.length>1&&t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase():t};   /* libellé de la ligne des cairns : nom du projet, sinon titre de l'étape ; un titre saisi tout en capitales passe en casse de phrase */
 STOPS.forEach((st,i)=>{
   const li=document.createElement('li'),b=document.createElement('button'),sg=st.sg,num=sg.kind==='depart'?'00':sg.num?String(sg.num).padStart(2,'0'):sg.kind==='bivouac'?'BV':'∞';b.type='button';b.dataset.i=i;
   const yrs=[...new Set((sg.period||'').match(/\d{4}/g)||[])].join('–');   // années de l'étape, affichées au survol et au focus (18/11/2026) ; aucune si la période n'en a pas (cairn final)
-  b.innerHTML=`<span class="dot" aria-hidden="true"></span><span class="stip"><i aria-hidden="true">${num}</i><span class="lb">${esc(sg.label)} · ${esc(sg.title)}</span>${yrs?`<span class="sr-only">, </span><b class="yr">${esc(yrs)}</b>`:''}</span>`;   // nom lu : « Départ · Le camp de base, 2010–2021 » ; à l'écran, les années suivent le numéro (ordre CSS)
+  b.innerHTML=`<span class="dot" aria-hidden="true"></span><span class="pj" aria-hidden="true">${esc(pjName(sg))}</span><span class="stip"><i aria-hidden="true">${num}</i><span class="lb">${esc(sg.label)} · ${esc(sg.title)}</span>${yrs?`<span class="sr-only">, </span><b class="yr">${esc(yrs)}</b>`:''}</span>`;   // nom lu : « Départ · Le camp de base, 2010–2021 » ; à l'écran, les années suivent le numéro (ordre CSS)
   if(sg.kind==='bivouac')li.classList.add('biv');   // bivouac : petit marqueur, pas une étape
-  b.addEventListener('click',()=>{pinnedIdx=pinnedIdx===i?-1:i;gotoStop(i)});
+  if(sg.href)b.dataset.fiche='1';b.addEventListener('click',()=>{if(i===activeStop&&sg.href){location.assign(sg.href);return}   /* 2e clic sur le cairn affiché : ouvre la fiche (même destination que la stèle et que « Fiche … ») */
+    pinnedIdx=pinnedIdx===i?-1:i;gotoStop(i)});
   b.addEventListener('pointerenter',()=>{focusIdx=i});b.addEventListener('pointerleave',()=>{focusIdx=-1});
   b.addEventListener('focus',()=>{focusIdx=i});b.addEventListener('blur',e=>{if(focusIdx===i&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.pl-dock')))focusIdx=-1});   // vers le lien du bas (« Écrire la suite », « Voir la fiche ») : la sélection reste, sinon le lien changeait avant qu'on puisse le valider (18/11/2026)
   li.style.top=(i/(STOPS.length-1)*100).toFixed(2)+'%';   // les étapes sont réparties sur toute la hauteur de la barre de progression
@@ -4836,6 +4853,7 @@ function textMask(){   // courbes estompées sous le texte (le surtitre, le titr
   {const now=performance.now();if(now-(textMask.t||0)<150)return;textMask.t=now}   // 01/12/2026 (fluidité) : trois lectures de mise en page par image → au plus une fois toutes les 150 ms (les rectangles bougent peu)
   const u=mat.uniforms,d=renderer.getPixelRatio(),cr=renderer.domElement.getBoundingClientRect(),H=cr.height*d;u.uFbH.value=H;u.uFe.value=48*d;
   if(s2Head){textMask.r=textMask.r||document.createRange();textMask.r.selectNodeContents(s2Head);const r=textMask.r.getBoundingClientRect(),pad=10;u.uMask.value.set((r.left-cr.left-pad)*d,H-(r.bottom-cr.top+pad)*d,(r.right-cr.left+pad)*d,H-(r.top-cr.top-pad)*d)}   // étendue réelle des lignes de texte (les blocs, eux, prennent toute la largeur)
+  FATMASK.uMask.value.copy(u.uMask.value);FATMASK.uFe.value=u.uFe.value;
   u.uHdr.value=topHdr?Math.max(0,(topHdr.getBoundingClientRect().bottom-cr.top)*d):0;
 }
 /* intensité de la pluie avant la séquence (19/11/2026) : nulle avant l'avant-dernier cairn, bruine (30 %) à son arrivée, puis de plus en plus forte

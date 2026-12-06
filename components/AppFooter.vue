@@ -6,7 +6,8 @@ const year = new Date().getFullYear();
 const FOOTER_LINKS = [
   ...NAV_LINKS,
   { label: "Mentions légales", path: "/mentions-legales" },
-  { label: "Accessibilité", path: "/accessibilite" },
+  { label: "Déclaration d'accessibilité", path: "/accessibilite" },
+  { label: "Plan du site", path: "/plan-du-site" },
 ];
 </script>
 

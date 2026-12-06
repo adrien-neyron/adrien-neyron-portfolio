@@ -74,3 +74,11 @@ Variables utiles : `CHROMIUM_PATH` (navigateur Chromium déjà installé), `E2E_
 
 ## Lancer l'e2e sur un portable (22/11/2026)
 L'accueil charge Three.js et démarre la 3D en plus de la page : sur un MacBook Air, un test axe de `/` prend ≈ 40 s (≈ 21 s en conteneur Linux). Avec les workers par défaut (un par cœur), la machine sature et les tests de l'accueil (`home`, `stages`, `wayfinder`, axe de `/`) dépassent leurs délais de 20 s, de façon irrégulière (16 puis 10 échecs sur un même code, qui passe en CI et en conteneur). Consigne : fermer `npm run dev` et les applications lourdes, puis `npx playwright test --project=desktop --workers=2`. Un test qui échoue doit être relancé seul avant d'être jugé en cause. La CI (`retries: 1`) reste la référence. Le poids de l'accueil est traité au lot L7.
+
+## Tests de bout en bout stabilisés (06/12/2026)
+
+- **Deux navigateurs à la fois** (`workers: 2` dans `playwright.config.ts`) : l'accueil dessine sa 3D sans carte graphique (rendu logiciel) ; avec plus de navigateurs en parallèle, la machine saturait et les tests de la vue statique et d'axe sur « / » dépassaient leurs délais, alors qu'ils passaient un par un. Durée de la série : ≈ 3,5 min.
+- **Ordre des actions du hero** : le test attend « Explorer le parcours » (`#cta`) puis « Voir les réalisations » (`#ctaAlt`), ordre retenu le 03/12/2026.
+- **Économiseur de données / 2G** : délai porté à 30 s (la vue statique n'est posée qu'après le chargement de la boucle), comme `stages.spec`.
+- Résultat : 102 / 102 sur un build de production local. À savoir : avant cette correction, 8 tests échouaient déjà sur la version en ligne.
+
