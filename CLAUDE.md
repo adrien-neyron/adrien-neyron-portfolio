@@ -743,3 +743,7 @@ Le grain du voile (`.veil::after`, motif `veilGrain`) est supprimé : il se voya
 
 ### Cairn Bivouac dans la ligne des cairns (06/12/2026, Adri)
 Le point du Bivouac était plus petit et sans nom (`li.biv .dot{scale}`, `li.biv .pj{display:none}`), donc il ressemblait à un point vide entre Octave et YepGarage, et grossissait plus que les autres une fois actif. Règles supprimées : il s'affiche comme les autres étapes (même taille, même nom de projet à côté ≥ 1200 px). Non vérifié visuellement.
+
+### Release checks fixed (06/12/2026)
+Before pushing to prod: `loop.html` regenerated from `servicesHtml(SERVICES_DEFAULT)` (the shorter offer stacks of 04/12 were only in `data/loopServices.ts`); the main CTA tokens `--cta-bg-1` / `--cta-bg-2` / `--cta-fg` / `--cta-hi` / `--cta-sh` and the `--glass-*` tokens moved into the two palette lines at the top of `loop.source.css` (the symmetry test only reads those blocks: **new home colour roles go there**). e2e: `workers: 2`, hero actions order `#cta + #ctaAlt`, save-data static view timeout 30 s → 102/102. Details: `docs/tests.md`.
+

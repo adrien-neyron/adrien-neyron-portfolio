@@ -12,6 +12,9 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,
+  // 06/12/2026 : l'accueil dessine sa 3D sans carte graphique (rendu logiciel) ; au-delà de deux navigateurs en parallèle la machine sature et
+  // les tests de la vue statique et d'axe sur « / » dépassaient leurs délais (ils passaient un par un). Deux à la fois, partout.
+  workers: 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : [['list']],
