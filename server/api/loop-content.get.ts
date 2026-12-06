@@ -7,6 +7,7 @@ import Stage from "~/server/models/stage";
 import { stages as staticStages } from "~/data/stages";
 import { buildStageView, isListedProject, withStageDefaults, type Stage as StageT } from "~/utils/stages";
 import { cleanServices } from "~/data/loopServices";
+import { LEGACY_MAP_TEXTS, unlegacy } from "~/data/loopTexts";
 
 /**
  * Contenu éditable de l'accueil « L'ascension », agrégé depuis l'admin (/admin).
@@ -70,7 +71,7 @@ export default defineEventHandler(async (event) => {
         : null,
       services: profile ? cleanServices(profile.loopServices) : [],
       mapHead: profile
-        ? { eyebrow: str(profile.loopMapEyebrow), title: str(profile.loopMapTitle) }
+        ? { eyebrow: unlegacy(str(profile.loopMapEyebrow), LEGACY_MAP_TEXTS), title: unlegacy(str(profile.loopMapTitle), LEGACY_MAP_TEXTS) }
         : null,
       contact: profile
         ? {

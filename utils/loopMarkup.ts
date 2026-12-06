@@ -114,7 +114,7 @@ export function servicesHtml(list: LoopService[]): string {
         return main ? st + ld : ld + st })()   // offres compactes : la phrase descriptive juste sous le titre, puis les technologies
       + (main && s.points?.length ? `<ul class="svc-p">${s.points.map((x) => `<li>${escHtml(x)}</li>`).join('')}</ul>` : '')
       + (main && s.refs ? `<p class="svc-r"><span class="sr-only">Références : </span>${escHtml(s.refs)}</p>` : '')
-      + `<button type="button" class="svc-go" aria-haspopup="dialog">${escHtml(s.more || 'Découvrir')}<span class="sr-only"> : ${escHtml(s.title)}</span><span class="svc-ar" aria-hidden="true">→</span></button>`
+      + `<button type="button" class="svc-go" aria-haspopup="dialog">${escHtml(s.more || 'Découvrir')}<span class="sr-only"> : ${escHtml(s.title)}</span><span class="svc-ar" aria-hidden="true">+</span></button>`
       + more + '</li>'
   }).join('')
 }

@@ -66,6 +66,16 @@ describe('jetons jour / nuit', () => {
     }
   })
 
+  it('bouton principal « Explorer le parcours » (pastille cuivre pleine) : texte ≥ 4,5:1 sur les deux bouts du dégradé, bord ≥ 3:1 sur le fond, jour et nuit', () => {
+    for (const theme of [light, dark]) {
+      for (const k of ['--cta-bg-1', '--cta-bg-2']) {
+        expect(theme[k], k).toMatch(/^#/)
+        expect(ratio(theme['--cta-fg'], theme[k]), `texte sur ${k}`).toBeGreaterThanOrEqual(4.5)
+      }
+      expect(ratio(theme['--cta-bg-2'], theme['--bg']), 'bord / fond').toBeGreaterThanOrEqual(3)
+    }
+  })
+
   it('infobulle HUD du cadran : texte ≥ 4,5:1 dans le pire cas (fond blanc assombri par le backdrop-filter, voile pierre à --hud-a)', () => {
     const css2 = css.replace(/\s+/g, '')
     const bright = Number(/\.tip\{[^}]*brightness\(([\d.]+)\)/.exec(css2)?.[1])

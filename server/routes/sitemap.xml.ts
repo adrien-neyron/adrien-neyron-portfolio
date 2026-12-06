@@ -7,7 +7,7 @@ import { isListedProject, projectHref } from "~/utils/stages";
  * sitemap.xml : pages fixes + fiches projet publiées (mêmes critères que /projects : isListedProject)
  * + articles du carnet qui ont un slug. Si la base est indisponible, seules les pages fixes sont listées.
  */
-const STATIC_PATHS = ["/", "/projects", "/about", "/carnet", "/ai-tools", "/contact", "/outils/allure-denivele", "/mentions-legales", "/accessibilite"];
+const STATIC_PATHS = ["/", "/projects", "/about", "/carnet", "/ai-tools", "/contact", "/outils/allure-denivele", "/mentions-legales", "/accessibilite", "/plan-du-site"];
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
