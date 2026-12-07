@@ -35,7 +35,7 @@ export const projects: ProjectData[] = [
     id: "click2sellsite-accessibilite",
     title: "YepGarage — Sprint Accessibilité",
     tagline: "Remédiation RGAA/WCAG 2.1 AA à grande échelle sur un SaaS Vue 3 multi-marques",
-    role: "Développeur Front-End (mission ESN — Amiltone)",
+    role: "Développeur front-end · accessibilité (mission de 6 mois)",
     description:
       "Sprint d'accessibilité mené chez Tyredating sur YepGarage, plateforme SaaS Vue 3 qui permet à des garages du monde entier de créer leur site de vente et d'installation de pneus. Remédiation RGAA/WCAG 2.1 AA sur des dizaines de composants existants : navigation clavier, accordéons, onglets, carrousel, formulaires multi-étapes, localisateur de garages, modales et annonceur ARIA global.",
     challenge:
@@ -77,7 +77,7 @@ export const projects: ProjectData[] = [
     id: "coachflow",
     title: "CoachFlow",
     tagline: "Plateforme LMS gamifiée · 6 phases · 82 leçons · certification",
-    role: "Développeur Full-Stack",
+    role: "Développeur Front-End Vue.js, Full-Stack sur ce projet",
     description:
       "Plateforme de formation en ligne complète pour coachs sportifs. Parcours structuré en 6 phases et 82 leçons, système de gamification (XP, niveaux, badges, streak), dashboard apprenant, communauté, certification LinkedIn-ready et panel d'administration. Stack React 18 + Supabase déployée sur Vercel.",
     challenge:
@@ -107,7 +107,7 @@ export const projects: ProjectData[] = [
     id: "runfit-advisor",
     title: "RunFit Advisor",
     tagline: "Recommandation de chaussures running par algo de scoring",
-    role: "Développeur Full-Stack",
+    role: "Développeur Front-End Vue.js, Full-Stack sur ce projet",
     description:
       "Application web de recommandation personnalisée de chaussures de running et trail. Questionnaire morphologique et sportif, algo de scoring, interface swipe, authentification, liens d'affiliation multi-réseaux — déployée et en production.",
     challenge:
@@ -160,7 +160,7 @@ export const projects: ProjectData[] = [
     id: "dgfip-outil-metier",
     title: "Outil Métier DGFiP",
     tagline: "Interface SI Vue.js 3 · -50% temps de traitement",
-    role: "Développeur Full-Stack (mission de 2 ans)",
+    role: "Développeur Front-End Vue.js, Full-Stack sur ce projet (mission de 2 ans)",
     description:
       "Application métier interne déployée à la Direction Générale des Finances Publiques. Interface Vue.js 3 avec backend FastAPI, CI/CD GitLab, intégrée dans le SI existant. Résultat : -50% sur le temps de traitement des processus ciblés.",
     challenge:
@@ -196,7 +196,7 @@ export const projects: ProjectData[] = [
     id: "dressmeup",
     title: "DressMeUp",
     tagline: "Application mobile pour composer ses tenues · Expo SDK 57 · version web en ligne",
-    role: "Développeur Full-Stack",
+    role: "Développeur Front-End Vue.js, Full-Stack sur ce projet",
     description:
       "Application de garde-robe numérique : on photographie ses vêtements, on les classe (type, couleur, marque, saison, événement) puis on compose et enregistre des tenues, avec des favoris. Front React Native (Expo) disponible dans Expo Go et en version web, API Express et base MongoDB Atlas, images hébergées sur Cloudinary.",
     challenge:

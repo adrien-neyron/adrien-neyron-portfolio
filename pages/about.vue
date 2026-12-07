@@ -9,6 +9,8 @@ usePageSeo({
 });
 
 const profileStore = useProfileStore();
+// 07/12/2026 : ville et région vides dans le profil → plus de « , » orpheline ; rien n'est affiché tant que /admin › Profil ne les renseigne pas
+const placeLabel = computed(() => [profileStore.profile.location?.city, profileStore.profile.location?.region].map((v) => (v ?? "").trim()).filter(Boolean).join(", "));
 profileStore.fetchProfile();
 
 const hovered = ref(false);
@@ -49,17 +51,17 @@ const values = [
   {
     icon: "⛰️",
     title: "L'Endurance",
-    description: "La régularité avant les sprints. Des projets maintenus dans le temps, des codebase propres qui évoluent bien.",
+    description: "La régularité avant les sprints : tests et conventions pour que le code reste lisible et que les projets vivent dans la durée.",
   },
   {
     icon: "🎯",
     title: "La Précision",
-    description: "Code propre, UX pensée, détails soignés. Parce que sur le trail comme en dev, les petits détails font la différence.",
+    description: "Focus visible, contrastes mesurés, états de chaque composant : sur le trail comme en dev, les détails font la différence.",
   },
   {
     icon: "🗺️",
     title: "La Vision",
-    description: "11 ans de formation et de management sur le terrain donnent une perspective business. Je construis des outils utiles, pas juste techniques.",
+    description: "Je pars du besoin de l'équipe et de l'utilisateur avant de choisir l'outil : des fonctionnalités utiles, pas seulement techniques.",
   },
 ];
 
@@ -67,7 +69,7 @@ const skills = {
   Frontend:  ["Vue.js", "Nuxt 3", "TypeScript", "Tailwind CSS", "Three.js", "TresJS", "GSAP"],
   Backend:   ["Node.js", "Express.js", "PostgreSQL", "MongoDB", "Mongoose", "REST API"],
   Outils:    ["Git", "Figma", "Make", "Resend", "Pinia", "Vite", "Stripe"],
-  IA:        ["Claude / Anthropic", "GPT-4 / OpenAI", "Cursor", "Midjourney", "Perplexity"],
+  IA:        ["Claude / Anthropic", "GPT / OpenAI", "Cursor", "Midjourney", "Perplexity"],
 };
 </script>
 
@@ -125,8 +127,7 @@ const skills = {
             </p>
             <div class="flex items-center gap-2 text-sm text-[var(--color-muted)] mb-4">
               <MapPin :size="14" aria-hidden="true" />
-              {{ profileStore.profile.location.city }}, {{ profileStore.profile.location.region }}
-              <span class="w-px h-3 bg-[var(--color-muted)]/40 mx-1" />
+              <template v-if="placeLabel">{{ placeLabel }}<span class="w-px h-3 bg-[var(--color-muted)]/40 mx-1" /></template>
               5 ans de développement · 11 ans de formation et de management
             </div>
             <p class="text-sm text-[var(--color-text)]/70 leading-relaxed max-w-lg">
@@ -196,7 +197,7 @@ const skills = {
                 <div class="trail-card p-5 flex-1">
                   <p v-if="step.period || step.place" class="text-xs font-mono text-[var(--color-muted)] mb-1">{{ [step.period, step.place].filter(Boolean).join(" · ") }}</p>
                   <h3 class="font-semibold text-[var(--color-text)] mb-2">{{ step.title }}</h3>
-                  <p class="text-sm text-[var(--color-text)]/70 leading-relaxed">{{ step.description }}</p>
+                  <p class="text-sm text-[var(--color-text)]/70 leading-relaxed whitespace-pre-line">{{ step.description }}</p>   <!-- 07/12/2026 : retours à la ligne saisis dans /admin › Étapes conservés (avant : listes collées en un bloc) -->
                 </div>
               </div>
             </div>

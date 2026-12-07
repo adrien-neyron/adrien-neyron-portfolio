@@ -25,7 +25,7 @@ export const stages: Stage[] = [
   },
   {
     key: "etape-02", order: 2, kind: "etape",
-    period: "Déc. 2023 – Oct. 2025", title: "DGFiP, mission via BeTeam", place: "Paris",
+    period: "Déc. 2023 – Oct. 2025", title: "DGFiP, outil métier", place: "Paris",
     summary: "Refonte de l'outil de configuration des projets entrants. Gain mesuré sur les processus ciblés, de 2023 à 2025.",
     figure: "−50 %", figureLabel: "de temps de traitement", projects: ["dgfip-outil-metier"],
   },

@@ -42,6 +42,7 @@ export default defineNuxtConfig({
     "/callback":  { ssr: false },
     // ancien accueil « Camp de Base » : remplacé par la boucle (docs/audit-coherence.md, décision du 19/10/2026)
     "/camp-de-base": { redirect: { to: "/", statusCode: 301 } },
+    "/outils": { redirect: { to: "/ai-tools", statusCode: 301 } },   // 07/12/2026 : /outils répondait 404 (seul /outils/allure-denivele existe) ; la page des outils est /ai-tools
   },
 
   // main.css (Tailwind + jetons du site) est importé par layouts/default.vue, layouts/admin.vue et

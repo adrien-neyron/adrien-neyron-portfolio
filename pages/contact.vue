@@ -8,6 +8,8 @@ usePageSeo({
 });
 
 const profileStore = useProfileStore();
+// 07/12/2026 : ville et région vides dans le profil → plus de « , » orpheline ; rien n'est affiché tant que /admin › Profil ne les renseigne pas
+const placeLabel = computed(() => [profileStore.profile.location?.city, profileStore.profile.location?.region].map((v) => (v ?? "").trim()).filter(Boolean).join(", "));
 profileStore.fetchProfile();
 
 const formEl = ref<HTMLFormElement | null>(null);
@@ -102,22 +104,23 @@ async function sendEmail(e: Event) {
                 </span>
                 {{ profileStore.profile.email }}
               </a>
-              <div class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
+              <div v-if="placeLabel" class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
                 <span class="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-accent)]/15 flex items-center justify-center">
                   <MapPin :size="15" class="text-[var(--color-accent)]" aria-hidden="true" />
                 </span>
-                {{ profileStore.profile.location.city }}, {{ profileStore.profile.location.region }}
+                {{ placeLabel }}
               </div>
             </div>
 
             <!-- Disponibilité -->
             <div class="trail-card p-4">
+              <!-- 07/12/2026 : en mission (organisme public) depuis décembre 2026 ; la pastille verte « Disponible » laissait croire l'inverse -->
               <div class="flex items-center gap-2 mb-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-green-500 trail-pulse" aria-hidden="true" />
-                <span class="text-xs font-semibold text-[var(--color-text)]">Disponible</span>
+                <span class="inline-block w-2 h-2 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
+                <span class="text-xs font-semibold text-[var(--color-text)]">En mission</span>
               </div>
               <p class="text-xs text-[var(--color-muted)] leading-relaxed">
-                Ouvert aux projets freelance, missions et collaborations dans le secteur sport et outdoor.
+                En mission pour un organisme public depuis décembre 2026. Ouvert aux échanges pour de futurs projets front-end et accessibilité.
               </p>
             </div>
 

@@ -68,12 +68,12 @@ const filtered = computed(() =>
           <span class="text-4xl shrink-0" aria-hidden="true">⛰️</span>
           <div class="flex-1">
             <h2 class="font-semibold text-[var(--color-text)] mb-2 flex items-center gap-2">
-              Nouveau — Calculateur d'allure trail (D+/D-)
+              Calculateur d'allure trail (D+/D-)
               <ArrowRight :size="14" aria-hidden="true" class="group-hover:translate-x-0.5 transition-transform" />
             </h2>
             <p class="text-sm text-[var(--color-text)]/70 leading-relaxed">
-              Un outil que j'ai construit pour mes propres sorties : estime ton temps de course en tenant compte du
-              vrai dénivelé du parcours, pas juste d'une allure plate.
+              Un outil que j'ai construit pour mes propres sorties : estimez votre temps de course en tenant compte du
+              vrai dénivelé du parcours, pas seulement d'une allure à plat.
             </p>
           </div>
         </NuxtLink>

@@ -41,7 +41,7 @@ export const aiTools: AiTool[] = [
       "Refactoring et documentation automatique",
       "Debugging assisté avec explication des erreurs",
     ],
-    businessValue: "Multiplie par 3 la vitesse de développement sur les tâches répétitives.",
+    businessValue: "Libère du temps sur les tâches répétitives pour se concentrer sur la conception et la qualité.",
     icon: "⚡",
   },
   {
@@ -57,24 +57,24 @@ export const aiTools: AiTool[] = [
       "Synchronisation CRM ↔ base de données interne",
       "Notifications automatiques sur événements clés",
     ],
-    businessValue: "Économise en moyenne 10h/semaine sur les tâches manuelles répétitives.",
+    businessValue: "Supprime des saisies manuelles répétitives et les erreurs qui vont avec.",
     icon: "⚙️",
     link: "https://www.make.com",
   },
   {
     id: "openai-gpt",
-    name: "GPT-4",
+    name: "GPT",
     provider: "OpenAI",
     category: "Analyse",
     tagline: "Analyser, catégoriser et extraire des insights",
     description:
-      "GPT-4 via API pour automatiser l'analyse de données clients, la catégorisation de feedbacks et la génération de rapports.",
+      "Les modèles GPT via API pour automatiser l'analyse de données clients, la catégorisation de feedbacks et la génération de rapports.",
     useCases: [
       "Analyse de sentiment sur feedbacks clients",
       "Catégorisation automatique de données",
       "Génération de rapports hebdomadaires automatisés",
     ],
-    businessValue: "Transforme des données brutes en insights actionnables en quelques secondes.",
+    businessValue: "Transforme des données brutes en synthèses exploitables.",
     icon: "🧠",
   },
   {
@@ -106,7 +106,7 @@ export const aiTools: AiTool[] = [
       "Analyse de la concurrence pour clients e-commerce",
       "Recherche de réglementations et normes sectorielles",
     ],
-    businessValue: "Accélère la phase de recherche et de benchmark de 5x.",
+    businessValue: "Accélère la recherche et la veille, sources à l'appui.",
     icon: "🔍",
   },
 ];
