@@ -69,7 +69,7 @@ const skills = {
   Frontend:  ["Vue.js", "Nuxt 3", "TypeScript", "Tailwind CSS", "Three.js", "TresJS", "GSAP"],
   Backend:   ["Node.js", "Express.js", "PostgreSQL", "MongoDB", "Mongoose", "REST API"],
   Outils:    ["Git", "Figma", "Make", "Resend", "Pinia", "Vite", "Stripe"],
-  IA:        ["Claude / Anthropic", "GPT-4 / OpenAI", "Cursor", "Midjourney", "Perplexity"],
+  IA:        ["Claude / Anthropic", "GPT / OpenAI", "Cursor", "Midjourney", "Perplexity"],
 };
 </script>
 

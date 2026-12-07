@@ -235,7 +235,7 @@ function onSubmit() {
         </div>
         <div>
           <label for="pf-role" class="admin-label">Rôle <span class="normal-case font-normal">(ce que tu as porté dans l'équipe)</span></label>
-          <input id="pf-role" v-model="form.role" class="admin-input" placeholder="Développeur Full-Stack" />
+          <input id="pf-role" v-model="form.role" class="admin-input" placeholder="Développeur Front-End Vue.js, Full-Stack sur ce projet" />
         </div>
       </div>
 

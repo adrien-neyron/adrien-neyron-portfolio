@@ -260,7 +260,7 @@ async function onSubmit() {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label for="sf-title" class="admin-label">Titre de la card * <span class="sf-tag">Card</span></label>
-            <input id="sf-title" v-model="form.title" required aria-required="true" class="admin-input" placeholder="DGFiP, mission via BeTeam" :aria-invalid="!!issueOf('title')" :aria-describedby="describedBy('title')" />
+            <input id="sf-title" v-model="form.title" required aria-required="true" class="admin-input" placeholder="DGFiP, outil métier" :aria-invalid="!!issueOf('title')" :aria-describedby="describedBy('title')" />
             <p v-if="issueOf('title')" id="sf-err-title" class="sf-err">{{ issueOf("title") }}</p>
           </div>
           <div>

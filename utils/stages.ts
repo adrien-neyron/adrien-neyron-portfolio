@@ -158,7 +158,7 @@ export function stageOfProject(slug: string | undefined, view: StageView[]): Sta
   return s ? view.find((v) => (v.projects || []).includes(s)) ?? null : null;
 }
 
-/** « Étape 02 · DGFiP, mission via BeTeam » : numéro et nom, tels qu'affichés partout. */
+/** « Étape 02 · DGFiP, outil métier » : numéro et nom, tels qu'affichés partout. */
 export const stageHeading = (v: Pick<StageView, "label" | "title">) => [v.label, v.title].filter(Boolean).join(" · ");
 
 /** Type par défaut (repli tant que le champ n'est pas saisi dans l'admin). */

@@ -221,5 +221,16 @@ Audit de la production (17 URL du plan du site, tous les liens, formulaires, tex
 
 **Vérifié** : 17/17 URL en 200 (plus `/outils` → `/ai-tools`), aucune erreur JavaScript, axe 0 violation (hors contraste) sur `/about`, `/contact`, `/carnet`, `/ai-tools` ; formulaire de contact : une saisie invalide est refusée (400) sans envoi. Liens externes : LinkedIn (999) et Unsplash (401) refusent les robots, non vérifiés automatiquement.
 
-**Contenus à corriger dans /admin (base partagée avec la production, en attente de validation)** : voir le compte rendu de la session ; liste tenue ci-dessous une fois tranchée.
+**Décisions d'Adri (07/12/2026)**
+- Mission DGFiP : projet nommé « Outil métier DGFiP » partout (plus le nom de code OCTAVE) ; rôle « Développeur front-end Vue.js, puis full-stack (FastAPI) · mission de 2 ans » (front-end d'abord, missions backend ajoutées au fil de la mission).
+- Noms cités : les ESN sont retirées (« mission ESN — Amiltone », « via BeTeam ») ; les clients finaux restent (DGFiP, Tyredating / YepGarage).
+- Disponibilité : en mission pour un organisme public depuis décembre 2026 (client non nommé). Message unique : « En mission pour un organisme public · Ouvert aux échanges pour de futurs projets front-end et accessibilité · Réponse sous 48 h » (`/contact` : pastille neutre `--color-accent` au lieu du vert « Disponible » ; accueil : note du bivouac ; `/about` : résumé du profil).
+
+**Corrigé dans le code** : `/contact` (bloc disponibilité), `loop.html` (note du bivouac), `data/loopServices.ts` (« outil métier DGFiP » au lieu d'OCTAVE, `loop.html` régénéré), rôle YepGarage sans ESN (`data/projects.ts`, `seed.post.ts`), étape DGFiP de secours sans BeTeam (`data/stages.ts`, exemple de `StageForm.vue`), `/ai-tools` : gains chiffrés sans source retirés (« ×3 », « 10 h/semaine », « 5x ») et « GPT-4 » → « GPT » (`data/ai-tools.ts`, la collection Mongo `aitools` est vide), `/about` : « GPT / OpenAI ».
+
+**Corrigé dans la base (26 modifications, sauvegarde complète avant, dans le dossier temporaire de la session)** : profil (résumé, texte « Mon histoire », double espace, `job2`, offres de L'atelier = textes du 04/12) ; étapes (accents S'ÉQUIPER, PRÉPARER LA VOIE, PROJET DE CORDÉE, ACCESSIBILITÉ, DÉVELOPPEUR FULL-STACK ; « Sept. 2023 » ; crochets retirés) ; projets (DGFiP : titre, rôle, « −50 % », « en production et utilisée par les agents » au lieu de « depuis 2 ans » ; YepGarage : rôle ; StockPulse : fautes, technologies, durée ; C+Paie, Portfolio, DressMeUp : « Développeur full-stack »).
+
+**Vérifié** : aucune ancienne mention sur `/`, `/projects`, les trois fiches concernées, `/about`, `/contact`, `/ai-tools`, `/carnet` (texte visible et texte pour lecteurs d'écran).
+
+**Reste à faire (contenu, dans /admin)** : ajouter l'étape de la mission en cours (organisme public, depuis décembre 2026) ; articles « Dev » et « Coulisses » du Carnet (seule la catégorie Trail existe) ; sources des chiffres affichés (30 → 52 %, 100+, −50 %, 500+), toujours en attente (décision 3 du 13/11).
 

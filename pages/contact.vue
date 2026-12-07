@@ -114,12 +114,13 @@ async function sendEmail(e: Event) {
 
             <!-- Disponibilité -->
             <div class="trail-card p-4">
+              <!-- 07/12/2026 : en mission (organisme public) depuis décembre 2026 ; la pastille verte « Disponible » laissait croire l'inverse -->
               <div class="flex items-center gap-2 mb-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-green-500 trail-pulse" aria-hidden="true" />
-                <span class="text-xs font-semibold text-[var(--color-text)]">Disponible</span>
+                <span class="inline-block w-2 h-2 rounded-full bg-[var(--color-accent)]" aria-hidden="true" />
+                <span class="text-xs font-semibold text-[var(--color-text)]">En mission</span>
               </div>
               <p class="text-xs text-[var(--color-muted)] leading-relaxed">
-                Ouvert aux projets freelance, missions et collaborations dans le secteur sport et outdoor.
+                En mission pour un organisme public depuis décembre 2026. Ouvert aux échanges pour de futurs projets front-end et accessibilité.
               </p>
             </div>
 
