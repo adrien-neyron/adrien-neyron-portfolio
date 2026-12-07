@@ -8,6 +8,8 @@ usePageSeo({
 });
 
 const profileStore = useProfileStore();
+// 07/12/2026 : ville et région vides dans le profil → plus de « , » orpheline ; rien n'est affiché tant que /admin › Profil ne les renseigne pas
+const placeLabel = computed(() => [profileStore.profile.location?.city, profileStore.profile.location?.region].map((v) => (v ?? "").trim()).filter(Boolean).join(", "));
 profileStore.fetchProfile();
 
 const formEl = ref<HTMLFormElement | null>(null);
@@ -102,11 +104,11 @@ async function sendEmail(e: Event) {
                 </span>
                 {{ profileStore.profile.email }}
               </a>
-              <div class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
+              <div v-if="placeLabel" class="flex items-center gap-3 text-sm text-[var(--color-muted)]">
                 <span class="w-9 h-9 rounded-full bg-[var(--color-surface)] border border-[var(--color-accent)]/15 flex items-center justify-center">
                   <MapPin :size="15" class="text-[var(--color-accent)]" aria-hidden="true" />
                 </span>
-                {{ profileStore.profile.location.city }}, {{ profileStore.profile.location.region }}
+                {{ placeLabel }}
               </div>
             </div>
 

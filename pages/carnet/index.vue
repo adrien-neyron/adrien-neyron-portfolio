@@ -12,8 +12,14 @@ const { categoryClass, categoryIcon } = useCarnetCategory();
 const store = useCarnetStore();
 onMounted(() => store.fetchArticles());
 
-const categories = ["Tous", "Trail", "Dev", "Coulisses"] as const;
-type CarnetFilter = (typeof categories)[number];
+const ALL_CATEGORIES = ["Tous", "Trail", "Dev", "Coulisses"] as const;
+type CarnetFilter = (typeof ALL_CATEGORIES)[number];
+// 07/12/2026 : seuls les filtres qui ont au moins un article sont proposés (avant : « Dev » et « Coulisses » menaient à une liste vide) ;
+// aucun filtre tant qu'une seule catégorie existe
+const categories = computed(() => {
+  const used = ALL_CATEGORIES.filter((c) => c !== "Tous" && store.articles.some((a) => a.category === c));
+  return used.length > 1 ? (["Tous", ...used] as CarnetFilter[]) : [];
+});
 const activeFilter = ref<CarnetFilter>("Tous");
 
 const filtered = computed(() => {
@@ -54,7 +60,7 @@ function formatDate(value: string) {
 
       <!-- Filtres -->
       <UiAnimatedSection>
-        <div class="flex items-center gap-2 mb-8 flex-wrap" role="group" aria-label="Filtrer le carnet">
+        <div v-if="categories.length" class="flex items-center gap-2 mb-8 flex-wrap" role="group" aria-label="Filtrer le carnet">
           <Filter :size="14" class="text-[var(--color-muted)] shrink-0" aria-hidden="true" />
           <button
             v-for="cat in categories"

@@ -206,3 +206,20 @@ Corrigé (cibles sous 44 px trouvées par l'audit) :
 Après correction : plus aucune cible visible sous 44 px (seul le lien d'évitement, `sr-only` hors focus). Le titre-bouton des cartes de L'atelier mesure 32 px de haut, mais sa zone de clic est la carte entière (`::after`).
 
 Non vérifié : vrai téléphone, lecteur d'écran.
+
+## Phase 1 « Fiabilisation » (07/12/2026)
+
+Audit de la production (17 URL du plan du site, tous les liens, formulaires, textes) puis corrections.
+
+**Corrigé dans le code**
+- `/outils` répondait 404 : redirection 301 vers `/ai-tools` (`routeRules`).
+- `/about` et `/contact` : « , » orpheline quand la ville et la région du profil sont vides (`placeLabel`, rien n'est affiché tant que /admin › Profil ne les renseigne pas).
+- `/about` › « Le parcours » : retours à la ligne saisis dans /admin › Étapes conservés (`whitespace-pre-line` ; avant, les listes étaient collées en un seul bloc).
+- `/carnet` : seuls les filtres qui ont au moins un article sont proposés (« Dev » et « Coulisses » menaient à une liste vide) ; aucun filtre tant qu'une seule catégorie existe.
+- `/ai-tools` : vouvoiement (« estimez votre temps ») et « Nouveau — » retiré du calculateur.
+- Accueil (texte pour lecteurs d'écran) : « dans le sport depuis 2010 » → « dans le sport et la formation de 2010 à 2021, puis en développement depuis 2021 ».
+
+**Vérifié** : 17/17 URL en 200 (plus `/outils` → `/ai-tools`), aucune erreur JavaScript, axe 0 violation (hors contraste) sur `/about`, `/contact`, `/carnet`, `/ai-tools` ; formulaire de contact : une saisie invalide est refusée (400) sans envoi. Liens externes : LinkedIn (999) et Unsplash (401) refusent les robots, non vérifiés automatiquement.
+
+**Contenus à corriger dans /admin (base partagée avec la production, en attente de validation)** : voir le compte rendu de la session ; liste tenue ci-dessous une fois tranchée.
+
