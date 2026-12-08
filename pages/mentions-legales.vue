@@ -49,7 +49,7 @@ usePageSeo({
         <h3>Formulaire de contact</h3>
         <p>
           Les informations saisies (nom, e-mail, message) servent uniquement à répondre à votre demande. Elles sont transmises par le
-          service EmailJS à ma messagerie et ne sont ni vendues ni utilisées à d'autres fins. Elles sont conservées le temps nécessaire
+          service d'envoi d'e-mails Resend à ma messagerie et ne sont ni vendues ni utilisées à d'autres fins. Elles sont conservées le temps nécessaire
           au traitement de votre demande, puis supprimées.
         </p>
         <h3>Météo locale (page d'accueil)</h3>
@@ -68,7 +68,7 @@ usePageSeo({
         </p>
       </section>
 
-      <p class="mt-10 text-sm text-[var(--color-muted)]">Dernière mise à jour : 3 novembre 2026.</p>
+      <p class="mt-10 text-sm text-[var(--color-muted)]">Dernière mise à jour : 8 décembre 2026.</p>
     </article>
   </div>
 </template>
