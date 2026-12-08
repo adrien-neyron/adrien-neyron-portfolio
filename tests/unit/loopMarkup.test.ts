@@ -218,7 +218,7 @@ describe('étape 4 : les cartes sont les seules portes de la flaque', () => {
   })
   it('message de transition 03 → 04 en HTML (lu, non interactif) et trait de surface décoratif (bascule du miroir)', () => {
     expect(markup).toContain('<p class="xmsg" id="xmsg"><span class="xm-l">03 → 04 · Des réalisations à la rencontre</span>')
-    expect(markup).toContain('Le parcours raconte comment je suis devenu celui qui les construit.')
+    expect(markup).toContain('Après les projets, la personne.')
     expect(markup).toContain('<div class="xline decor" id="xline" aria-hidden="true"></div>')
   })
 })
@@ -228,8 +228,8 @@ describe('transition 3 → 4 : la pluie raccorde la carte et la flaque', () => {
   it('bruine avant le dernier cairn, courbes qui pâlissent, basket qui descend, titre en dernier ; rien en mouvement réduit', () => {
     expect(js).toContain('p<.478?sm(.42,.47,p):0')
     expect(js).toContain('mat.uniforms.uLineK.value=1-sm(.35,.95,rain)')
-    expect(js).toContain('SHOE.entry(staticMode||reduce?1:sm(.548,.577,p))')
-    expect(js).toContain("S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.576,.60,p)).toFixed(3))")
+    expect(js).toContain('SHOE.entry(staticMode||reduce?1:sm(.545,.568,p))')
+    expect(js).toContain("S[2].style.setProperty('--h3k',(staticMode||reduce?1:sm(.566,.584,p)).toFixed(3))")
     expect(js).toContain('if(!reduce){if(entryPrev<=0&&k>0)ripple(0,0,1.25);if(entryPrev<.97&&k>=.97)impact(.3,0,1.1)}')
   })
 })

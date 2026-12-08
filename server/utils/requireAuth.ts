@@ -3,6 +3,7 @@ import type { H3Event } from "h3";
 
 interface JWTPayload {
   email?: string;
+  email_verified?: boolean;
   sub?: string;
   [key: string]: unknown;
 }
@@ -34,10 +35,13 @@ export async function requireAuth(event: H3Event): Promise<JWTPayload> {
   }
 }
 
-/** Seul ADMIN_EMAIL (comparaison exacte) est administrateur ; vide = personne. */
-function isAdminEmail(email: unknown): boolean {
+/**
+ * Seul ADMIN_EMAIL (comparaison exacte), avec une adresse vérifiée par Auth0,
+ * est administrateur ; ADMIN_EMAIL vide = personne.
+ */
+function isAdmin(payload: JWTPayload): boolean {
   const adminEmail = useRuntimeConfig().adminEmail;
-  return Boolean(adminEmail) && email === adminEmail;
+  return Boolean(adminEmail) && payload.email === adminEmail && payload.email_verified === true;
 }
 
 /**
@@ -49,7 +53,7 @@ export async function isAdminRequest(event: H3Event): Promise<boolean> {
   if (!getHeader(event, "authorization")?.startsWith("Bearer ")) return false;
   try {
     const payload = await requireAuth(event);
-    return isAdminEmail(payload.email);
+    return isAdmin(payload);
   } catch {
     return false;
   }
@@ -59,13 +63,14 @@ export async function requireAdminWrite(event: H3Event): Promise<void> {
   const payload = await requireAuth(event);
   const adminEmail = useRuntimeConfig().adminEmail;
 
-  if (!isAdminEmail(payload.email)) {
+  if (!isAdmin(payload)) {
     // Diagnostic : ne révèle rien au client (toujours 403 générique), mais
     // trace côté serveur (Vercel → Runtime Logs) l'email reçu du token vs
     // celui attendu, pour distinguer "ADMIN_EMAIL absent en prod" d'un
     // simple mismatch de casse/espace/compte de connexion.
     console.error(
       "[requireAdminWrite] Forbidden — token email:", JSON.stringify(payload.email),
+      "| email_verified:", payload.email_verified === true,
       "| expected ADMIN_EMAIL:", adminEmail ? JSON.stringify(adminEmail) : "(non défini)"
     );
     throw createError({ statusCode: 403, statusMessage: "Forbidden" });

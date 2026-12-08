@@ -37,8 +37,15 @@ describe('requireAuth', () => {
 
 describe('requireAdminWrite', () => {
   it("laisse passer l'e-mail administrateur", async () => {
-    jwtVerify.mockResolvedValue({ payload: { email: 'admin@example.com' } })
+    jwtVerify.mockResolvedValue({ payload: { email: 'admin@example.com', email_verified: true } })
     await expect(requireAdminWrite(bearer())).resolves.toBeUndefined()
+  })
+  it("refuse l'e-mail administrateur non vérifié (403)", async () => {
+    for (const email_verified of [false, undefined, 'true']) {
+      jwtVerify.mockResolvedValue({ payload: { email: 'admin@example.com', email_verified } })
+      await expect(requireAdminWrite(bearer())).rejects.toMatchObject({ statusCode: 403 })
+      await expect(isAdminRequest(bearer())).resolves.toBe(false)
+    }
   })
   it('refuse un autre compte authentifié (403)', async () => {
     jwtVerify.mockResolvedValue({ payload: { email: 'intrus@example.com' } })
@@ -50,7 +57,7 @@ describe('requireAdminWrite', () => {
     await expect(requireAdminWrite(bearer())).rejects.toMatchObject({ statusCode: 403 })
   })
   it('la comparaison est exacte (casse comprise)', async () => {
-    jwtVerify.mockResolvedValue({ payload: { email: 'Admin@example.com' } })
+    jwtVerify.mockResolvedValue({ payload: { email: 'Admin@example.com', email_verified: true } })
     await expect(requireAdminWrite(bearer())).rejects.toMatchObject({ statusCode: 403 })
   })
 })
@@ -69,7 +76,7 @@ describe('isAdminRequest (rôle affiché dans /admin)', () => {
     await expect(isAdminRequest(bearer())).resolves.toBe(false)
   })
   it("e-mail administrateur : true", async () => {
-    jwtVerify.mockResolvedValue({ payload: { email: 'admin@example.com' } })
+    jwtVerify.mockResolvedValue({ payload: { email: 'admin@example.com', email_verified: true } })
     await expect(isAdminRequest(bearer())).resolves.toBe(true)
   })
   it('ADMIN_EMAIL vide : false pour tout le monde', async () => {

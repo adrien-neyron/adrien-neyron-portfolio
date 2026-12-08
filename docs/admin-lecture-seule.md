@@ -1,6 +1,6 @@
 # Admin en lecture seule
 
-**But** : le backoffice `/admin` sert de vitrine (montrer comment le site est piloté), donc tout le monde peut le parcourir. Seul l'administrateur (`ADMIN_EMAIL`) peut modifier quoi que ce soit.
+**But** : le backoffice `/admin` sert de vitrine (montrer comment le site est piloté), donc tout le monde peut le parcourir. Seul l'administrateur (`ADMIN_EMAIL`, adresse vérifiée par Auth0 : `email_verified`) peut modifier quoi que ce soit. Les inscriptions doivent rester désactivées sur la connexion Auth0 (« Disable Sign Ups »).
 
 ## Deux verrous
 
@@ -29,7 +29,7 @@ Chaque `components/admin/*Form.vue` accepte `readonly`. Le contenu est envelopp�
 
 ## Tests
 
-- `tests/unit/requireAuth.test.ts` : `isAdminRequest` (sans jeton, jeton invalide, autre compte, admin, `ADMIN_EMAIL` vide).
+- `tests/unit/requireAuth.test.ts` : `isAdminRequest` (sans jeton, jeton invalide, autre compte, admin, `ADMIN_EMAIL` vide) et refus d'une adresse non vérifiée.
 - `tests/e2e/admin.spec.ts` : bandeau visible, aucune action d'écriture, `*/new` redirigé, champs du profil désactivés, `/api/auth/role` = `lecteur` sans jeton.
 - `tests/e2e/api.spec.ts` : chaque route d'écriture refuse un appel sans jeton.
 
