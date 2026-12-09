@@ -2410,7 +2410,7 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
   const acts=$('#toolActs'),bk=$('#toolBack');acts.querySelectorAll('.dyn').forEach(a=>a.remove());
   (f.links||[]).forEach((x,j)=>{if(x.go){const b=document.createElement('button');b.type='button';b.className='dyn '+(j?'sh-alt':'sh-main');b.textContent=x.l;b.addEventListener('click',()=>{dlgTool.close();jumpTo(.845);live.textContent='Contact. Posons le sac.'});acts.insertBefore(b,bk);return}
     const a=document.createElement('a');a.className='dyn '+(j?'sh-alt':'sh-main');a.href=x.u;if(!x.same){a.target='_blank';a.rel='noopener'}a.innerHTML=esc(x.l)+(x.same?'':'<span class="sr-only"> (nouvel onglet)</span>');acts.insertBefore(a,bk)});
-  bk.textContent=back;toolOpener=opener||null;root.style.overflow='hidden';dlgTool.showModal();
+  bk.textContent=back||'';bk.hidden=!back;toolOpener=opener||null;root.style.overflow='hidden';dlgTool.showModal();
   requestAnimationFrame(drawLeads);
 }
 /* Offres de L'atelier (23/11/2026) : « Voir les prestations » est un <details> (contenu lisible sans JavaScript) ; avec JavaScript, il ouvre la fiche
@@ -2422,7 +2422,7 @@ $('#svcList')?.addEventListener('click',e=>{
   const h=li.querySelector('.svc-t'),n=(li.querySelector('.svc-n')||{}).textContent||'',t=[...h.childNodes].filter(x=>!(x.classList&&x.classList.contains('svc-n'))).map(x=>x.textContent).join('').trim();   // 02/12/2026 : le numéro de l'offre principale est dans son surtitre
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
   showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
-    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}].concat(li.querySelector('.svc-b a')?[{l:li.querySelector('.svc-b a').textContent.trim(),u:li.querySelector('.svc-b a').getAttribute('href'),same:true}]:[])},sm,'Revenir aux offres');
+    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}].concat(li.querySelector('.svc-b a')?[{l:li.querySelector('.svc-b a').textContent.trim(),u:li.querySelector('.svc-b a').getAttribute('href'),same:true}]:[])},sm,'');   // 09/12/2026 : plus de « Revenir aux offres » (la croix ferme déjà la fiche)
 });
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.
    Recalculées à l'ouverture, au chargement de la photo et quand la fiche change de taille ; rien sans chiffres ou sans photo. */

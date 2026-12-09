@@ -239,6 +239,7 @@ html.loop-on .eq-hud .eq-d{font-size:var(--fs-14);line-height:1.45;color:var(--h
 html.loop-on .eq-open{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin:4px 0 -8px -8px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color var(--t-ui) var(--ease)}
 html.loop-on .eq-open:hover{background:color-mix(in srgb,var(--hud-dot) 16%,transparent)}
 html.loop-on .eq-open[hidden]{display:none}
+html.loop-on #toolBack[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .eq-wire.draw path,html.loop-on .eq-hud .tip-dot::after{animation:none}html.loop-on .eq-tabs [role=tab]{transition:none}}
 @media (max-width:899px){   /* mobile : carte compacte en bas, sous la montre (sans badge), le fil part du poussoir actif et contourne le boîtier */
   html.loop-on .eq-hud{padding:8px 16px 8px}html.loop-on .eq-hud .tip-badge{display:none}html.loop-on .eq-tabs{margin-bottom:4px;padding-bottom:4px}html.loop-on .eq-hud b{font-size:var(--fs-20)}html.loop-on .eq-hud .eq-d{font-size:var(--fs-14)}html.loop-on .eq-open{margin-top:0}}
