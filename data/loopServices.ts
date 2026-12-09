@@ -14,6 +14,8 @@ export interface LoopService {
   examples?: string;    // ligne libre « Exemples : … » ou « Références : … » (fiche)
   more?: string;        // libellé du bouton de la carte (02/12/2026 : « Découvrir mon approche » / « Découvrir » ; le titre est ajouté au nom lu)
   cta?: string;         // appel à l'action propre à l'offre, dans sa fiche (vide : « Décrire votre projet »)
+  demo?: string;        // 09/12/2026 : second bouton de la fiche, vers une page du site (ex. « Voir un agent IA à l'œuvre »)
+  demoHref?: string;    // 09/12/2026 : chemin interne du second bouton (commence par « / », ex. « /ai-tools »)
   kicker?: string;      // 02/12/2026 : surtitre de l'offre principale (« Offre principale »), après son numéro
   stack?: string;       // 02/12/2026 : ligne courte de technologies visible sur la carte (« Vue 3 · TypeScript · Nuxt »)
   points?: string[];    // 02/12/2026 : points visibles sur la carte de l'offre principale (4, formulés en bénéfices, depuis le 04/12/2026)
@@ -44,7 +46,8 @@ export const SERVICES_DEFAULT: LoopService[] = [
   { title: "Automatisation & IA", stack: "Make · API · LLM", more: "Ouvrir les détails de l'offre", lead: "Fluidifier les processus et réduire les tâches manuelles.",
     text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
     items: ["Automatisation administrative.", "Traitement et classement documentaire.", "Connexion entre applications et API.", "Workflows intelligents et assistants IA.", "Génération automatique de rapports."],
-    examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"] },
+    examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"],
+    demo: "Voir un agent IA à l'œuvre", demoHref: "/ai-tools" },
 ];
 
 /* titres enregistrés avant le 02/12/2026 : rattachés à l'offre par défaut correspondante (ses nouveaux champs servent de valeur par défaut) */
@@ -58,6 +61,8 @@ const defOf = (title: string) => { const t = TITLE_ALIAS[title.toLowerCase()]?.t
 const defaultLead = (title: string) => defOf(title)?.lead ?? "";
 const defaultMore = (title: string) => defOf(title)?.more ?? "";   // libellé du lien et appel à l'action par défaut (offres enregistrées avant l'ajout de ces champs, 01/12/2026)
 const defaultCta = (title: string) => defOf(title)?.cta ?? "";
+/** Chemin interne seulement (« /ai-tools ») : jamais de lien externe ni de « // » ni de schéma saisi dans l'admin. */
+const internalPath = (v: unknown) => { const t = String(v ?? "").trim(); return /^\/(?!\/)[\w\-./]*$/.test(t) ? t : "" };
 const strs = (v: unknown, max: number) => (Array.isArray(v) ? v : []).map((t) => String(t).trim()).filter(Boolean).slice(0, max);
 
 /** Liste saisie dans l'admin, nettoyée : titre obligatoire, 4 offres au plus, 6 prestations et 6 technologies au plus. Vide = défaut. */
@@ -76,6 +81,8 @@ export function cleanServices(list: unknown): LoopService[] {
         examples: String(s.examples ?? "").trim(),
         more: String(s.more ?? "").trim(),
         cta: String(s.cta ?? "").trim(),
+        demo: String(s.demo ?? "").trim(),
+        demoHref: internalPath(s.demoHref),
         kicker: String(s.kicker ?? "").trim(),
         stack: String(s.stack ?? "").trim(),
         points: strs(s.points, 4),
@@ -84,6 +91,7 @@ export function cleanServices(list: unknown): LoopService[] {
     })
     .filter((s) => s.title)
     .map((s) => { const d = defOf(s.title); return { ...s, lead: s.lead || defaultLead(s.title), more: s.more || defaultMore(s.title), cta: s.cta || defaultCta(s.title),
+      demo: s.demo || s.demoHref ? s.demo : (d?.demo ?? ""), demoHref: s.demo || s.demoHref ? s.demoHref : (d?.demoHref ?? ""),
       kicker: s.kicker || d?.kicker || "", stack: s.stack || d?.stack || "", points: s.points.length ? s.points : (d?.points ?? []), refs: s.refs || d?.refs || "" } })
     .slice(0, 4);
 }

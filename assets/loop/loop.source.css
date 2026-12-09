@@ -239,6 +239,7 @@ body.static .push{display:none}   /* vue statique : pas de 3D, les cartes sont t
 .eq-open{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin:4px 0 -8px -8px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color var(--t-ui) var(--ease)}
 .eq-open:hover{background:color-mix(in srgb,var(--hud-dot) 16%,transparent)}
 .eq-open[hidden]{display:none}
+#toolBack[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.eq-wire.draw path,.eq-hud .tip-dot::after{animation:none}.eq-tabs [role=tab]{transition:none}}
 @media (max-width:899px){   /* mobile : carte compacte en bas, sous la montre (sans badge), le fil part du poussoir actif et contourne le boîtier */
   .eq-hud{padding:8px 16px 8px}.eq-hud .tip-badge{display:none}.eq-tabs{margin-bottom:4px;padding-bottom:4px}.eq-hud b{font-size:var(--fs-20)}.eq-hud .eq-d{font-size:var(--fs-14)}.eq-open{margin-top:0}}
@@ -1978,7 +1979,7 @@ body.static .evap{display:none!important}
 :is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:pointer}
 
 /* Appel propre à une offre (01/12/2026, ex. « Demander une remédiation ») : visible dans le détail sans JavaScript ; avec JavaScript, c'est le bouton de la fiche */
-.svc-a{margin:8px 0 0}.svc-a a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
+.svc-a,.svc-b{margin:8px 0 0}.svc-a a,.svc-b a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
 
 /* L'atelier, cartes entières cliquables (01/12/2026, revue d'Adri) : le titre est le bouton (.svc-go), son ::after couvre la carte ; une seule zone de clic,
    nom accessible = titre. La ligne « Voir … » (<details>) ne sert plus qu'à la lecture sans JavaScript : masquée quand la boucle tourne. */
