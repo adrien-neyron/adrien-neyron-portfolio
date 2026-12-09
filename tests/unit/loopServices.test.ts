@@ -99,14 +99,14 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     expect(h).toContain('<h3 class="svc-t">Interfaces front\u2011end</h3>')
     expect(h.match(/<button /g)).toHaveLength(1)
   })
-  it('second bouton de la fiche (09/12/2026) : « Voir les outils en action » vers /ai-tools, sur l’offre Automatisation & IA seulement', () => {
+  it('second bouton de la fiche (09/12/2026) : « Voir un agent IA à l\'œuvre » vers /ai-tools, sur l’offre Automatisation & IA seulement', () => {
     const avec = SERVICES_DEFAULT.filter((s) => s.demo)
     expect(avec).toHaveLength(1)
     expect(avec[0].title).toBe('Automatisation & IA')
     expect(avec[0].demoHref).toBe('/ai-tools')
     const h = servicesHtml(SERVICES_DEFAULT)
     expect(h.match(/class="svc-b"/g)).toHaveLength(1)
-    expect(h).toContain('<p class="svc-b"><a href="/ai-tools">Voir les outils en action</a></p>')
+    expect(h).toContain('<p class="svc-b"><a href="/ai-tools">Voir un agent IA à l\'œuvre</a></p>')
   })
   it('second bouton : chemin interne seulement (pas de lien externe, de « // » ni de schéma) ; offres déjà enregistrées reprennent le défaut', () => {
     const base = { title: 'Applications métier', text: 'x', tags: ['Vue'] }
@@ -115,6 +115,6 @@ describe('L’atelier : vitrine des offres de service (« Mes instruments » ret
     expect(cleanServices([{ ...base, demo: 'Voir', demoHref: 'javascript:alert(1)' }])[0].demoHref).toBe('')
     expect(cleanServices([{ ...base, demo: 'Voir', demoHref: '/ai-tools' }])[0].demoHref).toBe('/ai-tools')
     const ancien = cleanServices([{ title: 'Automatisation & IA', text: 'x', tags: ['Make'] }])[0]
-    expect(ancien.demo).toBe('Voir les outils en action'); expect(ancien.demoHref).toBe('/ai-tools')
+    expect(ancien.demo).toBe('Voir un agent IA à l\'œuvre'); expect(ancien.demoHref).toBe('/ai-tools')
   })
 })

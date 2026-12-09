@@ -14,7 +14,7 @@ export interface LoopService {
   examples?: string;    // ligne libre « Exemples : … » ou « Références : … » (fiche)
   more?: string;        // libellé du bouton de la carte (02/12/2026 : « Découvrir mon approche » / « Découvrir » ; le titre est ajouté au nom lu)
   cta?: string;         // appel à l'action propre à l'offre, dans sa fiche (vide : « Décrire votre projet »)
-  demo?: string;        // 09/12/2026 : second bouton de la fiche, vers une page du site (ex. « Voir les outils en action »)
+  demo?: string;        // 09/12/2026 : second bouton de la fiche, vers une page du site (ex. « Voir un agent IA à l'œuvre »)
   demoHref?: string;    // 09/12/2026 : chemin interne du second bouton (commence par « / », ex. « /ai-tools »)
   kicker?: string;      // 02/12/2026 : surtitre de l'offre principale (« Offre principale »), après son numéro
   stack?: string;       // 02/12/2026 : ligne courte de technologies visible sur la carte (« Vue 3 · TypeScript · Nuxt »)
@@ -47,7 +47,7 @@ export const SERVICES_DEFAULT: LoopService[] = [
     text: "J'automatise vos processus et connecte vos outils pour réduire les manipulations manuelles et gagner du temps.",
     items: ["Automatisation administrative.", "Traitement et classement documentaire.", "Connexion entre applications et API.", "Workflows intelligents et assistants IA.", "Génération automatique de rapports."],
     examples: "Exemples : automatisations Make, intégrations API, assistants IA.", tags: ["Make", "Python", "API", "LLM", "Claude", "OpenAI"],
-    demo: "Voir les outils en action", demoHref: "/ai-tools" },
+    demo: "Voir un agent IA à l'œuvre", demoHref: "/ai-tools" },
 ];
 
 /* titres enregistrés avant le 02/12/2026 : rattachés à l'offre par défaut correspondante (ses nouveaux champs servent de valeur par défaut) */

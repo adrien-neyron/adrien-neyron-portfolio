@@ -235,7 +235,7 @@ function onSubmit() {
               <input :id="`pr-svc-${i}-c`" v-model="svc.cta" type="text" maxlength="40" class="admin-input" />
             </div>
             <div>
-              <label :for="`pr-svc-${i}-d`" class="admin-label">Second bouton de la fiche : libellé (ex. « Voir les outils en action » ; vide : aucun)</label>
+              <label :for="`pr-svc-${i}-d`" class="admin-label">Second bouton de la fiche : libellé (ex. « Voir un agent IA à l'œuvre » ; vide : aucun)</label>
               <input :id="`pr-svc-${i}-d`" v-model="svc.demo" type="text" maxlength="40" class="admin-input" />
             </div>
             <div>
