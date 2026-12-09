@@ -1978,7 +1978,7 @@ body.static .evap{display:none!important}
 :is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:pointer}
 
 /* Appel propre à une offre (01/12/2026, ex. « Demander une remédiation ») : visible dans le détail sans JavaScript ; avec JavaScript, c'est le bouton de la fiche */
-.svc-a{margin:8px 0 0}.svc-a a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
+.svc-a,.svc-b{margin:8px 0 0}.svc-a a,.svc-b a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
 
 /* L'atelier, cartes entières cliquables (01/12/2026, revue d'Adri) : le titre est le bouton (.svc-go), son ::after couvre la carte ; une seule zone de clic,
    nom accessible = titre. La ligne « Voir … » (<details>) ne sert plus qu'à la lecture sans JavaScript : masquée quand la boucle tourne. */
