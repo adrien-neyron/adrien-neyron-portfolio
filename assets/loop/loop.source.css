@@ -2746,3 +2746,6 @@ body.static .ft-l{flex-wrap:wrap;gap:0 16px}
   .pl-stages .stip,.pl-stages button:hover .stip,.pl-stages button:focus-visible .stip{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;transform:none;transition:none}
   .pl-stages button:hover .pj,.pl-stages button:focus-visible .pj{opacity:1;color:var(--wf-fg)}
 }
+
+/* Mobile : le rail de progression (right 4px, 16px de large) ne recouvre plus le bord droit des cartes de L'atelier (12/12/2026, revue webdesigner : les nœuds touchaient le liseré des cartes). */
+@media (max-width:899px){#svcList{margin-inline-end:12px}}
