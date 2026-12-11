@@ -3129,6 +3129,7 @@ function railMark(i){
   const n=railLbl.length,nm=$$('#railNav button .m')[i];
   $('#railNum').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   $('#railName').textContent=nm?nm.textContent.trim():'';
+  {const hs=$('#hdrStep');if(hs){hs.querySelector('.hs-n').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');hs.querySelector('.hs-t').textContent=nm?nm.textContent.trim():''}}   /* 12/12/2026 : étape courante dans l'en-tête mobile (la barre de droite n'a pas de noms sans survol) */
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
   $$('#railJump button').forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
   {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
