@@ -2133,7 +2133,7 @@ const CAMP=(()=>{
     const RG=[11,12,13,14].map(s=>rockGeom(s,48,32));   // 4 formes partagées, version légère (1 600 sommets chacune)
     const stone=(k,r,x,z,ry,sy=1,sz=1)=>{const s=r/1.5,m=new THREE.Mesh(RG[k%4],rmat);m.scale.set(s,s*sy,s*sz);m.position.set(x,.17*s*sy,z);m.rotation.y=ry;scene.add(m);return m};   // base de la forme à -0,21 : légèrement enterrée
     for(let i=0;i<10;i++){const a=i/10*6.283+.2,r=.82+hash(i,3)*.12;compose(stone(i,.2+hash(i,7)*.12,Math.cos(a)*r,Math.sin(a)*r,i*1.7,.7),2)}   // cercle du foyer
-    [[-2.6,-1.6,.8],[2.8,-2.2,1.1],[-4.2,-3,1.4],[4.4,-1,.9],[0.4,-3.6,1.2],[-1.2,-2.6,.6]].forEach(([x,z,r],i)=>compose(stone(i+2,r,x,z,i*1.3,.8),0));
+    [[-3.1,-1.6,.8],[2.8,-2.2,1.1],[-4.2,-3,1.4],[4.4,-1,.9],[0.4,-3.6,1.2],[-.95,-2.6,.6]].forEach(([x,z,r],i)=>compose(stone(i+2,r,x,z,i*1.3,.8),0));   /* 11/12/2026 : rochers de part et d'autre du chemin (axe x ≈ -2,35 - ,0519 (z - 5,4), demi-largeur ≤ ,34), jamais dessus : rayon réel ≈ ,67 r, bord ≥ ,15 du halo */
     compose(stone(3,.55,1.4,.95,.4,.35,.8),3);   // dalle plate (pour la tasse)
     const ctx_=charTex(false);logMat=new THREE.MeshStandardMaterial({color:0x8A7A6E,map:ctx_,bumpMap:ctx_,bumpScale:.06,roughness:1,emissive:0xFF5A10,emissiveMap:charTex(true),emissiveIntensity:.8});const capMat=new THREE.MeshStandardMaterial({color:0x4A3B2E,map:ringTex(),roughness:1,emissive:0x7A2A08,emissiveIntensity:.35});capM=capMat;
     for(let i=0;i<5;i++){const lg=new THREE.Mesh(logGeo(1.05,.085,i+1),[logMat,capMat,capMat]);lg.rotation.z=Math.PI/2+(i%2?.12:-.1);lg.rotation.y=i*1.26+.4;lg.position.set(0,.1+(i>2?.11:0),0);scene.add(lg);compose(lg,2)}

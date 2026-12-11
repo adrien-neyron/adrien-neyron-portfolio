@@ -788,3 +788,6 @@ La dernière image de l'étape 4 (caméra derrière l'aiguille, chemin droit jus
 ## Workflow agents (09/12/2026)
 
 Voir `docs/workflow.md`. En bref : travailler dans ce dépôt local, une branche courte par changement (`feat/…`, `fix/…`, `chore/…`), fusion dans `dev` après les tests, pull request `dev` → `main` pour publier. Commandes : `/mission`, `/bilan-mensuel`. Sous-agents : `relecteur`, `audit-a11y`. Skills : `.claude/skills/`. Les hooks (`.claude/hooks/`) bloquent push, publication et déploiement : seul Adri décide. Ne jamais présenter un test non lancé comme réussi.
+
+### Bivouac : rochers de part et d'autre du chemin (11/12/2026, Adri)
+Deux rochers du décor (`CAMP`, liste `[[x,z,r],…]` juste après le cercle du foyer) étaient posés sur le chemin lumineux : celui de gauche passe de x −2,6 à −3,1, celui de droite de −1,2 à −0,95 ; le chemin passe maintenant entre eux. Règle : rayon réel d'un rocher ≈ 0,67 r, bord à ≥ 0,15 du chemin (axe x ≈ −2,35 − 0,0519 (z − 5,4), demi-largeur ≤ 0,34). Non vérifié à l'écran.
