@@ -21,6 +21,18 @@ const ease=t=>t*t*(3-2*t);
    Même fonction pour la goutte de la carte (dMat) et sa jumelle de l'étape 4 (SHOE.heroDrop). uNdK : force (0 = absent), uNdA : angle de l'aiguille. */
 const NDL_REFL_GLSL='uniform vec3 uNdN,uNdS;uniform float uNdK,uNdA,uNdZ;uniform vec2 uNdC;float ndlRefl(vec3 n,vec3 v,out vec3 col){vec3 r=reflect(-v,n);float m=2.*sqrt(r.x*r.x+r.y*r.y+(r.z+1.)*(r.z+1.));vec2 p=r.xy/m+.5-uNdC;float cs=cos(uNdA),sn=sin(uNdA);p=vec2(cs*p.x-sn*p.y,sn*p.x+cs*p.y);p/=uNdZ;float d=abs(p.x)/.036+abs(p.y)/.14;float k=1.-smoothstep(.82,1.,d);col=p.y>0.?uNdN:uNdS;float pv=1.-smoothstep(.007,.012,length(p));col=mix(col,vec3(.96,.92,.84),pv);return max(k,pv)*uNdK;}';
 const NDL_C={dN:0xEE8F5E,dS:0x7E98BE,lN:0xC9602F,lS:0x34496A};   // --needle-1 / --needle-3, nuit et jour
+/* 11/12/2026 (Adri : « un carré qui avance », à remplacer par une trace qui se matérialise dans le sol) : trace inscrite dans le sable, commune à l'étape 4
+   (trMesh) et au bivouac (pathM) pour que le raccord 04 → 05 reste identique. Sillon de sable humide aux bords irréguliers (assombrit le sol), fil lumineux
+   fin qui s'allume juste derrière, front de révélation organique (bruit, fondu 2,4 unités) au lieu d'une barre pleine largeur, lueur ronde à la pointe, grains
+   qui scintillent dans le sillon, respiration lente du fil. X : -1..1 en travers, s : distance le long du trait (unités), len : longueur révélée, L : longueur
+   totale. Retour prémultiplié (rgb ajouté, a = assombrissement) : matériau en TRACE_BLEND. */
+const TRACE_GLSL='float trH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float trN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(trH(i),trH(i+vec2(1.,0.)),f.x),mix(trH(i+vec2(0.,1.)),trH(i+1.),f.x),f.y);}'+
+  'vec4 trace(float X,float s,float len,float L,float t,vec3 C,float gl,float fl){float ax=abs(X);float fr=len+(trN(vec2(X*2.5,s*.35))-.5)*1.6;'+
+  'float rev=smoothstep(fr,fr-2.4,s),revC=smoothstep(fr-.5,fr-3.2,s);float gw=.36+.12*trN(vec2(s*.8,3.1));'+
+  'float g=smoothstep(gw,gw*.45,ax)*(.7+.3*trN(vec2(s*7.,X*5.)))*rev;float c=exp(-X*X/.005625)*revC,hl=exp(-X*X/.1156)*revC;'+
+  'float ds=(s-(len-1.))*.9;float tip=exp(-ds*ds-X*X/.0256)*(1.-step(L-.5,len));float pul=.86+.14*sin(s*.7-t*1.5);float sp=pow(trN(vec2(s*14.-t*.5,X*6.)),12.)*g*1.4;'+
+  'float ca=min(1.,c*.9),a=1.-(1.-g*(.2+.16*(1.-gl)))*(1.-ca);vec3 rgb=C*ca*(1.+.35*gl)*pul+C*(hl*.3*gl+tip*1.3*gl+sp*.5*gl+fl*(c*.6+hl*.4))+vec3(1.,.95,.86)*c*.25*gl;return vec4(rgb,a);}';
+const TRACE_BLEND={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
 /* « L'aiguille prisonnière de la goutte » (30/11/2026) : la vraie aiguille du compas, en volume (dropNeedle : losange à arête centrale, nord cuivre / sud ardoise ; ne pas confondre avec makeNeedle, l'aiguille du cadran,
    pivot ivoire), longueur 1 le long de +y, face vers +z. Utilisée par la carte (vol depuis le bout de la trace jusque dans la goutte) et par l'étape 4 (goutte jumelle). */
 /* Aiguille signature (02/12/2026, brief d'Adri « horlogerie alpine, aiguille Dauphine facettée ») : une seule aiguille pour le cadran, la carte, la goutte et la flaque.
@@ -1653,9 +1665,9 @@ const SHOE=(()=>{
     ndlRing.rotation.x=-Math.PI/2;ndlRing.position.set(NP0[0],.03,NP0[1]);ndlRing.scale.setScalar(NLEN*.5);ndlRing.renderOrder=2;scene.add(ndlRing);   // cercle fin autour du reflet de l'aiguille (comme une boussole posée sur l'eau)
     fN=new THREE.Group();fNi=dropNeedle();fNi.children.forEach(m=>{m.renderOrder=3});fN.add(fNi);fN.visible=false;scene.add(fN);   // aiguille flottante (couchée : fNi.rotation.x = −π/2, nord vers −z local comme le reflet)
     const tg=new THREE.PlaneGeometry(1,1,1,220);
-    trMesh=new THREE.Mesh(tg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uH:gmat.uniforms.uH,uAmp:gmat.uniforms.uAmp,uP0:{value:new THREE.Vector2()},uD:{value:TRD},uL:{value:TRL},uW:{value:.3},uLen:{value:0},uA:{value:0},uC:{value:C()},uGl:{value:1}},
+    trMesh=new THREE.Mesh(tg,new THREE.ShaderMaterial({...TRACE_BLEND,uniforms:{uH:gmat.uniforms.uH,uAmp:gmat.uniforms.uAmp,uP0:{value:new THREE.Vector2()},uD:{value:TRD},uL:{value:TRL},uW:{value:.9},uLen:{value:0},uA:{value:0},uC:{value:C()},uGl:{value:1},uT:{value:0}},
       vertexShader:GCOM+'uniform vec2 uP0,uD;uniform float uL,uW;varying vec2 vU;varying float vS;void main(){float s=uv.y*uL;vec2 c=uP0+uD*s,q=c+vec2(-uD.y,uD.x)*position.x*uW*(1.+s*.02);float bank=smoothstep(.92,2.2,shoreD(c));float y=.05+bank*(uAmp*.42+.12);vU=uv;vS=s;gl_Position=projectionMatrix*viewMatrix*vec4(q.x,y,q.y,1.);}',
-      fragmentShader:'uniform vec3 uC;uniform float uL,uLen,uA,uGl;varying vec2 vU;varying float vS;void main(){float x=abs(vU.x-.5)*2.;float core=smoothstep(.22,.06,x);float glow=pow(1.-x,2.)*.42*uGl;float head=smoothstep(uLen,uLen-1.4,vS);float spark=exp(-pow((vS-uLen)*1.6,2.))*step(vS,uLen+2.)*(1.-step(uL-.5,uLen));float far=1.-smoothstep(uL*.45,uL,vS);gl_FragColor=vec4(min(vec3(1.),uC*(1.+core*.45*uGl)),min(1.,((core+glow)*head+spark*.8)*far*uA));}'}));
+      fragmentShader:'uniform vec3 uC;uniform float uL,uLen,uA,uGl,uT;varying vec2 vU;varying float vS;'+TRACE_GLSL+'void main(){vec4 r=trace((vU.x-.5)*2.,vS,uLen,uL,uT,uC,uGl,0.);gl_FragColor=r*(1.-smoothstep(uL*.45,uL,vS))*smoothstep(0.,.5,vS)*uA;}'}));   // trace dans le sable (TRACE_GLSL), plus de barre lumineuse en tête
     trMesh.frustumCulled=false;trMesh.renderOrder=2;scene.add(trMesh);
   }
   function stepPath(l){
@@ -1681,7 +1693,7 @@ const SHOE=(()=>{
     nu.uA.value=sm(.1,.4,rk)*(L?.34:.3)*(1+.25*sm(0,.3,k))*(1-sm(.58,.68,k));
     if(ndlRing){ndlRing.position.set(px0,.03,pz0);ndlRing.material.color.setHex(L?0x6B5646:0xF3E9DA);ndlRing.material.opacity=0}   // ménisque autour de l'aiguille : reste pendant la rotation (repère), puis s'efface une fois l'aiguille fixée
     tu.uP0.value.set(NP1[0]+TRD.x*FN_S*.5,NP1[1]+TRD.y*FN_S*.5);   // le trait part de la pointe nord de l'aiguille flottante
-    const e=sm(reduce?.45:.52,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=(reduce?sm(.42,.5,k):sm(.5,.58,k))*(L?.9:1);trMesh.visible=k>(reduce?.42:.5);   // le trait part une fois l'aiguille stabilisée (fin de l'oscillation à k ≈ .52)
+    tu.uT.value=reduce?0:tNow;const e=sm(reduce?.45:.52,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=(reduce?sm(.42,.5,k):sm(.5,.58,k))*(L?.9:1);trMesh.visible=k>(reduce?.42:.5);   // le trait part une fois l'aiguille stabilisée (fin de l'oscillation à k ≈ .52)
   }
   function rainRipple(){if(xK>.05)return;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.85;ripple(Math.cos(a)*RX*r,Math.sin(a)*RZ*r,.35)}
   function burst(x,z,amp){
@@ -2087,14 +2099,15 @@ const CAMP=(()=>{
   function buildPath(rmat,RG){
     const mound=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,6.283,0,Math.PI/2),groundM);mound.scale.set(MND[2],MND[4],MND[3]);mound.position.set(MND[0],-.06,MND[1]);scene.add(mound);
     const pts=[[-2.35,5.4],[-2.246,3.4],[-2.147,1.5],[-2.07,0],[-2.015,-1.05],[-1.961,-2.1],[-1.888,-3.5],[-1.81,-5.0],[-1.735,-6.45]].map(([x,z])=>new THREE.Vector3(x,0,z));
-    const cu=campCu=new THREE.CatmullRomCurve3(pts),N=240,W=.34,pos=[],uv=[],aS=[],idx=[],P=cu.getSpacedPoints(N);
+    const cu=campCu=new THREE.CatmullRomCurve3(pts),N=240,W=.45,pos=[],uv=[],aS=[],idx=[],P=cu.getSpacedPoints(N);
     for(let i=0;i<=N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N,i+1)],tx=b.x-a.x,tz=b.z-a.z,tl=Math.hypot(tx,tz)||1,nx=-tz/tl,nz=tx/tl,w=W*(1-.35*i/N);
       [-1,1].forEach(sd=>{const x=P[i].x+nx*w*sd,z=P[i].z+nz*w*sd;pos.push(x,Math.max(.014,mndY(x,z)+.02),z);uv.push(sd<0?0:1,i/N);aS.push(i/N)});
       if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aS',new THREE.Float32BufferAttribute(aS,1));g.setIndex(idx);
-    pathM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:{value:new THREE.Color(NDL_C.dN)},uLen:{value:0},uA:{value:1},uGl:{value:1},uFt:{value:0},uFw:{value:0}},
+    pathM=new THREE.ShaderMaterial({...TRACE_BLEND,uniforms:{uC:{value:new THREE.Color(NDL_C.dN)},uLen:{value:0},uA:{value:1},uGl:{value:1},uFt:{value:0},uFw:{value:0},uPL:{value:cu.getLength()},uT:{value:0}},
       vertexShader:'attribute float aS;varying float vS;varying vec2 vU;void main(){vS=aS;vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform vec3 uC;uniform float uLen,uA,uGl,uFt,uFw;varying float vS;varying vec2 vU;void main(){float x=abs(vU.x-.5)*2.;float core=smoothstep(.24,.06,x);float glow=pow(1.-x,2.)*.4*uGl;float head=smoothstep(uLen,uLen-.06,vS);float spark=exp(-pow((vS-uLen)*40.,2.))*(1.-step(.995,uLen));float fl=uFw*exp(-pow((fract(vS*2.2-uFt)-.5)*6.,2.))*head;gl_FragColor=vec4(min(vec3(1.),uC*(1.+core*.4*uGl+fl*.8)),min(1.,((core+glow)*head+spark*.9+fl*(core*.5+glow))*uA));}'});
+      /* 11/12/2026 : même trace dans le sable que l'étape 4 (TRACE_GLSL), s en unités ; impulsions vers le cairn conservées (fl) */
+      fragmentShader:'uniform vec3 uC;uniform float uLen,uA,uGl,uFt,uFw,uPL,uT;varying float vS;varying vec2 vU;'+TRACE_GLSL+'void main(){float q=(fract(vS*2.2-uFt)-.5)*6.;float fl=uFw*exp(-q*q);gl_FragColor=trace((vU.x-.5)*2.,vS*uPL,uLen*(uPL+4.),uPL,uT,uC,uGl,fl)*uA;}'});
     const pm=new THREE.Mesh(g,pathM);pm.renderOrder=1;scene.add(pm);
     cairnG=new THREE.Group();const CX=-1.72,CZ=-6.75,top=mndY(CX,CZ);cairnG.position.set(CX,top-.05,CZ);scene.add(cairnG);   // cairn : cinq pierres empilées, de plus en plus petites, légèrement décalées
     let y=0;[[.72,.8],[.6,.85],[.48,.9],[.38,.95],[.27,1]].forEach(([r,sy],i)=>{const s=r/1.5,m=new THREE.Mesh(RG[(i+1)%4],rmat);m.scale.set(s,s*sy,s);y+=.17*s*sy*(i?1.6:1);m.position.set((i%2?.04:-.03),y,(i%2?-.03:.02));m.rotation.y=i*1.9;cairnG.add(m);y+=.17*s*sy*1.4});
@@ -2104,7 +2117,7 @@ const CAMP=(()=>{
   function stepPath(l,still){
     if(!pathM)return;const L=dayC>.5,u=pathM.uniforms;
     if(u.uC.value.userData!==L){u.uC.value.userData=L;u.uC.value.setHex(L?NDL_C.lN:NDL_C.dN);u.uGl.value=L?.5:1}
-    const ug=still||reduce?1:ease(clamp((l-.2)/.5)),e=still||reduce?1:Math.min(1,ug+.02);u.uLen.value=1;/* 08/12/2026 : le chemin est déjà entièrement tracé à l'arrivée, comme à la fin de l'étape 4 (sinon deux images différentes se superposent) */   /* le chemin s'allume derrière l'aiguille qui le guide */u.uFt.value=reduce?0:tNow*.16;u.uFw.value=reduce||still?0:(L?.55:1)*sm(.3,.5,l);   /* 01/12/2026 : une fois le chemin dessiné, des impulsions de lumière le parcourent vers le cairn (la prochaine étape), lentement */u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
+    const ug=still||reduce?1:ease(clamp((l-.2)/.5)),e=still||reduce?1:Math.min(1,ug+.02);u.uLen.value=1;u.uT.value=reduce?0:tNow;/* 08/12/2026 : le chemin est déjà entièrement tracé à l'arrivée, comme à la fin de l'étape 4 (sinon deux images différentes se superposent) */   /* le chemin s'allume derrière l'aiguille qui le guide */u.uFt.value=reduce?0:tNow*.16;u.uFw.value=reduce||still?0:(L?.55:1)*sm(.3,.5,l);   /* 01/12/2026 : une fois le chemin dessiné, des impulsions de lumière le parcourent vers le cairn (la prochaine étape), lentement */u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
     if(campG&&campCu){const w=still||reduce?1:ease(clamp((l-.66)/.14)),uu=still||reduce?1:lerp(.535,1,Math.min(1,ug)),P=campCu.getPointAt(uu),T=campCu.getTangentAt(uu),gy=Math.max(.014,mndY(P.x,P.z)+.02)+.05;
       campG.position.set(lerp(P.x,campTop.x,w),lerp(gy,campTop.y+.05,w)+Math.sin(Math.PI*w)*.4,lerp(P.z,campTop.z,w));campG.rotation.y=Math.atan2(-T.x,-T.z);
       campG.scale.setScalar(still||reduce?.5:lerp(2.1,.5,Math.min(1,ug)));needleTheme(campNi,L,1);campG.visible=still||reduce||l>.001}   // profondeur : elle rapetisse en s'éloignant, puis se pose sur la dernière pierre
