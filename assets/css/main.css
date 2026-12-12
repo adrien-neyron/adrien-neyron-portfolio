@@ -336,3 +336,11 @@ html.field-mode button, html.field-mode [role="button"] { min-height: 48px; }
    spécificité nulle, propriété translate (se compose avec les transform Tailwind) ; rien sous mouvement réduit */
 :where(button:not(:disabled), a.rounded-full, a[class*="btn"]):active { translate: 0 1px; }
 @media (prefers-reduced-motion: reduce) { :where(button:not(:disabled), a.rounded-full, a[class*="btn"]):active { translate: none; } }
+
+/* Lenis (accueil, 12/12/2026) : règles minimales de la documentation Lenis. La classe n'existe que tant que le lissage de la molette est actif
+   (pas en vue statique ni sous mouvement réduit). Un défilement demandé avec behavior: 'smooth' reste animé (explicite). */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+html.lenis.lenis-stopped { overflow: hidden; }
+html.lenis.lenis-smooth iframe { pointer-events: none; }

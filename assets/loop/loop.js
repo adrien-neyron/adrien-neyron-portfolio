@@ -3,6 +3,7 @@
  * GLTFLoader (facultatif) : charge le modèle 3D de la chaussure (SHOE_GLB) ; sans lui, pas de chaussure à l'étape 4 (la chaussure dessinée par le code a été supprimée le 01/12/2026).
  * Prérequis : le balisage de loop.html est déjà dans le DOM, loop.css est chargée, three@0.128.0. */
 import {projects as SITE_PROJECTS} from '~/data/projects';
+import Lenis from 'lenis';   // lissage de la molette (12/12/2026, branche feat/lenis) : défilement natif conservé, voir « Lenis » plus bas
 import {createWheelGate,wheelGate,STEP_MS,LOCK_MS} from '~/utils/wheelStep';
 import {loopStages} from '~/utils/loopMarkup';
 import {stageImageFallback as IMG_FB} from '~/data/stageImages';
@@ -127,6 +128,7 @@ let prefStatic=false;try{prefStatic=localStorage.getItem('asc-static')==='1'}cat
 let prefField=false;try{prefField=localStorage.getItem('field-mode')==='1'}catch(e){}
 let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic||prefField, paused=false, loaded=false;
 let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaque (étape 4)
+let lenis=null;   // instance Lenis (voir plus bas), déclarée tôt pour que jumpTo / frame puissent la lire sans zone morte
 let tNow=0, pS=0, pRate=9, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
@@ -2879,7 +2881,7 @@ function staticGo(id,h){
   t.tabIndex=-1;t.focus({preventScroll:true});
 }
 function setStatic(v){
-  staticMode=v;document.body.classList.toggle('static',v);
+  staticMode=v;lenisSet(!v);document.body.classList.toggle('static',v);
   $('#tgStatic').setAttribute('aria-pressed',String(v));
   if(v){root.style.overflow='';drawStatic();scrollTo(0,0)}
   else{
@@ -2892,7 +2894,7 @@ function setStatic(v){
 
 /* ---------- Défilement infini ---------- */
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
-function jumpTo(p){scrollTo(0,unwarp(p)*maxScroll());pS=p}
+function jumpTo(p){lenisSync();scrollTo(0,unwarp(p)*maxScroll());lenisSync();pS=p}
 let lastY=0,wheelAcc=0,lap=1;
 function setLap(){}   // le premier écran n'affiche plus « Se repérer · Km 0 » (nom et métier à la place) ; le tour reste compté dans lap
 addEventListener('scroll',()=>{
@@ -2909,7 +2911,7 @@ addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/
 $('#railNav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll());
 });
 /* « Voir les réalisations » du hero (02/12/2026) : vrai lien vers /projects (sans JavaScript, ou ouvert dans un nouvel onglet), sinon vol direct vers l'étape 03
    de la boucle, même cible que « Les réalisations » du menu Étapes ; n'attend pas le calage de l'aiguille */
@@ -2917,11 +2919,11 @@ $('#ctaAlt')?.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey
   if(TOUR.on)tourEnd(false);
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
   if(!loaded)finishLoad();
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll())});
 /* Invitation à poursuivre (#scue, EVOL Compas) : même cible que « L'atelier » du menu Étapes (data-p lu dans #railNav, une seule source) */
 $('#scue')?.addEventListener('click',()=>{const b=$('#railNav [data-h="equiper"]');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll())});
 /* ---------- Menus en burger : étapes du parcours et outils de réglage (motif « disclosure » : bouton, état, panneau) ---------- */
 const burgers=[...$$('.burger')];
 function menuOf(b){return document.getElementById(b.getAttribute('aria-controls'))}
@@ -3511,8 +3513,19 @@ function crackle(v){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
   src.connect(bp);bp.connect(g);g.connect(actx.destination);src.start(t,Math.random(),dur+.02);
 }
+/* Lenis (12/12/2026) : lisse seulement la molette de souris (smoothWheel) ; le défilement reste le défilement natif de la page (sticky, ancres, clavier, doigt, lecteur d'écran).
+   Piloté depuis frame() (autoRaf: false) : une seule boucle, lue avant `scrollY`. Absent en vue statique et sous mouvement réduit. Les fenêtres et les panneaux qui débordent gardent leur molette (prevent).
+   Tout défilement programmatique (cinematicTo, rail, reboucle) resynchronise d'abord Lenis (lenisSync), sinon il continuerait vers son ancienne cible. */
+const lenisPrevent=node=>{for(let n=node;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.tagName==='DIALOG'||n.hasAttribute('data-lenis-prevent'))return true;if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};
+const lenisSync=()=>{if(lenis)lenis.scrollTo(scrollY,{immediate:true,force:true})};
+function lenisSet(on){
+  if(on&&!lenis&&!reduce)lenis=new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,lerp:.1,wheelMultiplier:1,prevent:lenisPrevent,respectReducedMotion:true});
+  else if(!on&&lenis){lenis.destroy();lenis=null}
+}
+const smoothTo=y=>{lenisSync();scrollTo({top:y,behavior:reduce?'auto':'smooth'})};
 const cta=$('#cta');let cine=null;
 function cinematicTo(pt,dur0,mode){
+  lenisSync();
   const m=maxScroll(),y0=scrollY,y1=unwarp(pt)*m;
   if(reduce){scrollTo(0,y1);return}
   if(cine)cancelAnimationFrame(cine);
@@ -4990,7 +5003,7 @@ if(THREE_OK)initThree();
 applyQuality();
 layoutTools();sizeThree();sizePuddle();
 if(staticMode){setStatic(true);loaded=true;gotoHash()}
-else{setVisible(S[0],1);root.classList.toggle('hero-split',LAY.sx>0)}   // le premier écran garde sa place et sa visibilité jusqu'au premier rendu 3D (parfois long)
+else{setVisible(S[0],1);root.classList.toggle('hero-split',LAY.sx>0);lenisSet(true)}   // le premier écran garde sa place et sa visibilité jusqu'au premier rendu 3D (parfois long)
 let fpsEma=.016,slowT=0;
 function frame(ts){
   if(DEAD)return;
@@ -5003,8 +5016,9 @@ function frame(ts){
   if(!paused)tNow+=dt;
   if(!loaded&&ts-loadT0>=LOAD_MS)finishLoad();
   if(!staticMode){
+    if(lenis)lenis.raf(ts);   // avant la lecture de scrollY
     const pr=loaded?warp(clamp(scrollY/Math.max(1,maxScroll()))):0;
-    pRate+=((cine?20:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
+    pRate+=((cine?20:lenis?14:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
     if(Math.abs(pr-pS)>.5)pS=pr;else pS+=(pr-pS)*(1-Math.exp(-dt*pRate));   // pendant une transition (déjà lissée), la scène suit le défilement presque sans retard
     draw(pS,dt);updateExtras(pS,pr);stepSounds(pS);
     if(soundOn&&windG&&tNow-lastWind>.3){lastWind=tNow;windG.gain.setTargetAtTime(.16*(1-.9*sm(.8,.9,pS)),actx.currentTime,.3)}
@@ -5018,7 +5032,7 @@ let readyMk=false;
 requestAnimationFrame(t=>{last=t;loadT0=t;frame(t)});
 
   return {destroy(){
-    DEAD=true;__ac.abort();__ivs.forEach(clearInterval);
+    DEAD=true;lenisSet(false);__ac.abort();__ivs.forEach(clearInterval);
     try{if(renderer){renderer.forceContextLoss();renderer.dispose()}}catch(e){}
     try{PARC.dispose();SHOE.dispose();CAMP.dispose()}catch(e){}
     try{const g=auroraCv.getContext('webgl'),ext=g&&g.getExtension('WEBGL_lose_context');if(ext)ext.loseContext()}catch(e){}
