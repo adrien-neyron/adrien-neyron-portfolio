@@ -1,24 +1,37 @@
-# Typographie de l'accueil : deux familles seulement
+# Typographie : trois familles, un rôle chacune
 
-Règle (12/10/2026) : **deux familles au maximum**.
+Mise à jour du 12/12/2026. Remplace la règle « deux familles » du 12/10/2026 (serif + mono, Inter retiré de l'accueil), qui ne décrivait plus le site : depuis le 28/11/2026 l'accueil et les pages utilisent trois familles. Source de vérité dans le code : `assets/css/type.css` (rôles et échelle) et `assets/css/fonts.css` (chargement).
 
-| Usage | Famille | Où |
-|---|---|---|
-| Titres et récit | **Cordée Serif** (Cormorant Garamond, romain et italique) | `h1`, `h2`, `h3`, titres de cartes (`.chip b`, `.tip b`, `.skills b`), nom de marque |
-| Tout le reste (technique et interface) | **JetBrains Mono** (variable, 400 à 700) | surtitres, sous-titres et accroche, boutons, menus « Étapes » et « Outils », pied de page, fiches, chiffres clés, cadran et textes de la montre 3D |
+## Les trois familles
 
-L'ancienne sans-serif (Inter) n'est plus utilisée sur l'accueil (elle reste celle des autres pages du site).
+| Variable | Famille | Rôle | Exemples |
+|---|---|---|---|
+| `--serif` | **Cordée Serif** (Cormorant Garamond 500 / 600, romain et italique) | Titres et récit | `h1`, `h2`, titres de cartes, nom de marque |
+| `--sans` | **Inter** (variable, 300 à 700) | Lecture | Accroche, paragraphes, descriptions, boutons d'action du hero |
+| `--mono` | **JetBrains Mono** (variable, 400 à 700) | Labels, données, interface | Surtitres, numéros d'étapes, chiffres clés, technologies, rail de progression, menus, texte du cadran 3D |
 
-## Mise en œuvre
-- `assets/loop/loop.source.css` : toutes les déclarations `'Inter'` sont remplacées par `'JetBrains Mono',ui-monospace,monospace` ; `loop.css` est recompilé (`scripts/scope-loop-css.cjs`).
-- Accroche du hero (`#head1 .lede`) : monospace légère, `letter-spacing` 0,02 em, interligne 1,65 (mobile 11,5 à 14 px, bureau 14 à 16 px, 72 caractères au plus). Elle prend l'allure d'un affichage d'instrument plutôt que d'un bloc de texte de site classique.
-- Sous-titres des scènes (`.head p.sub`) : même traitement, resserrés (la monospace est plus large) pour tenir sur 3 à 4 lignes sans passer derrière la montre. Bloc « Typographie » en fin de `loop.source.css`.
-- Chiffres de données (`.mcard .proof b`, `.pl-metrics b`) et noms d'étapes du menu (`.menu ol .m`) passent en monospace (ce sont des données ou de l'interface, pas des titres).
-- Cadran de la montre (`assets/loop/loop.js`, textures canvas) : les polices `"Inter"` deviennent `"JetBrains Mono"`, avec des tailles réduites d'environ 15 % pour la même emprise.
-- `assets/css/fonts.css` : la plage de graisses déclarée de JetBrains Mono passe de 400-500 à 400-700 (police variable), pour éviter un faux gras.
-- `nuxt.config.ts` : JetBrains Mono est préchargée avec Inter, car c'est le texte du premier affichage de l'accueil.
+Règle : la mono ne sert **jamais au texte courant**. Un paragraphe de plus de deux lignes est en Inter.
+
+## Échelle unique
+
+12 / 14 / 16 / 20 / 28 / 44 / 72 px, exposée par `--fs-12` à `--fs-72` (en `rem`, donc elle suit le réglage de taille du navigateur). De 20 à 72 px la taille est fluide entre 360 et 1 440 px de large. Aucune taille hors de cette échelle : toute taille CSS et toute taille Tailwind (`@theme` de `assets/css/main.css`) renvoie à l'un de ces paliers.
+
+## Chargement
+
+- Polices locales, sous-ensemble latin, `font-display: swap` (`assets/css/fonts.css`) ; Cormorant avec `size-adjust: 110 %` pour limiter le décalage au remplacement.
+- Seule la serif du `h1` est préchargée : 500 italique sur l'accueil (`components/loop/LoopHome.vue`), 600 romain sur les pages (`layouts/default.vue`). Aucune précharge globale dans `nuxt.config.ts`.
+- Les chiffres de Cormorant sont elzéviriens (pas de `lnum` dans le sous-ensemble) : pour les données chiffrées, préférer la mono.
 
 ## Accessibilité
-- Tailles mini : 11,5 px sur très petit écran (texte d'accroche), 12 px et plus ailleurs ; zoom du texte à 200 % : les lignes passent à la ligne sans coupure horizontale (vérifié : aucun débordement).
-- Les contrastes ne changent pas (couleurs inchangées).
-- Une monospace fatigue davantage sur les longs paragraphes : l'accroche reste courte (deux phrases) et les textes longs gardent un interligne de 1,6 à 1,8.
+
+- Taille minimale 12 px ; 11 px uniquement pour les micro-libellés en capitales espacées de `docs/charte-graphique.md` (règle du `CLAUDE.md`).
+- Zoom du texte à 200 % : les lignes passent à la ligne, sans coupure horizontale.
+- Une mono fatigue sur les longs textes : c'est la raison du rôle « lecture = Inter ».
+
+## À corriger dans cette doc si le code change
+
+Ne pas décrire ici une règle que `type.css` ne porte pas. Toute famille ou taille nouvelle passe d'abord par `type.css` / `fonts.css`, puis par ce fichier.
+
+## Non vérifié à ce jour
+
+Rendu réel de chaque palier sur appareil, poids des fichiers de police en production (non mesuré), conformité des tailles dans les fichiers de `loop.source.css` (la règle « aucune taille hors échelle » est annoncée par `type.css`, pas contrôlée ici).
