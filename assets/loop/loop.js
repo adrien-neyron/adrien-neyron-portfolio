@@ -100,7 +100,8 @@ const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
    (2) de l'impact au titre (message, descente des chaussures). Le reste (carte, étapes 4 et 5) garde sa pente d'avant ; l'étape 4 → 5 reprend la place libérée. */
 /* Table de mouvement (assets/css/motion.css, docs/mouvement.md) : le JS lit les mêmes jetons que le CSS (ms) ; repli si la feuille n'est pas chargée. */
 function motMs(name,fb){const v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();const n=parseFloat(v);return isFinite(n)?(/ms$/.test(v)?n:n*1000):fb}
-const DIVE_PIVOT=.212;   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
+const DIVE_PIVOT=.212;
+const STEP4_REST=.606;   /* étape 4 posée : titre entré (.584), cartes Le Randonneur / Le Carnet visibles (l > .22, soit p > .603) ; arrivée du passage 03 → 04 */   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
 const WK_DIVE=.20,WK_A=.155,WK_SEQ=[.032,.022],WK_R2=WK_A+(.17-.17*WK_DIVE/.30)*.65,WK_R3=WK_R2+(.486-.3)/(.555-.3)*(.68-WK_R2),WK_R=[0,WK_A,WK_R2,WK_R3,WK_R3+WK_SEQ[0],WK_R3+WK_SEQ[0]+WK_SEQ[1],1],   /* WK_A : défilement donné au premier écran et à L'atelier (20/11/2026 : .113 → .155, L'atelier se déroule en deux temps ; pris sur la carte) */
  WK_V=[0,WK_DIVE,.30,.486,.5255,.585,1],WK_N=WK_R.length-1;
 function warp(r){for(let i=0;i<WK_N;i++)if(r<=WK_R[i+1])return lerp(WK_V[i],WK_V[i+1],(r-WK_R[i])/(WK_R[i+1]-WK_R[i]));return 1}
@@ -3536,6 +3537,17 @@ let cineDir=0;   // sens du glissement 'glide' en cours : un geste dans le même
 /* hold (12/12/2026, Adri : « laisser le temps de voir l'inscription nette ») : [q, a] = les premiers q de la distance prennent a de la durée, à vitesse lente
    (départ doux, légère accélération), puis la chute reprend sur une courbe d'Hermite raccordée en vitesse, posée à vitesse nulle. Sert à la chute 02 → 03 :
    « Un cairn, un projet. » reste lisible sur le cadran avant la plongée. */
+/* Temps forts (12/12/2026, passage 03 → 04) : hold = [[p, k], …] : la progression p est atteinte à la fraction k de la durée. Interpolation cubique monotone
+   (Fritsch-Carlson) : jamais de recul ni de dépassement, pas d'arrêt entre deux temps forts, départ et pose à vitesse nulle. Chaque temps fort du récit
+   dispose ainsi de son temps de lecture, quelle que soit la place que lui donne la table de défilement. */
+function beats(pts,y0,y1,m){
+  const D=y1-y0||1,P=[[0,0],...pts.map(([p,k])=>[k,clamp((unwarp(p)*m-y0)/D)]).filter(([k,x])=>k>0&&k<1&&x>0&&x<1),[1,1]];
+  for(let i=1;i<P.length;i++)if(P[i][1]<P[i-1][1])P[i][1]=P[i-1][1];
+  const n=P.length,dk=[],sl=[],t=new Array(n).fill(0);
+  for(let i=0;i<n-1;i++){dk[i]=P[i+1][0]-P[i][0];sl[i]=(P[i+1][1]-P[i][1])/dk[i]}
+  for(let i=1;i<n-1;i++)t[i]=sl[i-1]*sl[i]<=0?0:3*(dk[i-1]+dk[i])/((2*dk[i]+dk[i-1])/sl[i-1]+(dk[i]+2*dk[i-1])/sl[i]);
+  return k=>{let i=0;while(i<n-2&&k>P[i+1][0])i++;const h=dk[i],u=(k-P[i][0])/h,u2=u*u,u3=u2*u;
+    return (2*u3-3*u2+1)*P[i][1]+(u3-2*u2+u)*h*t[i]+(-2*u3+3*u2)*P[i+1][1]+(u3-u2)*h*t[i+1]}}
 function cinematicTo(pt,dur0,mode,v0=0,hold=null){
   lenisSync();
   const m=maxScroll(),y0=scrollY,y1=unwarp(pt)*m;
@@ -3543,8 +3555,10 @@ function cinematicTo(pt,dur0,mode,v0=0,hold=null){
   if(cine)cancelAnimationFrame(cine);
   const dur=dur0||2800,t0=performance.now(),D=y1-y0,s0=mode==='glide'&&D&&Math.sign(v0)===Math.sign(D)?Math.sign(D)*Math.min(Math.abs(v0*dur),2.4*Math.abs(D)):0;
   cineDir=mode==='glide'?Math.sign(D):0;
+  const bt=hold&&Array.isArray(hold[0])?beats(hold,y0,y1,m):null;
   const step=now=>{const k=clamp((now-t0)/dur);
-    if(hold){const [q,a]=hold;let x;if(k<a){const u=k/a;x=q*(.35*u+.65*u*u)}else{const u=(k-a)/(1-a),s=q*1.65/a*(1-a)/(1-q);x=q+(1-q)*(3*u*u-2*u*u*u+s*(u*u*u-2*u*u+u))}scrollTo(0,y0+D*x)}
+    if(bt)scrollTo(0,y0+D*bt(k));
+    else if(hold){const [q,a]=hold;let x;if(k<a){const u=k/a;x=q*(.35*u+.65*u*u)}else{const u=(k-a)/(1-a),s=q*1.65/a*(1-a)/(1-q);x=q+(1-q)*(3*u*u-2*u*u*u+s*(u*u*u-2*u*u+u))}scrollTo(0,y0+D*x)}
     else if(mode==='glide'){const k2=k*k,k3=k2*k;scrollTo(0,y0+D*(3*k2-2*k3)+s0*(k3-2*k2+k))}
     else{const e=mode==='in'?k*k*k:mode==='out'?1-Math.pow(1-k,3):(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);scrollTo(0,y0+D*e)}
     cine=k<1?requestAnimationFrame(step):null;if(!cine)cineDir=0};
@@ -3600,12 +3614,22 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
     tout geste, même court, termine le passage dans son sens : une scène à la fois, comme « un cran = une étape » sur la carte. Glissement 'glide' :
     il reprend la vitesse du geste et se pose en douceur ; durée selon la distance (01 ↔ 02 : 0,8 à 1,3 s ; 02 ↔ 03 : 1,1 à 1,8 s, la plongée reste lisible).
     Avant : seulement si l'on s'arrêtait entre p .045 et .125, donc un balayage de pad court (≈ 400 px sur 1 600) restait en plan au début du passage. */
- const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
+ const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}let dn=.486;try{const s=PARC.stopPs();dn=s[s.length-1].p}catch(e){}
+   return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6],[dn,STEP4_REST,1100,1700,800,.5]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
  /* Chute 02 → 03 (12/12/2026, Adri : « un peu plus lent pour laisser le temps de voir l'inscription nette ») : « Un cairn, un projet. » est net sur le cadran
     de p .216 à .25 (drawMsg). La moitié de la durée sert à traverser ce passage lentement, puis la page plonge et se pose sur le Départ (2,2 à 3 s au total,
     était 0,9 à 1,5 s). Le retour (Départ → cadran) garde le glissement court. */
  const MSG_END=.25;
+ /* 03 → 04 « la goutte, puis la personne » en un geste (12/12/2026, Adri : « même transition qu'entre 1 et 2 ; cette étape ne doit pas être une perte de temps »).
+    Depuis le dernier cairn, un cran (ou un geste) déroule toute la séquence jusqu'à l'étape 4 posée (titre et cartes visibles, STEP4_REST), en 3,6 s, avec
+    un temps par temps fort au lieu d'un défilement uniforme (qui aurait fait passer la phrase en 0,3 s) : la goutte tombe (30 %), l'impact et la phrase
+    « Après les projets, la personne. » restent lisibles (≈ 0,8 s), les chaussures se posent, le titre entre mot à mot, les cartes arrivent. */
+ const STORY34=[[.5255,.30],[.5315,.40],[.545,.62],[.568,.78],[.584,.90]];
+ function story(tp,dir,a,m,y){
+   if(!(dir>0&&tp===STEP4_REST))return false;
+   cinematicTo(tp,3600,'glide',0,STORY34);return true}
  function fall(tp,dir,a,m,y){
+   if(story(tp,dir,a,m,y))return true;
    if(!(dir>0&&a===DIVE_PIVOT))return false;
    const y1=unwarp(tp)*m,d=y1-y,q=clamp((unwarp(MSG_END)*m-y)/Math.max(1,d),0,.9);
    cinematicTo(tp,Math.round(clamp(2000+d*1.2,2200,3000)),'glide',0,q>.02?[q,.5]:null);return true}

@@ -43,6 +43,7 @@ Ces trajets ne sont pas des transitions CSS : leur durée dépend de la distance
 | Aimant doux vers l'étape suivante | 300–650 ms selon la distance | cubique de sortie |
 | Passage 01 ↔ 02, retour 03 → 02 | 800–1 300 ms et 900–1 500 ms | `'glide'` : part à la vitesse du geste, se pose à vitesse nulle |
 | Chute 02 → 03 | 2 200–3 000 ms | `'glide'` + `hold` : la première moitié du temps traverse lentement le passage où « Un cairn, un projet. » est net (≈ 1,1 s de lecture), puis la page plonge et se pose |
+| Passage 03 → 04 (un geste depuis le dernier cairn) | 3 600 ms ; retour 1 100–1 700 ms | temps forts (`beats()`, cubique monotone) : chute 30 %, phrase lisible 40 → 62 %, chaussures 78 %, titre 90 %, cartes 100 % |
 | Visite guidée | Temps de lecture propre | entrée-sortie |
 
 Le JS qui anime un élément d'interface (Web Animations, minuteries) lit les jetons au lieu d'écrire des millisecondes : `motMs('--t-ui', 180)`.
