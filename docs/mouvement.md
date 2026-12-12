@@ -44,6 +44,7 @@ Ces trajets ne sont pas des transitions CSS : leur durée dépend de la distance
 | Passage 01 ↔ 02, retour 03 → 02 | 800–1 300 ms et 900–1 500 ms | `'glide'` : part à la vitesse du geste, se pose à vitesse nulle |
 | Chute 02 → 03 | 2 200–3 000 ms | `'glide'` + `hold` : la première moitié du temps traverse lentement le passage où « Un cairn, un projet. » est net (≈ 1,1 s de lecture), puis la page plonge et se pose |
 | Passage 03 → 04 (un geste depuis le dernier cairn) | 3 600 ms ; retour 1 100–1 700 ms | temps forts (`beats()`, cubique monotone) : chute 30 %, phrase lisible 40 → 62 %, chaussures 78 %, titre 90 %, cartes 100 % |
+| Passage 04 → 05 (un geste depuis l'étape 4 posée) | 4 400 ms ; retour 1 200–1 800 ms | temps forts : départ des cartes 20 %, envol des chaussures et chemin lumineux 45 %, fondu 58 %, campement et carte 80 %, caméra et aiguille au cairn 100 % |
 | Visite guidée | Temps de lecture propre | entrée-sortie |
 
 Le JS qui anime un élément d'interface (Web Animations, minuteries) lit les jetons au lieu d'écrire des millisecondes : `motMs('--t-ui', 180)`.

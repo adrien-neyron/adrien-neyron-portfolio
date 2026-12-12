@@ -101,7 +101,8 @@ const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
 /* Table de mouvement (assets/css/motion.css, docs/mouvement.md) : le JS lit les mêmes jetons que le CSS (ms) ; repli si la feuille n'est pas chargée. */
 function motMs(name,fb){const v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();const n=parseFloat(v);return isFinite(n)?(/ms$/.test(v)?n:n*1000):fb}
 const DIVE_PIVOT=.212;
-const STEP4_REST=.606;   /* étape 4 posée : titre entré (.584), cartes Le Randonneur / Le Carnet visibles (l > .22, soit p > .603) ; arrivée du passage 03 → 04 */   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
+const STEP4_REST=.606;
+const STEP5_REST=.875;   /* bivouac posé : carte « Posons le sac » arrivée (.85), caméra arrêtée et aiguille couchée sur le cairn (l = (p − .78) / .14 ≥ .66) ; arrivée du passage 04 → 05 */   /* étape 4 posée : titre entré (.584), cartes Le Randonneur / Le Carnet visibles (l > .22, soit p > .603) ; arrivée du passage 03 → 04 */   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
 const WK_DIVE=.20,WK_A=.155,WK_SEQ=[.032,.022],WK_R2=WK_A+(.17-.17*WK_DIVE/.30)*.65,WK_R3=WK_R2+(.486-.3)/(.555-.3)*(.68-WK_R2),WK_R=[0,WK_A,WK_R2,WK_R3,WK_R3+WK_SEQ[0],WK_R3+WK_SEQ[0]+WK_SEQ[1],1],   /* WK_A : défilement donné au premier écran et à L'atelier (20/11/2026 : .113 → .155, L'atelier se déroule en deux temps ; pris sur la carte) */
  WK_V=[0,WK_DIVE,.30,.486,.5255,.585,1],WK_N=WK_R.length-1;
 function warp(r){for(let i=0;i<WK_N;i++)if(r<=WK_R[i+1])return lerp(WK_V[i],WK_V[i+1],(r-WK_R[i])/(WK_R[i+1]-WK_R[i]));return 1}
@@ -3615,7 +3616,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
     il reprend la vitesse du geste et se pose en douceur ; durée selon la distance (01 ↔ 02 : 0,8 à 1,3 s ; 02 ↔ 03 : 1,1 à 1,8 s, la plongée reste lisible).
     Avant : seulement si l'on s'arrêtait entre p .045 et .125, donc un balayage de pad court (≈ 400 px sur 1 600) restait en plan au début du passage. */
  const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}let dn=.486;try{const s=PARC.stopPs();dn=s[s.length-1].p}catch(e){}
-   return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6],[dn,STEP4_REST,1100,1700,800,.5]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
+   return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6],[dn,STEP4_REST,1100,1700,800,.5],[STEP4_REST,STEP5_REST,1200,1800,800,.3]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
  /* Chute 02 → 03 (12/12/2026, Adri : « un peu plus lent pour laisser le temps de voir l'inscription nette ») : « Un cairn, un projet. » est net sur le cadran
     de p .216 à .25 (drawMsg). La moitié de la durée sert à traverser ce passage lentement, puis la page plonge et se pose sur le Départ (2,2 à 3 s au total,
     était 0,9 à 1,5 s). Le retour (Départ → cadran) garde le glissement court. */
@@ -3625,9 +3626,16 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
     un temps par temps fort au lieu d'un défilement uniforme (qui aurait fait passer la phrase en 0,3 s) : la goutte tombe (30 %), l'impact et la phrase
     « Après les projets, la personne. » restent lisibles (≈ 0,8 s), les chaussures se posent, le titre entre mot à mot, les cartes arrivent. */
  const STORY34=[[.5255,.30],[.5315,.40],[.545,.62],[.568,.78],[.584,.90]];
+ /* 04 → 05 « on s'arrête de marcher » en un geste (12/12/2026, Adri : « pareil pour l'étape 4 à 5 ») : depuis l'étape 4 posée, un cran déroule la séquence
+    jusqu'au bivouac posé (STEP5_REST : caméra arrêtée, aiguille couchée sur le cairn), en 4,4 s. Temps forts : la fin calme de l'étape 4 passe vite (8 %),
+    les cartes et le titre partent (20 %), les chaussures s'envolent pendant que l'aiguille tourne et lance le chemin lumineux (45 %), fondu vers le bivouac
+    (58 %), le campement se monte et la carte « Posons le sac » se pose (80 %), la caméra et l'aiguille arrivent au cairn (100 %). */
+ const STORY45=[[.735,.08],[.765,.20],[.79,.45],[.815,.58],[.85,.80]];
  function story(tp,dir,a,m,y){
-   if(!(dir>0&&tp===STEP4_REST))return false;
-   cinematicTo(tp,3600,'glide',0,STORY34);return true}
+   if(dir<=0)return false;
+   if(tp===STEP4_REST){cinematicTo(tp,3600,'glide',0,STORY34);return true}
+   if(tp===STEP5_REST){cinematicTo(tp,4400,'glide',0,STORY45);return true}
+   return false}
  function fall(tp,dir,a,m,y){
    if(story(tp,dir,a,m,y))return true;
    if(!(dir>0&&a===DIVE_PIVOT))return false;
