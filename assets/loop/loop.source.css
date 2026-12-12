@@ -2761,3 +2761,15 @@ body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 
 /* Mobile : le rail de progression (right 4px, 16px de large) ne recouvre plus le bord droit des cartes de L'atelier (12/12/2026, revue webdesigner : les nœuds touchaient le liseré des cartes). */
 @media (max-width:899px){#svcList{margin-inline-end:12px}}
+
+/* Mobile : étape courante dans l'en-tête (12/12/2026, revue webdesigner). Sur tactile la barre de droite n'a pas de noms (pas de survol) :
+   « 02 / 05 » (cuivre) et le nom de l'étape s'affichent à gauche du bouton « Menu », sauf au premier écran et en vue statique. Décoratif (aria-hidden) :
+   la scène est déjà annoncée dans #live et marquée aria-current dans le menu. Rôles de couleur uniquement (--acc-text, --fg). */
+.hdr-step{display:none}
+@media (max-width:899px){
+  html:not(.at-hero):is(.loop-live) body:not(.static) .hdr-step{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0 12px 0 0;max-width:calc(100vw - 236px);min-width:0;text-align:right;pointer-events:none;
+    font:500 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;color:var(--fg);text-shadow:none}
+  .hdr-step .hs-n{color:var(--acc-text);font-weight:600;letter-spacing:.08em}
+  .hdr-step .hs-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:339px){.hdr-step .hs-t{display:none}}
