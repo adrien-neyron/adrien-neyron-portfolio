@@ -2769,9 +2769,29 @@ body.static .ft-l{flex-wrap:wrap;gap:0 16px}
    la scène est déjà annoncée dans #live et marquée aria-current dans le menu. Rôles de couleur uniquement (--acc-text, --fg). */
 .hdr-step{display:none}
 @media (max-width:899px){
-  html:not(.at-hero):is(.loop-live) body:not(.static) .hdr-step{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0 12px 0 0;max-width:calc(100vw - 236px);min-width:0;text-align:right;pointer-events:none;
+  html.wf-nav.loop-live body:not(.static) .hdr-step{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0 12px 0 0;max-width:calc(100vw - 236px);min-width:0;text-align:right;pointer-events:none;
     font:500 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;color:var(--fg);text-shadow:none}
   .hdr-step .hs-n{color:var(--acc-text);font-weight:600;letter-spacing:.08em}
   .hdr-step .hs-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (max-width:339px){.hdr-step .hs-t{display:none}}
+
+/* Étape courante permanente, toutes tailles (12/12/2026, revue webdesigner : « les 5 étapes ne sont lisibles qu'au survol »).
+   - Apparaît au premier geste de défilement ou de navigation (html.wf-nav, posé une fois pour la visite), plus seulement après 60 % d'écran (at-hero).
+   - Écran large, souris ou tactile : « 03 / 05 · Les réalisations » à l'horizontale dans la barre, juste après le logo (le haut de la barre est libre
+     depuis le retrait d'« Étapes » / « Projets »). Il remplace le nom vertical de la corde (.wcur) : un seul repère « vous êtes ici » ; les nœuds gardent
+     leurs numéros, et le nom d'une autre étape au survol ou au focus (.wl).
+   - Masqué pendant que la réglette « Outils » est dépliée (elle se déploie vers la gauche) et en vue statique (le menu « Étapes » y est la navigation).
+   Décoratif (aria-hidden) : l'étape est annoncée dans #live et porte aria-current dans le menu et sur les nœuds. Rôles de couleur uniquement. */
+@media (min-width:900px){
+  html.wf-nav.loop-live body:not(.static) .hdr-step{display:flex;align-items:baseline;gap:8px;position:absolute;left:212px;top:50%;translate:0 -50%;margin:0;max-width:calc(100vw - 520px);min-width:0;pointer-events:none;
+    font:500 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--fg);text-shadow:0 0 8px var(--hdr-halo,var(--hero-veil)),0 0 2px var(--hdr-halo,var(--hero-veil));
+    transition:opacity var(--t-ui) var(--ease)}
+  .hdr-step .hs-n{color:var(--acc-text);font-weight:600}
+  .hdr-step .hs-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+  .hdr-step .hs-t::before{content:"·";margin-right:8px;color:var(--rail-ink)}
+  html.wf-nav.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"]) .hdr-step{opacity:0}
+  html.wf-nav.loop-live body:not(.static) .altrail .wcur{display:none!important}
+}
+html.wf-nav.loop-live body:not(.static) .hdr-step{animation:sceneIn var(--t-ui) var(--ease)}   /* fondu court sans délai (l'entrée de l'en-tête, 1 s après 0,4 s, le cachait au premier geste) */
+@media (prefers-reduced-motion:reduce){html.wf-nav.loop-live body:not(.static) .hdr-step{animation:none}}
