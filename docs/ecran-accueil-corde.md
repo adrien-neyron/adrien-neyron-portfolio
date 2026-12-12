@@ -940,3 +940,6 @@ Voir CLAUDE.md (`FATMASK`, `FAT_F`).
 
 ## Cairn Bivouac dans la ligne des cairns (06/12/2026)
 Suppression de `.pl-stages li.biv .dot` (×2) et `.pl-stages li.biv .pj{display:none}` dans `loop.source.css` : le bivouac a la taille et le libellé des autres points.
+
+## Mobile : le rail ne recouvre plus les cartes de L'atelier (12/12/2026)
+Revue webdesigner sur la production (375 × 812) : le rail de progression (`.altrail`, `right: 4px`, 16 px de large, donc de 355 à 371 px) touchait le liseré droit des cartes d'offres (bord à 359 px). Règle ajoutée en fin de `assets/loop/loop.source.css` : `@media (max-width:899px){#svcList{margin-inline-end:12px}}` (`loop.css` régénéré par `node scripts/scope-loop-css.cjs`). Mesuré en injectant la règle dans la production : bord des cartes à 347 px, 8 px de dégagement avec le rail. Non vérifié : tests unitaires (vitest ne démarre pas dans l'environnement de travail, binaire rollup natif absent), axe, Lighthouse, thème jour, appareil réel.

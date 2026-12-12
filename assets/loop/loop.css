@@ -2754,3 +2754,6 @@ html.loop-on .svc-i .svc-go{min-height:44px}
 /* « Passer en vue statique » : second lien d'évitement, au premier Tab, juste sous « Aller au contenu » (09/12/2026, audit Awwwards) */
 html.loop-on .skip2{border:0;cursor:pointer;font:inherit;font-weight:600;left:12px}
 html.loop-on .skip2:focus{top:calc(env(safe-area-inset-top,0px) + 60px)}
+
+/* Mobile : le rail de progression (right 4px, 16px de large) ne recouvre plus le bord droit des cartes de L'atelier (12/12/2026, revue webdesigner : les nœuds touchaient le liseré des cartes). */
+@media (max-width:899px){html.loop-on #svcList{margin-inline-end:12px}}
