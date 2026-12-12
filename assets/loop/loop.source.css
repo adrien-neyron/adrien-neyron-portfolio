@@ -65,7 +65,7 @@ html:not(.loop-live) #s1{visibility:visible;opacity:1}
 /* Préchargement : le logo Cordée, le titre et le lien « Projets » sont déjà là et ne bougent plus à l'arrivée de la 3D. Le reste reste dans le DOM
    (opacity, pas display/visibility : lecteurs d'écran et clavier ne sont pas touchés) et apparaît en fondu avec la 3D. */
 html:not(.loop-live) header.top>:not(.topnav,.brand),html:not(.loop-live) .topnav>:not(.top-link),html:not(.loop-live) footer.perma,html:not(.loop-live) .altrail,html:not(.loop-live) .hud,html:not(.loop-live) .hint{opacity:0!important}
-html.loop-live header.top>:not(.topnav,.brand),html.loop-live .topnav>:not(.top-link),html.loop-live footer.perma,html.loop-live .altrail{animation:sceneIn 1s ease-out .4s backwards}
+html.loop-live header.top>:not(.topnav,.brand),html.loop-live .topnav>:not(.top-link),html.loop-live footer.perma,html.loop-live .altrail{animation:sceneIn var(--t-scene) var(--ease) calc(var(--t-step) * 4) backwards}
 @media (prefers-reduced-motion:reduce){html.loop-live header.top>:not(.topnav,.brand),html.loop-live .topnav>:not(.top-link),html.loop-live footer.perma,html.loop-live .altrail{animation:none}}
 html:not(.loop-live) .scene:not(#s1){display:none}   /* scènes suivantes pas encore mises en page : leurs polices ne sont pas téléchargées au premier affichage */
 #toolLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -215,7 +215,7 @@ body.static .push{display:none}   /* vue statique : pas de 3D, les cartes sont t
    le clavier et les lecteurs d'écran passent par les onglets. Les 6 cartes d'outils (#tools) ne sont plus affichées hors vue statique. */
 .eq-wire{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible;opacity:0}
 .eq-wire path{fill:none;stroke:var(--cta-line);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0;filter:drop-shadow(0 0 3px var(--hud-glow))}
-.eq-wire.draw path{animation:eqWire .45s ease-out}
+.eq-wire.draw path{animation:eqWire var(--t-panel) var(--ease)}
 @keyframes eqWire{from{stroke-dashoffset:1}}
 .eq-hud{position:absolute;z-index:4;width:336px;max-width:calc(100% - 32px);padding:8px 16px 16px;color:var(--hud-fg);border-radius:14px;visibility:hidden;opacity:0;
   background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--hud-fg) 4%,transparent) 0 1px,transparent 1px 3px),rgba(var(--hud-bg),var(--hud-a));
@@ -233,7 +233,7 @@ body.static .push{display:none}   /* vue statique : pas de 3D, les cartes sont t
 .eq-panel:focus-visible{outline:2px solid var(--hud-fg);outline-offset:4px;border-radius:6px}
 .eq-hud .tip-badge{display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:4px 8px 4px 8px;border-radius:999px;border:1px solid var(--hud-edge);background:color-mix(in srgb,var(--hud-dot) 12%,transparent);color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
 .eq-hud .tip-dot{position:relative;width:6px;height:6px;border-radius:50%;background:var(--hud-dot);box-shadow:0 0 6px var(--hud-dot)}
-.eq-hud .tip-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--hud-dot);animation:hudPing 1.6s ease-out infinite}
+.eq-hud .tip-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--hud-dot);animation:hudPing 1.6s var(--ease-loop) infinite}
 .eq-hud b{font:500 var(--fs-20)/1.25 var(--serif);color:var(--hud-fg)}
 .eq-hud .eq-d{font-size:var(--fs-14);line-height:1.45;color:var(--hud-muted)}
 .eq-open{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin:4px 0 -8px -8px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color var(--t-ui) var(--ease)}
@@ -353,7 +353,7 @@ body.static .hback,body.static .htop{display:none}
 /* Indication d'accueil sur le cadran (17/11/2026) : le cercle de la zone « E » (le même que celui du focus clavier, .hot) pulse.
    Une fois par visite (sessionStorage), au chargement de la 3D ; s'arrête à la première interaction (clic, touche, molette, toucher,
    survol d'une zone du cadran) ou après 8 s. Mouvement réduit : cercle fixe. La micro-carte « Explorer l'instrument » a été retirée le 18/11/2026. */
-.hot.hint{border-color:var(--acc);animation:hotPulse 1.6s ease-out infinite}
+.hot.hint{border-color:var(--acc);animation:hotPulse 1.6s var(--ease-loop) infinite}
 @keyframes hotPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}70%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){.hot.hint{animation:none}}
 #head1 .eyebrow{color:var(--hero-eyebrow)}   /* surtitre sur la photo : orange clair la nuit, rouille brun le jour (≥ 4,5:1 mesuré sur la photo + voile) */
@@ -379,7 +379,7 @@ body.static #head1 .eyebrow{color:var(--acc-text)}
 .pl-stages .lb{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .holo{position:absolute;z-index:4;left:0;top:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:260px;margin-left:-130px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--t-ui) var(--ease),visibility var(--t-ui) var(--ease)}
 .holo.on{opacity:1;visibility:visible}
-.holo span{font:500 var(--fs-12) 'JetBrains Mono',monospace;color:#FFD9B8;padding:4px 8px;border:1px solid rgba(226,109,59,.75);border-radius:6px;background:repeating-linear-gradient(0deg,rgba(226,109,59,.14) 0 2px,rgba(226,109,59,.05) 2px 4px);text-shadow:0 0 8px rgba(226,109,59,.9);box-shadow:0 0 14px rgba(226,109,59,.35);animation:holo 2.4s ease-in-out infinite}
+.holo span{font:500 var(--fs-12) 'JetBrains Mono',monospace;color:#FFD9B8;padding:4px 8px;border:1px solid rgba(226,109,59,.75);border-radius:6px;background:repeating-linear-gradient(0deg,rgba(226,109,59,.14) 0 2px,rgba(226,109,59,.05) 2px 4px);text-shadow:0 0 8px rgba(226,109,59,.9);box-shadow:0 0 14px rgba(226,109,59,.35);animation:holo 2.4s var(--ease-loop) infinite}
 .holo span:nth-child(2n){animation-delay:.3s}.holo span:nth-child(3n){animation-delay:.6s}
 @keyframes holo{50%{opacity:.78;transform:translateY(-1px)}}
 .pl-list{list-style:none;margin:0;padding:0;display:none;position:relative;z-index:3}
@@ -415,7 +415,7 @@ body.static #parcCanvas{height:66svh;height:66vh}
 @keyframes veilGrain{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(37px,71px,0)}50%{transform:translate3d(83px,19px,0)}75%{transform:translate3d(11px,103px,0)}}
 @media (prefers-reduced-motion:reduce){.veil i{display:none}.veil::after{animation:none}}
 body.static .veil{display:none}
-#mist{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 22% at 28% 72%,rgba(200,225,215,.11),transparent 70%),radial-gradient(ellipse 70% 20% at 76% 62%,rgba(200,225,215,.08),transparent 70%),radial-gradient(ellipse 80% 18% at 50% 84%,rgba(200,225,215,.09),transparent 70%);animation:mist 20s ease-in-out infinite alternate}
+#mist{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 22% at 28% 72%,rgba(200,225,215,.11),transparent 70%),radial-gradient(ellipse 70% 20% at 76% 62%,rgba(200,225,215,.08),transparent 70%),radial-gradient(ellipse 80% 18% at 50% 84%,rgba(200,225,215,.09),transparent 70%);animation:mist 20s var(--ease-loop) infinite alternate}
 @keyframes mist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
 /* Plus de consigne affichée : les ondes d'eau invitent, tout le côté de la flaque est cliquable. Au focus clavier, la carte de la zone (.pcard.lit) apparaît à sa place : c'est le libellé visible. */
 .pcard.lit{border-color:var(--acc);pointer-events:auto}   /* .pwrap ne capte rien : la carte affichée (avec son bouton d'accès) redevient cliquable */   /* « lit » et non « hot » : .hot est déjà la classe des points d'interaction de la boussole */
@@ -554,9 +554,9 @@ header.top{flex-wrap:nowrap}
 .cog .gr{transform-origin:24px 24px;transform-box:view-box;transition:transform var(--t-scene) var(--ease)}
 .burger:hover .cog .gr{transform:rotate(11.25deg)}
 .burger[aria-expanded="true"] .cog .gr{transform:rotate(45deg)}
-.menu{position:fixed;right:14px;top:calc(var(--hh) + 2px);z-index:31;box-sizing:border-box;width:min(332px,calc(100vw - 28px));padding:0 0 8px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(24,35,54,.97),rgba(8,12,22,.985));border:1px solid rgba(226,140,100,.34);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,200,170,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;animation:menuIn .22s ease-out}
+.menu{position:fixed;right:14px;top:calc(var(--hh) + 2px);z-index:31;box-sizing:border-box;width:min(332px,calc(100vw - 28px));padding:0 0 8px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(24,35,54,.97),rgba(8,12,22,.985));border:1px solid rgba(226,140,100,.34);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,200,170,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;animation:menuIn var(--t-ui) var(--ease)}
 .menu[hidden]{display:none}
-@keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:translateY(calc(-1 * var(--m-nudge)))}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.menu{animation:none}.rose .mk,.cog .gr,.burger{transition:none}}
 .mh{position:relative;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 16px 16px;margin-bottom:8px;border-bottom:1px solid rgba(226,140,100,.22);background:repeating-linear-gradient(90deg,rgba(226,140,100,.5) 0 1px,transparent 1px 8px) left bottom/100% 5px no-repeat}
 .mh .t{font:500 var(--fs-12)/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -594,7 +594,7 @@ header.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;fl
 header.top .hm-l{justify-self:start}header.top .hm-r{justify-self:end}
 #menuSteps{left:14px;right:auto}
 .brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;padding:0 8px;color:var(--brand);text-decoration:none}
-.brand .logo{width:23px;height:32px;overflow:visible;filter:drop-shadow(0 2px 7px rgba(226,109,59,.4));transform-origin:50% 6%;animation:brandSwing 9s ease-in-out infinite}
+.brand .logo{width:23px;height:32px;overflow:visible;filter:drop-shadow(0 2px 7px rgba(226,109,59,.4));transform-origin:50% 6%;animation:brandSwing 9s var(--ease-loop) infinite}
 .brand .bn{font:400 var(--fs-14)/1 var(--serif);font-variant:small-caps;letter-spacing:.2em;text-indent:.2em;white-space:nowrap}
 .brand .fl{width:56px;height:6px;opacity:.9}
 @keyframes brandSwing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
@@ -649,7 +649,7 @@ body.static .brand .logo{animation:none}
 .sh-media figcaption{margin-top:8px;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;color:#A8B9C0}
 .sh-media figcaption:empty{display:none}
 .sh-media figcaption a{color:inherit;text-underline-offset:3px}
-#dlgTool .tool-tags li{padding:4px 8px;border-radius:4px;border-color:rgba(226,140,100,.45);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.45);font:500 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:#DCE4E8;text-shadow:0 1px 0 rgba(0,0,0,.6);animation:tagGlow 1.5s ease-out var(--d,0ms) both}
+#dlgTool .tool-tags li{padding:4px 8px;border-radius:4px;border-color:rgba(226,140,100,.45);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.45);font:500 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:#DCE4E8;text-shadow:0 1px 0 rgba(0,0,0,.6);animation:tagGlow calc(var(--t-scene) * 2) var(--ease) var(--d,0ms) both}
 @keyframes tagGlow{40%{border-color:rgba(255,180,138,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.45),0 0 14px rgba(226,109,59,.45)}}
 @media (max-width:640px){.sh-glass img{aspect-ratio:16/9}}
 @media (prefers-reduced-motion:reduce){.sh-glass,.sh-glass::after{transition:none;transform:none}#dlgTool .tool-tags li{animation:none}}
@@ -678,8 +678,8 @@ header.top>*{pointer-events:auto}
 .brand .fl{display:none}
 .brand .bn{display:none;font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;font-variant:normal;letter-spacing:.34em;text-indent:0;text-transform:uppercase;opacity:.9}
 @media (min-width:640px){.brand .bn{display:inline}}
-#menuSteps,#menuTools,.menu{left:50%;right:auto;top:calc(var(--hh) - 4px);transform:translateX(-50%);animation:menuIn2 .22s ease-out}
-@keyframes menuIn2{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+#menuSteps,#menuTools,.menu{left:50%;right:auto;top:calc(var(--hh) - 4px);transform:translateX(-50%);animation:menuIn2 var(--t-ui) var(--ease)}
+@keyframes menuIn2{from{opacity:0;transform:translate(-50%,calc(-1 * var(--m-nudge)))}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.menu{animation:none}}
 @media (max-width:899px){footer.perma .ft-admin{display:none}}
 /* progression des étapes : des points cuivrés, numéros et noms au survol */
@@ -831,7 +831,7 @@ footer.perma nav{gap:8px}
 .pre-needle{transition:opacity var(--t-ui) var(--ease)}
 .preload.fade .pre-needle{opacity:0;transition-delay:.15s}
 /* La scène 3D apparaît en fondu au lieu d'une coupe franche : l'aiguille HTML la recouvre pendant ce temps */
-html.loop-live #compassCanvas,html.loop-live #aurora{animation:sceneIn 1.2s ease-in-out}
+html.loop-live #compassCanvas,html.loop-live #aurora{animation:sceneIn var(--t-scene) var(--ease)}
 @keyframes sceneIn{from{opacity:0}}
 .preload.done{visibility:hidden}
 html:not(.loop-live) .preload{opacity:1}
@@ -1093,7 +1093,7 @@ body.static .stop-card{display:none}
 #dlgTool.is-proj .sh-stats b{color:var(--brass-hi)}
 #dlgTool.is-proj .sh-stats span{color:var(--panel-muted)}
 .sh-leads{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
-.sh-leads .ld{fill:none;stroke:var(--brass);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;animation:leadIn .9s cubic-bezier(.2,.7,.2,1) .15s forwards}
+.sh-leads .ld{fill:none;stroke:var(--brass);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;animation:leadIn var(--t-scene) var(--ease) calc(var(--t-step) * 2) forwards}
 .sh-leads .nd{fill:var(--panel-glass);stroke:var(--brass-hi);stroke-width:1}
 @keyframes leadIn{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.sh-leads .ld{animation:none;stroke-dashoffset:0}}
@@ -1340,9 +1340,9 @@ html.at-hero .hud,html.at-hero .altrail,html.at-hero .grain{opacity:0;pointer-ev
    (visibility : jamais tabulable invisible) et en vue statique ; immobile sous mouvement réduit. */
 .scue{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:21;width:44px;height:64px;margin-left:-22px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--fg);cursor:pointer;pointer-events:auto;transition:opacity var(--t-scene) var(--ease),visibility var(--t-scene) var(--ease)}
 .scue-ln{position:absolute;left:50%;top:-78px;bottom:-34px;width:1px;margin-left:-.5px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--fg) 40%,transparent) 30%,color-mix(in srgb,var(--fg) 40%,transparent) 75%,transparent);pointer-events:none}
-.scue-dot{position:absolute;left:50%;top:-70px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cta-line);box-shadow:0 0 0 3px var(--cta-tint);pointer-events:none;animation:scueDot 2.8s cubic-bezier(.45,0,.35,1) infinite}
+.scue-dot{position:absolute;left:50%;top:-70px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cta-line);box-shadow:0 0 0 3px var(--cta-tint);pointer-events:none;animation:scueDot 2.8s var(--ease-loop) infinite}
 .scue-cap{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:color-mix(in srgb,var(--bg) 58%,transparent);border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.12);transition:background-color var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease)}
-.scue-cap svg{animation:scueArrow 2.8s ease-in-out infinite}
+.scue-cap svg{animation:scueArrow 2.8s var(--ease-loop) infinite}
 .scue:hover .scue-cap,.scue:focus-visible .scue-cap{background:color-mix(in srgb,var(--bg) 78%,transparent);border-color:var(--cta-line)}
 .scue:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @keyframes scueDot{0%{transform:translateY(0);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translateY(58px);opacity:0}}
@@ -1397,7 +1397,7 @@ body.static #cta{display:none}
 .hload{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.84;visibility:hidden;pointer-events:none}
 @media (min-width:1000px){html.hero-split .hload,html:not(.loop-live) .hload{justify-content:flex-start}}
 .hload .hl-bar{position:relative;flex:none;width:48px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
-.hload .hl-bar i{position:absolute;inset:0;background:var(--cta-line);transform-origin:0 50%;transform:scaleX(var(--hl,.1));transition:transform .6s var(--ease)}
+.hload .hl-bar i{position:absolute;inset:0;background:var(--cta-line);transform-origin:0 50%;transform:scaleX(var(--hl,.1));transition:transform var(--t-scene) var(--ease)}
 .hload .hl-w{display:none}
 html.tour-wait .hload .hl-t{display:none}
 html.tour-wait .hload .hl-w{display:inline}
@@ -1467,16 +1467,16 @@ body:not(.static) footer.perma .copy{visibility:hidden}
 /* Chorégraphie d'arrivée sur une étape (18/11/2026) : le cairn se pose (loop.js, landT), puis la fiche se compose en cascade :
    le titre se révèle par le bas, le chiffre-preuve monte, les images s'ouvrent depuis le centre, une à une, puis le récit et les liens.
    Relancée à chaque étape (classe .rev reposée par fillCard). Mouvement réduit : rien. */
-@keyframes scRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes scRise{from{opacity:0;transform:translateY(var(--m-rise))}}
 @keyframes scReveal{from{opacity:0;transform:translateY(.45em);clip-path:inset(0 0 100% 0)}to{clip-path:inset(-20% -6% -20% -6%)}}
 @keyframes scOpen{from{opacity:.2;clip-path:inset(0 50% 0 50% round 8px)}to{clip-path:inset(0 0 0 0 round 8px)}}
-#stopCard.rev .sc-m{animation:scRise .45s cubic-bezier(.2,.8,.2,1) both}
-#stopCard.rev .sc-t{animation:scReveal .6s cubic-bezier(.2,.8,.2,1) .06s both}
-#stopCard.rev .sc-fig{animation:scRise .5s cubic-bezier(.2,.8,.2,1) .18s both}
-#stopCard.rev .sc-imgs li{animation:scOpen .6s cubic-bezier(.2,.8,.2,1) .26s both}
+#stopCard.rev .sc-m{animation:scRise var(--t-panel) var(--ease) both}
+#stopCard.rev .sc-t{animation:scReveal var(--t-scene) var(--ease) var(--t-step) both}
+#stopCard.rev .sc-fig{animation:scRise var(--t-panel) var(--ease) calc(var(--t-step) * 2) both}
+#stopCard.rev .sc-imgs li{animation:scOpen var(--t-scene) var(--ease) calc(var(--t-step) * 3) both}
 #stopCard.rev .sc-imgs li:nth-child(2){animation-delay:.36s}
 #stopCard.rev .sc-imgs li:nth-child(3){animation-delay:.46s}
-#stopCard.rev :is(.sc-read,.sc-acts){animation:scRise .45s cubic-bezier(.2,.8,.2,1) .42s both}
+#stopCard.rev :is(.sc-read,.sc-acts){animation:scRise var(--t-panel) var(--ease) calc(var(--t-step) * 5) both}
 @media (prefers-reduced-motion:reduce){#stopCard.rev :is(.sc-m,.sc-t,.sc-fig,.sc-imgs li,.sc-read,.sc-acts){animation:none}}
 
 /* Cartes du randonneur (18/11/2026, revue d'Adri) : même famille que la scène (papier chaud le jour, verre sombre la nuit : rôles --exp-*),
@@ -1511,7 +1511,7 @@ body.static .pcard{translate:none;filter:none}
 .bivtext{translate:0 var(--bv-y,0px)}
 body.static .bivtext{translate:none}
 /* mouvement réduit : 04 → 05 en fondu enchaîné court (300 ms) à la place du travelling */
-@media (prefers-reduced-motion:reduce){body:not(.static) #s3,body:not(.static) #s4{transition:opacity .3s var(--ease),visibility .3s}}
+@media (prefers-reduced-motion:reduce){body:not(.static) #s3,body:not(.static) #s4{transition:opacity var(--t-panel) var(--ease),visibility var(--t-panel)}}
 .altrail .rcap #railCapN{display:inline-block}
 
 /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
@@ -1693,7 +1693,7 @@ html.at-hero:not(.wf-nav) .altrail .rcap,html:not(.loop-live) .altrail .rcap{poi
 .svc-anim.in:not(.done) .svc-i:nth-child(2){transition-delay:.12s}
 .svc-anim.in:not(.done) .svc-i:nth-child(3){transition-delay:.24s}
 .svc-anim.in:not(.done) .svc-i:nth-child(4){transition-delay:.36s}
-.svc-anim.done .svc-i{transition-duration:.22s,.22s,0s,.22s,.22s}
+.svc-anim.done .svc-i{transition-duration:var(--t-ui),var(--t-ui),0s,var(--t-ui),var(--t-ui)}
 /* survol et focus clavier : 3 px vers le haut au plus, bordure renforcée, fond un peu plus lumineux, flèche du lien qui avance ; ni zoom ni rotation */
 .svc-anim.done .svc-i:hover,.svc-anim.done .svc-i:focus-within{transform:translateY(-3px)}
 .svc-i:hover,.svc-i:focus-within{border-color:color-mix(in srgb,var(--fg) 30%,transparent);background-color:color-mix(in srgb,var(--bg) 72%,transparent)}
@@ -1707,8 +1707,8 @@ html.at-hero:not(.wf-nav) .altrail .rcap,html:not(.loop-live) .altrail .rcap{poi
 .dial-go .dg-r2{display:none}
 .dial-go .dg-l{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-3px);padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--fg);font:600 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity var(--t-ui) var(--ease),transform var(--t-ui) var(--ease);pointer-events:none}
 .dial-go.fire .dg-l{opacity:1;transform:translate(-50%,0)}   /* rien au survol (23/11/2026, demande d'Adri : il ressemblait à un focus visible) ; libellé et ondes seulement au clic */
-.dial-go.fire .dg-ring{animation:dgWave .56s cubic-bezier(.2,.7,.2,1) both}
-.dial-go.fire .dg-r2{display:block;animation:dgWave .56s cubic-bezier(.2,.7,.2,1) .14s both}
+.dial-go.fire .dg-ring{animation:dgWave var(--t-scene) var(--ease) both}
+.dial-go.fire .dg-r2{display:block;animation:dgWave var(--t-scene) var(--ease) calc(var(--t-step) * 2) both}
 @keyframes dgWave{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.9)}}
 @media (prefers-reduced-motion:reduce){.dial-go .dg-ring,.dial-go .dg-l{transition:none}.dial-go.fire .dg-ring,.dial-go.fire .dg-r2{animation:none;opacity:.75;transform:none}}
 body.static .dial-go{display:none}
@@ -1824,17 +1824,17 @@ body.static .dmsg{display:none}
 .alt-load{display:none}
 html.alt-run .alt-load{position:fixed;inset:0;z-index:460;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(120% 90% at 50% 40%,var(--hero-top,var(--bg)),var(--bg));color:var(--fg)}
-html.alt-out .alt-load{animation:alOut .38s ease-in forwards}
+html.alt-out .alt-load{animation:alOut var(--t-panel) var(--ease) forwards}
 html.alt-gone .alt-load,html.alt-skip .alt-load{display:none}   /* retiré dès la fin du fondu : une recréation du bloc ne le refait pas apparaître */
 .alt-load .al-in{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .alt-load .al-brand{margin:0;font:400 var(--fs-16)/1 var(--serif);font-variant:small-caps;letter-spacing:.3em;text-indent:.3em;color:var(--acc-text)}
 .alt-load .al-n{display:flex;align-items:baseline;gap:8px;margin:8px 0 0;font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .alt-load .al-k,.alt-load .al-u{font-size:var(--fs-12);letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.8}
-.alt-load .al-v{min-width:3ch;font-size:var(--fs-72);font-weight:300;line-height:1;text-align:right;counter-reset:al var(--al-n);animation:alCount .75s cubic-bezier(.3,.6,.2,1) forwards}
+.alt-load .al-v{min-width:3ch;font-size:var(--fs-72);font-weight:300;line-height:1;text-align:right;counter-reset:al var(--al-n);animation:alCount var(--t-scene) var(--ease) forwards}
 .alt-load .al-v::after{content:counter(al)}
 html.alt-out .alt-load .al-v{--al-n:100;animation:none}
 .alt-load .al-bar{position:relative;display:block;width:160px;height:1px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
-.alt-load .al-bar i{position:absolute;inset:0;background:var(--acc-text);transform-origin:0 50%;transform:scaleX(0);animation:alBar .75s cubic-bezier(.3,.6,.2,1) forwards}
+.alt-load .al-bar i{position:absolute;inset:0;background:var(--acc-text);transform-origin:0 50%;transform:scaleX(0);animation:alBar var(--t-scene) var(--ease) forwards}
 .alt-load .al-t{margin:4px 0 0;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--fg);opacity:.75}
 @keyframes alCount{to{--al-n:100}}
 @keyframes alBar{to{transform:scaleX(1)}}
@@ -1842,16 +1842,16 @@ html.alt-out .alt-load .al-v{--al-n:100;animation:none}
 /* hero en attente sous le voile, puis entrée */
 html.alt-run:not(.alt-out) #head1 h1 .ln{clip-path:inset(0 -.2em 100% -.2em)}
 html.alt-run:not(.alt-out) #head1 .who,html.alt-run:not(.alt-out) #head1 .role,html.alt-run:not(.alt-out) #head1 .lede,html.alt-run:not(.alt-out) #head1 .hacts{opacity:0}
-html.alt-out:not(.alt-end) #head1 h1 .ln{animation:lineIn .9s cubic-bezier(.2,.7,.2,1) .08s both}
+html.alt-out:not(.alt-end) #head1 h1 .ln{animation:lineIn var(--t-scene) var(--ease) var(--t-step) both}
 html.alt-out:not(.alt-end) #head1 h1 .ln:nth-child(2){animation-delay:.22s}
-html.alt-out:not(.alt-end) #head1 .who{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) both}
-html.alt-out:not(.alt-end) #head1 .lede{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .4s both}
-html.alt-out:not(.alt-end) #head1 .role{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .3s both}
-html.alt-out:not(.alt-end) #head1 .hacts{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .52s both}
+html.alt-out:not(.alt-end) #head1 .who{animation:heroUp var(--t-scene) var(--ease) both}
+html.alt-out:not(.alt-end) #head1 .lede{animation:heroUp var(--t-scene) var(--ease) calc(var(--t-step) * 4) both}
+html.alt-out:not(.alt-end) #head1 .role{animation:heroUp var(--t-scene) var(--ease) calc(var(--t-step) * 3) both}
+html.alt-out:not(.alt-end) #head1 .hacts{animation:heroUp var(--t-scene) var(--ease) calc(var(--t-step) * 6) both}
 @keyframes lineIn{from{clip-path:inset(0 -.2em 100% -.2em);transform:translateY(.55em)}to{clip-path:inset(-.35em -.2em -.35em -.2em);transform:none}}
-@keyframes heroUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes heroUp{from{opacity:0;transform:translateY(var(--m-rise))}}
 /* le cadran s'allume : de l'ombre à la lumière, avec un bref halo cuivré */
-html.loop-live:not(.alt-skip) #compassCanvas{animation:dialOn 1.5s ease-out}
+html.loop-live:not(.alt-skip) #compassCanvas{animation:dialOn calc(var(--t-scene) * 2) var(--ease)}
 @keyframes dialOn{0%{opacity:0;filter:brightness(.2) saturate(.5)}45%{opacity:1;filter:brightness(1.3) saturate(1.1) drop-shadow(0 0 22px rgba(226,109,59,.45))}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){html.alt-run .alt-load{display:none}html.alt-run #head1 h1 .ln,html.alt-run #head1 .who,html.alt-run #head1 .role,html.alt-run #head1 .lede,html.alt-run #head1 .hacts{animation:none!important;clip-path:none!important;opacity:1!important}html.loop-live #compassCanvas{animation:none}}
 body.static .alt-load{display:none!important}
@@ -1949,7 +1949,7 @@ body.static .atelier{display:none}
    cubic-bezier(.22, 1, .36, 1) en .95 s, 75 ms entre deux mots ; une fois posés, plus aucun mouvement. Retour à l'état caché sans transition. */
 .tw-anim .w{display:inline-block;transform-origin:0 100%}
 .tw-anim:not(.tw-in) .w{opacity:0;transform:translateY(.42em) rotate(2.5deg);transition:none}
-.tw-anim.tw-in .w{transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .55s var(--ease);transition-delay:calc(var(--i,0) * 75ms + 40ms)}
+.tw-anim.tw-in .w{transition:transform var(--t-scene) var(--ease),opacity var(--t-scene) var(--ease);transition-delay:calc(var(--i,0) * var(--t-step))}
 @media (prefers-reduced-motion:reduce){.tw-anim .w{opacity:1!important;transform:none!important;transition:none!important}}
 
 /* Évaporation 04 → 05 (01/12/2026) : calques 2D décoratifs (crête de sapins, vapeur, nuages) dessinés par loop.js (EVAP) ; ordre du DOM : #evap3 au-dessus
@@ -1967,7 +1967,7 @@ body.static .evap{display:none!important}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .svc-i:hover::after,.svc-i:focus-within::after{opacity:1;animation:svcEdge 2.4s linear infinite}
 @keyframes svcEdge{to{--svc-a:360deg}}
-.svc-anim.done .svc-i{transition:transform .26s var(--ease),border-color .26s var(--ease),background-color .26s var(--ease),box-shadow .26s var(--ease),opacity .26s var(--ease),visibility 0s}
+.svc-anim.done .svc-i{transition:transform var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease),background-color var(--t-ui) var(--ease),box-shadow var(--t-ui) var(--ease),opacity var(--t-ui) var(--ease),visibility 0s}
 .svc-anim.done .svc-i:hover,.svc-anim.done .svc-i:focus-within{transform:translateY(-4px);box-shadow:0 16px 34px -14px color-mix(in srgb,var(--acc) 55%,transparent)}
 @media (prefers-reduced-motion:reduce){.svc-i:hover::after,.svc-i:focus-within::after{animation:none}.svc-anim.done .svc-i:hover,.svc-anim.done .svc-i:focus-within{transform:none}}
 /* Fiche d'étape : l'image survolée se rapproche (4 %), sa légende passe à l'accent */
@@ -2442,7 +2442,7 @@ html.loop-live .altrail .wl{transition:none!important}   /* prioritaire : aux é
 @media (min-width:900px){
   html.loop-live body:not(.static) header.top{justify-content:flex-end;padding-right:16px}
   html.loop-live body:not(.static) #menuTools{left:auto;right:16px;transform:none;animation:menuInR var(--t-ui) var(--ease)}
-  @keyframes menuInR{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes menuInR{from{opacity:0;transform:translateY(calc(-1 * var(--m-nudge)))}to{opacity:1;transform:none}}
   html.loop-live body:not(.static) .top-ico::after{left:auto;right:0;transform:translate(0,-4px)}
   html.loop-live body:not(.static) .top-ico:is(:hover,:focus-visible)::after{transform:none}
   html.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) 24%,transparent);animation:scrimIn var(--t-ui) var(--ease)}
@@ -2494,7 +2494,7 @@ footer.perma #ftContact{white-space:nowrap}   /* jamais sur deux lignes */
   header.top #burgerTools .dash{display:inline-flex;align-items:center;gap:7px;height:14px;flex:none}
   header.top #burgerTools .dash i{display:block;flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:none}
   header.top #burgerTools .dash i:nth-child(2){background:currentColor}
-  header.top #burgerTools .dash i:nth-child(3){width:0;height:0;border:0;border-radius:0;border-inline:5.5px solid transparent;border-bottom:10px solid var(--cta-line);background:none;transition:transform 280ms cubic-bezier(.22,1,.36,1)}
+  header.top #burgerTools .dash i:nth-child(3){width:0;height:0;border:0;border-radius:0;border-inline:5.5px solid transparent;border-bottom:10px solid var(--cta-line);background:none;transition:transform var(--t-panel) var(--ease)}
   header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(3){transform:rotate(180deg)}
 }
 @media (min-width:900px) and (prefers-reduced-transparency:reduce){header.top #burgerTools{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -2615,7 +2615,7 @@ body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 
 /* « Outils » ouvert (clic, clavier ou survol : tous posent aria-expanded) : le triangle se retourne (déjà en place) et les deux ronds s'intervertissent, le plein devient creux et inversement (04/12/2026, Adri). */
 @media (min-width:900px){
-  header.top #burgerTools .dash i:nth-child(-n+2){transition:background-color 280ms cubic-bezier(.22,1,.36,1)}
+  header.top #burgerTools .dash i:nth-child(-n+2){transition:background-color var(--t-panel) var(--ease)}
   header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(1){background:currentColor}
   header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(2){background:transparent}
 }
@@ -2630,13 +2630,13 @@ body.static .ft-l{flex-wrap:wrap;gap:0 16px}
   header.top::after{content:"";position:absolute;left:0;right:0;top:0;height:168px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t-scene) var(--ease)}
   /* 12/12/2026 (Adri : « la barre du header se voit au chargement ») : la brume n'apparaît qu'une fois la photo du hero affichée (premier rendu loop-ready, entrée du hero finie
      alt-end, ou entrée sautée alt-skip) ; allumée dès loop-live, elle se lisait comme une bande crème sur le fond encore uni. Fondu plus lent (1,2 s). */
-  :root[data-theme="light"].loop-live.loop-ready:is(.alt-end,.alt-skip).at-hero body:not(.static) header.top::after{opacity:1;transition-duration:1.2s}
+  :root[data-theme="light"].loop-live.loop-ready:is(.alt-end,.alt-skip).at-hero body:not(.static) header.top::after{opacity:1;transition-duration:var(--t-scene)}
   :root[data-theme="light"] header.top::after{background:
     radial-gradient(ellipse 46% 78% at 16% 0%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 72%),
     radial-gradient(ellipse 52% 70% at 58% -8%,color-mix(in srgb,var(--hero-veil) 90%,transparent),transparent 74%),
     radial-gradient(ellipse 40% 86% at 92% 0%,color-mix(in srgb,var(--hero-veil) 94%,transparent),transparent 70%),
     linear-gradient(180deg,color-mix(in srgb,var(--hero-veil) 92%,transparent) 0,color-mix(in srgb,var(--hero-veil) 55%,transparent) 38%,transparent 100%);
-    background-size:130% 100%,120% 100%,125% 100%,100% 100%;background-repeat:no-repeat;animation:mistDrift 46s ease-in-out infinite alternate}
+    background-size:130% 100%,120% 100%,125% 100%,100% 100%;background-repeat:no-repeat;animation:mistDrift 46s var(--ease-loop) infinite alternate}
   @keyframes mistDrift{from{background-position:0 0,0 0,100% 0,0 0}to{background-position:12% 0,100% 0,88% 0,0 0}}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){:root[data-theme="light"] header.top::after{animation:none}}
@@ -2795,3 +2795,13 @@ body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 }
 html.wf-nav.loop-live body:not(.static) .hdr-step{animation:sceneIn var(--t-ui) var(--ease)}   /* fondu court sans délai (l'entrée de l'en-tête, 1 s après 0,4 s, le cachait au premier geste) */
 @media (prefers-reduced-motion:reduce){html.wf-nav.loop-live body:not(.static) .hdr-step{animation:none}}
+
+/* ===== Sortie des menus = entrée à l'envers (12/12/2026, table de mouvement, docs/mouvement.md) =====
+   Avant : les menus entraient en fondu (6 px, 180 ms) mais disparaissaient d'un coup. setMenu (loop.js) pose .m-out le temps de --t-ui,
+   puis hidden. translate (propriété à part) se compose avec le transform de placement de chaque variante. Rien sous mouvement réduit. */
+@keyframes menuOut{to{opacity:0;translate:0 calc(-1 * var(--m-nudge))}}
+@keyframes menuOutH{to{opacity:0;translate:14px 0;clip-path:inset(0 0 0 100% round 999px)}}
+html.loop-live .m-out{animation:menuOut var(--t-ui) var(--ease) forwards!important;pointer-events:none}
+@media (min-width:900px){html.loop-live body:not(.static) #menuTools.m-out{animation-name:menuOutH!important}}
+html.mnav-open #topnav .m-out{animation:none!important}
+@media (prefers-reduced-motion:reduce){html.loop-live .m-out{animation:none!important}}
