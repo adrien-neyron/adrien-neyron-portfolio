@@ -24,8 +24,8 @@ const form = ref<Profile>({
 
 // Domaines d'intervention (étape 02) : jamais saisis → les quatre textes en ligne, prêts à être modifiés ; technologies éditées en une ligne « A · B · C »
 const savedServices = cleanServices(props.initial.loopServices);
-const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "", more: s.more ?? "", cta: s.cta ?? "", kicker: s.kicker ?? "", stack: s.stack ?? "", points: (s.points ?? []).join("\n"), refs: s.refs ?? "" })));
-while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "", more: "", cta: "", kicker: "", stack: "", points: "", refs: "" });
+const servicesInput = ref((savedServices.length ? savedServices : SERVICES_DEFAULT).map((s) => ({ title: s.title, lead: s.lead ?? "", text: s.text, tags: s.tags.join(" · "), priority: !!s.priority, items: (s.items ?? []).join("\n"), examples: s.examples ?? "", more: s.more ?? "", cta: s.cta ?? "", demo: s.demo ?? "", demoHref: s.demoHref ?? "", kicker: s.kicker ?? "", stack: s.stack ?? "", points: (s.points ?? []).join("\n"), refs: s.refs ?? "" })));
+while (servicesInput.value.length < 4) servicesInput.value.push({ title: "", lead: "", text: "", tags: "", priority: false, items: "", examples: "", more: "", cta: "", demo: "", demoHref: "", kicker: "", stack: "", points: "", refs: "" });
 
 // Paragraphes "about" et liens sociaux édités comme du texte multi-lignes
 const aboutInput = ref(form.value.about.join("\n\n"));
@@ -50,7 +50,7 @@ function onSubmit() {
   form.value.trailStats = (form.value.trailStats ?? [])
     .map((s) => ({ value: s.value.trim(), label: s.label.trim() }))
     .filter((s) => s.value);
-  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples, more: s.more, cta: s.cta, kicker: s.kicker, stack: s.stack, points: s.points.split(/\n/), refs: s.refs })));
+  form.value.loopServices = cleanServices(servicesInput.value.map((s) => ({ title: s.title, lead: s.lead, text: s.text, tags: s.tags.split(/[·,]/), priority: s.priority, items: s.items.split(/\n/), examples: s.examples, more: s.more, cta: s.cta, demo: s.demo, demoHref: s.demoHref, kicker: s.kicker, stack: s.stack, points: s.points.split(/\n/), refs: s.refs })));
   form.value.about = aboutInput.value
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -233,6 +233,14 @@ function onSubmit() {
             <div>
               <label :for="`pr-svc-${i}-c`" class="admin-label">Appel à l'action dans la fiche (ex. « Demander une remédiation » ; vide : « Décrire votre projet »)</label>
               <input :id="`pr-svc-${i}-c`" v-model="svc.cta" type="text" maxlength="40" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-d`" class="admin-label">Second bouton de la fiche : libellé (ex. « Voir un agent IA à l'œuvre » ; vide : aucun)</label>
+              <input :id="`pr-svc-${i}-d`" v-model="svc.demo" type="text" maxlength="40" class="admin-input" />
+            </div>
+            <div>
+              <label :for="`pr-svc-${i}-h`" class="admin-label">Second bouton de la fiche : page du site (ex. /ai-tools ; chemin interne uniquement)</label>
+              <input :id="`pr-svc-${i}-h`" v-model="svc.demoHref" type="text" maxlength="80" class="admin-input" />
             </div>
           </div>
         </fieldset>

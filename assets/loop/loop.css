@@ -239,6 +239,7 @@ html.loop-on .eq-hud .eq-d{font-size:var(--fs-14);line-height:1.45;color:var(--h
 html.loop-on .eq-open{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin:4px 0 -8px -8px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color var(--t-ui) var(--ease)}
 html.loop-on .eq-open:hover{background:color-mix(in srgb,var(--hud-dot) 16%,transparent)}
 html.loop-on .eq-open[hidden]{display:none}
+html.loop-on #toolBack[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .eq-wire.draw path,html.loop-on .eq-hud .tip-dot::after{animation:none}html.loop-on .eq-tabs [role=tab]{transition:none}}
 @media (max-width:899px){   /* mobile : carte compacte en bas, sous la montre (sans badge), le fil part du poussoir actif et contourne le boîtier */
   html.loop-on .eq-hud{padding:8px 16px 8px}html.loop-on .eq-hud .tip-badge{display:none}html.loop-on .eq-tabs{margin-bottom:4px;padding-bottom:4px}html.loop-on .eq-hud b{font-size:var(--fs-20)}html.loop-on .eq-hud .eq-d{font-size:var(--fs-14)}html.loop-on .eq-open{margin-top:0}}
@@ -1978,7 +1979,7 @@ html.loop-on .sc-imgs li:hover figcaption{color:var(--acc-text)}
 html.loop-on :is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:pointer}
 
 /* Appel propre à une offre (01/12/2026, ex. « Demander une remédiation ») : visible dans le détail sans JavaScript ; avec JavaScript, c'est le bouton de la fiche */
-html.loop-on .svc-a{margin:8px 0 0}html.loop-on .svc-a a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
+html.loop-on .svc-a,html.loop-on .svc-b{margin:8px 0 0}html.loop-on .svc-a a,html.loop-on .svc-b a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
 
 /* L'atelier, cartes entières cliquables (01/12/2026, revue d'Adri) : le titre est le bouton (.svc-go), son ::after couvre la carte ; une seule zone de clic,
    nom accessible = titre. La ligne « Voir … » (<details>) ne sert plus qu'à la lecture sans JavaScript : masquée quand la boucle tourne. */
@@ -2019,7 +2020,7 @@ html.loop-on .svc-p{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-t
 html.loop-on .svc-p li{position:relative;padding-left:16px}
 html.loop-on .svc-p li::before{content:"";position:absolute;left:1px;top:.5em;width:5px;height:5px;background:var(--acc-text);rotate:45deg}
 html.loop-on .svc-r{margin:0 0 8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:var(--muted)}
-html.loop-on .svc-i .svc-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-height:24px;font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-i .svc-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-height:44px;font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-i .svc-go .svc-ar{position:static;opacity:1;font:inherit;letter-spacing:0;transition:translate var(--t-ui) var(--ease)}
 html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:4px 0}
 html.loop-on .svc-i:hover .svc-go,html.loop-on .svc-i .svc-go:focus-visible{text-decoration:underline;text-underline-offset:4px}
@@ -2062,7 +2063,7 @@ html.loop-on .svc-sub.svc-prio::before{display:none}
   html.loop-on .svc-sub .svc-t .svc-n{display:inline;margin-right:8px}
   html.loop-on .svc-sub .svc-s{grid-column:2;margin:0}
   html.loop-on .svc-sub .svc-h{grid-column:2;margin:2px 0 2px;font-size:var(--fs-12);line-height:1.4}
-  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
+  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;min-width:44px;min-height:44px;justify-content:center;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
   html.loop-on .svc-sub .svc-go .svc-ar{font-size:var(--fs-16)}
 }
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-ic .ic-m{transition:none}html.loop-on .svc-o1 .ic-m{opacity:1}html.loop-on .svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}html.loop-on .svc-i .svc-go .svc-ar{transition:none}html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:none}}
@@ -2524,10 +2525,10 @@ html.loop-on #head1 .hacts #cta:focus-visible{outline:3px solid var(--focus);out
 @media (min-width:1000px){html.loop-on.hero-split #head1,html.loop-on:not(.loop-live) #head1{top:calc(50% + 24px)}}
 
 @media (min-width:900px){
-  /* 1. barre d'en-tête */
-  html.loop-on.loop-live body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
+  /* 1. barre d'en-tête. 12/12/2026 : géométrie posée dès loop-on (script de tête, avant le premier affichage) et plus seulement à loop-live : la barre passait de 52 à 76 px au démarrage et le logo sautait de 12 px */
+  html.loop-on:is(.loop-on,.loop-live) body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
     transition:translate var(--t-ui) var(--ease),background-color var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease)}
-  html.loop-on.loop-live body:not(.static) .brand{top:16px}
+  html.loop-on:is(.loop-on,.loop-live) body:not(.static) .brand{top:16px}
   html.loop-on.loop-live.at-hero body:not(.static) header.top{background:color-mix(in srgb,var(--hero-veil) 88%,transparent);border-bottom-color:color-mix(in srgb,var(--rail-ink) 22%,transparent)}
   /* « Outils » sur la barre : le verre (--glass-bg) se fondait dans le voile crème ; sur la barre il prend un liseré d'encre et un fond plus plein pour rester un bouton lisible */
   html.loop-on.loop-live.at-hero body:not(.static) header.top #burgerTools{border-color:color-mix(in srgb,var(--rail-ink) 28%,transparent);background:color-mix(in srgb,var(--glass-solid) 72%,transparent)}
@@ -2623,7 +2624,9 @@ html.loop-on body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 @media (min-width:900px){
   html.loop-on.loop-live.at-hero body:not(.static) header.top{background:none;border-bottom-color:transparent}
   html.loop-on header.top::after{content:"";position:absolute;left:0;right:0;top:0;height:168px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t-scene) var(--ease)}
-  html.loop-on[data-theme="light"].loop-live.at-hero body:not(.static) header.top::after{opacity:1}
+  /* 12/12/2026 (Adri : « la barre du header se voit au chargement ») : la brume n'apparaît qu'une fois la photo du hero affichée (premier rendu loop-ready, entrée du hero finie
+     alt-end, ou entrée sautée alt-skip) ; allumée dès loop-live, elle se lisait comme une bande crème sur le fond encore uni. Fondu plus lent (1,2 s). */
+  html.loop-on[data-theme="light"].loop-live.loop-ready:is(.alt-end,.alt-skip).at-hero body:not(.static) header.top::after{opacity:1;transition-duration:1.2s}
   html.loop-on[data-theme="light"] header.top::after{background:
     radial-gradient(ellipse 46% 78% at 16% 0%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 72%),
     radial-gradient(ellipse 52% 70% at 58% -8%,color-mix(in srgb,var(--hero-veil) 90%,transparent),transparent 74%),
@@ -2741,3 +2744,30 @@ html.loop-on .railjump.map button{pointer-events:auto}
   html.loop-on .pl-stages .stip,html.loop-on .pl-stages button:hover .stip,html.loop-on .pl-stages button:focus-visible .stip{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;transform:none;transition:none}
   html.loop-on .pl-stages button:hover .pj,html.loop-on .pl-stages button:focus-visible .pj{opacity:1;color:var(--wf-fg)}
 }
+
+/* Audit Awwwards P0 (09/12/2026). Cibles tactiles : le bouton lui-même fait 44 px (WCAG 2.5.8, règle du projet), pas seulement son ::after qui couvre la carte, car axe (target-size) mesure le rectangle du bouton. */
+html.loop-on .svc-i .svc-go{min-height:44px}
+/* 900-999 px : ni disposition mobile ni disposition asymétrique ; la montre se pose sous le texte (layoutTools) et le texte part sous la barre d'en-tête, jamais collé à son filet. */
+@media (min-width:900px) and (max-width:999px){
+  html.loop-on #head1{top:calc(var(--hh) + 16px)}
+  html.loop-on #head1 .hacts{margin-top:24px}
+}
+
+/* « Passer en vue statique » : second lien d'évitement, au premier Tab, juste sous « Aller au contenu » (09/12/2026, audit Awwwards) */
+html.loop-on .skip2{border:0;cursor:pointer;font:inherit;font-weight:600;left:12px}
+html.loop-on .skip2:focus{top:calc(env(safe-area-inset-top,0px) + 60px)}
+
+/* Mobile : le rail de progression (right 4px, 16px de large) ne recouvre plus le bord droit des cartes de L'atelier (12/12/2026, revue webdesigner : les nœuds touchaient le liseré des cartes). */
+@media (max-width:899px){html.loop-on #svcList{margin-inline-end:12px}}
+
+/* Mobile : étape courante dans l'en-tête (12/12/2026, revue webdesigner). Sur tactile la barre de droite n'a pas de noms (pas de survol) :
+   « 02 / 05 » (cuivre) et le nom de l'étape s'affichent à gauche du bouton « Menu », sauf au premier écran et en vue statique. Décoratif (aria-hidden) :
+   la scène est déjà annoncée dans #live et marquée aria-current dans le menu. Rôles de couleur uniquement (--acc-text, --fg). */
+html.loop-on .hdr-step{display:none}
+@media (max-width:899px){
+  html.loop-on:not(.at-hero):is(.loop-live) body:not(.static) .hdr-step{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0 12px 0 0;max-width:calc(100vw - 236px);min-width:0;text-align:right;pointer-events:none;
+    font:500 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;color:var(--fg);text-shadow:none}
+  html.loop-on .hdr-step .hs-n{color:var(--acc-text);font-weight:600;letter-spacing:.08em}
+  html.loop-on .hdr-step .hs-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:339px){html.loop-on .hdr-step .hs-t{display:none}}

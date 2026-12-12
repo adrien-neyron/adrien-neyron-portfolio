@@ -13,6 +13,7 @@ const files = walk(API).map((f) => relative(API, f))
 
 const PUBLIC_WRITES: Record<string, string> = {
   'contact.post.ts': 'formulaire de contact : validation, champ piège, 5 envois / 10 min / IP, aucune base de données',
+  'coach/mot.post.ts': 'démonstrateur coach : valeurs du formulaire seulement, aucun texte libre, 5 / 10 min / IP et 100 / jour, aucune base de données',
 }
 
 describe('routes API', () => {
