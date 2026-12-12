@@ -3627,14 +3627,14 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
     « Après les projets, la personne. » restent lisibles (≈ 0,8 s), les chaussures se posent, le titre entre mot à mot, les cartes arrivent. */
  const STORY34=[[.5255,.30],[.5315,.40],[.545,.62],[.568,.78],[.584,.90]];
  /* 04 → 05 « on s'arrête de marcher » en un geste (12/12/2026, Adri : « pareil pour l'étape 4 à 5 ») : depuis l'étape 4 posée, un cran déroule la séquence
-    jusqu'au bivouac posé (STEP5_REST : caméra arrêtée, aiguille couchée sur le cairn), en 4,4 s. Temps forts : la fin calme de l'étape 4 passe vite (8 %),
+    jusqu'au bivouac posé (STEP5_REST : caméra arrêtée, aiguille couchée sur le cairn), en 5,4 s (4,4 s le même jour, allongé à la demande d'Adri). Temps forts : la fin calme de l'étape 4 passe vite (8 %),
     les cartes et le titre partent (20 %), les chaussures s'envolent pendant que l'aiguille tourne et lance le chemin lumineux (45 %), fondu vers le bivouac
     (58 %), le campement se monte et la carte « Posons le sac » se pose (80 %), la caméra et l'aiguille arrivent au cairn (100 %). */
  const STORY45=[[.735,.08],[.765,.20],[.79,.45],[.815,.58],[.85,.80]];
  function story(tp,dir,a,m,y){
    if(dir<=0)return false;
    if(tp===STEP4_REST){cinematicTo(tp,3600,'glide',0,STORY34);return true}
-   if(tp===STEP5_REST){cinematicTo(tp,4400,'glide',0,STORY45);return true}
+   if(tp===STEP5_REST){cinematicTo(tp,5400,'glide',0,STORY45);return true}
    return false}
  function fall(tp,dir,a,m,y){
    if(story(tp,dir,a,m,y))return true;
