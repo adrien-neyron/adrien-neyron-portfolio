@@ -3552,7 +3552,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
  const inMap=()=>{const P=stopP(),p=curP();return p>P[0]-.03&&p<P[P.length-1]+.004};   // au-delà du dernier cairn (goutte héroïne), la molette défile normalement dans les deux sens : la cinématique se rembobine cran par cran
  const target=dir=>{const P=stopP(),p=curP();if(dir>0)return P.findIndex(x=>x>p+.0015);for(let k=P.length-1;k>=0;k--)if(P[k]<p-.0015)return k;return -1};
  const go=dir=>{const i=target(dir);if(i<0)return false;gate.busy=performance.now()+(reduce?300:LOCK_MS);gate.tail=true;cinematicTo(stopP()[i],STEP_MS,'out');return true};   // ease-out : la carte bouge dès le cran, puis se pose en douceur
- const blocked=()=>TOUR.on||staticMode||!loaded||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');
+ const blocked=()=>TOUR.on||staticMode||!loaded||cineDir!==0||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');   // cineDir : un passage 02 → 03 en cours garde la main jusqu'au Départ
  const scrollsInside=(el,dy)=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))if(dy>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>0)return true}return false};   // le panneau d'étape défile d'abord
  const inScroller=el=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};   // le curseur est sur un panneau qui déborde (la card) : sa molette lui appartient, jamais à la trace
  const swallow=e=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -3583,7 +3583,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    d'y être ramené (version symétrique essayée le même jour : on ne pouvait plus quitter une étape cran par cran). Plus loin, le défilement reste libre. Étapes : le haut de l'accueil, L'atelier, chaque cairn, Le parcours, La prochaine cordée
    (positions du menu « Étapes »). Jamais sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre ou un menu ouvert, doigt posé
    ou bouton de souris enfoncé ; un nouveau geste reprend la main (stopCine). */
-{const SNAP_R=.4,SNAP_IDLE=180,WHEEL_IDLE=130;let tmr=0,wtmr=0,touching=false,held=false,sy=scrollY,sdir=0,vy=0,vt=performance.now(),vY=scrollY;
+{const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0,vy=0,vt=performance.now(),vY=scrollY;
  const anchors=()=>{const a=[0,.135,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
  const blocked=()=>reduce||staticMode||!loaded||TOUR.on||cine||touching||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open');
  /* Passages (12/12/2026, Adri : « au bout d'un scroll le défilement se termine tout seul ; plus smooth, cohérent avec la navigation ; pareil entre 2 et 3 ») :
@@ -3605,9 +3605,22 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
    if(best==null||bd<2||bd>SNAP_R*innerHeight)return;
    cinematicTo(best,Math.round(clamp(260+bd*.5,300,650)),'out')}
- /* fin d'un geste de molette ou de pad (130 ms sans événement, l'inertie du pad comprise) : le passage part tout de suite, en reprenant l'élan que Lenis
-    est encore en train d'amortir, au lieu d'attendre l'arrêt complet (sinon : la page ralentit, s'arrête, puis repart). */
- addEventListener('wheel',e=>{if(!e.deltaY)return;clearTimeout(wtmr);const dir=Math.sign(e.deltaY);wtmr=setTimeout(()=>{if(blocked())return;const m=maxScroll(),y=scrollY;if(y>m*.97)return;if(passage(dir,m,y))clearTimeout(tmr)},WHEEL_IDLE)},{passive:true});
+ /* Molette et pad (12/12/2026, Adri : « un temps de décalage entre le scroll et le défilement ») : comme « un cran = un cairn » sur la carte, le PREMIER
+    cran (ou les premiers 24 px du pad) lance le passage tout de suite ; le reste du geste et son inertie sont absorbés (wheelGate), Lenis ne les voit pas.
+    Avant : on attendait la fin du geste (130 ms après le dernier événement d'inertie), et la page avançait au ralenti de Lenis dans une zone où rien ne bouge. */
+ const pgate=createWheelGate();let pTo=null;
+ const pFind=(dir,pz)=>{for(const q of passages()){const [a,b]=q;if(dir>0?(pz>=a-.003&&pz<b-.003):(pz>a+.003&&pz<=b+.003))return q}return null};
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey||!e.deltaY)return;
+   if(reduce||staticMode||!loaded||TOUR.on||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open'))return;
+   const m=maxScroll(),pz=warp(clamp(scrollY/Math.max(1,m)));
+   const r=wheelGate(pgate,performance.now(),e.deltaMode===1?e.deltaY*16:e.deltaY,d=>!!pFind(d,pz)||(!!cine&&cineDir===d));
+   if(r.type==='pass')return;e.preventDefault();e.stopImmediatePropagation();
+   if(r.type!=='step')return;
+   const q=pFind(r.dir,pz);if(!q)return;const tp=r.dir>0?q[1]:q[0];
+   if(cine&&cineDir===r.dir&&pTo===tp)return;   // déjà en route vers cette scène
+   const [,,lo,hi,base,k]=q,d=Math.abs(unwarp(tp)*m-scrollY),dur=Math.round(clamp(base+d*k,lo,hi));
+   pTo=tp;clearTimeout(tmr);cinematicTo(tp,dur,'glide',r.dir*1.4*d/dur)},{capture:true,passive:false});   // départ immédiat avec un peu d'élan (pente 1,4 × la distance), puis pose à vitesse nulle
  addEventListener('scroll',()=>{const y=scrollY,t=performance.now();if(t>vt){const v=(y-vY)/(t-vt);vy=t-vt>120?v:vy+(v-vy)*.5;vt=t;vY=y}   // vitesse (px/ms), lissée
    if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}clearTimeout(tmr);tmr=setTimeout(()=>{vy=0;check()},SNAP_IDLE)},{passive:true});
  addEventListener('touchstart',()=>{touching=true},{passive:true});addEventListener('touchend',()=>{touching=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});addEventListener('touchcancel',()=>{touching=false},{passive:true});
