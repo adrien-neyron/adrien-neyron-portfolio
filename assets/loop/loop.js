@@ -3,6 +3,7 @@
  * GLTFLoader (facultatif) : charge le modèle 3D de la chaussure (SHOE_GLB) ; sans lui, pas de chaussure à l'étape 4 (la chaussure dessinée par le code a été supprimée le 01/12/2026).
  * Prérequis : le balisage de loop.html est déjà dans le DOM, loop.css est chargée, three@0.128.0. */
 import {projects as SITE_PROJECTS} from '~/data/projects';
+import Lenis from 'lenis';   // lissage de la molette (12/12/2026, branche feat/lenis) : défilement natif conservé, voir « Lenis » plus bas
 import {createWheelGate,wheelGate,STEP_MS,LOCK_MS} from '~/utils/wheelStep';
 import {loopStages} from '~/utils/loopMarkup';
 import {stageImageFallback as IMG_FB} from '~/data/stageImages';
@@ -97,6 +98,7 @@ const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
 /* 03 → 04 « la goutte, puis la personne » (07/12/2026, refonte d'Adri : « trop longue et sans lien avec le message ») : la séquence du dernier cairn au titre de l'étape 4
    (v .486 → .585) passait de ≈ 15 % à ≈ 7 % du défilement (avant : segment .30 → .555 étiré, puis .555 → 1). WK_SEQ = défilement donné (1) du dernier cairn à l'impact de la goutte (v .5255),
    (2) de l'impact au titre (message, descente des chaussures). Le reste (carte, étapes 4 et 5) garde sa pente d'avant ; l'étape 4 → 5 reprend la place libérée. */
+const DIVE_PIVOT=.212;   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
 const WK_DIVE=.20,WK_A=.155,WK_SEQ=[.032,.022],WK_R2=WK_A+(.17-.17*WK_DIVE/.30)*.65,WK_R3=WK_R2+(.486-.3)/(.555-.3)*(.68-WK_R2),WK_R=[0,WK_A,WK_R2,WK_R3,WK_R3+WK_SEQ[0],WK_R3+WK_SEQ[0]+WK_SEQ[1],1],   /* WK_A : défilement donné au premier écran et à L'atelier (20/11/2026 : .113 → .155, L'atelier se déroule en deux temps ; pris sur la carte) */
  WK_V=[0,WK_DIVE,.30,.486,.5255,.585,1],WK_N=WK_R.length-1;
 function warp(r){for(let i=0;i<WK_N;i++)if(r<=WK_R[i+1])return lerp(WK_V[i],WK_V[i+1],(r-WK_R[i])/(WK_R[i+1]-WK_R[i]));return 1}
@@ -127,6 +129,7 @@ let prefStatic=false;try{prefStatic=localStorage.getItem('asc-static')==='1'}cat
 let prefField=false;try{prefField=localStorage.getItem('field-mode')==='1'}catch(e){}
 let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic||prefField, paused=false, loaded=false;
 let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaque (étape 4)
+let lenis=null;   // instance Lenis (voir plus bas), déclarée tôt pour que jumpTo / frame puissent la lire sans zone morte
 let tNow=0, pS=0, pRate=9, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
@@ -2620,7 +2623,7 @@ restartBtn.addEventListener('click',restartAdventure);
 /* ---------- Boucle : rendu ---------- */
 const NAMES=['Le cap','L\'atelier','Les réalisations','Le parcours','La prochaine cordée'];   // annonces « Scène n sur 5 » : mêmes noms que le menu (découpage du 19/11/2026)
 let curName=-1,sceneSay='';   // sceneSay : annonce de scène à joindre à celle de l'étape (en entrant sur la carte, l'une n'écrase pas l'autre)
-function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
+function sceneIndex(p){return p<.07?0:p<DIVE_PIVOT-.004?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
 /* Deux palettes pour la barre de progression : la boucle (cuivre, la teinte de la marque) et la trace de la carte (blanc givre et émeraude, comme la trace) ; elle passe de l'une à l'autre en fondu quand la carte apparaît et disparaît */
 const RT_A={d:[240,162,122],l:[183,154,138],g:[226,109,59],a:[247,176,138],h:[255,226,204]},RT_B={d:[242,251,248],l:[169,189,196],g:[0,245,160],a:[242,251,248],h:[0,245,160]};
 const RT_BL={d:[47,72,86],l:[112,126,132],g:[47,72,86],a:[47,72,86],h:[255,255,255]};   // de jour, la carte est claire : le givre et l'émeraude y disparaissaient (repère 03 illisible, 19/11/2026) ; ardoise foncée à la place
@@ -2879,7 +2882,7 @@ function staticGo(id,h){
   t.tabIndex=-1;t.focus({preventScroll:true});
 }
 function setStatic(v){
-  staticMode=v;document.body.classList.toggle('static',v);
+  staticMode=v;lenisSet(!v);document.body.classList.toggle('static',v);
   $('#tgStatic').setAttribute('aria-pressed',String(v));
   if(v){root.style.overflow='';drawStatic();scrollTo(0,0)}
   else{
@@ -2892,7 +2895,7 @@ function setStatic(v){
 
 /* ---------- Défilement infini ---------- */
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
-function jumpTo(p){scrollTo(0,unwarp(p)*maxScroll());pS=p}
+function jumpTo(p){lenisSync();scrollTo(0,unwarp(p)*maxScroll());lenisSync();pS=p}
 let lastY=0,wheelAcc=0,lap=1;
 function setLap(){}   // le premier écran n'affiche plus « Se repérer · Km 0 » (nom et métier à la place) ; le tour reste compté dans lap
 addEventListener('scroll',()=>{
@@ -2909,7 +2912,7 @@ addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/
 $('#railNav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll());
 });
 /* « Voir les réalisations » du hero (02/12/2026) : vrai lien vers /projects (sans JavaScript, ou ouvert dans un nouvel onglet), sinon vol direct vers l'étape 03
    de la boucle, même cible que « Les réalisations » du menu Étapes ; n'attend pas le calage de l'aiguille */
@@ -2917,11 +2920,11 @@ $('#ctaAlt')?.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey
   if(TOUR.on)tourEnd(false);
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
   if(!loaded)finishLoad();
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll())});
 /* Invitation à poursuivre (#scue, EVOL Compas) : même cible que « L'atelier » du menu Étapes (data-p lu dans #railNav, une seule source) */
 $('#scue')?.addEventListener('click',()=>{const b=$('#railNav [data-h="equiper"]');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll())});
 /* ---------- Menus en burger : étapes du parcours et outils de réglage (motif « disclosure » : bouton, état, panneau) ---------- */
 const burgers=[...$$('.burger')];
 function menuOf(b){return document.getElementById(b.getAttribute('aria-controls'))}
@@ -3511,16 +3514,35 @@ function crackle(v){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
   src.connect(bp);bp.connect(g);g.connect(actx.destination);src.start(t,Math.random(),dur+.02);
 }
+/* Lenis (12/12/2026) : lisse seulement la molette de souris (smoothWheel) ; le défilement reste le défilement natif de la page (sticky, ancres, clavier, doigt, lecteur d'écran).
+   Piloté depuis frame() (autoRaf: false) : une seule boucle, lue avant `scrollY`. Absent en vue statique et sous mouvement réduit. Les fenêtres et les panneaux qui débordent gardent leur molette (prevent).
+   Tout défilement programmatique (cinematicTo, rail, reboucle) resynchronise d'abord Lenis (lenisSync), sinon il continuerait vers son ancienne cible. */
+const lenisPrevent=node=>{for(let n=node;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.tagName==='DIALOG'||n.hasAttribute('data-lenis-prevent'))return true;if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};
+const lenisSync=()=>{if(lenis)lenis.scrollTo(scrollY,{immediate:true,force:true})};
+function lenisSet(on){
+  if(on&&!lenis&&!reduce)lenis=new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,lerp:.1,wheelMultiplier:1,prevent:lenisPrevent,respectReducedMotion:true});
+  else if(!on&&lenis){lenis.destroy();lenis=null}
+}
+const smoothTo=y=>{lenisSync();scrollTo({top:y,behavior:reduce?'auto':'smooth'})};
 const cta=$('#cta');let cine=null;
-function cinematicTo(pt,dur0,mode){
+/* mode 'glide' (12/12/2026, passages 01 ↔ 02 et 02 ↔ 03) : courbe d'Hermite qui part à la vitesse du geste en cours (v0, px/ms : relais de Lenis ou de
+   l'inertie du pad, sans arrêt puis redémarrage) et se pose avec une vitesse nulle, comme l'aiguille amortie dans l'huile ; pente de départ bornée
+   (≤ 2,4 × la distance) pour ne jamais dépasser la cible. v0 = 0 : simple entrée et sortie douces. */
+let cineDir=0;   // sens du glissement 'glide' en cours : un geste dans le même sens ne l'interrompt pas (fin d'inertie), un geste contraire reprend la main
+function cinematicTo(pt,dur0,mode,v0=0){
+  lenisSync();
   const m=maxScroll(),y0=scrollY,y1=unwarp(pt)*m;
   if(reduce){scrollTo(0,y1);return}
   if(cine)cancelAnimationFrame(cine);
-  const dur=dur0||2800,t0=performance.now();
-  const step=now=>{const k=clamp((now-t0)/dur),e=mode==='in'?k*k*k:mode==='out'?1-Math.pow(1-k,3):(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);scrollTo(0,y0+(y1-y0)*e);cine=k<1?requestAnimationFrame(step):null};
+  const dur=dur0||2800,t0=performance.now(),D=y1-y0,s0=mode==='glide'&&D&&Math.sign(v0)===Math.sign(D)?Math.sign(D)*Math.min(Math.abs(v0*dur),2.4*Math.abs(D)):0;
+  cineDir=mode==='glide'?Math.sign(D):0;
+  const step=now=>{const k=clamp((now-t0)/dur);
+    if(mode==='glide'){const k2=k*k,k3=k2*k;scrollTo(0,y0+D*(3*k2-2*k3)+s0*(k3-2*k2+k))}
+    else{const e=mode==='in'?k*k*k:mode==='out'?1-Math.pow(1-k,3):(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);scrollTo(0,y0+D*e)}
+    cine=k<1?requestAnimationFrame(step):null;if(!cine)cineDir=0};
   cine=requestAnimationFrame(step);
 }
-const stopCine=()=>{if(cine){cancelAnimationFrame(cine);cine=null}};
+const stopCine=e=>{if(!cine)return;if(cineDir&&e&&e.type==='wheel'&&Math.sign(e.deltaY)===cineDir)return;cancelAnimationFrame(cine);cine=null;cineDir=0};
 addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',stopCine,{passive:true});
 /* Carte des expériences : un cran de défilement = un projet. Un geste (cran de molette, glissé du pavé tactile ou du doigt) lance une transition
    vers le cairn suivant ou précédent ; pendant la transition et tant que la traîne d'inertie continue, les événements sont absorbés (jamais deux projets d'un coup).
@@ -3531,7 +3553,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
  const inMap=()=>{const P=stopP(),p=curP();return p>P[0]-.03&&p<P[P.length-1]+.004};   // au-delà du dernier cairn (goutte héroïne), la molette défile normalement dans les deux sens : la cinématique se rembobine cran par cran
  const target=dir=>{const P=stopP(),p=curP();if(dir>0)return P.findIndex(x=>x>p+.0015);for(let k=P.length-1;k>=0;k--)if(P[k]<p-.0015)return k;return -1};
  const go=dir=>{const i=target(dir);if(i<0)return false;gate.busy=performance.now()+(reduce?300:LOCK_MS);gate.tail=true;cinematicTo(stopP()[i],STEP_MS,'out');return true};   // ease-out : la carte bouge dès le cran, puis se pose en douceur
- const blocked=()=>TOUR.on||staticMode||!loaded||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');
+ const blocked=()=>TOUR.on||staticMode||!loaded||cineDir!==0||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');   // cineDir : un passage 02 → 03 en cours garde la main jusqu'au Départ
  const scrollsInside=(el,dy)=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))if(dy>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>0)return true}return false};   // le panneau d'étape défile d'abord
  const inScroller=el=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};   // le curseur est sur un panneau qui déborde (la card) : sa molette lui appartient, jamais à la trace
  const swallow=e=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -3562,18 +3584,48 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    d'y être ramené (version symétrique essayée le même jour : on ne pouvait plus quitter une étape cran par cran). Plus loin, le défilement reste libre. Étapes : le haut de l'accueil, L'atelier, chaque cairn, Le parcours, La prochaine cordée
    (positions du menu « Étapes »). Jamais sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre ou un menu ouvert, doigt posé
    ou bouton de souris enfoncé ; un nouveau geste reprend la main (stopCine). */
-{const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0;
- const anchors=()=>{const a=[0,.135,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
+{const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0,vy=0,vt=performance.now(),vY=scrollY;
+ const anchors=()=>{const a=[0,.135,DIVE_PIVOT,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
  const blocked=()=>reduce||staticMode||!loaded||TOUR.on||cine||touching||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open');
+ /* Passages (12/12/2026, Adri : « au bout d'un scroll le défilement se termine tout seul ; plus smooth, cohérent avec la navigation ; pareil entre 2 et 3 ») :
+    entre le premier écran et L'atelier (0 ↔ .135), puis entre L'atelier et le Départ de la carte (.135 ↔ premier cairn, plongée dans le cadran comprise),
+    tout geste, même court, termine le passage dans son sens : une scène à la fois, comme « un cran = une étape » sur la carte. Glissement 'glide' :
+    il reprend la vitesse du geste et se pose en douceur ; durée selon la distance (01 ↔ 02 : 0,8 à 1,3 s ; 02 ↔ 03 : 1,1 à 1,8 s, la plongée reste lisible).
+    Avant : seulement si l'on s'arrêtait entre p .045 et .125, donc un balayage de pad court (≈ 400 px sur 1 600) restait en plan au début du passage. */
+ const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
+ function passage(dir,m,y){
+   const pz=warp(clamp(y/Math.max(1,m)));
+   for(const [a,b,lo,hi,base,k] of passages()){if(!(pz>a+.003&&pz<b-.003))continue;
+     const tp=dir>0?b:a,d=Math.abs(unwarp(tp)*m-y);if(d<2)return true;
+     cinematicTo(tp,Math.round(clamp(base+d*k,lo,hi)),'glide',vy);return true}
+   return false}
  function check(){
    if(blocked())return;const m=maxScroll(),y=scrollY;if(y>m*.97)return;   // fin de boucle : pas d'aimant, le reboucle garde la main
    if(!sdir)return;
-   {const pz=warp(clamp(y/Math.max(1,m))),z=LAY.sx>0?[.045,sdir>0?.125:.11]:[.03,sdir>0?.105:.10];   /* 01 → 02 (30/11/2026) : arrêté au milieu du passage (aiguille à mi-cap, L'atelier à moitié entré), on termine le mouvement dans le sens du geste */
-    if(pz>z[0]&&pz<z[1]){const tp=sdir>0?.135:0,d=Math.abs(unwarp(tp)*m-y);cinematicTo(tp,Math.round(clamp(320+d*.4,360,700)),'out');return}}
+   if(passage(sdir,m,y))return;
    let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
    if(best==null||bd<2||bd>SNAP_R*innerHeight)return;
    cinematicTo(best,Math.round(clamp(260+bd*.5,300,650)),'out')}
- addEventListener('scroll',()=>{const y=scrollY;if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});
+ /* Molette et pad (12/12/2026, Adri : « un temps de décalage entre le scroll et le défilement ») : comme « un cran = un cairn » sur la carte, le PREMIER
+    cran (ou les premiers 24 px du pad) lance le passage tout de suite ; le reste du geste et son inertie sont absorbés (wheelGate), Lenis ne les voit pas.
+    Avant : on attendait la fin du geste (130 ms après le dernier événement d'inertie), et la page avançait au ralenti de Lenis dans une zone où rien ne bouge. */
+ const pgate=createWheelGate();let pTo=null;
+ const pFind=(dir,pz)=>{for(const q of passages()){const [a,b]=q;if(dir>0?(pz>=a-.003&&pz<b-.003):(pz>a+.003&&pz<=b+.003))return q}return null};
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey||!e.deltaY)return;
+   if(reduce||staticMode||!loaded||TOUR.on||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open'))return;
+   const m=maxScroll(),pz=warp(clamp(scrollY/Math.max(1,m)));
+   const r=wheelGate(pgate,performance.now(),e.deltaMode===1?e.deltaY*16:e.deltaY,d=>!!pFind(d,pz)||(!!cine&&cineDir===d));
+   if(r.type==='pass')return;e.preventDefault();e.stopImmediatePropagation();
+   if(r.type!=='step')return;
+   const q=pFind(r.dir,pz);if(!q)return;const tp=r.dir>0?q[1]:q[0];
+   if(cine&&cineDir===r.dir&&pTo===tp)return;   // déjà en route vers cette scène
+   const [,,lo,hi,base,k]=q,d=Math.abs(unwarp(tp)*m-scrollY),dur=Math.round(clamp(base+d*k,lo,hi));
+   pTo=tp;clearTimeout(tmr);cinematicTo(tp,dur,'glide',r.dir*1.4*d/dur)},{capture:true,passive:false});   // départ immédiat avec un peu d'élan (pente 1,4 × la distance), puis pose à vitesse nulle
+ addEventListener('scroll',()=>{const y=scrollY,t=performance.now();if(t>vt){const v=(y-vY)/(t-vt);vy=t-vt>120?v:vy+(v-vy)*.5;vt=t;vY=y}   // vitesse (px/ms), lissée
+   if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}
+   if(sdir>0&&!blocked()){const m=maxScroll(),pz=warp(clamp(y/Math.max(1,m)));let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}if(pz>DIVE_PIVOT+.002&&pz<d0-.003&&passage(1,m,y))return}   // cadran passé au centre (Lenis, doigt relâché, barre) : on « tombe » tout de suite
+   clearTimeout(tmr);tmr=setTimeout(()=>{vy=0;check()},SNAP_IDLE)},{passive:true});
  addEventListener('touchstart',()=>{touching=true},{passive:true});addEventListener('touchend',()=>{touching=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});addEventListener('touchcancel',()=>{touching=false},{passive:true});
  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')held=true},{passive:true});addEventListener('pointerup',()=>{if(held){held=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)}},{passive:true});
  addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key)&&!e.defaultPrevented)stopCine()});}
@@ -4990,7 +5042,7 @@ if(THREE_OK)initThree();
 applyQuality();
 layoutTools();sizeThree();sizePuddle();
 if(staticMode){setStatic(true);loaded=true;gotoHash()}
-else{setVisible(S[0],1);root.classList.toggle('hero-split',LAY.sx>0)}   // le premier écran garde sa place et sa visibilité jusqu'au premier rendu 3D (parfois long)
+else{setVisible(S[0],1);root.classList.toggle('hero-split',LAY.sx>0);lenisSet(true)}   // le premier écran garde sa place et sa visibilité jusqu'au premier rendu 3D (parfois long)
 let fpsEma=.016,slowT=0;
 function frame(ts){
   if(DEAD)return;
@@ -5003,8 +5055,9 @@ function frame(ts){
   if(!paused)tNow+=dt;
   if(!loaded&&ts-loadT0>=LOAD_MS)finishLoad();
   if(!staticMode){
+    if(lenis)lenis.raf(ts);   // avant la lecture de scrollY
     const pr=loaded?warp(clamp(scrollY/Math.max(1,maxScroll()))):0;
-    pRate+=((cine?20:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
+    pRate+=((cine?20:lenis?14:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
     if(Math.abs(pr-pS)>.5)pS=pr;else pS+=(pr-pS)*(1-Math.exp(-dt*pRate));   // pendant une transition (déjà lissée), la scène suit le défilement presque sans retard
     draw(pS,dt);updateExtras(pS,pr);stepSounds(pS);
     if(soundOn&&windG&&tNow-lastWind>.3){lastWind=tNow;windG.gain.setTargetAtTime(.16*(1-.9*sm(.8,.9,pS)),actx.currentTime,.3)}
@@ -5018,7 +5071,7 @@ let readyMk=false;
 requestAnimationFrame(t=>{last=t;loadT0=t;frame(t)});
 
   return {destroy(){
-    DEAD=true;__ac.abort();__ivs.forEach(clearInterval);
+    DEAD=true;lenisSet(false);__ac.abort();__ivs.forEach(clearInterval);
     try{if(renderer){renderer.forceContextLoss();renderer.dispose()}}catch(e){}
     try{PARC.dispose();SHOE.dispose();CAMP.dispose()}catch(e){}
     try{const g=auroraCv.getContext('webgl'),ext=g&&g.getExtension('WEBGL_lose_context');if(ext)ext.loseContext()}catch(e){}
