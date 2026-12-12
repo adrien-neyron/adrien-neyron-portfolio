@@ -2525,10 +2525,10 @@ html.loop-on #head1 .hacts #cta:focus-visible{outline:3px solid var(--focus);out
 @media (min-width:1000px){html.loop-on.hero-split #head1,html.loop-on:not(.loop-live) #head1{top:calc(50% + 24px)}}
 
 @media (min-width:900px){
-  /* 1. barre d'en-tête */
-  html.loop-on.loop-live body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
+  /* 1. barre d'en-tête. 12/12/2026 : géométrie posée dès loop-on (script de tête, avant le premier affichage) et plus seulement à loop-live : la barre passait de 52 à 76 px au démarrage et le logo sautait de 12 px */
+  html.loop-on:is(.loop-on,.loop-live) body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
     transition:translate var(--t-ui) var(--ease),background-color var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease)}
-  html.loop-on.loop-live body:not(.static) .brand{top:16px}
+  html.loop-on:is(.loop-on,.loop-live) body:not(.static) .brand{top:16px}
   html.loop-on.loop-live.at-hero body:not(.static) header.top{background:color-mix(in srgb,var(--hero-veil) 88%,transparent);border-bottom-color:color-mix(in srgb,var(--rail-ink) 22%,transparent)}
   /* « Outils » sur la barre : le verre (--glass-bg) se fondait dans le voile crème ; sur la barre il prend un liseré d'encre et un fond plus plein pour rester un bouton lisible */
   html.loop-on.loop-live.at-hero body:not(.static) header.top #burgerTools{border-color:color-mix(in srgb,var(--rail-ink) 28%,transparent);background:color-mix(in srgb,var(--glass-solid) 72%,transparent)}
@@ -2624,7 +2624,9 @@ html.loop-on body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 @media (min-width:900px){
   html.loop-on.loop-live.at-hero body:not(.static) header.top{background:none;border-bottom-color:transparent}
   html.loop-on header.top::after{content:"";position:absolute;left:0;right:0;top:0;height:168px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t-scene) var(--ease)}
-  html.loop-on[data-theme="light"].loop-live.at-hero body:not(.static) header.top::after{opacity:1}
+  /* 12/12/2026 (Adri : « la barre du header se voit au chargement ») : la brume n'apparaît qu'une fois la photo du hero affichée (premier rendu loop-ready, entrée du hero finie
+     alt-end, ou entrée sautée alt-skip) ; allumée dès loop-live, elle se lisait comme une bande crème sur le fond encore uni. Fondu plus lent (1,2 s). */
+  html.loop-on[data-theme="light"].loop-live.loop-ready:is(.alt-end,.alt-skip).at-hero body:not(.static) header.top::after{opacity:1;transition-duration:1.2s}
   html.loop-on[data-theme="light"] header.top::after{background:
     radial-gradient(ellipse 46% 78% at 16% 0%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 72%),
     radial-gradient(ellipse 52% 70% at 58% -8%,color-mix(in srgb,var(--hero-veil) 90%,transparent),transparent 74%),
