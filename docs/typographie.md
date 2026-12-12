@@ -7,10 +7,15 @@ Mise à jour du 12/12/2026. Remplace la règle « deux familles » du 12/10/2026
 | Variable | Famille | Rôle | Exemples |
 |---|---|---|---|
 | `--serif` | **Cordée Serif** (Cormorant Garamond 500 / 600, romain et italique) | Titres et récit | `h1`, `h2`, titres de cartes, nom de marque |
-| `--sans` | **Inter** (variable, 300 à 700) | Lecture | Accroche, paragraphes, descriptions, boutons d'action du hero |
-| `--mono` | **JetBrains Mono** (variable, 400 à 700) | Labels, données, interface | Surtitres, numéros d'étapes, chiffres clés, technologies, rail de progression, menus, texte du cadran 3D |
+| `--sans` | **Inter** (variable, 300 à 700) | Lecture et actions | Ligne métier sous le titre du hero (`.role`), paragraphe d'accroche, descriptions, boutons d'action (« Explorer le parcours », « Voir les réalisations », « Me contacter », « Décrire votre projet ») |
+| `--mono` | **JetBrains Mono** (variable, 400 à 700) | Repères et données | Surtitres (eyebrows), barre de progression (numéros 01 → 05, étape courante de l'en-tête), chiffres clés, technologies, texte du cadran 3D |
 
-Règle : la mono ne sert **jamais au texte courant**. Un paragraphe de plus de deux lignes est en Inter.
+Règles :
+
+- Un rôle par famille : la serif **titre**, Inter **se lit et s'actionne**, la mono **repère et mesure**.
+- La mono ne sert **jamais au texte courant** ni aux boutons d'action : un paragraphe ou un bouton est en Inter.
+- Exemple du hero, de haut en bas : surtitre (mono) → titre (serif italique) → ligne métier et paragraphe (Inter) → boutons (Inter) ; à droite, la barre de progression (mono).
+- Une quatrième famille ne s'ajoute pas sans décision d'Adri et sans passer par `type.css` / `fonts.css`.
 
 ## Échelle unique
 
@@ -24,7 +29,7 @@ Règle : la mono ne sert **jamais au texte courant**. Un paragraphe de plus de d
 
 ## Accessibilité
 
-- Taille minimale 12 px ; 11 px uniquement pour les micro-libellés en capitales espacées de `docs/charte-graphique.md` (règle du `CLAUDE.md`).
+- Taille minimale 12 px, premier palier de l'échelle. Le `CLAUDE.md` tolère 11 px pour les micro-libellés en capitales espacées, mais l'échelle n'a pas ce palier : les micro-libellés de 11 px sont passés à 12 px le 28/11/2026, il n'en reste aucun à garder.
 - Zoom du texte à 200 % : les lignes passent à la ligne, sans coupure horizontale.
 - Une mono fatigue sur les longs textes : c'est la raison du rôle « lecture = Inter ».
 
