@@ -324,7 +324,8 @@ function layoutTools(){
   /* 02/12/2026 (correction 04, premier écran mobile) : la montre se pose SOUS le texte du hero (nom, titre, métier, actions), jamais dessus.
      Bande libre = bas de #head1 + 16 px → haut de la bande basse (sous 700 px de haut, l'invitation #scue est masquée en CSS) ; la montre y descend,
      et rétrécit si la bande est trop courte (rayon visible ≈ ,68 × Rs, mesuré). */
-  if(mob){const hr=$('#head1')?.getBoundingClientRect();
+  /* 09/12/2026 (audit Awwwards P0-2) : entre 900 et 999 px il n'y avait ni disposition mobile ni disposition asymétrique (≥ 1000 px) : la montre restait au centre, sous le texte et les boutons. Elle se pose sous le texte dès que la place manque pour la mettre à droite. */
+  if(mob||W<1000){const hr=$('#head1')?.getBoundingClientRect();
     if(hr&&hr.height){const K=.68,top=hr.bottom+16,bot=H-(H<700?88:156);let rv=Rs*K;
       if(bot-top<2*rv)rv=Math.max(56,(bot-top)/2);
       cy=Math.min(Math.max(cy,top+rv),Math.max(top+rv,bot-rv));Rs=rv/K}}
@@ -426,7 +427,8 @@ let auroraK=1,auroraW=0;   // fondu et virage de teinte de l'aurore, pilotés pa
 function drawAurora(t){if(!auroraGL)return;auroraGL.uniform2f(auroraU.res,auroraCv.width,auroraCv.height);auroraGL.uniform1f(auroraU.t,t);auroraGL.uniform1f(auroraU.k,auroraK);auroraGL.uniform1f(auroraU.w,auroraW);auroraGL.drawArrays(auroraGL.TRIANGLES,0,3)}
 
 /* ---------- Boussole 3D ---------- */
-function webglOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}}
+/* Contexte de test libéré aussitôt : il ne compte plus parmi les contextes WebGL vivants (le navigateur en limite le nombre). */
+function webglOK(){try{const c=document.createElement('canvas');const g=c.getContext('webgl')||c.getContext('experimental-webgl');if(!g)return false;try{const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}return true}catch(e){return false}}
 const THREE_OK=!!THREE&&webglOK();
 const cv=$('#compassCanvas');
 let dialMesh=null,skyK=-1;const COMPASS_TILT=.4,COMPASS_YAW=.12,COMPASS_ROLL=-.05,_shB=THREE?new THREE.Vector3():null;   // compas couché de 23° contre la roche au premier écran ; ombre portée sur la pente (initThree, update)
@@ -2974,7 +2976,26 @@ $('.skip').addEventListener('click',e=>{
   if(t.tabIndex<0&&!t.hasAttribute('tabindex'))t.tabIndex=-1;
   t.focus({preventScroll:!staticMode});
 });
+/* Préférences de lecture (09/12/2026) : taille du texte et espacement WCAG 1.4.12, clé partagée avec les pages (utils/readingPrefs.ts) ; la classe sur <html> change les rem, on relance donc la mise en page. */
+let RD={size:0,spacing:false};try{const j=JSON.parse(localStorage.getItem('reading-prefs')||'');RD={size:j.size===1||j.size===2?j.size:0,spacing:j.spacing===true}}catch(e){}
+const RD_LBL=['100 %','112,5 %','125 %'];
+function rdApply(){const c=document.documentElement.classList;c.toggle('rd-text-1',RD.size===1);c.toggle('rd-text-2',RD.size===2);c.toggle('rd-spacing',RD.spacing);
+  const t=$('#tgText');t.textContent='Taille du texte : '+RD_LBL[RD.size];t.setAttribute('aria-label','Taille du texte : '+RD_LBL[RD.size]+'. Changer');$('#tgSpacing').setAttribute('aria-pressed',String(RD.spacing));
+  try{localStorage.setItem('reading-prefs',JSON.stringify(RD))}catch(e){}
+  setTimeout(()=>dispatchEvent(new Event('resize')),0)}
+$('#tgText').addEventListener('click',()=>{RD.size=(RD.size+1)%3;rdApply()});
+$('#tgSpacing').addEventListener('click',()=>{RD.spacing=!RD.spacing;rdApply()});
+{const t=$('#tgText');t.textContent='Taille du texte : '+RD_LBL[RD.size];t.setAttribute('aria-label','Taille du texte : '+RD_LBL[RD.size]+'. Changer');$('#tgSpacing').setAttribute('aria-pressed',String(RD.spacing))}
+/* Lien « Passer en vue statique » (premier Tab) : même effet que le bouton « Vue statique » des réglages, choix mémorisé, focus sur le premier titre. */
+$('#skipStatic').addEventListener('click',e=>{e.preventDefault();if(!staticMode){setStatic(true);try{localStorage.setItem('asc-static','1')}catch(err){}}
+  live.textContent='Vue statique activée.';const t=HW.find(h=>h)||$('#main');if(t){if(t.tabIndex<0&&!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:false})}});
 $('#tgPause').addEventListener('click',e=>{paused=!paused;document.body.classList.toggle('paused',paused);e.currentTarget.setAttribute('aria-pressed',String(paused))});
+/* Perte de contexte WebGL (GPU saturé, onglet en arrière-plan, pilote) : un écouteur en capture sur le document couvre les quatre scènes, la boussole, la carte, la flaque et le bivouac, sans toucher à chacune. On bascule en vue statique, qui ne dépend pas de la 3D, et on l'annonce. */
+document.addEventListener('webglcontextlost',e=>{
+  if(DEAD||staticMode||!(e.target instanceof HTMLCanvasElement))return;
+  setStatic(true);
+  live.textContent='Le rendu 3D a été interrompu par votre appareil. La vue statique, qui contient les mêmes contenus, a pris le relais.';
+},{capture:true,signal:__sig});
 $('#tgStatic').addEventListener('click',()=>{setStatic(!staticMode);try{localStorage.setItem('asc-static',staticMode?'1':'0')}catch(e){}});
 $('#tgNight').addEventListener('click',e=>{
   theme=theme==='dark'?'light':'dark';root.dataset.theme=theme;applyDialTheme();

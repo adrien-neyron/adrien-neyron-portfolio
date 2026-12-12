@@ -38,6 +38,7 @@ usePageSeo({
           <li>Tout le contenu est en texte ; la 3D et les décors sont ignorés par les lecteurs d'écran.</li>
           <li>Un plan de navigation permet d'atteindre chaque scène de l'accueil au clavier.</li>
           <li>Boutons « Pause », « Vue statique » et « Mode nuit ». La vue statique s'active seule si votre appareil demande moins d'animations.</li>
+          <li>Réglages de lecture : taille du texte (100, 112,5 ou 125 %) et espacement du texte (interligne, lettres, mots, paragraphes), mémorisés ; lien « Passer en vue statique » au deuxième Tab de l’accueil.</li>
           <li>Réglage « Mode terrain » : texte agrandi, contrastes renforcés, aucune animation, focus plus visible et cibles plus grandes, en vue statique.</li>
           <li>Après un changement de page, le focus est placé sur le titre et le nouveau titre est annoncé.</li>
         </ul>
