@@ -98,6 +98,7 @@ const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
 /* 03 → 04 « la goutte, puis la personne » (07/12/2026, refonte d'Adri : « trop longue et sans lien avec le message ») : la séquence du dernier cairn au titre de l'étape 4
    (v .486 → .585) passait de ≈ 15 % à ≈ 7 % du défilement (avant : segment .30 → .555 étiré, puis .555 → 1). WK_SEQ = défilement donné (1) du dernier cairn à l'impact de la goutte (v .5255),
    (2) de l'impact au titre (message, descente des chaussures). Le reste (carte, étapes 4 et 5) garde sa pente d'avant ; l'étape 4 → 5 reprend la place libérée. */
+const DIVE_PIVOT=.212;   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
 const WK_DIVE=.20,WK_A=.155,WK_SEQ=[.032,.022],WK_R2=WK_A+(.17-.17*WK_DIVE/.30)*.65,WK_R3=WK_R2+(.486-.3)/(.555-.3)*(.68-WK_R2),WK_R=[0,WK_A,WK_R2,WK_R3,WK_R3+WK_SEQ[0],WK_R3+WK_SEQ[0]+WK_SEQ[1],1],   /* WK_A : défilement donné au premier écran et à L'atelier (20/11/2026 : .113 → .155, L'atelier se déroule en deux temps ; pris sur la carte) */
  WK_V=[0,WK_DIVE,.30,.486,.5255,.585,1],WK_N=WK_R.length-1;
 function warp(r){for(let i=0;i<WK_N;i++)if(r<=WK_R[i+1])return lerp(WK_V[i],WK_V[i+1],(r-WK_R[i])/(WK_R[i+1]-WK_R[i]));return 1}
@@ -2622,7 +2623,7 @@ restartBtn.addEventListener('click',restartAdventure);
 /* ---------- Boucle : rendu ---------- */
 const NAMES=['Le cap','L\'atelier','Les réalisations','Le parcours','La prochaine cordée'];   // annonces « Scène n sur 5 » : mêmes noms que le menu (découpage du 19/11/2026)
 let curName=-1,sceneSay='';   // sceneSay : annonce de scène à joindre à celle de l'étape (en entrant sur la carte, l'une n'écrase pas l'autre)
-function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
+function sceneIndex(p){return p<.07?0:p<DIVE_PIVOT-.004?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
 /* Deux palettes pour la barre de progression : la boucle (cuivre, la teinte de la marque) et la trace de la carte (blanc givre et émeraude, comme la trace) ; elle passe de l'une à l'autre en fondu quand la carte apparaît et disparaît */
 const RT_A={d:[240,162,122],l:[183,154,138],g:[226,109,59],a:[247,176,138],h:[255,226,204]},RT_B={d:[242,251,248],l:[169,189,196],g:[0,245,160],a:[242,251,248],h:[0,245,160]};
 const RT_BL={d:[47,72,86],l:[112,126,132],g:[47,72,86],a:[47,72,86],h:[255,255,255]};   // de jour, la carte est claire : le givre et l'émeraude y disparaissaient (repère 03 illisible, 19/11/2026) ; ardoise foncée à la place
@@ -3584,14 +3585,14 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    (positions du menu « Étapes »). Jamais sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre ou un menu ouvert, doigt posé
    ou bouton de souris enfoncé ; un nouveau geste reprend la main (stopCine). */
 {const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0,vy=0,vt=performance.now(),vY=scrollY;
- const anchors=()=>{const a=[0,.135,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
+ const anchors=()=>{const a=[0,.135,DIVE_PIVOT,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
  const blocked=()=>reduce||staticMode||!loaded||TOUR.on||cine||touching||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open');
  /* Passages (12/12/2026, Adri : « au bout d'un scroll le défilement se termine tout seul ; plus smooth, cohérent avec la navigation ; pareil entre 2 et 3 ») :
     entre le premier écran et L'atelier (0 ↔ .135), puis entre L'atelier et le Départ de la carte (.135 ↔ premier cairn, plongée dans le cadran comprise),
     tout geste, même court, termine le passage dans son sens : une scène à la fois, comme « un cran = une étape » sur la carte. Glissement 'glide' :
     il reprend la vitesse du geste et se pose en douceur ; durée selon la distance (01 ↔ 02 : 0,8 à 1,3 s ; 02 ↔ 03 : 1,1 à 1,8 s, la plongée reste lisible).
     Avant : seulement si l'on s'arrêtait entre p .045 et .125, donc un balayage de pad court (≈ 400 px sur 1 600) restait en plan au début du passage. */
- const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}return [[0,.135,800,1300,600,.4],[.135,d0,1100,1800,800,.55]]};
+ const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
  function passage(dir,m,y){
    const pz=warp(clamp(y/Math.max(1,m)));
    for(const [a,b,lo,hi,base,k] of passages()){if(!(pz>a+.003&&pz<b-.003))continue;
@@ -3622,7 +3623,9 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    const [,,lo,hi,base,k]=q,d=Math.abs(unwarp(tp)*m-scrollY),dur=Math.round(clamp(base+d*k,lo,hi));
    pTo=tp;clearTimeout(tmr);cinematicTo(tp,dur,'glide',r.dir*1.4*d/dur)},{capture:true,passive:false});   // départ immédiat avec un peu d'élan (pente 1,4 × la distance), puis pose à vitesse nulle
  addEventListener('scroll',()=>{const y=scrollY,t=performance.now();if(t>vt){const v=(y-vY)/(t-vt);vy=t-vt>120?v:vy+(v-vy)*.5;vt=t;vY=y}   // vitesse (px/ms), lissée
-   if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}clearTimeout(tmr);tmr=setTimeout(()=>{vy=0;check()},SNAP_IDLE)},{passive:true});
+   if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}
+   if(sdir>0&&!blocked()){const m=maxScroll(),pz=warp(clamp(y/Math.max(1,m)));let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}if(pz>DIVE_PIVOT+.002&&pz<d0-.003&&passage(1,m,y))return}   // cadran passé au centre (Lenis, doigt relâché, barre) : on « tombe » tout de suite
+   clearTimeout(tmr);tmr=setTimeout(()=>{vy=0;check()},SNAP_IDLE)},{passive:true});
  addEventListener('touchstart',()=>{touching=true},{passive:true});addEventListener('touchend',()=>{touching=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});addEventListener('touchcancel',()=>{touching=false},{passive:true});
  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')held=true},{passive:true});addEventListener('pointerup',()=>{if(held){held=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)}},{passive:true});
  addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key)&&!e.defaultPrevented)stopCine()});}
