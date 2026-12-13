@@ -671,6 +671,9 @@ Remplace les « trois traits qui fusionnent » du bouton « Outils » en verre l
 ### Doublons retirés (04/12/2026, Adri)
 Plus d'icône balance (« Mentions légales », `.top-ico`) dans l'en-tête de l'accueil, ni d'entrée « Accessibilité » dans « Outils » : la rangée légale du pied de page (et le panneau « Menu » sur téléphone) porte les mentions légales, la déclaration d'accessibilité et le plan du site. « Outils » = Pause, Mode nuit, Son, Réglages | Back-office (démo). Le dialogue `data-dlg="a11y"` / `legal` n'a plus de déclencheur dans le HTML (le code JS qui les gère reste, sans effet). Vérifié en captures (jour, 1344 px). Ce paragraphe remplace les mentions de l'icône balance et de « Accessibilité » dans les entrées du 03/12/2026 ci-dessus.
 
+### « Outils » : « Back-office » sans « (démo) » (13/12/2026, Adri)
+L'entrée du menu « Outils » de l'accueil (`loop.html`, lien `/admin`) s'appelle « Back-office ». La bannière de /admin dit déjà aux visiteurs que c'est une lecture seule. Remplace le libellé « Back-office (démo) » des entrées du 03/12 et du 04/12 ci-dessus.
+
 ### « Outils » : les deux ronds s'intervertissent à l'ouverture (04/12/2026, Adri)
 Même déclencheur que le triangle (`aria-expanded="true"`, donc clic, clavier et survol) : ○ ● ▲ devient ● ○ ▼ (fondu 280 ms des fonds, aucune animation sous mouvement réduit). Complète « trio ○ ● ▲ ».
 
