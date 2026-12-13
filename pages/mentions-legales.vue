@@ -58,6 +58,16 @@ usePageSeo({
           Seules des coordonnées arrondies (à une dizaine de kilomètres près) sont transmises au service Open-Meteo
           (open-meteo.com), sans votre adresse IP. Aucune de ces données n'est conservée.
         </p>
+        <h3>Coach de course (démonstrateur)</h3>
+        <p>
+          Les choix saisis dans le formulaire de la page « Coach de course adaptatif » ne sont pas enregistrés par ce site. Si vous demandez
+          le « mot du coach IA », l'objectif, l'échéance, le nombre de séances, le volume actuel, l'événement de la semaine et la semaine proposée
+          sont transmis à Anthropic (modèle Claude) pour rédiger un court texte. Aucun texte libre, nom ou adresse n'est transmis.
+          En cas de douleur, d'urgence ou de mineur, aucun envoi n'a lieu. Votre adresse IP sert uniquement à limiter le nombre de demandes
+          et n'est pas conservée. Le traitement par Anthropic relève de sa
+          <a href="https://www.anthropic.com/legal/privacy" class="underline text-[var(--color-accent-text)]" target="_blank" rel="noopener noreferrer">politique de confidentialité<span class="sr-only"> (nouvel onglet)</span></a>.
+          Le texte affiché est rédigé par une intelligence artificielle ; ce démonstrateur ne remplace pas un avis médical.
+        </p>
         <h3>Mesure d'audience</h3>
         <p>Ce site n'utilise ni cookie de suivi ni outil de mesure d'audience.</p>
         <h3>Vos droits</h3>

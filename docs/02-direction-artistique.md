@@ -63,6 +63,8 @@ En-tête à deux colonnes (titre, accroche, résultat clé, boutons « Voir le s
 
 ## Mouvement et micro-interactions (28/11/2026)
 
+> **Remplacé le 12/12/2026 par une table unique : `docs/mouvement.md`.** Tempo de base de 180 ms (celui du WAYFINDER) et ses multiples (`--t-ui` 180, `--t-panel` 360, `--t-scene` 720, `--t-step` 90), une seule courbe `--ease`, `--ease-loop` pour les boucles, amplitudes `--m-rise` / `--m-nudge`, et une sortie qui rejoue l'entrée à l'envers. Le texte ci-dessous décrit l'état du 28/11.
+
 **Jetons** (`assets/css/motion.css`, CSS global chargé partout) : `--ease: cubic-bezier(.2,.7,.2,1)` (seule courbe du site), `--t-ui: 200ms` (interface : survol, focus, appui ; plage 180–240 ms), `--t-scene: 750ms` (apparitions, fondus de contenu, entrées de scène ; plage 600–900 ms).
 
 - **Avant** : 21 durées différentes (120 à 1 000 ms), courbe `ease` par défaut presque partout ; pages Tailwind à 150 ms par défaut, `duration-300/500`, `ease-in-out`, sections animées à 1 000 ms `easeOut`.

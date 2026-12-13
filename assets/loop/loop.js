@@ -3,6 +3,7 @@
  * GLTFLoader (facultatif) : charge le modèle 3D de la chaussure (SHOE_GLB) ; sans lui, pas de chaussure à l'étape 4 (la chaussure dessinée par le code a été supprimée le 01/12/2026).
  * Prérequis : le balisage de loop.html est déjà dans le DOM, loop.css est chargée, three@0.128.0. */
 import {projects as SITE_PROJECTS} from '~/data/projects';
+import Lenis from 'lenis';   // lissage de la molette (12/12/2026, branche feat/lenis) : défilement natif conservé, voir « Lenis » plus bas
 import {createWheelGate,wheelGate,STEP_MS,LOCK_MS} from '~/utils/wheelStep';
 import {loopStages} from '~/utils/loopMarkup';
 import {stageImageFallback as IMG_FB} from '~/data/stageImages';
@@ -21,6 +22,18 @@ const ease=t=>t*t*(3-2*t);
    Même fonction pour la goutte de la carte (dMat) et sa jumelle de l'étape 4 (SHOE.heroDrop). uNdK : force (0 = absent), uNdA : angle de l'aiguille. */
 const NDL_REFL_GLSL='uniform vec3 uNdN,uNdS;uniform float uNdK,uNdA,uNdZ;uniform vec2 uNdC;float ndlRefl(vec3 n,vec3 v,out vec3 col){vec3 r=reflect(-v,n);float m=2.*sqrt(r.x*r.x+r.y*r.y+(r.z+1.)*(r.z+1.));vec2 p=r.xy/m+.5-uNdC;float cs=cos(uNdA),sn=sin(uNdA);p=vec2(cs*p.x-sn*p.y,sn*p.x+cs*p.y);p/=uNdZ;float d=abs(p.x)/.036+abs(p.y)/.14;float k=1.-smoothstep(.82,1.,d);col=p.y>0.?uNdN:uNdS;float pv=1.-smoothstep(.007,.012,length(p));col=mix(col,vec3(.96,.92,.84),pv);return max(k,pv)*uNdK;}';
 const NDL_C={dN:0xEE8F5E,dS:0x7E98BE,lN:0xC9602F,lS:0x34496A};   // --needle-1 / --needle-3, nuit et jour
+/* 11/12/2026 (Adri : « un carré qui avance », à remplacer par une trace qui se matérialise dans le sol) : trace inscrite dans le sable, commune à l'étape 4
+   (trMesh) et au bivouac (pathM) pour que le raccord 04 → 05 reste identique. Sillon de sable humide aux bords irréguliers (assombrit le sol), fil lumineux
+   fin qui s'allume juste derrière, front de révélation organique (bruit, fondu 2,4 unités) au lieu d'une barre pleine largeur, lueur ronde à la pointe, grains
+   qui scintillent dans le sillon, respiration lente du fil. X : -1..1 en travers, s : distance le long du trait (unités), len : longueur révélée, L : longueur
+   totale. Retour prémultiplié (rgb ajouté, a = assombrissement) : matériau en TRACE_BLEND. */
+const TRACE_GLSL='float trH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float trN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(trH(i),trH(i+vec2(1.,0.)),f.x),mix(trH(i+vec2(0.,1.)),trH(i+1.),f.x),f.y);}'+
+  'vec4 trace(float X,float s,float len,float L,float t,vec3 C,float gl,float fl){float ax=abs(X);float fr=len+(trN(vec2(X*2.5,s*.35))-.5)*1.6;'+
+  'float rev=smoothstep(fr,fr-2.4,s),revC=smoothstep(fr-.5,fr-3.2,s);float gw=.36+.12*trN(vec2(s*.8,3.1));'+
+  'float g=smoothstep(gw,gw*.45,ax)*(.7+.3*trN(vec2(s*7.,X*5.)))*rev;float c=exp(-X*X/.005625)*revC,hl=exp(-X*X/.1156)*revC;'+
+  'float ds=(s-(len-1.))*.9;float tip=exp(-ds*ds-X*X/.0256)*(1.-step(L-.5,len));float pul=.86+.14*sin(s*.7-t*1.5);float sp=pow(trN(vec2(s*14.-t*.5,X*6.)),12.)*g*1.4;'+
+  'float ca=min(1.,c*.9),a=1.-(1.-g*(.2+.16*(1.-gl)))*(1.-ca);vec3 rgb=C*ca*(1.+.35*gl)*pul+C*(hl*.3*gl+tip*1.3*gl+sp*.5*gl+fl*(c*.6+hl*.4))+vec3(1.,.95,.86)*c*.25*gl;return vec4(rgb,a);}';
+const TRACE_BLEND={transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor};
 /* « L'aiguille prisonnière de la goutte » (30/11/2026) : la vraie aiguille du compas, en volume (dropNeedle : losange à arête centrale, nord cuivre / sud ardoise ; ne pas confondre avec makeNeedle, l'aiguille du cadran,
    pivot ivoire), longueur 1 le long de +y, face vers +z. Utilisée par la carte (vol depuis le bout de la trace jusque dans la goutte) et par l'étape 4 (goutte jumelle). */
 /* Aiguille signature (02/12/2026, brief d'Adri « horlogerie alpine, aiguille Dauphine facettée ») : une seule aiguille pour le cadran, la carte, la goutte et la flaque.
@@ -85,6 +98,11 @@ const trap=(p,a,b,c,d)=>p<=a||p>=d?0:p<b?(p-a)/(b-a):p<=c?1:(d-p)/(d-c);
 /* 03 → 04 « la goutte, puis la personne » (07/12/2026, refonte d'Adri : « trop longue et sans lien avec le message ») : la séquence du dernier cairn au titre de l'étape 4
    (v .486 → .585) passait de ≈ 15 % à ≈ 7 % du défilement (avant : segment .30 → .555 étiré, puis .555 → 1). WK_SEQ = défilement donné (1) du dernier cairn à l'impact de la goutte (v .5255),
    (2) de l'impact au titre (message, descente des chaussures). Le reste (carte, étapes 4 et 5) garde sa pente d'avant ; l'étape 4 → 5 reprend la place libérée. */
+/* Table de mouvement (assets/css/motion.css, docs/mouvement.md) : le JS lit les mêmes jetons que le CSS (ms) ; repli si la feuille n'est pas chargée. */
+function motMs(name,fb){const v=getComputedStyle(document.documentElement).getPropertyValue(name).trim();const n=parseFloat(v);return isFinite(n)?(/ms$/.test(v)?n:n*1000):fb}
+const DIVE_PIVOT=.212;
+const STEP4_REST=.606;
+const STEP5_REST=.875;   /* bivouac posé : carte « Posons le sac » arrivée (.85), caméra arrêtée et aiguille couchée sur le cairn (l = (p − .78) / .14 ≥ .66) ; arrivée du passage 04 → 05 */   /* étape 4 posée : titre entré (.584), cartes Le Randonneur / Le Carnet visibles (l > .22, soit p > .603) ; arrivée du passage 03 → 04 */   /* 02 → 03 (12/12/2026, Adri) : cadran recentré, « 03 » affiché ; au-delà, la page « tombe » seule sur le Départ de la carte */
 const WK_DIVE=.20,WK_A=.155,WK_SEQ=[.032,.022],WK_R2=WK_A+(.17-.17*WK_DIVE/.30)*.65,WK_R3=WK_R2+(.486-.3)/(.555-.3)*(.68-WK_R2),WK_R=[0,WK_A,WK_R2,WK_R3,WK_R3+WK_SEQ[0],WK_R3+WK_SEQ[0]+WK_SEQ[1],1],   /* WK_A : défilement donné au premier écran et à L'atelier (20/11/2026 : .113 → .155, L'atelier se déroule en deux temps ; pris sur la carte) */
  WK_V=[0,WK_DIVE,.30,.486,.5255,.585,1],WK_N=WK_R.length-1;
 function warp(r){for(let i=0;i<WK_N;i++)if(r<=WK_R[i+1])return lerp(WK_V[i],WK_V[i+1],(r-WK_R[i])/(WK_R[i+1]-WK_R[i]));return 1}
@@ -115,6 +133,7 @@ let prefStatic=false;try{prefStatic=localStorage.getItem('asc-static')==='1'}cat
 let prefField=false;try{prefField=localStorage.getItem('field-mode')==='1'}catch(e){}
 let staticMode=reduce||!!(LOADERS&&LOADERS.lite)||prefStatic||prefField, paused=false, loaded=false;
 let shoeBd='';   // clé de l'image floue de la stèle déjà donnée à la flaque (étape 4)
+let lenis=null;   // instance Lenis (voir plus bas), déclarée tôt pour que jumpTo / frame puissent la lire sans zone morte
 let tNow=0, pS=0, pRate=9, last=performance.now(), loadT0=performance.now();
 let seen=false;try{seen=localStorage.getItem('asc-seen')==='1'}catch(e){}
 const LOAD_MS=reduce||seen?450:1000;   // l'aiguille tourne puis se cale sur le nord ; le défilement reste libre et la cale aussitôt
@@ -312,7 +331,8 @@ function layoutTools(){
   /* 02/12/2026 (correction 04, premier écran mobile) : la montre se pose SOUS le texte du hero (nom, titre, métier, actions), jamais dessus.
      Bande libre = bas de #head1 + 16 px → haut de la bande basse (sous 700 px de haut, l'invitation #scue est masquée en CSS) ; la montre y descend,
      et rétrécit si la bande est trop courte (rayon visible ≈ ,68 × Rs, mesuré). */
-  if(mob){const hr=$('#head1')?.getBoundingClientRect();
+  /* 09/12/2026 (audit Awwwards P0-2) : entre 900 et 999 px il n'y avait ni disposition mobile ni disposition asymétrique (≥ 1000 px) : la montre restait au centre, sous le texte et les boutons. Elle se pose sous le texte dès que la place manque pour la mettre à droite. */
+  if(mob||W<1000){const hr=$('#head1')?.getBoundingClientRect();
     if(hr&&hr.height){const K=.68,top=hr.bottom+16,bot=H-(H<700?88:156);let rv=Rs*K;
       if(bot-top<2*rv)rv=Math.max(56,(bot-top)/2);
       cy=Math.min(Math.max(cy,top+rv),Math.max(top+rv,bot-rv));Rs=rv/K}}
@@ -414,7 +434,8 @@ let auroraK=1,auroraW=0;   // fondu et virage de teinte de l'aurore, pilotés pa
 function drawAurora(t){if(!auroraGL)return;auroraGL.uniform2f(auroraU.res,auroraCv.width,auroraCv.height);auroraGL.uniform1f(auroraU.t,t);auroraGL.uniform1f(auroraU.k,auroraK);auroraGL.uniform1f(auroraU.w,auroraW);auroraGL.drawArrays(auroraGL.TRIANGLES,0,3)}
 
 /* ---------- Boussole 3D ---------- */
-function webglOK(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){return false}}
+/* Contexte de test libéré aussitôt : il ne compte plus parmi les contextes WebGL vivants (le navigateur en limite le nombre). */
+function webglOK(){try{const c=document.createElement('canvas');const g=c.getContext('webgl')||c.getContext('experimental-webgl');if(!g)return false;try{const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}return true}catch(e){return false}}
 const THREE_OK=!!THREE&&webglOK();
 const cv=$('#compassCanvas');
 let dialMesh=null,skyK=-1;const COMPASS_TILT=.4,COMPASS_YAW=.12,COMPASS_ROLL=-.05,_shB=THREE?new THREE.Vector3():null;   // compas couché de 23° contre la roche au premier écran ; ombre portée sur la pente (initThree, update)
@@ -1653,9 +1674,9 @@ const SHOE=(()=>{
     ndlRing.rotation.x=-Math.PI/2;ndlRing.position.set(NP0[0],.03,NP0[1]);ndlRing.scale.setScalar(NLEN*.5);ndlRing.renderOrder=2;scene.add(ndlRing);   // cercle fin autour du reflet de l'aiguille (comme une boussole posée sur l'eau)
     fN=new THREE.Group();fNi=dropNeedle();fNi.children.forEach(m=>{m.renderOrder=3});fN.add(fNi);fN.visible=false;scene.add(fN);   // aiguille flottante (couchée : fNi.rotation.x = −π/2, nord vers −z local comme le reflet)
     const tg=new THREE.PlaneGeometry(1,1,1,220);
-    trMesh=new THREE.Mesh(tg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uH:gmat.uniforms.uH,uAmp:gmat.uniforms.uAmp,uP0:{value:new THREE.Vector2()},uD:{value:TRD},uL:{value:TRL},uW:{value:.3},uLen:{value:0},uA:{value:0},uC:{value:C()},uGl:{value:1}},
+    trMesh=new THREE.Mesh(tg,new THREE.ShaderMaterial({...TRACE_BLEND,uniforms:{uH:gmat.uniforms.uH,uAmp:gmat.uniforms.uAmp,uP0:{value:new THREE.Vector2()},uD:{value:TRD},uL:{value:TRL},uW:{value:.9},uLen:{value:0},uA:{value:0},uC:{value:C()},uGl:{value:1},uT:{value:0}},
       vertexShader:GCOM+'uniform vec2 uP0,uD;uniform float uL,uW;varying vec2 vU;varying float vS;void main(){float s=uv.y*uL;vec2 c=uP0+uD*s,q=c+vec2(-uD.y,uD.x)*position.x*uW*(1.+s*.02);float bank=smoothstep(.92,2.2,shoreD(c));float y=.05+bank*(uAmp*.42+.12);vU=uv;vS=s;gl_Position=projectionMatrix*viewMatrix*vec4(q.x,y,q.y,1.);}',
-      fragmentShader:'uniform vec3 uC;uniform float uL,uLen,uA,uGl;varying vec2 vU;varying float vS;void main(){float x=abs(vU.x-.5)*2.;float core=smoothstep(.22,.06,x);float glow=pow(1.-x,2.)*.42*uGl;float head=smoothstep(uLen,uLen-1.4,vS);float spark=exp(-pow((vS-uLen)*1.6,2.))*step(vS,uLen+2.)*(1.-step(uL-.5,uLen));float far=1.-smoothstep(uL*.45,uL,vS);gl_FragColor=vec4(min(vec3(1.),uC*(1.+core*.45*uGl)),min(1.,((core+glow)*head+spark*.8)*far*uA));}'}));
+      fragmentShader:'uniform vec3 uC;uniform float uL,uLen,uA,uGl,uT;varying vec2 vU;varying float vS;'+TRACE_GLSL+'void main(){vec4 r=trace((vU.x-.5)*2.,vS,uLen,uL,uT,uC,uGl,0.);gl_FragColor=r*(1.-smoothstep(uL*.45,uL,vS))*smoothstep(0.,.5,vS)*uA;}'}));   // trace dans le sable (TRACE_GLSL), plus de barre lumineuse en tête
     trMesh.frustumCulled=false;trMesh.renderOrder=2;scene.add(trMesh);
   }
   function stepPath(l){
@@ -1681,7 +1702,7 @@ const SHOE=(()=>{
     nu.uA.value=sm(.1,.4,rk)*(L?.34:.3)*(1+.25*sm(0,.3,k))*(1-sm(.58,.68,k));
     if(ndlRing){ndlRing.position.set(px0,.03,pz0);ndlRing.material.color.setHex(L?0x6B5646:0xF3E9DA);ndlRing.material.opacity=0}   // ménisque autour de l'aiguille : reste pendant la rotation (repère), puis s'efface une fois l'aiguille fixée
     tu.uP0.value.set(NP1[0]+TRD.x*FN_S*.5,NP1[1]+TRD.y*FN_S*.5);   // le trait part de la pointe nord de l'aiguille flottante
-    const e=sm(reduce?.45:.52,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=(reduce?sm(.42,.5,k):sm(.5,.58,k))*(L?.9:1);trMesh.visible=k>(reduce?.42:.5);   // le trait part une fois l'aiguille stabilisée (fin de l'oscillation à k ≈ .52)
+    tu.uT.value=reduce?0:tNow;const e=sm(reduce?.45:.52,1,k);tu.uLen.value=TRL*e*e*(3-2*e);tu.uA.value=(reduce?sm(.42,.5,k):sm(.5,.58,k))*(L?.9:1);trMesh.visible=k>(reduce?.42:.5);   // le trait part une fois l'aiguille stabilisée (fin de l'oscillation à k ≈ .52)
   }
   function rainRipple(){if(xK>.05)return;const a=Math.random()*6.283,r=Math.sqrt(Math.random())*.85;ripple(Math.cos(a)*RX*r,Math.sin(a)*RZ*r,.35)}
   function burst(x,z,amp){
@@ -2087,14 +2108,15 @@ const CAMP=(()=>{
   function buildPath(rmat,RG){
     const mound=new THREE.Mesh(new THREE.SphereGeometry(1,40,20,0,6.283,0,Math.PI/2),groundM);mound.scale.set(MND[2],MND[4],MND[3]);mound.position.set(MND[0],-.06,MND[1]);scene.add(mound);
     const pts=[[-2.35,5.4],[-2.246,3.4],[-2.147,1.5],[-2.07,0],[-2.015,-1.05],[-1.961,-2.1],[-1.888,-3.5],[-1.81,-5.0],[-1.735,-6.45]].map(([x,z])=>new THREE.Vector3(x,0,z));
-    const cu=campCu=new THREE.CatmullRomCurve3(pts),N=240,W=.34,pos=[],uv=[],aS=[],idx=[],P=cu.getSpacedPoints(N);
+    const cu=campCu=new THREE.CatmullRomCurve3(pts),N=240,W=.45,pos=[],uv=[],aS=[],idx=[],P=cu.getSpacedPoints(N);
     for(let i=0;i<=N;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(N,i+1)],tx=b.x-a.x,tz=b.z-a.z,tl=Math.hypot(tx,tz)||1,nx=-tz/tl,nz=tx/tl,w=W*(1-.35*i/N);
       [-1,1].forEach(sd=>{const x=P[i].x+nx*w*sd,z=P[i].z+nz*w*sd;pos.push(x,Math.max(.014,mndY(x,z)+.02),z);uv.push(sd<0?0:1,i/N);aS.push(i/N)});
       if(i<N){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aS',new THREE.Float32BufferAttribute(aS,1));g.setIndex(idx);
-    pathM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uC:{value:new THREE.Color(NDL_C.dN)},uLen:{value:0},uA:{value:1},uGl:{value:1},uFt:{value:0},uFw:{value:0}},
+    pathM=new THREE.ShaderMaterial({...TRACE_BLEND,uniforms:{uC:{value:new THREE.Color(NDL_C.dN)},uLen:{value:0},uA:{value:1},uGl:{value:1},uFt:{value:0},uFw:{value:0},uPL:{value:cu.getLength()},uT:{value:0}},
       vertexShader:'attribute float aS;varying float vS;varying vec2 vU;void main(){vS=aS;vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader:'uniform vec3 uC;uniform float uLen,uA,uGl,uFt,uFw;varying float vS;varying vec2 vU;void main(){float x=abs(vU.x-.5)*2.;float core=smoothstep(.24,.06,x);float glow=pow(1.-x,2.)*.4*uGl;float head=smoothstep(uLen,uLen-.06,vS);float spark=exp(-pow((vS-uLen)*40.,2.))*(1.-step(.995,uLen));float fl=uFw*exp(-pow((fract(vS*2.2-uFt)-.5)*6.,2.))*head;gl_FragColor=vec4(min(vec3(1.),uC*(1.+core*.4*uGl+fl*.8)),min(1.,((core+glow)*head+spark*.9+fl*(core*.5+glow))*uA));}'});
+      /* 11/12/2026 : même trace dans le sable que l'étape 4 (TRACE_GLSL), s en unités ; impulsions vers le cairn conservées (fl) */
+      fragmentShader:'uniform vec3 uC;uniform float uLen,uA,uGl,uFt,uFw,uPL,uT;varying float vS;varying vec2 vU;'+TRACE_GLSL+'void main(){float q=(fract(vS*2.2-uFt)-.5)*6.;float fl=uFw*exp(-q*q);gl_FragColor=trace((vU.x-.5)*2.,vS*uPL,uLen*(uPL+4.),uPL,uT,uC,uGl,fl)*uA;}'});
     const pm=new THREE.Mesh(g,pathM);pm.renderOrder=1;scene.add(pm);
     cairnG=new THREE.Group();const CX=-1.72,CZ=-6.75,top=mndY(CX,CZ);cairnG.position.set(CX,top-.05,CZ);scene.add(cairnG);   // cairn : cinq pierres empilées, de plus en plus petites, légèrement décalées
     let y=0;[[.72,.8],[.6,.85],[.48,.9],[.38,.95],[.27,1]].forEach(([r,sy],i)=>{const s=r/1.5,m=new THREE.Mesh(RG[(i+1)%4],rmat);m.scale.set(s,s*sy,s);y+=.17*s*sy*(i?1.6:1);m.position.set((i%2?.04:-.03),y,(i%2?-.03:.02));m.rotation.y=i*1.9;cairnG.add(m);y+=.17*s*sy*1.4});
@@ -2104,7 +2126,7 @@ const CAMP=(()=>{
   function stepPath(l,still){
     if(!pathM)return;const L=dayC>.5,u=pathM.uniforms;
     if(u.uC.value.userData!==L){u.uC.value.userData=L;u.uC.value.setHex(L?NDL_C.lN:NDL_C.dN);u.uGl.value=L?.5:1}
-    const ug=still||reduce?1:ease(clamp((l-.2)/.5)),e=still||reduce?1:Math.min(1,ug+.02);u.uLen.value=1;/* 08/12/2026 : le chemin est déjà entièrement tracé à l'arrivée, comme à la fin de l'étape 4 (sinon deux images différentes se superposent) */   /* le chemin s'allume derrière l'aiguille qui le guide */u.uFt.value=reduce?0:tNow*.16;u.uFw.value=reduce||still?0:(L?.55:1)*sm(.3,.5,l);   /* 01/12/2026 : une fois le chemin dessiné, des impulsions de lumière le parcourent vers le cairn (la prochaine étape), lentement */u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
+    const ug=still||reduce?1:ease(clamp((l-.2)/.5)),e=still||reduce?1:Math.min(1,ug+.02);u.uLen.value=1;u.uT.value=reduce?0:tNow;/* 08/12/2026 : le chemin est déjà entièrement tracé à l'arrivée, comme à la fin de l'étape 4 (sinon deux images différentes se superposent) */   /* le chemin s'allume derrière l'aiguille qui le guide */u.uFt.value=reduce?0:tNow*.16;u.uFw.value=reduce||still?0:(L?.55:1)*sm(.3,.5,l);   /* 01/12/2026 : une fois le chemin dessiné, des impulsions de lumière le parcourent vers le cairn (la prochaine étape), lentement */u.uA.value=(L?.75:.9)*(1-.4*sm(.32,.6,still||reduce?1:l));   // dessiné à l'arrivée, puis plus discret
     if(campG&&campCu){const w=still||reduce?1:ease(clamp((l-.66)/.14)),uu=still||reduce?1:lerp(.535,1,Math.min(1,ug)),P=campCu.getPointAt(uu),T=campCu.getTangentAt(uu),gy=Math.max(.014,mndY(P.x,P.z)+.02)+.05;
       campG.position.set(lerp(P.x,campTop.x,w),lerp(gy,campTop.y+.05,w)+Math.sin(Math.PI*w)*.4,lerp(P.z,campTop.z,w));campG.rotation.y=Math.atan2(-T.x,-T.z);
       campG.scale.setScalar(still||reduce?.5:lerp(2.1,.5,Math.min(1,ug)));needleTheme(campNi,L,1);campG.visible=still||reduce||l>.001}   // profondeur : elle rapetisse en s'éloignant, puis se pose sur la dernière pierre
@@ -2133,7 +2155,7 @@ const CAMP=(()=>{
     const RG=[11,12,13,14].map(s=>rockGeom(s,48,32));   // 4 formes partagées, version légère (1 600 sommets chacune)
     const stone=(k,r,x,z,ry,sy=1,sz=1)=>{const s=r/1.5,m=new THREE.Mesh(RG[k%4],rmat);m.scale.set(s,s*sy,s*sz);m.position.set(x,.17*s*sy,z);m.rotation.y=ry;scene.add(m);return m};   // base de la forme à -0,21 : légèrement enterrée
     for(let i=0;i<10;i++){const a=i/10*6.283+.2,r=.82+hash(i,3)*.12;compose(stone(i,.2+hash(i,7)*.12,Math.cos(a)*r,Math.sin(a)*r,i*1.7,.7),2)}   // cercle du foyer
-    [[-2.6,-1.6,.8],[2.8,-2.2,1.1],[-4.2,-3,1.4],[4.4,-1,.9],[0.4,-3.6,1.2],[-1.2,-2.6,.6]].forEach(([x,z,r],i)=>compose(stone(i+2,r,x,z,i*1.3,.8),0));
+    [[-3.1,-1.6,.8],[2.8,-2.2,1.1],[-4.2,-3,1.4],[4.4,-1,.9],[0.4,-3.6,1.2],[-.95,-2.6,.6]].forEach(([x,z,r],i)=>compose(stone(i+2,r,x,z,i*1.3,.8),0));   /* 11/12/2026 : rochers de part et d'autre du chemin (axe x ≈ -2,35 - ,0519 (z - 5,4), demi-largeur ≤ ,34), jamais dessus : rayon réel ≈ ,67 r, bord ≥ ,15 du halo */
     compose(stone(3,.55,1.4,.95,.4,.35,.8),3);   // dalle plate (pour la tasse)
     const ctx_=charTex(false);logMat=new THREE.MeshStandardMaterial({color:0x8A7A6E,map:ctx_,bumpMap:ctx_,bumpScale:.06,roughness:1,emissive:0xFF5A10,emissiveMap:charTex(true),emissiveIntensity:.8});const capMat=new THREE.MeshStandardMaterial({color:0x4A3B2E,map:ringTex(),roughness:1,emissive:0x7A2A08,emissiveIntensity:.35});capM=capMat;
     for(let i=0;i<5;i++){const lg=new THREE.Mesh(logGeo(1.05,.085,i+1),[logMat,capMat,capMat]);lg.rotation.z=Math.PI/2+(i%2?.12:-.1);lg.rotation.y=i*1.26+.4;lg.position.set(0,.1+(i>2?.11:0),0);scene.add(lg);compose(lg,2)}
@@ -2409,8 +2431,8 @@ function showSheet(title,f,opener,back,proj){   // fiche descriptive : atelier (
   const nt=$('#toolN');nt.textContent=f.note||'';nt.hidden=!f.note;
   const acts=$('#toolActs'),bk=$('#toolBack');acts.querySelectorAll('.dyn').forEach(a=>a.remove());
   (f.links||[]).forEach((x,j)=>{if(x.go){const b=document.createElement('button');b.type='button';b.className='dyn '+(j?'sh-alt':'sh-main');b.textContent=x.l;b.addEventListener('click',()=>{dlgTool.close();jumpTo(.845);live.textContent='Contact. Posons le sac.'});acts.insertBefore(b,bk);return}
-    const a=document.createElement('a');a.className='dyn '+(j?'sh-alt':'sh-main');a.href=x.u;a.target='_blank';a.rel='noopener';a.innerHTML=esc(x.l)+'<span class="sr-only"> (nouvel onglet)</span>';acts.insertBefore(a,bk)});
-  bk.textContent=back;toolOpener=opener||null;root.style.overflow='hidden';dlgTool.showModal();
+    const a=document.createElement('a');a.className='dyn '+(j?'sh-alt':'sh-main');a.href=x.u;if(!x.same){a.target='_blank';a.rel='noopener'}a.innerHTML=esc(x.l)+(x.same?'':'<span class="sr-only"> (nouvel onglet)</span>');acts.insertBefore(a,bk)});
+  bk.textContent=back||'';bk.hidden=!back;toolOpener=opener||null;root.style.overflow='hidden';dlgTool.showModal();
   requestAnimationFrame(drawLeads);
 }
 /* Offres de L'atelier (23/11/2026) : « Voir les prestations » est un <details> (contenu lisible sans JavaScript) ; avec JavaScript, il ouvre la fiche
@@ -2421,8 +2443,8 @@ $('#svcList')?.addEventListener('click',e=>{
   const sm=e.target.closest('.svc-go,summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();   // 01/12/2026 : la carte entière (bouton titre) ouvre la fiche
   const h=li.querySelector('.svc-t'),n=(li.querySelector('.svc-n')||{}).textContent||'',t=[...h.childNodes].filter(x=>!(x.classList&&x.classList.contains('svc-n'))).map(x=>x.textContent).join('').trim();   // 02/12/2026 : le numéro de l'offre principale est dans son surtitre
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
-  showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
-    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}]},sm,'Revenir aux offres');
+  showSheet(t,{e:"Offre "+n.replace(/\D/g,''),   /* 13/12/2026 : le nom de l'étape est déjà dans l'en-tête */st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
+    ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}].concat(li.querySelector('.svc-b a')?[{l:li.querySelector('.svc-b a').textContent.trim(),u:li.querySelector('.svc-b a').getAttribute('href'),same:true}]:[])},sm,'');   // 09/12/2026 : plus de « Revenir aux offres » (la croix ferme déjà la fiche)
 });
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.
    Recalculées à l'ouverture, au chargement de la photo et quand la fiche change de taille ; rien sans chiffres ou sans photo. */
@@ -2605,7 +2627,7 @@ restartBtn.addEventListener('click',restartAdventure);
 /* ---------- Boucle : rendu ---------- */
 const NAMES=['Le cap','L\'atelier','Les réalisations','Le parcours','La prochaine cordée'];   // annonces « Scène n sur 5 » : mêmes noms que le menu (découpage du 19/11/2026)
 let curName=-1,sceneSay='';   // sceneSay : annonce de scène à joindre à celle de l'étape (en entrant sur la carte, l'une n'écrase pas l'autre)
-function sceneIndex(p){return p<.07?0:p<.27?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
+function sceneIndex(p){return p<.07?0:p<DIVE_PIVOT-.004?1:p<.545?2:p<.80?3:p<.975?4:0}   // 05 → 01 : « Le cap » est annoncé quand le titre revient, plus pendant que le bivouac est encore à l'écran
 /* Deux palettes pour la barre de progression : la boucle (cuivre, la teinte de la marque) et la trace de la carte (blanc givre et émeraude, comme la trace) ; elle passe de l'une à l'autre en fondu quand la carte apparaît et disparaît */
 const RT_A={d:[240,162,122],l:[183,154,138],g:[226,109,59],a:[247,176,138],h:[255,226,204]},RT_B={d:[242,251,248],l:[169,189,196],g:[0,245,160],a:[242,251,248],h:[0,245,160]};
 const RT_BL={d:[47,72,86],l:[112,126,132],g:[47,72,86],a:[47,72,86],h:[255,255,255]};   // de jour, la carte est claire : le givre et l'émeraude y disparaissaient (repère 03 illisible, 19/11/2026) ; ardoise foncée à la place
@@ -2864,7 +2886,7 @@ function staticGo(id,h){
   t.tabIndex=-1;t.focus({preventScroll:true});
 }
 function setStatic(v){
-  staticMode=v;document.body.classList.toggle('static',v);
+  staticMode=v;lenisSet(!v);document.body.classList.toggle('static',v);
   $('#tgStatic').setAttribute('aria-pressed',String(v));
   if(v){root.style.overflow='';drawStatic();scrollTo(0,0)}
   else{
@@ -2877,7 +2899,7 @@ function setStatic(v){
 
 /* ---------- Défilement infini ---------- */
 const maxScroll=()=>document.documentElement.scrollHeight-innerHeight;
-function jumpTo(p){scrollTo(0,unwarp(p)*maxScroll());pS=p}
+function jumpTo(p){lenisSync();scrollTo(0,unwarp(p)*maxScroll());lenisSync();pS=p}
 let lastY=0,wheelAcc=0,lap=1;
 function setLap(){}   // le premier écran n'affiche plus « Se repérer · Km 0 » (nom et métier à la place) ; le tour reste compté dans lap
 addEventListener('scroll',()=>{
@@ -2894,7 +2916,7 @@ addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/
 $('#railNav').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll());
 });
 /* « Voir les réalisations » du hero (02/12/2026) : vrai lien vers /projects (sans JavaScript, ou ouvert dans un nouvel onglet), sinon vol direct vers l'étape 03
    de la boucle, même cible que « Les réalisations » du menu Étapes ; n'attend pas le calage de l'aiguille */
@@ -2902,15 +2924,17 @@ $('#ctaAlt')?.addEventListener('click',e=>{if(e.button!==0||e.metaKey||e.ctrlKey
   if(TOUR.on)tourEnd(false);
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
   if(!loaded)finishLoad();
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll())});
 /* Invitation à poursuivre (#scue, EVOL Compas) : même cible que « L'atelier » du menu Étapes (data-p lu dans #railNav, une seule source) */
 $('#scue')?.addEventListener('click',()=>{const b=$('#railNav [data-h="equiper"]');if(!b)return;
   if(staticMode){staticGo(b.dataset.s,b.dataset.h);return}
-  scrollTo({top:unwarp(parseFloat(b.dataset.p))*maxScroll(),behavior:reduce?'auto':'smooth'})});
+  smoothTo(unwarp(parseFloat(b.dataset.p))*maxScroll())});
 /* ---------- Menus en burger : étapes du parcours et outils de réglage (motif « disclosure » : bouton, état, panneau) ---------- */
 const burgers=[...$$('.burger')];
 function menuOf(b){return document.getElementById(b.getAttribute('aria-controls'))}
-function setMenu(b,open){b.setAttribute('aria-expanded',String(open));menuOf(b).hidden=!open}
+function setMenu(b,open){b.setAttribute('aria-expanded',String(open));const m=menuOf(b);clearTimeout(m._mo);m.classList.remove('m-out');m.inert=false;
+  if(open||m.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('static')||document.documentElement.classList.contains('mnav-open')){m.hidden=!open;return}   // lectures directes : setMenu peut servir avant la déclaration de reduce / staticMode (zone morte temporelle)
+  m.classList.add('m-out');m.inert=true;m._mo=setTimeout(()=>{m.classList.remove('m-out');m.inert=false;m.hidden=true},motMs('--t-ui',180))}   // sortie = entrée à l'envers (table de mouvement, docs/mouvement.md)
 function closeMenus(except){burgers.forEach(b=>{if(b!==except&&b.getAttribute('aria-expanded')==='true')setMenu(b,false)})}
 burgers.forEach(b=>{
   b.addEventListener('click',()=>{const open=b.getAttribute('aria-expanded')!=='true';closeMenus(open?b:null);setMenu(b,open)});
@@ -2961,7 +2985,26 @@ $('.skip').addEventListener('click',e=>{
   if(t.tabIndex<0&&!t.hasAttribute('tabindex'))t.tabIndex=-1;
   t.focus({preventScroll:!staticMode});
 });
+/* Préférences de lecture (09/12/2026) : taille du texte et espacement WCAG 1.4.12, clé partagée avec les pages (utils/readingPrefs.ts) ; la classe sur <html> change les rem, on relance donc la mise en page. */
+let RD={size:0,spacing:false};try{const j=JSON.parse(localStorage.getItem('reading-prefs')||'');RD={size:j.size===1||j.size===2?j.size:0,spacing:j.spacing===true}}catch(e){}
+const RD_LBL=['100 %','112,5 %','125 %'];
+function rdApply(){const c=document.documentElement.classList;c.toggle('rd-text-1',RD.size===1);c.toggle('rd-text-2',RD.size===2);c.toggle('rd-spacing',RD.spacing);
+  const t=$('#tgText');t.textContent='Taille du texte : '+RD_LBL[RD.size];t.setAttribute('aria-label','Taille du texte : '+RD_LBL[RD.size]+'. Changer');$('#tgSpacing').setAttribute('aria-pressed',String(RD.spacing));
+  try{localStorage.setItem('reading-prefs',JSON.stringify(RD))}catch(e){}
+  setTimeout(()=>dispatchEvent(new Event('resize')),0)}
+$('#tgText').addEventListener('click',()=>{RD.size=(RD.size+1)%3;rdApply()});
+$('#tgSpacing').addEventListener('click',()=>{RD.spacing=!RD.spacing;rdApply()});
+{const t=$('#tgText');t.textContent='Taille du texte : '+RD_LBL[RD.size];t.setAttribute('aria-label','Taille du texte : '+RD_LBL[RD.size]+'. Changer');$('#tgSpacing').setAttribute('aria-pressed',String(RD.spacing))}
+/* Lien « Passer en vue statique » (premier Tab) : même effet que le bouton « Vue statique » des réglages, choix mémorisé, focus sur le premier titre. */
+$('#skipStatic').addEventListener('click',e=>{e.preventDefault();if(!staticMode){setStatic(true);try{localStorage.setItem('asc-static','1')}catch(err){}}
+  live.textContent='Vue statique activée.';const t=HW.find(h=>h)||$('#main');if(t){if(t.tabIndex<0&&!t.hasAttribute('tabindex'))t.tabIndex=-1;t.focus({preventScroll:false})}});
 $('#tgPause').addEventListener('click',e=>{paused=!paused;document.body.classList.toggle('paused',paused);e.currentTarget.setAttribute('aria-pressed',String(paused))});
+/* Perte de contexte WebGL (GPU saturé, onglet en arrière-plan, pilote) : un écouteur en capture sur le document couvre les quatre scènes, la boussole, la carte, la flaque et le bivouac, sans toucher à chacune. On bascule en vue statique, qui ne dépend pas de la 3D, et on l'annonce. */
+document.addEventListener('webglcontextlost',e=>{
+  if(DEAD||staticMode||!(e.target instanceof HTMLCanvasElement))return;
+  setStatic(true);
+  live.textContent='Le rendu 3D a été interrompu par votre appareil. La vue statique, qui contient les mêmes contenus, a pris le relais.';
+},{capture:true,signal:__sig});
 $('#tgStatic').addEventListener('click',()=>{setStatic(!staticMode);try{localStorage.setItem('asc-static',staticMode?'1':'0')}catch(e){}});
 $('#tgNight').addEventListener('click',e=>{
   theme=theme==='dark'?'light':'dark';root.dataset.theme=theme;applyDialTheme();
@@ -3116,9 +3159,10 @@ function railMark(i){
   const n=railLbl.length,nm=$$('#railNav button .m')[i];
   $('#railNum').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
   $('#railName').textContent=nm?nm.textContent.trim():'';
+  {const hs=$('#hdrStep');if(hs){hs.querySelector('.hs-n').textContent=String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');hs.querySelector('.hs-t').textContent=nm?nm.textContent.trim():''}}   /* 12/12/2026 : étape courante dans l'en-tête mobile (la barre de droite n'a pas de noms sans survol) */
   railLbl.forEach((l,j)=>{l.classList.toggle('on',j===i);l.classList.toggle('past',j<i);l.classList.toggle('next',j===i+1)});
   $$('#railJump button').forEach((b,j)=>{if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
-  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.22,1,.36,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
+  {const cn=$('#railCapN');if(cn){const v=String(i+1).padStart(2,'0');if(cn.textContent!==v){const up=+v>+(cn.textContent||0);cn.textContent=v;if(!reduce&&cn.animate)cn.animate([{transform:`translateY(${up?70:-70}%)`,opacity:0},{transform:'none',opacity:1}],{duration:motMs('--t-ui',180),easing:'cubic-bezier(.2,.7,.2,1)'})}}   /* 01/12/2026 : le numéro roule (vers le haut en avançant) */{const tks=[...rail.querySelectorAll('.tk')];tks.forEach((t,j)=>{t.classList.toggle('past',j<i);t.classList.toggle('on',j===i)});rail.classList.toggle('last',i>=n-1);{const nx=$('#railJump .rj-next');if(nx)nx.hidden=i>=n-1}
    /* règle graduée (03/12/2026, inspiration SafeWorld) : un crochet encadre l'étape en cours, de son repère au suivant */
    const brk=rail.querySelector('.brk')||(()=>{const e=document.createElement('i');e.className='brk';rail.appendChild(e);return e})(),t0=parseFloat(tks[i].style.top),t1=i<n-1?parseFloat(tks[i+1].style.top):100;brk.style.top=t0+'%';brk.style.height=Math.max(2,t1-t0)+'%'}}   // capsule numérotée, repères passés pleins, pas de flèche à la dernière étape
   rail.classList.toggle('map',i===2);rail.classList.toggle('biv',i===4);rail.classList.toggle('nm-hover',i<2);   /* 03/12/2026 (Adri) : étapes 01 et 02, le nom vertical doublait le titre de la scène : il n'apparaît qu'au survol (ou au focus clavier) */{const rj=$('#railJump');if(rj)rj.classList.toggle('map',i===2)}   // altimètre (03/12/2026) : au bivouac, la carte « Posons le sac » longe la barre, les altitudes s'effacent   // carte des étapes : les points des cairns sont la navigation, le repère « 03 / 05 » et la liste du survol s'effacent (pas de doublon)
@@ -3476,16 +3520,52 @@ function crackle(v){
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.003);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
   src.connect(bp);bp.connect(g);g.connect(actx.destination);src.start(t,Math.random(),dur+.02);
 }
+/* Lenis (12/12/2026) : lisse seulement la molette de souris (smoothWheel) ; le défilement reste le défilement natif de la page (sticky, ancres, clavier, doigt, lecteur d'écran).
+   Piloté depuis frame() (autoRaf: false) : une seule boucle, lue avant `scrollY`. Absent en vue statique et sous mouvement réduit. Les fenêtres et les panneaux qui débordent gardent leur molette (prevent).
+   Tout défilement programmatique (cinematicTo, rail, reboucle) resynchronise d'abord Lenis (lenisSync), sinon il continuerait vers son ancienne cible. */
+const lenisPrevent=node=>{for(let n=node;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.tagName==='DIALOG'||n.hasAttribute('data-lenis-prevent'))return true;if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};
+const lenisSync=()=>{if(lenis)lenis.scrollTo(scrollY,{immediate:true,force:true})};
+function lenisSet(on){
+  if(on&&!lenis&&!reduce)lenis=new Lenis({autoRaf:false,smoothWheel:true,syncTouch:false,lerp:.1,wheelMultiplier:1,prevent:lenisPrevent,respectReducedMotion:true});
+  else if(!on&&lenis){lenis.destroy();lenis=null}
+}
+const smoothTo=y=>{lenisSync();scrollTo({top:y,behavior:reduce?'auto':'smooth'})};
 const cta=$('#cta');let cine=null;
-function cinematicTo(pt,dur0,mode){
+/* mode 'glide' (12/12/2026, passages 01 ↔ 02 et 02 ↔ 03) : courbe d'Hermite qui part à la vitesse du geste en cours (v0, px/ms : relais de Lenis ou de
+   l'inertie du pad, sans arrêt puis redémarrage) et se pose avec une vitesse nulle, comme l'aiguille amortie dans l'huile ; pente de départ bornée
+   (≤ 2,4 × la distance) pour ne jamais dépasser la cible. v0 = 0 : simple entrée et sortie douces. */
+let cineDir=0;   // sens du glissement 'glide' en cours : un geste dans le même sens ne l'interrompt pas (fin d'inertie), un geste contraire reprend la main
+/* hold (12/12/2026, Adri : « laisser le temps de voir l'inscription nette ») : [q, a] = les premiers q de la distance prennent a de la durée, à vitesse lente
+   (départ doux, légère accélération), puis la chute reprend sur une courbe d'Hermite raccordée en vitesse, posée à vitesse nulle. Sert à la chute 02 → 03 :
+   « Un cairn, un projet. » reste lisible sur le cadran avant la plongée. */
+/* Temps forts (12/12/2026, passage 03 → 04) : hold = [[p, k], …] : la progression p est atteinte à la fraction k de la durée. Interpolation cubique monotone
+   (Fritsch-Carlson) : jamais de recul ni de dépassement, pas d'arrêt entre deux temps forts, départ et pose à vitesse nulle. Chaque temps fort du récit
+   dispose ainsi de son temps de lecture, quelle que soit la place que lui donne la table de défilement. */
+function beats(pts,y0,y1,m){
+  const D=y1-y0||1,P=[[0,0],...pts.map(([p,k])=>[k,clamp((unwarp(p)*m-y0)/D)]).filter(([k,x])=>k>0&&k<1&&x>0&&x<1),[1,1]];
+  for(let i=1;i<P.length;i++)if(P[i][1]<P[i-1][1])P[i][1]=P[i-1][1];
+  const n=P.length,dk=[],sl=[],t=new Array(n).fill(0);
+  for(let i=0;i<n-1;i++){dk[i]=P[i+1][0]-P[i][0];sl[i]=(P[i+1][1]-P[i][1])/dk[i]}
+  for(let i=1;i<n-1;i++)t[i]=sl[i-1]*sl[i]<=0?0:3*(dk[i-1]+dk[i])/((2*dk[i]+dk[i-1])/sl[i-1]+(dk[i]+2*dk[i-1])/sl[i]);
+  return k=>{let i=0;while(i<n-2&&k>P[i+1][0])i++;const h=dk[i],u=(k-P[i][0])/h,u2=u*u,u3=u2*u;
+    return (2*u3-3*u2+1)*P[i][1]+(u3-2*u2+u)*h*t[i]+(-2*u3+3*u2)*P[i+1][1]+(u3-u2)*h*t[i+1]}}
+function cinematicTo(pt,dur0,mode,v0=0,hold=null){
+  lenisSync();
   const m=maxScroll(),y0=scrollY,y1=unwarp(pt)*m;
   if(reduce){scrollTo(0,y1);return}
   if(cine)cancelAnimationFrame(cine);
-  const dur=dur0||2800,t0=performance.now();
-  const step=now=>{const k=clamp((now-t0)/dur),e=mode==='in'?k*k*k:mode==='out'?1-Math.pow(1-k,3):(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);scrollTo(0,y0+(y1-y0)*e);cine=k<1?requestAnimationFrame(step):null};
+  const dur=dur0||2800,t0=performance.now(),D=y1-y0,s0=mode==='glide'&&D&&Math.sign(v0)===Math.sign(D)?Math.sign(D)*Math.min(Math.abs(v0*dur),2.4*Math.abs(D)):0;
+  cineDir=mode==='glide'?Math.sign(D):0;
+  const bt=hold&&Array.isArray(hold[0])?beats(hold,y0,y1,m):null;
+  const step=now=>{const k=clamp((now-t0)/dur);
+    if(bt)scrollTo(0,y0+D*bt(k));
+    else if(hold){const [q,a]=hold;let x;if(k<a){const u=k/a;x=q*(.35*u+.65*u*u)}else{const u=(k-a)/(1-a),s=q*1.65/a*(1-a)/(1-q);x=q+(1-q)*(3*u*u-2*u*u*u+s*(u*u*u-2*u*u+u))}scrollTo(0,y0+D*x)}
+    else if(mode==='glide'){const k2=k*k,k3=k2*k;scrollTo(0,y0+D*(3*k2-2*k3)+s0*(k3-2*k2+k))}
+    else{const e=mode==='in'?k*k*k:mode==='out'?1-Math.pow(1-k,3):(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);scrollTo(0,y0+D*e)}
+    cine=k<1?requestAnimationFrame(step):null;if(!cine)cineDir=0};
   cine=requestAnimationFrame(step);
 }
-const stopCine=()=>{if(cine){cancelAnimationFrame(cine);cine=null}};
+const stopCine=e=>{if(!cine)return;if(cineDir&&e&&e.type==='wheel'&&Math.sign(e.deltaY)===cineDir)return;cancelAnimationFrame(cine);cine=null;cineDir=0};
 addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',stopCine,{passive:true});
 /* Carte des expériences : un cran de défilement = un projet. Un geste (cran de molette, glissé du pavé tactile ou du doigt) lance une transition
    vers le cairn suivant ou précédent ; pendant la transition et tant que la traîne d'inertie continue, les événements sont absorbés (jamais deux projets d'un coup).
@@ -3496,7 +3576,7 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
  const inMap=()=>{const P=stopP(),p=curP();return p>P[0]-.03&&p<P[P.length-1]+.004};   // au-delà du dernier cairn (goutte héroïne), la molette défile normalement dans les deux sens : la cinématique se rembobine cran par cran
  const target=dir=>{const P=stopP(),p=curP();if(dir>0)return P.findIndex(x=>x>p+.0015);for(let k=P.length-1;k>=0;k--)if(P[k]<p-.0015)return k;return -1};
  const go=dir=>{const i=target(dir);if(i<0)return false;gate.busy=performance.now()+(reduce?300:LOCK_MS);gate.tail=true;cinematicTo(stopP()[i],STEP_MS,'out');return true};   // ease-out : la carte bouge dès le cran, puis se pose en douceur
- const blocked=()=>TOUR.on||staticMode||!loaded||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');
+ const blocked=()=>TOUR.on||staticMode||!loaded||cineDir!==0||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]');   // cineDir : un passage 02 → 03 en cours garde la main jusqu'au Départ
  const scrollsInside=(el,dy)=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){const cs=getComputedStyle(n);if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))if(dy>0?n.scrollTop+n.clientHeight<n.scrollHeight-1:n.scrollTop>0)return true}return false};   // le panneau d'étape défile d'abord
  const inScroller=el=>{for(let n=el;n&&n!==document.body&&n.nodeType===1;n=n.parentElement){if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};   // le curseur est sur un panneau qui déborde (la card) : sa molette lui appartient, jamais à la trace
  const swallow=e=>{e.preventDefault();e.stopImmediatePropagation()};
@@ -3527,18 +3607,74 @@ addEventListener('wheel',stopCine,{passive:true});addEventListener('touchstart',
    d'y être ramené (version symétrique essayée le même jour : on ne pouvait plus quitter une étape cran par cran). Plus loin, le défilement reste libre. Étapes : le haut de l'accueil, L'atelier, chaque cairn, Le parcours, La prochaine cordée
    (positions du menu « Étapes »). Jamais sous mouvement réduit, en vue statique, pendant la visite guidée, une fenêtre ou un menu ouvert, doigt posé
    ou bouton de souris enfoncé ; un nouveau geste reprend la main (stopCine). */
-{const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0;
- const anchors=()=>{const a=[0,.135,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
+{const SNAP_R=.4,SNAP_IDLE=180;let tmr=0,touching=false,held=false,sy=scrollY,sdir=0,vy=0,vt=performance.now(),vY=scrollY;
+ const anchors=()=>{const a=[0,.135,DIVE_PIVOT,.67,.845];try{PARC.stopPs().forEach(s=>a.push(s.p))}catch(e){}return a};
  const blocked=()=>reduce||staticMode||!loaded||TOUR.on||cine||touching||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open');
+ /* Passages (12/12/2026, Adri : « au bout d'un scroll le défilement se termine tout seul ; plus smooth, cohérent avec la navigation ; pareil entre 2 et 3 ») :
+    entre le premier écran et L'atelier (0 ↔ .135), puis entre L'atelier et le Départ de la carte (.135 ↔ premier cairn, plongée dans le cadran comprise),
+    tout geste, même court, termine le passage dans son sens : une scène à la fois, comme « un cran = une étape » sur la carte. Glissement 'glide' :
+    il reprend la vitesse du geste et se pose en douceur ; durée selon la distance (01 ↔ 02 : 0,8 à 1,3 s ; 02 ↔ 03 : 1,1 à 1,8 s, la plongée reste lisible).
+    Avant : seulement si l'on s'arrêtait entre p .045 et .125, donc un balayage de pad court (≈ 400 px sur 1 600) restait en plan au début du passage. */
+ const passages=()=>{let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}let dn=.486;try{const s=PARC.stopPs();dn=s[s.length-1].p}catch(e){}
+   return [[0,.135,800,1300,600,.4],[DIVE_PIVOT,d0,900,1500,700,.6],[dn,STEP4_REST,1100,1700,800,.5],[STEP4_REST,STEP5_REST,1200,1800,800,.3]]};   // 02 → 03 (12/12/2026, Adri) : défilement libre de L'atelier au cadran recentré (DIVE_PIVOT), puis chute automatique sur le Départ
+ /* Chute 02 → 03 (12/12/2026, Adri : « un peu plus lent pour laisser le temps de voir l'inscription nette ») : « Un cairn, un projet. » est net sur le cadran
+    de p .216 à .25 (drawMsg). La moitié de la durée sert à traverser ce passage lentement, puis la page plonge et se pose sur le Départ (2,2 à 3 s au total,
+    était 0,9 à 1,5 s). Le retour (Départ → cadran) garde le glissement court. */
+ const MSG_END=.25;
+ /* 03 → 04 « la goutte, puis la personne » en un geste (12/12/2026, Adri : « même transition qu'entre 1 et 2 ; cette étape ne doit pas être une perte de temps »).
+    Depuis le dernier cairn, un cran (ou un geste) déroule toute la séquence jusqu'à l'étape 4 posée (titre et cartes visibles, STEP4_REST), en 3,6 s, avec
+    un temps par temps fort au lieu d'un défilement uniforme (qui aurait fait passer la phrase en 0,3 s) : la goutte tombe (30 %), l'impact et la phrase
+    « Après les projets, la personne. » restent lisibles (≈ 0,8 s), les chaussures se posent, le titre entre mot à mot, les cartes arrivent. */
+ const STORY34=[[.5255,.30],[.5315,.40],[.545,.62],[.568,.78],[.584,.90]];
+ /* 04 → 05 « on s'arrête de marcher » en un geste (12/12/2026, Adri : « pareil pour l'étape 4 à 5 ») : depuis l'étape 4 posée, un cran déroule la séquence
+    jusqu'au bivouac posé (STEP5_REST : caméra arrêtée, aiguille couchée sur le cairn), en 5,4 s (4,4 s le même jour, allongé à la demande d'Adri). Temps forts : la fin calme de l'étape 4 passe vite (8 %),
+    les cartes et le titre partent (20 %), les chaussures s'envolent pendant que l'aiguille tourne et lance le chemin lumineux (45 %), fondu vers le bivouac
+    (58 %), le campement se monte et la carte « Posons le sac » se pose (80 %), la caméra et l'aiguille arrivent au cairn (100 %). */
+ const STORY45=[[.735,.08],[.765,.20],[.79,.45],[.815,.58],[.85,.80]];
+ function story(tp,dir,a,m,y){
+   if(dir<=0)return false;
+   if(tp===STEP4_REST){cinematicTo(tp,3600,'glide',0,STORY34);return true}
+   if(tp===STEP5_REST){cinematicTo(tp,5400,'glide',0,STORY45);return true}
+   return false}
+ function fall(tp,dir,a,m,y){
+   if(story(tp,dir,a,m,y))return true;
+   if(!(dir>0&&a===DIVE_PIVOT))return false;
+   const y1=unwarp(tp)*m,d=y1-y,q=clamp((unwarp(MSG_END)*m-y)/Math.max(1,d),0,.9);
+   cinematicTo(tp,Math.round(clamp(2000+d*1.2,2200,3000)),'glide',0,q>.02?[q,.5]:null);return true}
+ function passage(dir,m,y){
+   const pz=warp(clamp(y/Math.max(1,m)));
+   for(const [a,b,lo,hi,base,k] of passages()){if(!(pz>a+.003&&pz<b-.003))continue;
+     const tp=dir>0?b:a,d=Math.abs(unwarp(tp)*m-y);if(d<2)return true;
+     if(fall(tp,dir,a,m,y))return true;
+     cinematicTo(tp,Math.round(clamp(base+d*k,lo,hi)),'glide',vy);return true}
+   return false}
  function check(){
    if(blocked())return;const m=maxScroll(),y=scrollY;if(y>m*.97)return;   // fin de boucle : pas d'aimant, le reboucle garde la main
    if(!sdir)return;
-   {const pz=warp(clamp(y/Math.max(1,m))),z=LAY.sx>0?[.045,sdir>0?.125:.11]:[.03,sdir>0?.105:.10];   /* 01 → 02 (30/11/2026) : arrêté au milieu du passage (aiguille à mi-cap, L'atelier à moitié entré), on termine le mouvement dans le sens du geste */
-    if(pz>z[0]&&pz<z[1]){const tp=sdir>0?.135:0,d=Math.abs(unwarp(tp)*m-y);cinematicTo(tp,Math.round(clamp(320+d*.4,360,700)),'out');return}}
+   if(passage(sdir,m,y))return;
    let best=null,bd=Infinity;for(const p of anchors()){const ya=unwarp(p)*m,d=(ya-y)*sdir;if(d>=0&&d<bd){bd=d;best=p}}   // étape devant soi uniquement
    if(best==null||bd<2||bd>SNAP_R*innerHeight)return;
    cinematicTo(best,Math.round(clamp(260+bd*.5,300,650)),'out')}
- addEventListener('scroll',()=>{const y=scrollY;if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});
+ /* Molette et pad (12/12/2026, Adri : « un temps de décalage entre le scroll et le défilement ») : comme « un cran = un cairn » sur la carte, le PREMIER
+    cran (ou les premiers 24 px du pad) lance le passage tout de suite ; le reste du geste et son inertie sont absorbés (wheelGate), Lenis ne les voit pas.
+    Avant : on attendait la fin du geste (130 ms après le dernier événement d'inertie), et la page avançait au ralenti de Lenis dans une zone où rien ne bouge. */
+ const pgate=createWheelGate();let pTo=null;
+ const pFind=(dir,pz)=>{for(const q of passages()){const [a,b]=q;if(dir>0?(pz>=a-.003&&pz<b-.003):(pz>a+.003&&pz<=b+.003))return q}return null};
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey||!e.deltaY)return;
+   if(reduce||staticMode||!loaded||TOUR.on||held||!!document.querySelector('dialog[open]')||!!document.querySelector('.burger[aria-expanded="true"]')||root.classList.contains('mnav-open'))return;
+   const m=maxScroll(),pz=warp(clamp(scrollY/Math.max(1,m)));
+   const r=wheelGate(pgate,performance.now(),e.deltaMode===1?e.deltaY*16:e.deltaY,d=>!!pFind(d,pz)||(!!cine&&cineDir===d));
+   if(r.type==='pass')return;e.preventDefault();e.stopImmediatePropagation();
+   if(r.type!=='step')return;
+   const q=pFind(r.dir,pz);if(!q)return;const tp=r.dir>0?q[1]:q[0];
+   if(cine&&cineDir===r.dir&&pTo===tp)return;   // déjà en route vers cette scène
+   const [,,lo,hi,base,k]=q,d=Math.abs(unwarp(tp)*m-scrollY),dur=Math.round(clamp(base+d*k,lo,hi));
+   pTo=tp;clearTimeout(tmr);if(fall(tp,r.dir,q[0],m,scrollY))return;cinematicTo(tp,dur,'glide',r.dir*1.4*d/dur)},{capture:true,passive:false});   // départ immédiat avec un peu d'élan (pente 1,4 × la distance), puis pose à vitesse nulle
+ addEventListener('scroll',()=>{const y=scrollY,t=performance.now();if(t>vt){const v=(y-vY)/(t-vt);vy=t-vt>120?v:vy+(v-vy)*.5;vt=t;vY=y}   // vitesse (px/ms), lissée
+   if(cine){sy=y;return}if(Math.abs(y-sy)>.5){sdir=Math.sign(y-sy);sy=y}
+   if(sdir>0&&!blocked()){const m=maxScroll(),pz=warp(clamp(y/Math.max(1,m)));let d0=.30;try{d0=PARC.stopPs()[0].p}catch(e){}if(pz>DIVE_PIVOT+.002&&pz<d0-.003&&passage(1,m,y))return}   // cadran passé au centre (Lenis, doigt relâché, barre) : on « tombe » tout de suite
+   clearTimeout(tmr);tmr=setTimeout(()=>{vy=0;check()},SNAP_IDLE)},{passive:true});
  addEventListener('touchstart',()=>{touching=true},{passive:true});addEventListener('touchend',()=>{touching=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)},{passive:true});addEventListener('touchcancel',()=>{touching=false},{passive:true});
  addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')held=true},{passive:true});addEventListener('pointerup',()=>{if(held){held=false;clearTimeout(tmr);tmr=setTimeout(check,SNAP_IDLE)}},{passive:true});
  addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key)&&!e.defaultPrevented)stopCine()});}
@@ -4955,7 +5091,7 @@ if(THREE_OK)initThree();
 applyQuality();
 layoutTools();sizeThree();sizePuddle();
 if(staticMode){setStatic(true);loaded=true;gotoHash()}
-else{setVisible(S[0],1);root.classList.toggle('hero-split',LAY.sx>0)}   // le premier écran garde sa place et sa visibilité jusqu'au premier rendu 3D (parfois long)
+else{setVisible(S[0],1);root.classList.toggle('hero-split',LAY.sx>0);lenisSet(true)}   // le premier écran garde sa place et sa visibilité jusqu'au premier rendu 3D (parfois long)
 let fpsEma=.016,slowT=0;
 function frame(ts){
   if(DEAD)return;
@@ -4968,8 +5104,9 @@ function frame(ts){
   if(!paused)tNow+=dt;
   if(!loaded&&ts-loadT0>=LOAD_MS)finishLoad();
   if(!staticMode){
+    if(lenis)lenis.raf(ts);   // avant la lecture de scrollY
     const pr=loaded?warp(clamp(scrollY/Math.max(1,maxScroll()))):0;
-    pRate+=((cine?20:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
+    pRate+=((cine?20:lenis?14:9)-pRate)*(1-Math.exp(-dt*6));   /* amortissement (27/11/2026) : taux qui glisse vers 20/s pendant une transition, 9/s sinon, sans bascule d'une image à l'autre */
     if(Math.abs(pr-pS)>.5)pS=pr;else pS+=(pr-pS)*(1-Math.exp(-dt*pRate));   // pendant une transition (déjà lissée), la scène suit le défilement presque sans retard
     draw(pS,dt);updateExtras(pS,pr);stepSounds(pS);
     if(soundOn&&windG&&tNow-lastWind>.3){lastWind=tNow;windG.gain.setTargetAtTime(.16*(1-.9*sm(.8,.9,pS)),actx.currentTime,.3)}
@@ -4983,7 +5120,7 @@ let readyMk=false;
 requestAnimationFrame(t=>{last=t;loadT0=t;frame(t)});
 
   return {destroy(){
-    DEAD=true;__ac.abort();__ivs.forEach(clearInterval);
+    DEAD=true;lenisSet(false);__ac.abort();__ivs.forEach(clearInterval);
     try{if(renderer){renderer.forceContextLoss();renderer.dispose()}}catch(e){}
     try{PARC.dispose();SHOE.dispose();CAMP.dispose()}catch(e){}
     try{const g=auroraCv.getContext('webgl'),ext=g&&g.getExtension('WEBGL_lose_context');if(ext)ext.loseContext()}catch(e){}

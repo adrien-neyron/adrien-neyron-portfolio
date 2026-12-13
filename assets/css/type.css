@@ -18,3 +18,16 @@
   --fs-44: clamp(1.875rem, 1.5833rem + 1.296vw, 2.75rem);
   --fs-72: clamp(2.5rem, 1.8333rem + 2.963vw, 4.5rem);
 }
+
+/* ─── Préférences de lecture (09/12/2026, audit Awwwards, « Régler la cordée ») ───────────────────────────────────
+   Choisies par le visiteur (« Réglages » de l'accueil, « Outils » des pages ; clé localStorage « reading-prefs »).
+   Taille : l'échelle est en rem, donc tout le texte HTML suit. Espacement : valeurs du critère 1.4.12 (interligne 1,5,
+   lettres 0,12 em, mots 0,16 em, paragraphes 2 em), appliquées partout, sans rien couper (testé par tests/e2e/reading-prefs.spec.ts). */
+html.rd-text-1 { font-size: 112.5%; }
+html.rd-text-2 { font-size: 125%; }
+html.rd-spacing *, html.rd-spacing *::before, html.rd-spacing *::after {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+html.rd-spacing p { margin-bottom: 2em; }

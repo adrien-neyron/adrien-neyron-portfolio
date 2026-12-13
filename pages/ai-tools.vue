@@ -79,6 +79,25 @@ const filtered = computed(() =>
         </NuxtLink>
       </UiAnimatedSection>
 
+      <UiAnimatedSection>
+        <NuxtLink
+          to="/outils/coach-course"
+          class="trail-card p-6 mb-10 flex flex-col sm:flex-row gap-6 items-start group"
+        >
+          <span class="text-4xl shrink-0" aria-hidden="true">👟</span>
+          <div class="flex-1">
+            <h2 class="font-semibold text-[var(--color-text)] mb-2 flex items-center gap-2">
+              Coach de course adaptatif
+              <ArrowRight :size="14" aria-hidden="true" class="group-hover:translate-x-0.5 transition-transform" />
+            </h2>
+            <p class="text-sm text-[var(--color-text)]/70 leading-relaxed">
+              Un démonstrateur d'agent IA : les règles construisent votre semaine, l'IA l'explique. Il s'adapte à une séance
+              manquée, une semaine chargée ou un coup de fatigue, et s'arrête dès qu'une douleur est signalée.
+            </p>
+          </div>
+        </NuxtLink>
+      </UiAnimatedSection>
+
       <!-- Filtres -->
       <UiAnimatedSection>
         <div class="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filtrer par catégorie">
