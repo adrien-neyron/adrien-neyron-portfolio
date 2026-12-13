@@ -78,7 +78,7 @@
          Vrai bouton (clavier, 44 px), mène à « L'atelier » ; visible seulement au premier écran (html.at-hero), absent en vue statique. -->
     <button type="button" class="scue" id="scue" aria-label="Poursuivre l'exploration : L'atelier"><i class="scue-ln" aria-hidden="true"></i><i class="scue-dot" aria-hidden="true"></i><span class="scue-cap" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><path d="M10 3.5v12M4.8 10.6 10 15.8l5.2-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div class="head" id="head2" style="opacity:0">
-      <p class="eyebrow">L'ATELIER · PRESTATIONS</p>
+      <p class="eyebrow">PRESTATIONS · FRONT-END ET ACCESSIBILITÉ</p>
       <!-- L'atelier = vitrine des offres (#eqA). Le second temps « Mes instruments » (#eqB, carte #eqHud, fil #eqWire, cartes #tools) est retiré le 23/11/2026 : balisage gardé mais masqué (hidden), loop.js le désactive (ATELIER_TOOLS=false). -->
       <div class="eq-stack">
         <div class="eq-a" id="eqA">
@@ -116,7 +116,7 @@
     <div class="veil decor" aria-hidden="true"><i></i></div>
     <div id="pTags" aria-hidden="true"></div>
     <div class="head">
-      <p class="eyebrow" id="mapEyebrow">Les réalisations</p>
+      <p class="eyebrow" id="mapEyebrow">Missions et projets</p>
       <h2 id="h-map">Le sentier, étape par étape</h2>
       <p class="tot" id="mapTot" aria-hidden="true">Km 180 · D+ 10 200 m</p>
       <p class="sr-only">Parcours complet : 180 km et 10 200 mètres de dénivelé positif.</p>
@@ -195,7 +195,7 @@
     <div class="veil decor" aria-hidden="true"><i></i></div>
     <div class="pwrap">
       <div class="head">
-        <p class="eyebrow">Le parcours · Expérience et profil</p>
+        <p class="eyebrow">Expérience et profil</p>
         <h2 id="h-flaque">Une foulée après l'autre, et le récit de la route</h2>
         <p class="sub sr-only">Deux accès : Le Randonneur, mon profil, et Le Carnet, mes récits de trail.</p>
       </div>
@@ -264,7 +264,7 @@
 </footer>
 
 <dialog id="dlgProfil" class="sheet" aria-labelledby="proT">
-  <div class="sh-head"><div><p class="eyebrow">Le parcours · Profil</p><h2 id="proT">Le Randonneur</h2></div><button type="button" class="sh-x" id="proX">Fermer<span class="sr-only"> le profil</span></button></div>
+  <div class="sh-head"><div><p class="eyebrow">Profil</p><h2 id="proT">Le Randonneur</h2></div><button type="button" class="sh-x" id="proX">Fermer<span class="sr-only"> le profil</span></button></div>
   <div class="sh-body">
     <p class="lead">11 ans de formation et de management, puis 5 ans de code. Ce que la cordée m'a appris du travail en équipe, je le retrouve dans chaque projet.</p>
     <ul class="skills">
@@ -294,7 +294,7 @@
 </dialog>
 
 <dialog id="dlgCarnet" class="sheet" aria-labelledby="carT">
-  <div class="sh-head"><div><p class="eyebrow">06 · Le carnet · Notes de terrain</p><h2 id="carT">Le Carnet</h2><p class="sh-sub">Récits de course, matériel et coulisses. Un territoire à part, avec la même boussole.</p></div>
+  <div class="sh-head"><div><p class="eyebrow">06 · Notes de terrain</p><h2 id="carT">Le Carnet</h2><p class="sh-sub">Récits de course, matériel et coulisses. Un territoire à part, avec la même boussole.</p></div>
     <button type="button" class="compass-btn" id="carBack" aria-label="Retrouver le chemin principal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M24 8 L29 24 L24 40 L19 24Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 8 L29 24 L19 24Z" fill="#E0561B" stroke="none"/></svg></button></div>
   <div class="sh-body">
     <div class="sh-filters" role="group" aria-label="Filtrer les articles"><button type="button" aria-pressed="true" data-f="all">Tous</button><button type="button" aria-pressed="false" data-f="course">Récits de course</button><button type="button" aria-pressed="false" data-f="matos">Matériel et outils</button><button type="button" aria-pressed="false" data-f="coulisses">Coulisses</button></div>

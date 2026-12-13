@@ -2443,7 +2443,7 @@ $('#svcList')?.addEventListener('click',e=>{
   const sm=e.target.closest('.svc-go,summary'),li=sm&&sm.closest('.svc-i');if(!li)return;e.preventDefault();   // 01/12/2026 : la carte entière (bouton titre) ouvre la fiche
   const h=li.querySelector('.svc-t'),n=(li.querySelector('.svc-n')||{}).textContent||'',t=[...h.childNodes].filter(x=>!(x.classList&&x.classList.contains('svc-n'))).map(x=>x.textContent).join('').trim();   // 02/12/2026 : le numéro de l'offre principale est dans son surtitre
   const q=c=>{const el=li.querySelector(c);return el?el.textContent.trim():''},k=q('.svc-k').replace(/^Technologies : /,'');
-  showSheet(t,{e:"L'atelier · Offre "+n.replace(/\D/g,''),st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
+  showSheet(t,{e:"Offre "+n.replace(/\D/g,''),   /* 13/12/2026 : le nom de l'étape est déjà dans l'en-tête */st:'',l:[q('.svc-h'),q('.svc-d')].filter(Boolean).join(' '),
     ph:'Prestations',pts:[...li.querySelectorAll('.svc-l li')].map(x=>x.textContent.trim()),k:k?k.split(' · '):[],note:q('.svc-e'),links:[{l:(li.querySelector('.svc-a a')?.textContent||'').trim()||'Décrire votre projet',go:'contact'}].concat(li.querySelector('.svc-b a')?[{l:li.querySelector('.svc-b a').textContent.trim(),u:li.querySelector('.svc-b a').getAttribute('href'),same:true}]:[])},sm,'');   // 09/12/2026 : plus de « Revenir aux offres » (la croix ferme déjà la fiche)
 });
 /* Fiche projet : micro-lignes de fuite (filaire SVG, décoratif) qui relient chaque chiffre clé à la fenêtre d'altimètre de la photo.
