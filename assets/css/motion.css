@@ -1,12 +1,25 @@
-/* ─── Mouvement : une seule courbe, deux tempos (28/11/2026) ───
-   CSS global (accueil compris, comme fonts.css) : toutes les transitions du site passent par ces jetons.
-   --ease    : courbe de référence (départ franc, arrivée douce), la même pour l'interface et les scènes ;
-   --t-ui    : boutons, liens, cartes, jalons (survol, focus, appui) : plage 180–240 ms ;
-   --t-scene : apparitions, fondus de contenu, entrées de scène : plage 600–900 ms.
-   Les animations continues (rotation, pulsation) gardent leur propre rythme. Sous prefers-reduced-motion,
-   les règles existantes coupent transitions et animations. Détails : docs/02-direction-artistique.md. */
+/* ─── Mouvement : une seule table pour tout le site (12/12/2026, remplace celle du 28/11/2026) ───
+   CSS global (accueil compris, comme fonts.css). Toute transition, toute animation ponctuelle et tout trajet piloté en JS
+   passe par ces jetons. Table complète, règles d'entrée / sortie et exceptions : docs/mouvement.md.
+
+   Un tempo de base (180 ms, celui du repérage clavier WAYFINDER) et ses multiples :
+   --t-ui     180 ms  ×1  interface : survol, focus, appui, viseur clavier, bascule d'un réglage ;
+   --t-panel  360 ms  ×2  panneaux : menus, fiche d'étape, cartes qui se déplient, infobulles, sortie du chargeur ;
+   --t-scene  720 ms  ×4  scènes : entrée d'un titre, d'un bloc de contenu, du compas, compteur du chargeur ;
+   --t-step    90 ms  ½   décalage entre deux éléments d'une même cascade (mots d'un titre, cartes, liens).
+   Une seule courbe pour tout ce qui entre, sort ou change d'état :
+   --ease     départ franc, arrivée douce. La sortie rejoue la même transition à l'envers (même durée, même amplitude).
+   Animations continues (pulsation, oscillation, va-et-vient) : --ease-loop, symétrique ; dérives et rotations : linear.
+   Amplitude d'entrée / de sortie : --m-rise (un bloc monte de 16 px en apparaissant, redescend de 16 px en partant),
+   --m-nudge (menus et infobulles : 6 px).
+   Sous prefers-reduced-motion, les règles existantes coupent transitions et animations : les états changent sans mouvement. */
 :root {
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --t-ui: 200ms;
-  --t-scene: 750ms;
+  --ease-loop: cubic-bezier(.45, 0, .55, 1);
+  --t-ui: 180ms;
+  --t-panel: 360ms;
+  --t-scene: 720ms;
+  --t-step: 90ms;
+  --m-rise: 16px;
+  --m-nudge: 6px;
 }
