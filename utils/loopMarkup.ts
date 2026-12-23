@@ -101,6 +101,7 @@ export function servicesHtml(list: LoopService[]): string {
         + (s.examples ? `<p class="svc-e">${escHtml(s.examples)}</p>` : '')
         + (s.tags.length ? `<p class="svc-k"><span class="sr-only">Technologies : </span>${s.tags.map(escHtml).join(' · ')}</p>` : '')
         + (s.cta ? `<p class="svc-a"><a href="/contact">${escHtml(s.cta)}</a></p>` : '')
+        + (s.demo && s.demoHref ? `<p class="svc-b"><a href="${escHtml(s.demoHref)}">${escHtml(s.demo)}</a></p>` : '')
         + '</details>'
       : ''
     const icon = `<span class="svc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false">${SVC_ICONS[i % SVC_ICONS.length]}</svg></span>`

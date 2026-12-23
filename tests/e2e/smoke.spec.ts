@@ -10,6 +10,7 @@ const PAGES: { path: string; title: RegExp }[] = [
   { path: '/ai-tools', title: /Outils développés/ },
   { path: '/contact', title: /La prochaine cordée/ },
   { path: '/outils/allure-denivele', title: /Calculateur d'allure/ },
+  { path: '/outils/coach-course', title: /Coach de course/ },
 ]
 
 for (const { path, title } of PAGES) {

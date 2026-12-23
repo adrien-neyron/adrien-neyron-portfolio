@@ -20,8 +20,8 @@
   --text-7xl: var(--fs-72);
   --text-8xl: var(--fs-72);
   --text-9xl: var(--fs-72);
-  --default-transition-duration: 200ms;
-  --default-transition-timing-function: cubic-bezier(.2, .7, .2, 1);
+  --default-transition-duration: var(--t-ui);
+  --default-transition-timing-function: var(--ease);
   --ease-in: cubic-bezier(.2, .7, .2, 1);
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-in-out: cubic-bezier(.2, .7, .2, 1);
@@ -116,7 +116,7 @@ body::before {
   background-size: cover;
   background-position: center;
   z-index: 0;
-  animation: bgZoom 28s ease-in-out infinite;
+  animation: bgZoom 28s var(--ease-loop) infinite;
   will-change: transform;
   pointer-events: none;
 }
@@ -264,7 +264,7 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
   from { opacity: 0; transform: translateY(1.5rem); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.animate-fade-in { animation: fade-in 0.8s ease-out forwards; }
+.animate-fade-in { animation: fade-in var(--t-scene) var(--ease) forwards; }
 
 @keyframes scrollTextLoop {
   0%   { transform: translateX(0); }
@@ -275,7 +275,7 @@ html.dark .button-accent, html.dark .button-empty:hover { color: var(--color-bg)
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.7; transform: scale(1.2); }
 }
-.trail-pulse { animation: trail-pulse 2s ease-in-out infinite; }
+.trail-pulse { animation: trail-pulse 2s var(--ease-loop) infinite; }
 
 /* ─── Reduced motion ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -336,3 +336,11 @@ html.field-mode button, html.field-mode [role="button"] { min-height: 48px; }
    spécificité nulle, propriété translate (se compose avec les transform Tailwind) ; rien sous mouvement réduit */
 :where(button:not(:disabled), a.rounded-full, a[class*="btn"]):active { translate: 0 1px; }
 @media (prefers-reduced-motion: reduce) { :where(button:not(:disabled), a.rounded-full, a[class*="btn"]):active { translate: none; } }
+
+/* Lenis (accueil, 12/12/2026) : règles minimales de la documentation Lenis. La classe n'existe que tant que le lissage de la molette est actif
+   (pas en vue statique ni sous mouvement réduit). Un défilement demandé avec behavior: 'smooth' reste animé (explicite). */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+html.lenis.lenis-stopped { overflow: hidden; }
+html.lenis.lenis-smooth iframe { pointer-events: none; }
