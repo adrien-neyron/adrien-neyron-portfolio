@@ -3862,13 +3862,18 @@ const FAT_V='attribute vec3 aStart,aEnd;attribute float aSel,aSide,aT;uniform ve
   'vec2 sa=a.xy/a.w*uRes*.5,sb=b.xy/b.w*uRes*.5,d=sb-sa;float l=length(d);d=l>1e-4?d/l:vec2(1.,0.);bool e=aSel>.5;vec4 c=e?b:a;vec2 sc=e?sb:sa;float W=uW+1.;sc+=d*(e?1.:-1.)*uCap*W*.5;vec2 o=vec2(-d.y,d.x)*aSide*W*.5;gl_Position=vec4((sc+o)/(uRes*.5)*c.w,c.z,c.w);}';
 /* uH0..uH1 : portion de la trace recouverte par l'aiguille (de sa base à sa pointe), jamais dessinée : ni le câble ni la lueur ne dépassent de l'aiguille, même dans un virage ; au départ (uH0 = 0), le bout arrondi du câble avant la trace est masqué aussi */
 /* uV0..uV1 : tronçon visible de la trace, d'un cairn au suivant (fondu de uVF au-delà de chaque bout) ; le reste du tracé n'est pas dessiné */
-const FAT_F='precision highp float;uniform vec3 uColor,uC2;uniform float uAlpha,uT,uMode,uW,uGlow,uTime,uLen,uBoost,uH0,uH1,uV0,uV1,uVF,uDash,uFe;uniform vec4 uMask;varying float vT,vSide,vS;'+
+/* 23/12/2026 (Adri : « le nuage autour du titre doit épouser l'inscription ») : le titre de la carte n'estompe plus un grand rectangle
+   (les blocs prennent 520 px de large) mais une forme arrondie qui suit chaque ligne de texte : uMR = jusqu'à 4 rectangles serrés
+   (pixels du canvas, bas-gauche → haut-droite), mDist = distance au plus proche, coins arrondis ; uMask reste leur union (test rapide) */
+const MASK_N=4,MASK_GLSL='uniform vec4 uMR['+MASK_N+'];float mDist(vec2 g){float m=1e5;for(int i=0;i<'+MASK_N+';i++){vec4 r=uMR[i];if(r.z>r.x){vec2 c=(r.xy+r.zw)*.5,h=(r.zw-r.xy)*.5;m=min(m,length(max(abs(g-c)-h,0.)));}}return m*1.65;}';   /* × 1,65 : fondu ≈ 29 px au lieu de 48 (uFe reste 48 pour la bande du menu) */
+const MASK_R={value:Array.from({length:MASK_N},()=>new THREE.Vector4(0,0,0,0))};
+const FAT_F='precision highp float;uniform vec3 uColor,uC2;uniform float uAlpha,uT,uMode,uW,uGlow,uTime,uLen,uBoost,uH0,uH1,uV0,uV1,uVF,uDash,uFe;uniform vec4 uMask;'+MASK_GLSL+'varying float vT,vSide,vS;'+
   'void main(){if(uMode>.5&&vT>uT)discard;if(vT<uH1&&(vT>uH0||uH0<=0.))discard;float vis=smoothstep(uV0-uVF,uV0,vT)*(1.-smoothstep(uV1,uV1+uVF,vT));if(vis<=.001)discard;float a=uAlpha*vis;vec3 col=uColor;'+
   'if(uGlow>.5){float d=abs(vSide),dh=max(0.,uT*uLen-vS);float core=exp(-d*d*70.),glow=exp(-d*d*9.)*.5,bloom=exp(-d*d*2.2)*.22;'+
   'float wave=.6+.4*smoothstep(.35,1.,sin(vS*.16-uTime*5.));'+
   'col=mix(uC2,uColor,smoothstep(0.,90.,dh))*uBoost;col=mix(min(col,vec3(1.)),vec3(1.),core*.3);a*=clamp((core+glow+bloom)*(.55*wave+.45),0.,1.);}'+
   'else{if(uDash>0.&&vT>uT&&fract(vS/uDash)>.22)discard;a*=clamp(uW*.5+.5-abs(vSide)*(uW+1.)*.5,0.,1.);}'+   // uDash : le chemin qui reste à parcourir est en pointillé (18/11/2026)
-  'if(uMask.z>uMask.x){vec2 g=gl_FragCoord.xy;float dm=max(max(uMask.x-g.x,g.x-uMask.z),max(uMask.y-g.y,g.y-uMask.w));a*=mix(.04,1.,smoothstep(0.,uFe,dm));}'+   /* 05/12/2026 : la trace s'efface sous le surtitre et le titre de la scène, comme les courbes de niveau (lisibilité, WCAG 1.4.3) */
+  'if(uMask.z>uMask.x)a*=mix(.04,1.,smoothstep(0.,uFe,mDist(gl_FragCoord.xy)));'+   /* 05/12/2026 : la trace s'efface sous le surtitre et le titre de la scène, comme les courbes de niveau (lisibilité, WCAG 1.4.3) ; 23/12/2026 : au plus près de chaque ligne (mDist) */
   'if(a<=.003)discard;gl_FragColor=vec4(col,a);}';
 const FATMASK={uMask:{value:new THREE.Vector4(0,0,0,0)},uFe:{value:48}};
 const FATS=[];
@@ -3878,7 +3883,7 @@ function fatGeo(pts){const m=pts.length-1,S=new Float32Array(m*12),E=new Float32
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(S,3));g.setAttribute('aStart',new THREE.BufferAttribute(S,3));g.setAttribute('aEnd',new THREE.BufferAttribute(E,3));g.setAttribute('aSel',new THREE.BufferAttribute(sel,1));g.setAttribute('aSide',new THREE.BufferAttribute(sd,1));g.setAttribute('aT',new THREE.BufferAttribute(tt,1));g.setIndex(idx);g.userData.m=m;return g}
 function fatLine(geo,o){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,vertexShader:FAT_V,fragmentShader:FAT_F,
     uniforms:{uRes:{value:new THREE.Vector2(1,1)},uW:{value:o.w},uCap:{value:o.cap==null?1:o.cap},uColor:{value:new THREE.Color(o.c)},uC2:{value:new THREE.Color(o.c2||o.c)},uAlpha:{value:o.a},uT:{value:0},uMode:{value:o.mode},
-      uLen:{value:geo.userData.len},uDash:{value:o.dash||0},uH0:{value:0},uH1:{value:0},uV0:{value:0},uV1:{value:1},uVF:{value:.004},uGlow:{value:o.glow?1:0},uTime:{value:0},uBoost:{value:o.boost||1},uMask:FATMASK.uMask,uFe:FATMASK.uFe}});
+      uLen:{value:geo.userData.len},uDash:{value:o.dash||0},uH0:{value:0},uH1:{value:0},uV0:{value:0},uV1:{value:1},uVF:{value:.004},uGlow:{value:o.glow?1:0},uTime:{value:0},uBoost:{value:o.boost||1},uMask:FATMASK.uMask,uFe:FATMASK.uFe,uMR:MASK_R}});
   m.userData.cw=o.w;m.userData.o=o;FATS.push(m);const mesh=new THREE.Mesh(geo,m);mesh.frustumCulled=false;mesh.renderOrder=o.order||2;scene.add(mesh);return mesh}
 const CLEAR=8.6,GAP=.28,SMALL_K=.62,NEEDLE_OUT=[.004,.03],NEEDLE_SUB=1;   // NEEDLE_OUT : entre ces abscisses le triangle de l'aiguille passe de l'opacité pleine à NEEDLE_SUB, puis reste, discret, en tête du faisceau jusqu'au dernier cairn   // SMALL_K : échelle du marqueur de bivouac (pierre gravée et cairn)   // hauteur de la pierre gravée au-dessus du wire ; jeu entre les pierres où passe le wire (≈ 3 px à l'arrêt)
 const blocks=[];let heroW=0,rake=null,pulse=null,nextHalo=null,mapNdl=null,mapSh=null;const OIL={a:0,w:0,on:false},oilQ=new THREE.Quaternion();   // {holder,mesh,shadow,pole,proj,base,lift,stopIdx,tex,canvas}
@@ -3957,10 +3962,10 @@ function initScene(){
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const k=j*(NX+1)+i;pos.setY(k,H[k]);pos.setX(k,bx0+i*cell);pos.setZ(k,bz0+j*cell)}
   mat=new THREE.ShaderMaterial({
     extensions:{derivatives:true},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{uWv:{value:new THREE.Vector4(0,0,0,0)},uWw:{value:RFAR*.07},uLineK:{value:1},uT:{value:0},uBr:{value:0},uMask:{value:new THREE.Vector4(0,0,0,0)},uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
+    uniforms:{uWv:{value:new THREE.Vector4(0,0,0,0)},uWw:{value:RFAR*.07},uLineK:{value:1},uT:{value:0},uBr:{value:0},uMask:{value:new THREE.Vector4(0,0,0,0)},uMR:MASK_R,uHdr:{value:0},uFbH:{value:1},uFe:{value:48},uMk:{value:1},cLo:{value:new THREE.Vector3(.30,.37,.48)},cHi:{value:new THREE.Vector3(.40,.48,.60)},cGrid:{value:new THREE.Vector3(.35,.55,.75)},cstep:{value:20*SC*EX},uMin:{value:hmin},uMax:{value:hmax},uGlow:{value:1},uC:{value:new THREE.Vector2((bx0+bx1)/2,(bz0+bz1)/2)},uR0:{value:Math.round(.8*RFAR)},uR1:{value:RFAR},uF:{value:new THREE.Vector2()},uFk:{value:0},uFR:{value:90},cF:{value:new THREE.Vector3(1,.28,.08)}},
     vertexShader:'uniform vec4 uWv;uniform float uWw;varying float vH;varying vec3 vW;varying vec3 vView;void main(){vec3 q=position;float d=length(q.xz-uWv.xy);q.y+=uWv.w*exp(-pow((d-uWv.z)/uWw,2.));vH=q.y;vW=q;vec4 mv=modelViewMatrix*vec4(q,1.);vView=mv.xyz;gl_Position=projectionMatrix*mv;}',   /* uWv : onde de relief (centre x z, front, amplitude), 01/12/2026 */
     fragmentShader:`precision highp float;
-      uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe,uLineK,uT,uBr;uniform vec2 uC,uF;uniform vec4 uMask;
+      uniform vec3 cLo,cHi,cGrid,cF;uniform float cstep,uMin,uMax,uGlow,uR0,uR1,uFk,uFR,uHdr,uMk,uFbH,uFe,uLineK,uT,uBr;uniform vec2 uC,uF;uniform vec4 uMask;${MASK_GLSL}
       varying float vH;varying vec3 vW;varying vec3 vView;
       void main(){
         float t=smoothstep(uMin,uMax,vH);
@@ -3977,8 +3982,7 @@ function initScene(){
         col=mix(col,cF,fz*.5);
         float a=clamp(max(line*.30,master*.40)*(1.+fz*.35)+grid*.07,0.,1.)*edge*depthFade;
         // estompées sous le texte : le surtitre et le titre de la scène (uMask, rectangle en pixels de l'écran, haut-gauche → bas-droite) et la bande du menu (uHdr)
-        if(uMask.z>uMask.x){float dx=max(max(uMask.x-gl_FragCoord.x,gl_FragCoord.x-uMask.z),0.),dy=max(max(uMask.y-gl_FragCoord.y,gl_FragCoord.y-uMask.w),0.);
-          a*=mix(.1,1.,smoothstep(0.,uFe,length(vec2(dx,dy))));}
+        if(uMask.z>uMask.x)a*=mix(.1,1.,smoothstep(0.,uFe,mDist(gl_FragCoord.xy)));   // 23/12/2026 : au plus près de chaque ligne (MASK_GLSL)
         if(uHdr>0.)a*=mix(.1,1.,smoothstep(uHdr,uHdr+uFe,uFbH-gl_FragCoord.y));
         a*=uLineK;
         gl_FragColor=vec4(col,a);}`
@@ -5004,7 +5008,18 @@ const s2Head=document.querySelector('#s2 .head'),topHdr=document.querySelector('
 function textMask(){   // courbes estompées sous le texte (le surtitre, le titre et les km de la scène ; la bande du menu)
   {const now=performance.now();if(now-(textMask.t||0)<150)return;textMask.t=now}   // 01/12/2026 (fluidité) : trois lectures de mise en page par image → au plus une fois toutes les 150 ms (les rectangles bougent peu)
   const u=mat.uniforms,d=renderer.getPixelRatio(),cr=renderer.domElement.getBoundingClientRect(),H=cr.height*d;u.uFbH.value=H;u.uFe.value=48*d;
-  if(s2Head){textMask.r=textMask.r||document.createRange();textMask.r.selectNodeContents(s2Head);const r=textMask.r.getBoundingClientRect(),pad=10;u.uMask.value.set((r.left-cr.left-pad)*d,H-(r.bottom-cr.top+pad)*d,(r.right-cr.left+pad)*d,H-(r.top-cr.top-pad)*d)}   // étendue réelle des lignes de texte (les blocs, eux, prennent toute la largeur)
+  if(s2Head){   // 23/12/2026 : un rectangle serré par ligne de texte visible (surtitre, ligne(s) du titre, km), au lieu de l'étendue des blocs
+    const rg=textMask.r=textMask.r||document.createRange(),lines=[];
+    for(const el of s2Head.querySelectorAll('#mapEyebrow,#h-map,#mapTot')){rg.selectNodeContents(el);
+      for(const q of rg.getClientRects()){if(q.width<1||q.height<1)continue;const cy=(q.top+q.bottom)/2,L=lines.find(l=>cy>l.t&&cy<l.b);
+        if(L){L.l=Math.min(L.l,q.left);L.r=Math.max(L.r,q.right);L.t=Math.min(L.t,q.top);L.b=Math.max(L.b,q.bottom)}else lines.push({l:q.left,r:q.right,t:q.top,b:q.bottom})}}
+    lines.sort((a,b)=>a.t-b.t);while(lines.length>MASK_N){const z=lines.pop(),y=lines[lines.length-1];y.l=Math.min(y.l,z.l);y.r=Math.max(y.r,z.r);y.b=Math.max(y.b,z.b)}
+    const px=6,py=2,M=MASK_R.value;let U=null;
+    for(let i=0;i<MASK_N;i++){const l=lines[i];if(!l){M[i].set(0,0,0,0);continue}
+      M[i].set((l.l-cr.left-px)*d,H-(l.b-cr.top+py)*d,(l.r-cr.left+px)*d,H-(l.t-cr.top-py)*d);
+      U=U?U.set(Math.min(U.x,M[i].x),Math.min(U.y,M[i].y),Math.max(U.z,M[i].z),Math.max(U.w,M[i].w)):M[i].clone()}
+    if(U)u.uMask.value.copy(U);else u.uMask.value.set(0,0,0,0);
+  }
   FATMASK.uMask.value.copy(u.uMask.value);FATMASK.uFe.value=u.uFe.value;
   u.uHdr.value=topHdr?Math.max(0,(topHdr.getBoundingClientRect().bottom-cr.top)*d):0;
 }
