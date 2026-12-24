@@ -50,7 +50,8 @@ test.describe('Accueil : arrivée sur la montre', () => {
     await page.evaluate(() => { document.getElementById('openSet')?.click(); (document.getElementById('setDlg') as HTMLDialogElement | null)?.close() })
     await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe('')
     await expect.poll(async () => { await page.mouse.wheel(0, 200); return page.evaluate(() => scrollY) }, { timeout: 45_000 }).toBeGreaterThan(0)
-    await expect(page.locator('#live')).toContainText('Boussole calée sur le nord')
+    // 23/12/2026 : depuis le passage 01 → 02 en un geste (12/12), le premier cran mène à L'atelier, dont l'annonce remplace celle de la boussole
+    await expect(page.locator('#live')).toHaveText(/Boussole calée sur le nord|Scène 2 sur 5/)
   })
 
   test('économiseur de données ou 2G : vue statique d’office, sans choix à faire', async ({ page }) => {
