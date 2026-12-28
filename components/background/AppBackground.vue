@@ -31,21 +31,21 @@ const { isPaused } = useSceneState();
   width: 65vw; height: 65vw;
   top: -20vw; right: -15vw;
   background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) var(--o), transparent) 0%, transparent 70%);
-  animation: blobA 22s ease-in-out infinite;
+  animation: blobA 22s var(--ease-loop) infinite;
 }
 .blob-b {
   --o: 28%;
   width: 55vw; height: 55vw;
   bottom: -15vw; left: -10vw;
   background: radial-gradient(circle, color-mix(in srgb, var(--color-secondary) var(--o), transparent) 0%, transparent 70%);
-  animation: blobB 30s ease-in-out infinite;
+  animation: blobB 30s var(--ease-loop) infinite;
 }
 .blob-c {
   --o: 18%;
   width: 45vw; height: 45vw;
   top: 25vh; left: 28vw;
   background: radial-gradient(circle, color-mix(in srgb, var(--color-highlight) var(--o), transparent) 0%, transparent 70%);
-  animation: blobC 38s ease-in-out infinite;
+  animation: blobC 38s var(--ease-loop) infinite;
 }
 
 /* mode sombre : halos un peu plus discrets */

@@ -1399,3 +1399,6 @@ La dernière image de l'étape 4 (caméra derrière l'aiguille, chemin droit jus
 
 
 **Raccord 04 → 05, troisième passage (08/12/2026)** : la capture d'Adri montrait deux chemins (un droit au centre, un penché à sa gauche) : la caméra du bivouac avançait déjà pendant le fondu (p .785 → .815, l ≤ .25, soit ≈ 35 % de son trajet), donc son chemin penchait. Maintenant la caméra (`q = (l − .26) / .4`) et l'aiguille (`ug`, atterrissage `w`) attendent la fin du fondu (l .26 / .2) avant de bouger ; pendant le fondu la scène est l'image fixe de fin de l'étape 4. Non vérifié à l'écran.
+
+### Fiche « Automatisation & IA » : « Voir un agent IA à l'œuvre » (09/12/2026)
+Demande d'Adri : le second bouton de la fiche de l'offre 04 (`demo` → `/ai-tools`) s'intitule « Voir un agent IA à l'œuvre » (était « Voir les outils en action ») : défaut `data/loopServices.ts`, HTML par défaut `loop.html`, exemple du champ dans /admin › Profil, test `loopServices.test.ts`. Un libellé déjà enregistré dans /admin › Profil l'emporte : vider le champ pour reprendre le défaut.

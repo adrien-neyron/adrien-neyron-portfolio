@@ -8,6 +8,7 @@ usePageSeo({
 
 const extra = [
   { label: "Calculateur d'allure et de dénivelé", path: "/outils/allure-denivele" },
+  { label: "Coach de course adaptatif", path: "/outils/coach-course" },
 ];
 const legal = [
   { label: "Mentions légales", path: "/mentions-legales" },

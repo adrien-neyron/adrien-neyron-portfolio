@@ -8,8 +8,8 @@
   --wf-bg: var(--color-surface);    /* plaque du nom */
   --wf-fg: var(--color-text);       /* texte du nom (≥ 4,5:1 sur --wf-bg) */
   /* un seul tempo pour tout le système (viseur, nom, rail de l'accueil) */
-  --wf-t: .18s;
-  --wf-ease: cubic-bezier(.2, .8, .2, 1);
+  --wf-t: var(--t-ui);         /* = jeton du site (180 ms, assets/css/motion.css) */
+  --wf-ease: var(--ease);
 }
 
 /* Un seul indicateur : tant que le viseur entoure l'élément, son contour natif est retiré (un contour ne prend pas de place :
@@ -38,7 +38,7 @@
 }
 .wf-v.on { opacity: 1; }
 /* voisin proche : le viseur glisse */
-.wf-v.wf-move { transition: opacity var(--wf-t) var(--ease),transform var(--wf-t) var(--wf-var(--ease)),width var(--wf-t) var(--wf-var(--ease)),height var(--wf-t) var(--wf-var(--ease)); }
+.wf-v.wf-move { transition: opacity var(--wf-t) var(--ease),transform var(--wf-t) var(--wf-ease),width var(--wf-t) var(--wf-ease),height var(--wf-t) var(--wf-ease); }
 .wf-c { position: absolute; width: var(--wf-k); height: var(--wf-k); border: 0 solid var(--wf-c); }
 .wf-tl { left: 0; top: 0; border-left-width: 2px; border-top-width: 2px; --wf-dx: -1; --wf-dy: -1; }
 .wf-tr { right: 0; top: 0; border-right-width: 2px; border-top-width: 2px; --wf-dx: 1; --wf-dy: -1; }
@@ -75,7 +75,7 @@ html.wf-probe .wf, html.wf-probe .wf * { pointer-events: none !important; }
 .wf-h { stroke: var(--wf-halo); stroke-width: 6; opacity: .85; }
 .wf-p { stroke: var(--wf-c); stroke-width: 3; }
 /* la trace se dessine du départ vers l'arrivée, au rythme du viseur */
-.wf-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: wfDraw .32s var(--wf-ease) forwards; }
+.wf-draw { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: wfDraw var(--t-panel) var(--wf-ease) forwards; }
 @keyframes wfDraw { to { stroke-dashoffset: 0; } }
 /* waypoint quitté : petit repère cerclé, posé juste à l'extérieur de l'élément */
 .wf-wp circle { fill: var(--wf-halo); stroke: var(--wf-c); stroke-width: 1.5; }

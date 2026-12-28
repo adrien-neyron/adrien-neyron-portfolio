@@ -65,7 +65,7 @@ html.loop-on:not(.loop-live) #s1{visibility:visible;opacity:1}
 /* Préchargement : le logo Cordée, le titre et le lien « Projets » sont déjà là et ne bougent plus à l'arrivée de la 3D. Le reste reste dans le DOM
    (opacity, pas display/visibility : lecteurs d'écran et clavier ne sont pas touchés) et apparaît en fondu avec la 3D. */
 html.loop-on:not(.loop-live) header.top>:not(.topnav,.brand),html.loop-on:not(.loop-live) .topnav>:not(.top-link),html.loop-on:not(.loop-live) footer.perma,html.loop-on:not(.loop-live) .altrail,html.loop-on:not(.loop-live) .hud,html.loop-on:not(.loop-live) .hint{opacity:0!important}
-html.loop-on.loop-live header.top>:not(.topnav,.brand),html.loop-on.loop-live .topnav>:not(.top-link),html.loop-on.loop-live footer.perma,html.loop-on.loop-live .altrail{animation:sceneIn 1s ease-out .4s backwards}
+html.loop-on.loop-live header.top>:not(.topnav,.brand),html.loop-on.loop-live .topnav>:not(.top-link),html.loop-on.loop-live footer.perma,html.loop-on.loop-live .altrail{animation:sceneIn var(--t-scene) var(--ease) calc(var(--t-step) * 4) backwards}
 @media (prefers-reduced-motion:reduce){html.loop-on.loop-live header.top>:not(.topnav,.brand),html.loop-on.loop-live .topnav>:not(.top-link),html.loop-on.loop-live footer.perma,html.loop-on.loop-live .altrail{animation:none}}
 html.loop-on:not(.loop-live) .scene:not(#s1){display:none}   /* scènes suivantes pas encore mises en page : leurs polices ne sont pas téléchargées au premier affichage */
 html.loop-on #toolLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -215,7 +215,7 @@ html.loop-on body.static .push{display:none}   /* vue statique : pas de 3D, les 
    le clavier et les lecteurs d'écran passent par les onglets. Les 6 cartes d'outils (#tools) ne sont plus affichées hors vue statique. */
 html.loop-on .eq-wire{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible;opacity:0}
 html.loop-on .eq-wire path{fill:none;stroke:var(--cta-line);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0;filter:drop-shadow(0 0 3px var(--hud-glow))}
-html.loop-on .eq-wire.draw path{animation:eqWire .45s ease-out}
+html.loop-on .eq-wire.draw path{animation:eqWire var(--t-panel) var(--ease)}
 @keyframes eqWire{from{stroke-dashoffset:1}}
 html.loop-on .eq-hud{position:absolute;z-index:4;width:336px;max-width:calc(100% - 32px);padding:8px 16px 16px;color:var(--hud-fg);border-radius:14px;visibility:hidden;opacity:0;
   background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--hud-fg) 4%,transparent) 0 1px,transparent 1px 3px),rgba(var(--hud-bg),var(--hud-a));
@@ -233,12 +233,13 @@ html.loop-on .eq-panel{display:flex;flex-direction:column;align-items:flex-start
 html.loop-on .eq-panel:focus-visible{outline:2px solid var(--hud-fg);outline-offset:4px;border-radius:6px}
 html.loop-on .eq-hud .tip-badge{display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;padding:4px 8px 4px 8px;border-radius:999px;border:1px solid var(--hud-edge);background:color-mix(in srgb,var(--hud-dot) 12%,transparent);color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}
 html.loop-on .eq-hud .tip-dot{position:relative;width:6px;height:6px;border-radius:50%;background:var(--hud-dot);box-shadow:0 0 6px var(--hud-dot)}
-html.loop-on .eq-hud .tip-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--hud-dot);animation:hudPing 1.6s ease-out infinite}
+html.loop-on .eq-hud .tip-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--hud-dot);animation:hudPing 1.6s var(--ease-loop) infinite}
 html.loop-on .eq-hud b{font:500 var(--fs-20)/1.25 var(--serif);color:var(--hud-fg)}
 html.loop-on .eq-hud .eq-d{font-size:var(--fs-14);line-height:1.45;color:var(--hud-muted)}
 html.loop-on .eq-open{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin:4px 0 -8px -8px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--hud-badge);font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background-color var(--t-ui) var(--ease)}
 html.loop-on .eq-open:hover{background:color-mix(in srgb,var(--hud-dot) 16%,transparent)}
 html.loop-on .eq-open[hidden]{display:none}
+html.loop-on #toolBack[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){html.loop-on .eq-wire.draw path,html.loop-on .eq-hud .tip-dot::after{animation:none}html.loop-on .eq-tabs [role=tab]{transition:none}}
 @media (max-width:899px){   /* mobile : carte compacte en bas, sous la montre (sans badge), le fil part du poussoir actif et contourne le boîtier */
   html.loop-on .eq-hud{padding:8px 16px 8px}html.loop-on .eq-hud .tip-badge{display:none}html.loop-on .eq-tabs{margin-bottom:4px;padding-bottom:4px}html.loop-on .eq-hud b{font-size:var(--fs-20)}html.loop-on .eq-hud .eq-d{font-size:var(--fs-14)}html.loop-on .eq-open{margin-top:0}}
@@ -352,7 +353,7 @@ html.loop-on body.static .hback,html.loop-on body.static .htop{display:none}
 /* Indication d'accueil sur le cadran (17/11/2026) : le cercle de la zone « E » (le même que celui du focus clavier, .hot) pulse.
    Une fois par visite (sessionStorage), au chargement de la 3D ; s'arrête à la première interaction (clic, touche, molette, toucher,
    survol d'une zone du cadran) ou après 8 s. Mouvement réduit : cercle fixe. La micro-carte « Explorer l'instrument » a été retirée le 18/11/2026. */
-html.loop-on .hot.hint{border-color:var(--acc);animation:hotPulse 1.6s ease-out infinite}
+html.loop-on .hot.hint{border-color:var(--acc);animation:hotPulse 1.6s var(--ease-loop) infinite}
 @keyframes hotPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 55%,transparent)}70%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent)}100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 0%,transparent)}}
 @media (prefers-reduced-motion:reduce){html.loop-on .hot.hint{animation:none}}
 html.loop-on #head1 .eyebrow{color:var(--hero-eyebrow)}   /* surtitre sur la photo : orange clair la nuit, rouille brun le jour (≥ 4,5:1 mesuré sur la photo + voile) */
@@ -378,7 +379,7 @@ html.loop-on .pl-stages button[aria-current="true"] i{color:#E26D3B}
 html.loop-on .pl-stages .lb{max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.loop-on .holo{position:absolute;z-index:4;left:0;top:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:260px;margin-left:-130px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity var(--t-ui) var(--ease),visibility var(--t-ui) var(--ease)}
 html.loop-on .holo.on{opacity:1;visibility:visible}
-html.loop-on .holo span{font:500 var(--fs-12) 'JetBrains Mono',monospace;color:#FFD9B8;padding:4px 8px;border:1px solid rgba(226,109,59,.75);border-radius:6px;background:repeating-linear-gradient(0deg,rgba(226,109,59,.14) 0 2px,rgba(226,109,59,.05) 2px 4px);text-shadow:0 0 8px rgba(226,109,59,.9);box-shadow:0 0 14px rgba(226,109,59,.35);animation:holo 2.4s ease-in-out infinite}
+html.loop-on .holo span{font:500 var(--fs-12) 'JetBrains Mono',monospace;color:#FFD9B8;padding:4px 8px;border:1px solid rgba(226,109,59,.75);border-radius:6px;background:repeating-linear-gradient(0deg,rgba(226,109,59,.14) 0 2px,rgba(226,109,59,.05) 2px 4px);text-shadow:0 0 8px rgba(226,109,59,.9);box-shadow:0 0 14px rgba(226,109,59,.35);animation:holo 2.4s var(--ease-loop) infinite}
 html.loop-on .holo span:nth-child(2n){animation-delay:.3s}html.loop-on .holo span:nth-child(3n){animation-delay:.6s}
 @keyframes holo{50%{opacity:.78;transform:translateY(-1px)}}
 html.loop-on .pl-list{list-style:none;margin:0;padding:0;display:none;position:relative;z-index:3}
@@ -414,7 +415,7 @@ html.loop-on .veil::after{inset:-128px 0 0 -128px;background:var(--veil-grainc);
 @keyframes veilGrain{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(37px,71px,0)}50%{transform:translate3d(83px,19px,0)}75%{transform:translate3d(11px,103px,0)}}
 @media (prefers-reduced-motion:reduce){html.loop-on .veil i{display:none}html.loop-on .veil::after{animation:none}}
 html.loop-on body.static .veil{display:none}
-html.loop-on #mist{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 22% at 28% 72%,rgba(200,225,215,.11),transparent 70%),radial-gradient(ellipse 70% 20% at 76% 62%,rgba(200,225,215,.08),transparent 70%),radial-gradient(ellipse 80% 18% at 50% 84%,rgba(200,225,215,.09),transparent 70%);animation:mist 20s ease-in-out infinite alternate}
+html.loop-on #mist{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 60% 22% at 28% 72%,rgba(200,225,215,.11),transparent 70%),radial-gradient(ellipse 70% 20% at 76% 62%,rgba(200,225,215,.08),transparent 70%),radial-gradient(ellipse 80% 18% at 50% 84%,rgba(200,225,215,.09),transparent 70%);animation:mist 20s var(--ease-loop) infinite alternate}
 @keyframes mist{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
 /* Plus de consigne affichée : les ondes d'eau invitent, tout le côté de la flaque est cliquable. Au focus clavier, la carte de la zone (.pcard.lit) apparaît à sa place : c'est le libellé visible. */
 html.loop-on .pcard.lit{border-color:var(--acc);pointer-events:auto}   /* .pwrap ne capte rien : la carte affichée (avec son bouton d'accès) redevient cliquable */   /* « lit » et non « hot » : .hot est déjà la classe des points d'interaction de la boussole */
@@ -553,9 +554,9 @@ html.loop-on .rose .mk,html.loop-on .mr.rose .mk{transform:rotate(calc(var(--i,0
 html.loop-on .cog .gr{transform-origin:24px 24px;transform-box:view-box;transition:transform var(--t-scene) var(--ease)}
 html.loop-on .burger:hover .cog .gr{transform:rotate(11.25deg)}
 html.loop-on .burger[aria-expanded="true"] .cog .gr{transform:rotate(45deg)}
-html.loop-on .menu{position:fixed;right:14px;top:calc(var(--hh) + 2px);z-index:31;box-sizing:border-box;width:min(332px,calc(100vw - 28px));padding:0 0 8px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(24,35,54,.97),rgba(8,12,22,.985));border:1px solid rgba(226,140,100,.34);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,200,170,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;animation:menuIn .22s ease-out}
+html.loop-on .menu{position:fixed;right:14px;top:calc(var(--hh) + 2px);z-index:31;box-sizing:border-box;width:min(332px,calc(100vw - 28px));padding:0 0 8px;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(24,35,54,.97),rgba(8,12,22,.985));border:1px solid rgba(226,140,100,.34);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,200,170,.12);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;animation:menuIn var(--t-ui) var(--ease)}
 html.loop-on .menu[hidden]{display:none}
-@keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes menuIn{from{opacity:0;transform:translateY(calc(-1 * var(--m-nudge)))}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html.loop-on .menu{animation:none}html.loop-on .rose .mk,html.loop-on .cog .gr,html.loop-on .burger{transition:none}}
 html.loop-on .mh{position:relative;display:flex;align-items:center;justify-content:space-between;padding:16px 16px 16px 16px;margin-bottom:8px;border-bottom:1px solid rgba(226,140,100,.22);background:repeating-linear-gradient(90deg,rgba(226,140,100,.5) 0 1px,transparent 1px 8px) left bottom/100% 5px no-repeat}
 html.loop-on .mh .t{font:500 var(--fs-12)/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
@@ -593,7 +594,7 @@ html.loop-on header.top{display:grid;grid-template-columns:1fr auto 1fr;align-it
 html.loop-on header.top .hm-l{justify-self:start}html.loop-on header.top .hm-r{justify-self:end}
 html.loop-on #menuSteps{left:14px;right:auto}
 html.loop-on .brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:48px;padding:0 8px;color:var(--brand);text-decoration:none}
-html.loop-on .brand .logo{width:23px;height:32px;overflow:visible;filter:drop-shadow(0 2px 7px rgba(226,109,59,.4));transform-origin:50% 6%;animation:brandSwing 9s ease-in-out infinite}
+html.loop-on .brand .logo{width:23px;height:32px;overflow:visible;filter:drop-shadow(0 2px 7px rgba(226,109,59,.4));transform-origin:50% 6%;animation:brandSwing 9s var(--ease-loop) infinite}
 html.loop-on .brand .bn{font:400 var(--fs-14)/1 var(--serif);font-variant:small-caps;letter-spacing:.2em;text-indent:.2em;white-space:nowrap}
 html.loop-on .brand .fl{width:56px;height:6px;opacity:.9}
 @keyframes brandSwing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
@@ -648,7 +649,7 @@ html.loop-on .sh-glass.tilt::after{opacity:1}
 html.loop-on .sh-media figcaption{margin-top:8px;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;color:#A8B9C0}
 html.loop-on .sh-media figcaption:empty{display:none}
 html.loop-on .sh-media figcaption a{color:inherit;text-underline-offset:3px}
-html.loop-on #dlgTool .tool-tags li{padding:4px 8px;border-radius:4px;border-color:rgba(226,140,100,.45);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.45);font:500 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:#DCE4E8;text-shadow:0 1px 0 rgba(0,0,0,.6);animation:tagGlow 1.5s ease-out var(--d,0ms) both}
+html.loop-on #dlgTool .tool-tags li{padding:4px 8px;border-radius:4px;border-color:rgba(226,140,100,.45);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(0,0,0,.22));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.45);font:500 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em;color:#DCE4E8;text-shadow:0 1px 0 rgba(0,0,0,.6);animation:tagGlow calc(var(--t-scene) * 2) var(--ease) var(--d,0ms) both}
 @keyframes tagGlow{40%{border-color:rgba(255,180,138,.95);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.45),0 0 14px rgba(226,109,59,.45)}}
 @media (max-width:640px){html.loop-on .sh-glass img{aspect-ratio:16/9}}
 @media (prefers-reduced-motion:reduce){html.loop-on .sh-glass,html.loop-on .sh-glass::after{transition:none;transform:none}html.loop-on #dlgTool .tool-tags li{animation:none}}
@@ -677,8 +678,8 @@ html.loop-on .brand .logo{width:17px;height:24px;filter:drop-shadow(0 1px 5px rg
 html.loop-on .brand .fl{display:none}
 html.loop-on .brand .bn{display:none;font:500 var(--fs-12)/1 'JetBrains Mono',ui-monospace,monospace;font-variant:normal;letter-spacing:.34em;text-indent:0;text-transform:uppercase;opacity:.9}
 @media (min-width:640px){html.loop-on .brand .bn{display:inline}}
-html.loop-on #menuSteps,html.loop-on #menuTools,html.loop-on .menu{left:50%;right:auto;top:calc(var(--hh) - 4px);transform:translateX(-50%);animation:menuIn2 .22s ease-out}
-@keyframes menuIn2{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+html.loop-on #menuSteps,html.loop-on #menuTools,html.loop-on .menu{left:50%;right:auto;top:calc(var(--hh) - 4px);transform:translateX(-50%);animation:menuIn2 var(--t-ui) var(--ease)}
+@keyframes menuIn2{from{opacity:0;transform:translate(-50%,calc(-1 * var(--m-nudge)))}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){html.loop-on .menu{animation:none}}
 @media (max-width:899px){html.loop-on footer.perma .ft-admin{display:none}}
 /* progression des étapes : des points cuivrés, numéros et noms au survol */
@@ -830,7 +831,7 @@ html.loop-on .preload.go{opacity:1;transition:none}
 html.loop-on .pre-needle{transition:opacity var(--t-ui) var(--ease)}
 html.loop-on .preload.fade .pre-needle{opacity:0;transition-delay:.15s}
 /* La scène 3D apparaît en fondu au lieu d'une coupe franche : l'aiguille HTML la recouvre pendant ce temps */
-html.loop-on.loop-live #compassCanvas,html.loop-on.loop-live #aurora{animation:sceneIn 1.2s ease-in-out}
+html.loop-on.loop-live #compassCanvas,html.loop-on.loop-live #aurora{animation:sceneIn var(--t-scene) var(--ease)}
 @keyframes sceneIn{from{opacity:0}}
 html.loop-on .preload.done{visibility:hidden}
 html.loop-on:not(.loop-live) .preload{opacity:1}
@@ -1092,7 +1093,7 @@ html.loop-on #dlgTool.is-proj .sh-stats li{border-top:0;padding-top:0}
 html.loop-on #dlgTool.is-proj .sh-stats b{color:var(--brass-hi)}
 html.loop-on #dlgTool.is-proj .sh-stats span{color:var(--panel-muted)}
 html.loop-on .sh-leads{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
-html.loop-on .sh-leads .ld{fill:none;stroke:var(--brass);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;animation:leadIn .9s cubic-bezier(.2,.7,.2,1) .15s forwards}
+html.loop-on .sh-leads .ld{fill:none;stroke:var(--brass);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;animation:leadIn var(--t-scene) var(--ease) calc(var(--t-step) * 2) forwards}
 html.loop-on .sh-leads .nd{fill:var(--panel-glass);stroke:var(--brass-hi);stroke-width:1}
 @keyframes leadIn{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){html.loop-on .sh-leads .ld{animation:none;stroke-dashoffset:0}}
@@ -1339,9 +1340,9 @@ html.loop-on.at-hero .hud,html.loop-on.at-hero .altrail,html.loop-on.at-hero .gr
    (visibility : jamais tabulable invisible) et en vue statique ; immobile sous mouvement réduit. */
 html.loop-on .scue{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:21;width:44px;height:64px;margin-left:-22px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--fg);cursor:pointer;pointer-events:auto;transition:opacity var(--t-scene) var(--ease),visibility var(--t-scene) var(--ease)}
 html.loop-on .scue-ln{position:absolute;left:50%;top:-78px;bottom:-34px;width:1px;margin-left:-.5px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--fg) 40%,transparent) 30%,color-mix(in srgb,var(--fg) 40%,transparent) 75%,transparent);pointer-events:none}
-html.loop-on .scue-dot{position:absolute;left:50%;top:-70px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cta-line);box-shadow:0 0 0 3px var(--cta-tint);pointer-events:none;animation:scueDot 2.8s cubic-bezier(.45,0,.35,1) infinite}
+html.loop-on .scue-dot{position:absolute;left:50%;top:-70px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--cta-line);box-shadow:0 0 0 3px var(--cta-tint);pointer-events:none;animation:scueDot 2.8s var(--ease-loop) infinite}
 html.loop-on .scue-cap{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:color-mix(in srgb,var(--bg) 58%,transparent);border:1px solid color-mix(in srgb,var(--fg) 30%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.12);transition:background-color var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease)}
-html.loop-on .scue-cap svg{animation:scueArrow 2.8s ease-in-out infinite}
+html.loop-on .scue-cap svg{animation:scueArrow 2.8s var(--ease-loop) infinite}
 html.loop-on .scue:hover .scue-cap,html.loop-on .scue:focus-visible .scue-cap{background:color-mix(in srgb,var(--bg) 78%,transparent);border-color:var(--cta-line)}
 html.loop-on .scue:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @keyframes scueDot{0%{transform:translateY(0);opacity:0}15%{opacity:1}70%{opacity:1}100%{transform:translateY(58px);opacity:0}}
@@ -1396,7 +1397,7 @@ html.loop-on body.static #cta{display:none}
 html.loop-on .hload{position:absolute;left:0;right:0;top:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.84;visibility:hidden;pointer-events:none}
 @media (min-width:1000px){html.loop-on.hero-split .hload,html.loop-on:not(.loop-live) .hload{justify-content:flex-start}}
 html.loop-on .hload .hl-bar{position:relative;flex:none;width:48px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
-html.loop-on .hload .hl-bar i{position:absolute;inset:0;background:var(--cta-line);transform-origin:0 50%;transform:scaleX(var(--hl,.1));transition:transform .6s var(--ease)}
+html.loop-on .hload .hl-bar i{position:absolute;inset:0;background:var(--cta-line);transform-origin:0 50%;transform:scaleX(var(--hl,.1));transition:transform var(--t-scene) var(--ease)}
 html.loop-on .hload .hl-w{display:none}
 html.loop-on.tour-wait .hload .hl-t{display:none}
 html.loop-on.tour-wait .hload .hl-w{display:inline}
@@ -1466,16 +1467,16 @@ html.loop-on body:not(.static) footer.perma .copy{visibility:hidden}
 /* Chorégraphie d'arrivée sur une étape (18/11/2026) : le cairn se pose (loop.js, landT), puis la fiche se compose en cascade :
    le titre se révèle par le bas, le chiffre-preuve monte, les images s'ouvrent depuis le centre, une à une, puis le récit et les liens.
    Relancée à chaque étape (classe .rev reposée par fillCard). Mouvement réduit : rien. */
-@keyframes scRise{from{opacity:0;transform:translateY(12px)}}
+@keyframes scRise{from{opacity:0;transform:translateY(var(--m-rise))}}
 @keyframes scReveal{from{opacity:0;transform:translateY(.45em);clip-path:inset(0 0 100% 0)}to{clip-path:inset(-20% -6% -20% -6%)}}
 @keyframes scOpen{from{opacity:.2;clip-path:inset(0 50% 0 50% round 8px)}to{clip-path:inset(0 0 0 0 round 8px)}}
-html.loop-on #stopCard.rev .sc-m{animation:scRise .45s cubic-bezier(.2,.8,.2,1) both}
-html.loop-on #stopCard.rev .sc-t{animation:scReveal .6s cubic-bezier(.2,.8,.2,1) .06s both}
-html.loop-on #stopCard.rev .sc-fig{animation:scRise .5s cubic-bezier(.2,.8,.2,1) .18s both}
-html.loop-on #stopCard.rev .sc-imgs li{animation:scOpen .6s cubic-bezier(.2,.8,.2,1) .26s both}
+html.loop-on #stopCard.rev .sc-m{animation:scRise var(--t-panel) var(--ease) both}
+html.loop-on #stopCard.rev .sc-t{animation:scReveal var(--t-scene) var(--ease) var(--t-step) both}
+html.loop-on #stopCard.rev .sc-fig{animation:scRise var(--t-panel) var(--ease) calc(var(--t-step) * 2) both}
+html.loop-on #stopCard.rev .sc-imgs li{animation:scOpen var(--t-scene) var(--ease) calc(var(--t-step) * 3) both}
 html.loop-on #stopCard.rev .sc-imgs li:nth-child(2){animation-delay:.36s}
 html.loop-on #stopCard.rev .sc-imgs li:nth-child(3){animation-delay:.46s}
-html.loop-on #stopCard.rev :is(.sc-read,.sc-acts){animation:scRise .45s cubic-bezier(.2,.8,.2,1) .42s both}
+html.loop-on #stopCard.rev :is(.sc-read,.sc-acts){animation:scRise var(--t-panel) var(--ease) calc(var(--t-step) * 5) both}
 @media (prefers-reduced-motion:reduce){html.loop-on #stopCard.rev :is(.sc-m,.sc-t,.sc-fig,.sc-imgs li,.sc-read,.sc-acts){animation:none}}
 
 /* Cartes du randonneur (18/11/2026, revue d'Adri) : même famille que la scène (papier chaud le jour, verre sombre la nuit : rôles --exp-*),
@@ -1510,7 +1511,7 @@ html.loop-on body.static .pcard{translate:none;filter:none}
 html.loop-on .bivtext{translate:0 var(--bv-y,0px)}
 html.loop-on body.static .bivtext{translate:none}
 /* mouvement réduit : 04 → 05 en fondu enchaîné court (300 ms) à la place du travelling */
-@media (prefers-reduced-motion:reduce){html.loop-on body:not(.static) #s3,html.loop-on body:not(.static) #s4{transition:opacity .3s var(--ease),visibility .3s}}
+@media (prefers-reduced-motion:reduce){html.loop-on body:not(.static) #s3,html.loop-on body:not(.static) #s4{transition:opacity var(--t-panel) var(--ease),visibility var(--t-panel)}}
 html.loop-on .altrail .rcap #railCapN{display:inline-block}
 
 /* Goutte héroïne (transition 3 → 4, 19/11/2026) : pendant la séquence, le lien du bas de la carte s'efface comme la fiche (cinématique sans interface).
@@ -1692,7 +1693,7 @@ html.loop-on .svc-anim:not(.in) .svc-i{opacity:0;transform:translateX(56px);visi
 html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(2){transition-delay:.12s}
 html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(3){transition-delay:.24s}
 html.loop-on .svc-anim.in:not(.done) .svc-i:nth-child(4){transition-delay:.36s}
-html.loop-on .svc-anim.done .svc-i{transition-duration:.22s,.22s,0s,.22s,.22s}
+html.loop-on .svc-anim.done .svc-i{transition-duration:var(--t-ui),var(--t-ui),0s,var(--t-ui),var(--t-ui)}
 /* survol et focus clavier : 3 px vers le haut au plus, bordure renforcée, fond un peu plus lumineux, flèche du lien qui avance ; ni zoom ni rotation */
 html.loop-on .svc-anim.done .svc-i:hover,html.loop-on .svc-anim.done .svc-i:focus-within{transform:translateY(-3px)}
 html.loop-on .svc-i:hover,html.loop-on .svc-i:focus-within{border-color:color-mix(in srgb,var(--fg) 30%,transparent);background-color:color-mix(in srgb,var(--bg) 72%,transparent)}
@@ -1706,8 +1707,8 @@ html.loop-on .dial-go .dg-ring{position:absolute;inset:0;border-radius:50%;borde
 html.loop-on .dial-go .dg-r2{display:none}
 html.loop-on .dial-go .dg-l{position:absolute;left:50%;top:calc(100% + 8px);transform:translate(-50%,-3px);padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--fg);font:600 var(--fs-12)/1.3 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transition:opacity var(--t-ui) var(--ease),transform var(--t-ui) var(--ease);pointer-events:none}
 html.loop-on .dial-go.fire .dg-l{opacity:1;transform:translate(-50%,0)}   /* rien au survol (23/11/2026, demande d'Adri : il ressemblait à un focus visible) ; libellé et ondes seulement au clic */
-html.loop-on .dial-go.fire .dg-ring{animation:dgWave .56s cubic-bezier(.2,.7,.2,1) both}
-html.loop-on .dial-go.fire .dg-r2{display:block;animation:dgWave .56s cubic-bezier(.2,.7,.2,1) .14s both}
+html.loop-on .dial-go.fire .dg-ring{animation:dgWave var(--t-scene) var(--ease) both}
+html.loop-on .dial-go.fire .dg-r2{display:block;animation:dgWave var(--t-scene) var(--ease) calc(var(--t-step) * 2) both}
 @keyframes dgWave{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(1.9)}}
 @media (prefers-reduced-motion:reduce){html.loop-on .dial-go .dg-ring,html.loop-on .dial-go .dg-l{transition:none}html.loop-on .dial-go.fire .dg-ring,html.loop-on .dial-go.fire .dg-r2{animation:none;opacity:.75;transform:none}}
 html.loop-on body.static .dial-go{display:none}
@@ -1823,17 +1824,17 @@ html.loop-on body.static .dmsg{display:none}
 html.loop-on .alt-load{display:none}
 html.loop-on.alt-run .alt-load{position:fixed;inset:0;z-index:460;display:grid;place-items:center;pointer-events:none;
   background:radial-gradient(120% 90% at 50% 40%,var(--hero-top,var(--bg)),var(--bg));color:var(--fg)}
-html.loop-on.alt-out .alt-load{animation:alOut .38s ease-in forwards}
+html.loop-on.alt-out .alt-load{animation:alOut var(--t-panel) var(--ease) forwards}
 html.loop-on.alt-gone .alt-load,html.loop-on.alt-skip .alt-load{display:none}   /* retiré dès la fin du fondu : une recréation du bloc ne le refait pas apparaître */
 html.loop-on .alt-load .al-in{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 html.loop-on .alt-load .al-brand{margin:0;font:400 var(--fs-16)/1 var(--serif);font-variant:small-caps;letter-spacing:.3em;text-indent:.3em;color:var(--acc-text)}
 html.loop-on .alt-load .al-n{display:flex;align-items:baseline;gap:8px;margin:8px 0 0;font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 html.loop-on .alt-load .al-k,html.loop-on .alt-load .al-u{font-size:var(--fs-12);letter-spacing:.14em;text-transform:uppercase;color:var(--fg);opacity:.8}
-html.loop-on .alt-load .al-v{min-width:3ch;font-size:var(--fs-72);font-weight:300;line-height:1;text-align:right;counter-reset:al var(--al-n);animation:alCount .75s cubic-bezier(.3,.6,.2,1) forwards}
+html.loop-on .alt-load .al-v{min-width:3ch;font-size:var(--fs-72);font-weight:300;line-height:1;text-align:right;counter-reset:al var(--al-n);animation:alCount var(--t-scene) var(--ease) forwards}
 html.loop-on .alt-load .al-v::after{content:counter(al)}
 html.loop-on.alt-out .alt-load .al-v{--al-n:100;animation:none}
 html.loop-on .alt-load .al-bar{position:relative;display:block;width:160px;height:1px;background:color-mix(in srgb,var(--fg) 22%,transparent);overflow:hidden}
-html.loop-on .alt-load .al-bar i{position:absolute;inset:0;background:var(--acc-text);transform-origin:0 50%;transform:scaleX(0);animation:alBar .75s cubic-bezier(.3,.6,.2,1) forwards}
+html.loop-on .alt-load .al-bar i{position:absolute;inset:0;background:var(--acc-text);transform-origin:0 50%;transform:scaleX(0);animation:alBar var(--t-scene) var(--ease) forwards}
 html.loop-on .alt-load .al-t{margin:4px 0 0;font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--fg);opacity:.75}
 @keyframes alCount{to{--al-n:100}}
 @keyframes alBar{to{transform:scaleX(1)}}
@@ -1841,16 +1842,16 @@ html.loop-on .alt-load .al-t{margin:4px 0 0;font:500 var(--fs-12)/1.4 'JetBrains
 /* hero en attente sous le voile, puis entrée */
 html.loop-on.alt-run:not(.alt-out) #head1 h1 .ln{clip-path:inset(0 -.2em 100% -.2em)}
 html.loop-on.alt-run:not(.alt-out) #head1 .who,html.loop-on.alt-run:not(.alt-out) #head1 .role,html.loop-on.alt-run:not(.alt-out) #head1 .lede,html.loop-on.alt-run:not(.alt-out) #head1 .hacts{opacity:0}
-html.loop-on.alt-out:not(.alt-end) #head1 h1 .ln{animation:lineIn .9s cubic-bezier(.2,.7,.2,1) .08s both}
+html.loop-on.alt-out:not(.alt-end) #head1 h1 .ln{animation:lineIn var(--t-scene) var(--ease) var(--t-step) both}
 html.loop-on.alt-out:not(.alt-end) #head1 h1 .ln:nth-child(2){animation-delay:.22s}
-html.loop-on.alt-out:not(.alt-end) #head1 .who{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) both}
-html.loop-on.alt-out:not(.alt-end) #head1 .lede{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .4s both}
-html.loop-on.alt-out:not(.alt-end) #head1 .role{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .3s both}
-html.loop-on.alt-out:not(.alt-end) #head1 .hacts{animation:heroUp .7s cubic-bezier(.2,.7,.2,1) .52s both}
+html.loop-on.alt-out:not(.alt-end) #head1 .who{animation:heroUp var(--t-scene) var(--ease) both}
+html.loop-on.alt-out:not(.alt-end) #head1 .lede{animation:heroUp var(--t-scene) var(--ease) calc(var(--t-step) * 4) both}
+html.loop-on.alt-out:not(.alt-end) #head1 .role{animation:heroUp var(--t-scene) var(--ease) calc(var(--t-step) * 3) both}
+html.loop-on.alt-out:not(.alt-end) #head1 .hacts{animation:heroUp var(--t-scene) var(--ease) calc(var(--t-step) * 6) both}
 @keyframes lineIn{from{clip-path:inset(0 -.2em 100% -.2em);transform:translateY(.55em)}to{clip-path:inset(-.35em -.2em -.35em -.2em);transform:none}}
-@keyframes heroUp{from{opacity:0;transform:translateY(10px)}}
+@keyframes heroUp{from{opacity:0;transform:translateY(var(--m-rise))}}
 /* le cadran s'allume : de l'ombre à la lumière, avec un bref halo cuivré */
-html.loop-on.loop-live:not(.alt-skip) #compassCanvas{animation:dialOn 1.5s ease-out}
+html.loop-on.loop-live:not(.alt-skip) #compassCanvas{animation:dialOn calc(var(--t-scene) * 2) var(--ease)}
 @keyframes dialOn{0%{opacity:0;filter:brightness(.2) saturate(.5)}45%{opacity:1;filter:brightness(1.3) saturate(1.1) drop-shadow(0 0 22px rgba(226,109,59,.45))}100%{filter:none}}
 @media (prefers-reduced-motion:reduce){html.loop-on.alt-run .alt-load{display:none}html.loop-on.alt-run #head1 h1 .ln,html.loop-on.alt-run #head1 .who,html.loop-on.alt-run #head1 .role,html.loop-on.alt-run #head1 .lede,html.loop-on.alt-run #head1 .hacts{animation:none!important;clip-path:none!important;opacity:1!important}html.loop-on.loop-live #compassCanvas{animation:none}}
 html.loop-on body.static .alt-load{display:none!important}
@@ -1948,7 +1949,7 @@ html.loop-on body.static .atelier{display:none}
    cubic-bezier(.22, 1, .36, 1) en .95 s, 75 ms entre deux mots ; une fois posés, plus aucun mouvement. Retour à l'état caché sans transition. */
 html.loop-on .tw-anim .w{display:inline-block;transform-origin:0 100%}
 html.loop-on .tw-anim:not(.tw-in) .w{opacity:0;transform:translateY(.42em) rotate(2.5deg);transition:none}
-html.loop-on .tw-anim.tw-in .w{transition:transform .95s cubic-bezier(.22,1,.36,1),opacity .55s var(--ease);transition-delay:calc(var(--i,0) * 75ms + 40ms)}
+html.loop-on .tw-anim.tw-in .w{transition:transform var(--t-scene) var(--ease),opacity var(--t-scene) var(--ease);transition-delay:calc(var(--i,0) * var(--t-step))}
 @media (prefers-reduced-motion:reduce){html.loop-on .tw-anim .w{opacity:1!important;transform:none!important;transition:none!important}}
 
 /* Évaporation 04 → 05 (01/12/2026) : calques 2D décoratifs (crête de sapins, vapeur, nuages) dessinés par loop.js (EVAP) ; ordre du DOM : #evap3 au-dessus
@@ -1966,7 +1967,7 @@ html.loop-on .svc-i::after{content:"";position:absolute;inset:-1px;border-radius
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 html.loop-on .svc-i:hover::after,html.loop-on .svc-i:focus-within::after{opacity:1;animation:svcEdge 2.4s linear infinite}
 @keyframes svcEdge{to{--svc-a:360deg}}
-html.loop-on .svc-anim.done .svc-i{transition:transform .26s var(--ease),border-color .26s var(--ease),background-color .26s var(--ease),box-shadow .26s var(--ease),opacity .26s var(--ease),visibility 0s}
+html.loop-on .svc-anim.done .svc-i{transition:transform var(--t-ui) var(--ease),border-color var(--t-ui) var(--ease),background-color var(--t-ui) var(--ease),box-shadow var(--t-ui) var(--ease),opacity var(--t-ui) var(--ease),visibility 0s}
 html.loop-on .svc-anim.done .svc-i:hover,html.loop-on .svc-anim.done .svc-i:focus-within{transform:translateY(-4px);box-shadow:0 16px 34px -14px color-mix(in srgb,var(--acc) 55%,transparent)}
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-i:hover::after,html.loop-on .svc-i:focus-within::after{animation:none}html.loop-on .svc-anim.done .svc-i:hover,html.loop-on .svc-anim.done .svc-i:focus-within{transform:none}}
 /* Fiche d'étape : l'image survolée se rapproche (4 %), sa légende passe à l'accent */
@@ -1978,7 +1979,7 @@ html.loop-on .sc-imgs li:hover figcaption{color:var(--acc-text)}
 html.loop-on :is(.cta,.eq-cta,.svc-cta,.svc-x>summary,.pcard .route,#stopCard .sc-cta,#stopCard .sc-code,.sc-more,.biv-go,.cnt-send,#plMore){cursor:pointer}
 
 /* Appel propre à une offre (01/12/2026, ex. « Demander une remédiation ») : visible dans le détail sans JavaScript ; avec JavaScript, c'est le bouton de la fiche */
-html.loop-on .svc-a{margin:8px 0 0}html.loop-on .svc-a a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
+html.loop-on .svc-a,html.loop-on .svc-b{margin:8px 0 0}html.loop-on .svc-a a,html.loop-on .svc-b a{color:var(--acc-text);font-weight:600;text-underline-offset:3px}
 
 /* L'atelier, cartes entières cliquables (01/12/2026, revue d'Adri) : le titre est le bouton (.svc-go), son ::after couvre la carte ; une seule zone de clic,
    nom accessible = titre. La ligne « Voir … » (<details>) ne sert plus qu'à la lecture sans JavaScript : masquée quand la boucle tourne. */
@@ -2019,7 +2020,7 @@ html.loop-on .svc-p{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-t
 html.loop-on .svc-p li{position:relative;padding-left:16px}
 html.loop-on .svc-p li::before{content:"";position:absolute;left:1px;top:.5em;width:5px;height:5px;background:var(--acc-text);rotate:45deg}
 html.loop-on .svc-r{margin:0 0 8px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--fg) 10%,transparent);font:500 var(--fs-12)/1.4 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.04em;color:var(--muted)}
-html.loop-on .svc-i .svc-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-height:24px;font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
+html.loop-on .svc-i .svc-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:4px;min-height:44px;font:600 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--acc-text)}
 html.loop-on .svc-i .svc-go .svc-ar{position:static;opacity:1;font:inherit;letter-spacing:0;transition:translate var(--t-ui) var(--ease)}
 html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:4px 0}
 html.loop-on .svc-i:hover .svc-go,html.loop-on .svc-i .svc-go:focus-visible{text-decoration:underline;text-underline-offset:4px}
@@ -2062,7 +2063,7 @@ html.loop-on .svc-sub.svc-prio::before{display:none}
   html.loop-on .svc-sub .svc-t .svc-n{display:inline;margin-right:8px}
   html.loop-on .svc-sub .svc-s{grid-column:2;margin:0}
   html.loop-on .svc-sub .svc-h{grid-column:2;margin:2px 0 2px;font-size:var(--fs-12);line-height:1.4}
-  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
+  html.loop-on .svc-sub .svc-go{grid-column:3;grid-row:1/4;margin:0;padding:0;min-width:44px;min-height:44px;justify-content:center;font-size:0;letter-spacing:0}   /* le libellé reste lu (nom du bouton), la flèche seule se voit */
   html.loop-on .svc-sub .svc-go .svc-ar{font-size:var(--fs-16)}
 }
 @media (prefers-reduced-motion:reduce){html.loop-on .svc-ic .ic-m{transition:none}html.loop-on .svc-o1 .ic-m{opacity:1}html.loop-on .svc-i:is(:hover,:focus-within) .ic-m{animation:none!important;transform:none!important}html.loop-on .svc-i .svc-go .svc-ar{transition:none}html.loop-on .svc-i:hover .svc-go .svc-ar,html.loop-on .svc-i:focus-within .svc-go .svc-ar{translate:none}}
@@ -2437,7 +2438,7 @@ html.loop-on.loop-live .altrail .wl{transition:none!important}   /* prioritaire 
 @media (min-width:900px){
   html.loop-on.loop-live body:not(.static) header.top{justify-content:flex-end;padding-right:16px}
   html.loop-on.loop-live body:not(.static) #menuTools{left:auto;right:16px;transform:none;animation:menuInR var(--t-ui) var(--ease)}
-  @keyframes menuInR{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes menuInR{from{opacity:0;transform:translateY(calc(-1 * var(--m-nudge)))}to{opacity:1;transform:none}}
   html.loop-on.loop-live body:not(.static) .top-ico::after{left:auto;right:0;transform:translate(0,-4px)}
   html.loop-on.loop-live body:not(.static) .top-ico:is(:hover,:focus-visible)::after{transform:none}
   html.loop-on.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:color-mix(in srgb,var(--bg) 24%,transparent);animation:scrimIn var(--t-ui) var(--ease)}
@@ -2489,7 +2490,7 @@ html.loop-on .burger .dash{display:none}
   html.loop-on header.top #burgerTools .dash{display:inline-flex;align-items:center;gap:7px;height:14px;flex:none}
   html.loop-on header.top #burgerTools .dash i{display:block;flex:none;box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;background:none}
   html.loop-on header.top #burgerTools .dash i:nth-child(2){background:currentColor}
-  html.loop-on header.top #burgerTools .dash i:nth-child(3){width:0;height:0;border:0;border-radius:0;border-inline:5.5px solid transparent;border-bottom:10px solid var(--cta-line);background:none;transition:transform 280ms cubic-bezier(.22,1,.36,1)}
+  html.loop-on header.top #burgerTools .dash i:nth-child(3){width:0;height:0;border:0;border-radius:0;border-inline:5.5px solid transparent;border-bottom:10px solid var(--cta-line);background:none;transition:transform var(--t-panel) var(--ease)}
   html.loop-on header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(3){transform:rotate(180deg)}
 }
 @media (min-width:900px) and (prefers-reduced-transparency:reduce){html.loop-on header.top #burgerTools{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
@@ -2524,10 +2525,10 @@ html.loop-on #head1 .hacts #cta:focus-visible{outline:3px solid var(--focus);out
 @media (min-width:1000px){html.loop-on.hero-split #head1,html.loop-on:not(.loop-live) #head1{top:calc(50% + 24px)}}
 
 @media (min-width:900px){
-  /* 1. barre d'en-tête */
-  html.loop-on.loop-live body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
+  /* 1. barre d'en-tête. 12/12/2026 : géométrie posée dès loop-on (script de tête, avant le premier affichage) et plus seulement à loop-live : la barre passait de 52 à 76 px au démarrage et le logo sautait de 12 px */
+  html.loop-on:is(.loop-on,.loop-live) body:not(.static) header.top{height:76px;min-height:76px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center;border-bottom:1px solid transparent;
     transition:translate var(--t-ui) var(--ease),background-color var(--t-scene) var(--ease),border-color var(--t-scene) var(--ease)}
-  html.loop-on.loop-live body:not(.static) .brand{top:16px}
+  html.loop-on:is(.loop-on,.loop-live) body:not(.static) .brand{top:16px}
   html.loop-on.loop-live.at-hero body:not(.static) header.top{background:color-mix(in srgb,var(--hero-veil) 88%,transparent);border-bottom-color:color-mix(in srgb,var(--rail-ink) 22%,transparent)}
   /* « Outils » sur la barre : le verre (--glass-bg) se fondait dans le voile crème ; sur la barre il prend un liseré d'encre et un fond plus plein pour rester un bouton lisible */
   html.loop-on.loop-live.at-hero body:not(.static) header.top #burgerTools{border-color:color-mix(in srgb,var(--rail-ink) 28%,transparent);background:color-mix(in srgb,var(--glass-solid) 72%,transparent)}
@@ -2610,7 +2611,7 @@ html.loop-on body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 
 /* « Outils » ouvert (clic, clavier ou survol : tous posent aria-expanded) : le triangle se retourne (déjà en place) et les deux ronds s'intervertissent, le plein devient creux et inversement (04/12/2026, Adri). */
 @media (min-width:900px){
-  html.loop-on header.top #burgerTools .dash i:nth-child(-n+2){transition:background-color 280ms cubic-bezier(.22,1,.36,1)}
+  html.loop-on header.top #burgerTools .dash i:nth-child(-n+2){transition:background-color var(--t-panel) var(--ease)}
   html.loop-on header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(1){background:currentColor}
   html.loop-on header.top #burgerTools[aria-expanded="true"] .dash i:nth-child(2){background:transparent}
 }
@@ -2623,13 +2624,15 @@ html.loop-on body.static .ft-l{flex-wrap:wrap;gap:0 16px}
 @media (min-width:900px){
   html.loop-on.loop-live.at-hero body:not(.static) header.top{background:none;border-bottom-color:transparent}
   html.loop-on header.top::after{content:"";position:absolute;left:0;right:0;top:0;height:168px;z-index:-1;pointer-events:none;opacity:0;transition:opacity var(--t-scene) var(--ease)}
-  html.loop-on[data-theme="light"].loop-live.at-hero body:not(.static) header.top::after{opacity:1}
+  /* 12/12/2026 (Adri : « la barre du header se voit au chargement ») : la brume n'apparaît qu'une fois la photo du hero affichée (premier rendu loop-ready, entrée du hero finie
+     alt-end, ou entrée sautée alt-skip) ; allumée dès loop-live, elle se lisait comme une bande crème sur le fond encore uni. Fondu plus lent (1,2 s). */
+  html.loop-on[data-theme="light"].loop-live.loop-ready:is(.alt-end,.alt-skip).at-hero body:not(.static) header.top::after{opacity:1;transition-duration:var(--t-scene)}
   html.loop-on[data-theme="light"] header.top::after{background:
     radial-gradient(ellipse 46% 78% at 16% 0%,color-mix(in srgb,var(--hero-veil) 96%,transparent),transparent 72%),
     radial-gradient(ellipse 52% 70% at 58% -8%,color-mix(in srgb,var(--hero-veil) 90%,transparent),transparent 74%),
     radial-gradient(ellipse 40% 86% at 92% 0%,color-mix(in srgb,var(--hero-veil) 94%,transparent),transparent 70%),
     linear-gradient(180deg,color-mix(in srgb,var(--hero-veil) 92%,transparent) 0,color-mix(in srgb,var(--hero-veil) 55%,transparent) 38%,transparent 100%);
-    background-size:130% 100%,120% 100%,125% 100%,100% 100%;background-repeat:no-repeat;animation:mistDrift 46s ease-in-out infinite alternate}
+    background-size:130% 100%,120% 100%,125% 100%,100% 100%;background-repeat:no-repeat;animation:mistDrift 46s var(--ease-loop) infinite alternate}
   @keyframes mistDrift{from{background-position:0 0,0 0,100% 0,0 0}to{background-position:12% 0,100% 0,88% 0,0 0}}
 }
 @media (min-width:900px) and (prefers-reduced-motion:reduce){html.loop-on[data-theme="light"] header.top::after{animation:none}}
@@ -2741,3 +2744,60 @@ html.loop-on .railjump.map button{pointer-events:auto}
   html.loop-on .pl-stages .stip,html.loop-on .pl-stages button:hover .stip,html.loop-on .pl-stages button:focus-visible .stip{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;transform:none;transition:none}
   html.loop-on .pl-stages button:hover .pj,html.loop-on .pl-stages button:focus-visible .pj{opacity:1;color:var(--wf-fg)}
 }
+
+/* Audit Awwwards P0 (09/12/2026). Cibles tactiles : le bouton lui-même fait 44 px (WCAG 2.5.8, règle du projet), pas seulement son ::after qui couvre la carte, car axe (target-size) mesure le rectangle du bouton. */
+html.loop-on .svc-i .svc-go{min-height:44px}
+/* 900-999 px : ni disposition mobile ni disposition asymétrique ; la montre se pose sous le texte (layoutTools) et le texte part sous la barre d'en-tête, jamais collé à son filet. */
+@media (min-width:900px) and (max-width:999px){
+  html.loop-on #head1{top:calc(var(--hh) + 16px)}
+  html.loop-on #head1 .hacts{margin-top:24px}
+}
+
+/* « Passer en vue statique » : second lien d'évitement, au premier Tab, juste sous « Aller au contenu » (09/12/2026, audit Awwwards) */
+html.loop-on .skip2{border:0;cursor:pointer;font:inherit;font-weight:600;left:12px}
+html.loop-on .skip2:focus{top:calc(env(safe-area-inset-top,0px) + 60px)}
+
+/* Mobile : le rail de progression (right 4px, 16px de large) ne recouvre plus le bord droit des cartes de L'atelier (12/12/2026, revue webdesigner : les nœuds touchaient le liseré des cartes). */
+@media (max-width:899px){html.loop-on #svcList{margin-inline-end:12px}}
+
+/* Mobile : étape courante dans l'en-tête (12/12/2026, revue webdesigner). Sur tactile la barre de droite n'a pas de noms (pas de survol) :
+   « 02 / 05 » (cuivre) et le nom de l'étape s'affichent à gauche du bouton « Menu », sauf au premier écran et en vue statique. Décoratif (aria-hidden) :
+   la scène est déjà annoncée dans #live et marquée aria-current dans le menu. Rôles de couleur uniquement (--acc-text, --fg). */
+html.loop-on .hdr-step{display:none}
+@media (max-width:899px){
+  html.loop-on.wf-nav.loop-live body:not(.static) .hdr-step{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin:0 12px 0 0;max-width:calc(100vw - 236px);min-width:0;text-align:right;pointer-events:none;
+    font:500 var(--fs-12)/1.2 'JetBrains Mono',ui-monospace,monospace;color:var(--fg);text-shadow:none}
+  html.loop-on .hdr-step .hs-n{color:var(--acc-text);font-weight:600;letter-spacing:.08em}
+  html.loop-on .hdr-step .hs-t{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media (max-width:339px){html.loop-on .hdr-step .hs-t{display:none}}
+
+/* Étape courante permanente, toutes tailles (12/12/2026, revue webdesigner : « les 5 étapes ne sont lisibles qu'au survol »).
+   - Apparaît au premier geste de défilement ou de navigation (html.wf-nav, posé une fois pour la visite), plus seulement après 60 % d'écran (at-hero).
+   - Écran large, souris ou tactile : « 03 / 05 · Les réalisations » à l'horizontale dans la barre, juste après le logo (le haut de la barre est libre
+     depuis le retrait d'« Étapes » / « Projets »). Il remplace le nom vertical de la corde (.wcur) : un seul repère « vous êtes ici » ; les nœuds gardent
+     leurs numéros, et le nom d'une autre étape au survol ou au focus (.wl).
+   - Masqué pendant que la réglette « Outils » est dépliée (elle se déploie vers la gauche) et en vue statique (le menu « Étapes » y est la navigation).
+   Décoratif (aria-hidden) : l'étape est annoncée dans #live et porte aria-current dans le menu et sur les nœuds. Rôles de couleur uniquement. */
+@media (min-width:900px){
+  html.loop-on.wf-nav.loop-live body:not(.static) .hdr-step{display:flex;align-items:baseline;gap:8px;position:absolute;left:212px;top:50%;translate:0 -50%;margin:0;max-width:calc(100vw - 520px);min-width:0;pointer-events:none;
+    font:500 var(--fs-12)/1.5 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.08em;color:var(--fg);text-shadow:0 0 8px var(--hdr-halo,var(--hero-veil)),0 0 2px var(--hdr-halo,var(--hero-veil));
+    transition:opacity var(--t-ui) var(--ease)}
+  html.loop-on .hdr-step .hs-n{color:var(--acc-text);font-weight:600}
+  html.loop-on .hdr-step .hs-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+  html.loop-on .hdr-step .hs-t::before{content:"·";margin-right:8px;color:var(--rail-ink)}
+  html.loop-on.wf-nav.loop-live body:not(.static) header.top:has(#burgerTools[aria-expanded="true"]) .hdr-step{opacity:0}
+  html.loop-on.wf-nav.loop-live body:not(.static) .altrail .wcur{display:none!important}
+}
+html.loop-on.wf-nav.loop-live body:not(.static) .hdr-step{animation:sceneIn var(--t-ui) var(--ease)}   /* fondu court sans délai (l'entrée de l'en-tête, 1 s après 0,4 s, le cachait au premier geste) */
+@media (prefers-reduced-motion:reduce){html.loop-on.wf-nav.loop-live body:not(.static) .hdr-step{animation:none}}
+
+/* ===== Sortie des menus = entrée à l'envers (12/12/2026, table de mouvement, docs/mouvement.md) =====
+   Avant : les menus entraient en fondu (6 px, 180 ms) mais disparaissaient d'un coup. setMenu (loop.js) pose .m-out le temps de --t-ui,
+   puis hidden. translate (propriété à part) se compose avec le transform de placement de chaque variante. Rien sous mouvement réduit. */
+@keyframes menuOut{to{opacity:0;translate:0 calc(-1 * var(--m-nudge))}}
+@keyframes menuOutH{to{opacity:0;translate:14px 0;clip-path:inset(0 0 0 100% round 999px)}}
+html.loop-on.loop-live .m-out{animation:menuOut var(--t-ui) var(--ease) forwards!important;pointer-events:none}
+@media (min-width:900px){html.loop-on.loop-live body:not(.static) #menuTools.m-out{animation-name:menuOutH!important}}
+html.loop-on.mnav-open #topnav .m-out{animation:none!important}
+@media (prefers-reduced-motion:reduce){html.loop-on.loop-live .m-out{animation:none!important}}

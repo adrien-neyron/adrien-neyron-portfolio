@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Volume2, VolumeX, Moon, Sun, Pause, Play, Binoculars } from "lucide-vue-next";
+import { Volume2, VolumeX, Moon, Sun, Pause, Play, Binoculars, Type, AlignJustify } from "lucide-vue-next";
 import { useColorMode } from "#imports";
 
 /**
@@ -12,6 +12,7 @@ const { isMuted }  = useBackgroundAudio();
 const { isPaused } = useSceneState();
 const colorMode    = useColorMode();
 const field        = useFieldMode();
+const reading      = useReadingPrefs();
 const isDark       = computed(() => colorMode.value === "dark");
 
 function toggleDark()  { colorMode.preference = isDark.value ? "light" : "dark"; }
@@ -36,6 +37,14 @@ function toggleScene() { isPaused.value = !isPaused.value; }
     <button type="button" class="tool" :aria-pressed="field.enabled.value" aria-describedby="field-d" @click="field.toggle()">
       <Binoculars :size="18" :stroke-width="1.6" aria-hidden="true" />
       <span>Mode terrain</span><i class="switch" aria-hidden="true" />
+    </button>
+    <button type="button" class="tool" :aria-label="`Taille du texte : ${reading.sizeLabel.value}. Changer`" @click="reading.cycleSize()">
+      <Type :size="18" :stroke-width="1.6" aria-hidden="true" />
+      <span>Taille du texte : {{ reading.sizeLabel.value }}</span>
+    </button>
+    <button type="button" class="tool" :aria-pressed="reading.prefs.value.spacing" @click="reading.toggleSpacing()">
+      <AlignJustify :size="18" :stroke-width="1.6" aria-hidden="true" />
+      <span>Espacement du texte</span><i class="switch" aria-hidden="true" />
     </button>
     <p id="field-d" class="field-d">Texte plus grand, contrastes renforcés, focus épais, sans animation ni flou ; scène en pause.</p>
   </div>
